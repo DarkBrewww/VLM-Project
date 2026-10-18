@@ -30,7 +30,9 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Cause found by P1-9: not a leak; a sticky fp16->fp32 fallback after a NaN on q1658 loaded fp32 (~14 GiB) on the 12 GiB GPU. Rows q1658-q1690 (33 questions, 231 rows) are fp32 and labelled in the dtype column; kept (lead decision, see incident log).
 - Resume check 2 (commit 1573004): 10 questions rescored into checks/qwen_resume10b/: 70/70 bit-identical; memory 7.02/7.10 GiB after warm-up.
 - Resumed again: 2026-10-18T14:59:05Z (lead, background, commit 1573004; working tree dirty only in vlmhall/manifests.py from P2-3a, which R4 does not use for scoring; log docs/pipeline/logs/R4_resume2.log)
-- Status: RUNNING
+- Finished 2026-10-18 12:49 local (exit 0). Validated by the lead: 63,000 rows = 9,000 questions x 7 conditions, every pope_full_9000 key present, 0 extra, 0 NaN p_yes/logits, 0 duplicate keys; dtype fp16 62,720 / fp32 280 (40 questions: q1658-q1690 from the old sticky fallback + 7 per-question NaN rescorings); greedy 69/70 PASS; mean s per forward (last segment) image 0.137, text 0.030.
+- Provenance: segment 1 commit 8b759a8 (894 questions), segment 2 commit 741a527 (796), segment 3 commit 1573004 (7,310; the only one in rows.meta.json runs[] because the first two were stopped before meta was written). Bit-exact 10-question checks before segments 2 and 3 passed (checks/qwen_resume10, checks/qwen_resume10b).
+- Status: DONE
 
 ## R5: qwen R1.5 native resolution, 300 questions
 - Command: `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv > docs/pipeline/logs/R5.log 2>&1`
