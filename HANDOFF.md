@@ -115,3 +115,12 @@ Phase 1 started on Manush's "go" on Oct 17 and was paused at about 22:00 local a
 - Paused: R4 (qwen RQ1 on all 9,000 questions), 894 questions done. It is resumable with the same command.
 - Verification at pause: 333 tests passed, ruff clean; all work committed.
 - No new results are reported yet. Phase 1 numbers will go into `docs/pipeline/RESULTS.md` after the analysis runs.
+
+---
+
+## 2026-10-18: Phases 1 and 2 in progress, paused (lead, /lead session)
+**The resume point is the "PAUSED" section at the top of `docs/pipeline/TASKS.md`.** Type `/lead` to continue from it.
+- Phase 1: all tasks are done, plus runs R4 (qwen, 9,000 questions × 7 conditions), R5 (native resolution) and R6 (internvl, 1,500 × 7). The only thing left is R7, llava on Kaggle, which you run.
+- Phase 2 (started early, with your approval): attention capture and knockout, the RQ2 runner, the shared RQ2 manifest builder, the RQ2 analysis, the figures and the Kaggle RQ2 bundle tooling are done. The RQ2 runs (R8–R10) wait on R7.
+- All numbers so far are in `docs/pipeline/RESULTS.md`. These include the qwen and internvl baselines, RQ1 contrasts, R1.5, and the H9 comparison: qwen F1 85.99 vs a published 85.90 on all 9,000 questions; internvl within 3 points.
+- The repository is pushed to GitHub (ManushPatel08/VLM-Project). The commit history was rewritten before the first push to remove the co-author trailers; the old-to-new hash map is in `docs/pipeline/git_history_map.md`.

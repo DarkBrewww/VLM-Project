@@ -4,18 +4,17 @@ Order: {P1-1, P1-2} → R4 (qwen full RQ1, GPU ≈ 2 h) while {P1-5, P1-3 (CPU c
 Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks use CPU.
 User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its quick check on the GPU before R4 starts.
 
-## RESUMED 2026-10-18 (was paused 2026-10-17 ~22:00). R4 resumed 10:07, stopped again 10:26 for a GPU memory leak (P1-9); Phase 2 started early (user, 2026-10-18).
-- DONE: P1-1, P1-2, P1-3, P1-5, P1-6 (script; final table needs runs), P1-7; runs R3, R5.
-- PARTIAL: P1-4 (llava loader done; Kaggle bundle + CPU check left; see its Status).
-- PAUSED run: R4 (qwen RQ1, 894 of 9,000 questions done; resume the same command; see RUNS.md R4).
-- Verification at pause: pytest 333 passed, 1 skipped; ruff clean. Everything committed (see git log).
+## PAUSED 2026-10-18 ~13:20 local (user stopped for the day). Resume with /lead.
+- Phase 1: every task DONE; runs R3, R4, R5, R6 DONE. Only R7 (llava RQ1 on Kaggle, HUMAN) is open, which blocks the llava part of P1-5/P1-6 and Phase 1 integration.
+- Phase 2: P2-1, P2-2, P2-3a, P2-4, P2-5, P2-7, P2-8 DONE. Open: P2-3b (needs R7), R8, R9, R10, P2-6 (from Oct 24).
+- Verification at pause: pytest 543 passed, 1 skipped; ruff clean. Committed and pushed to GitHub (ManushPatel08/VLM-Project, branch main).
+- Git history was rewritten before the first push to drop the co-author trailers; old -> new commit map in docs/pipeline/git_history_map.md (trees unchanged). Claude Code attribution is off for this project (.claude/settings.json); no attribution lines in commits or PRs.
 - Resume order:
-  1. R4: vlmhall/models.py changed since 8b759a8 (llava branch added). First rescore 10 questions with run_rq1 into checks/ and confirm bit-exact equality with the first 10 questions in results/qwen/rq1/rows.csv; then commit and rerun the R4 command in the background (about 2 h at 0.88 s/question).
-  2. While R4 runs: finish P1-4 (CPU only; needs about 14 GB RAM; add scripts/run_pope.py + tests/test_run_pope_cli.py to its Files for --device-map).
-  3. After R4: check 63,000 rows / no NaN; analyze_rq1 for pope_full_9000 and pope_analysis_1500; analyze_resolution with R5; record numbers in RESULTS.md.
-  4. R6 (internvl RQ1, about 15 min at 0.049 s/image forward), then analyze_rq1 for internvl.
-  5. R7 (llava on Kaggle, HUMAN) once the P1-4 bundle exists; then the final P1-6 baseline table and the H9 gap notes.
-  6. Phase 1 ends Thu Oct 22; Phase 2 (RQ2 + midterm) overlaps from Oct 20; midterm due Tue Oct 27.
+  1. User runs R7 on Kaggle (bundle dist/kaggle_llava_rq1.zip, sha256 36bc375a..., kaggle/README.md), then unzips results.zip into checks/kaggle_out/. Note: dist/ is git-ignored; rebuild it from the commit that carries make_kaggle_bundle.py if the file is gone (rq1 bundle is byte-identical when built from a git archive of the same sources).
+  2. Validate R7 (10,500 rows, 0 NaN, 576 tokens, greedy), copy into results/llava/rq1/ via script or exact copy, analyze_rq1 for llava, baseline_table (H9 llava rows), make_figures, RESULTS rows; then Phase 1 integration (HANDOFF section).
+  3. P2-3b: `.venv/Scripts/python scripts/build_rq2_manifest.py --out manifests` (shared FP union), commit.
+  4. R8 (qwen RQ2, about 21 min) and R9 (internvl RQ2) on the laptop GPU; build the R10 bundle with `make_kaggle_bundle.py --job rq2` and hand it to the user.
+  5. analyze_rq2 + make_figures + RESULTS rows; P2-6 midterm report/slides from Oct 24 (ask the user for the format). Midterm due Tue Oct 27.
 
 ---
 ## P1-1: Git repository + run provenance
