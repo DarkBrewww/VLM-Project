@@ -183,7 +183,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: tests on a fake bundle; GPU check `--model qwen --manifest pope_analysis_1500 --limit 2 --out checks/qwen_rq2_2/rows.csv` only when the GPU is free (not during R4/R6), else CPU with internvl --limit 1.
 - Acceptance: (1) 1 + n_layers rows per question; (2) resume adds 0 rows; (3) unmasked p_yes within 1e-2 of RQ1 sdpa for the same keys (eager vs sdpa); (4) pytest + ruff pass.
 - Dependencies: P2-1, P1-9 (run_pope changes)
-- Status: TODO
+- Status: IN PROGRESS (dispatched 2026-10-18; CPU quick check while R4 runs)
 
 ---
 ## P2-3a: pope_rq2_300 builder (shared union of FPs), code only
@@ -196,7 +196,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: fixture tests; dry run with --allow-missing-models on the rows that exist into checks/rq2_manifest_dry/.
 - Acceptance: deterministic; union and fill rules tested; pytest + ruff pass.
 - Dependencies: none
-- Status: IN PROGRESS (dispatched 2026-10-18)
+- Status: DONE (2026-10-18; three-model build_rq2_manifest with greedy water-filling FP union, TP/TN fill by split, MissingModelsError, CLI refuses incomplete models; 434 passed; deterministic sha on a snapshot; REQS R2.4, H3 builder, I3)
 
 ---
 ## P2-3b: freeze pope_rq2_300

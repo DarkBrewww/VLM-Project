@@ -27,7 +27,10 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Resumed: 2026-10-18T14:07:15Z (lead, background, commit 741a527, log docs/pipeline/logs/R4_resume.log)
 - Stopped by the lead 2026-10-18 10:26 local: from ~10:21 every image forward took ~1.7 s (170 SLOW CUDA warnings) with VRAM at 11.7/12.2 GB. After the stop VRAM fell to 1.4 GB, so the R4 process itself had grown from ~7.4 GB (~200 questions into the segment) to ~10.3 GB (~800): a GPU memory leak in the runner, then Windows sysmem spill (S1). Rows at stop: 11,830 = 1,690 questions x 7, all complete, 0 NaN, 0 dup keys. Rows are deterministic (resume check), so the slow rows are valid.
 - Resume after P1-9 (leak fix) with the same command, then re-check that the first 10 questions stay bit-identical.
-- Status: PAUSED (blocked on P1-9)
+- Cause found by P1-9: not a leak; a sticky fp16->fp32 fallback after a NaN on q1658 loaded fp32 (~14 GiB) on the 12 GiB GPU. Rows q1658-q1690 (33 questions, 231 rows) are fp32 and labelled in the dtype column; kept (lead decision, see incident log).
+- Resume check 2 (commit 1573004): 10 questions rescored into checks/qwen_resume10b/: 70/70 bit-identical; memory 7.02/7.10 GiB after warm-up.
+- Resumed again: 2026-10-18T14:59:05Z (lead, background, commit 1573004; working tree dirty only in vlmhall/manifests.py from P2-3a, which R4 does not use for scoring; log docs/pipeline/logs/R4_resume2.log)
+- Status: RUNNING
 
 ## R5: qwen R1.5 native resolution, 300 questions
 - Command: `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv > docs/pipeline/logs/R5.log 2>&1`
