@@ -1,0 +1,29 @@
+2026-10-17 21:30:58 INFO vlmhall.run_pope: command: scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv
+2026-10-17 21:30:58 INFO vlmhall.run_pope: manifest C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv: 300 question(s) selected (splits ['adversarial', 'popular', 'random'], limit per split 100, limit None), conditions ['original'], image mode native
+2026-10-17 21:30:58 INFO vlmhall.run_pope: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-10-17 21:30:58 INFO vlmhall.run_pope: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-17 21:30:58 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\rq1_native300\rows.csv
+2026-10-17 21:30:58 INFO vlmhall.run_pope: 300 of 300 questions need scoring
+2026-10-17 21:30:58 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+2026-10-17 21:31:11 INFO vlmhall.models: loaded Qwen/Qwen2.5-VL-3B-Instruct: 3.75B params, float16 on cuda, attention=sdpa, image processor=Qwen2VLImageProcessor, 36 LLM layers, image mode native
+2026-10-17 21:31:11 INFO vlmhall.run_pope: loaded qwen in float16 in 11.6 s
+2026-10-17 21:31:12 INFO vlmhall.device: dtype float16 gives finite logits on the probe
+2026-10-17 21:31:12 INFO vlmhall.run_pope: token ids: {'yes': {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}, 'no': {'No': [2753], 'no': [2152], ' No': [2308]}, 'yes_ids_used': [7414, 9454, 9693], 'no_ids_used': [2152, 2308, 2753]}; 36 LLM layers
+2026-10-17 21:31:12 INFO vlmhall.run_pope: original: 484 visual tokens, image tokens at 15..498, image_grid_thw [1, 44, 44], 521 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:31:18 INFO vlmhall.run_pope: [25/300] 0.27 s per question, ETA 1.2 min
+2026-10-17 21:31:23 INFO vlmhall.run_pope: [50/300] 0.22 s per question, ETA 0.9 min
+2026-10-17 21:31:27 INFO vlmhall.run_pope: [75/300] 0.20 s per question, ETA 0.8 min
+2026-10-17 21:31:31 INFO vlmhall.run_pope: [100/300] 0.19 s per question, ETA 0.6 min
+2026-10-17 21:31:35 INFO vlmhall.run_pope: [125/300] 0.19 s per question, ETA 0.6 min
+2026-10-17 21:31:40 INFO vlmhall.run_pope: [150/300] 0.19 s per question, ETA 0.5 min
+2026-10-17 21:31:44 INFO vlmhall.run_pope: [175/300] 0.18 s per question, ETA 0.4 min
+2026-10-17 21:31:48 INFO vlmhall.run_pope: [200/300] 0.18 s per question, ETA 0.3 min
+2026-10-17 21:31:53 INFO vlmhall.run_pope: [225/300] 0.18 s per question, ETA 0.2 min
+2026-10-17 21:31:57 INFO vlmhall.run_pope: [250/300] 0.18 s per question, ETA 0.2 min
+2026-10-17 21:32:01 INFO vlmhall.run_pope: [275/300] 0.18 s per question, ETA 0.1 min
+2026-10-17 21:32:06 INFO vlmhall.run_pope: [300/300] 0.18 s per question, ETA 0.0 min
+2026-10-17 21:32:06 INFO vlmhall.device: image forwards on cuda: n=300, mean 0.163 s, median 0.159 s, max 0.242 s
+2026-10-17 21:32:06 INFO vlmhall.run_pope: rows: 300 of 300 done (300 written this run) in results/qwen/rq1_native300/rows.csv
+2026-10-17 21:32:06 INFO vlmhall.run_pope: s per forward (rows): image 0.16304773333333333, text None; by condition {'original': 0.16304773333333333}
+2026-10-17 21:32:06 INFO vlmhall.run_pope: greedy check: 10/10 agree (PASS)
+2026-10-17 21:32:06 INFO vlmhall.run_pope: meta written to results/qwen/rq1_native300/rows.meta.json

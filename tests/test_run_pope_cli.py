@@ -361,8 +361,8 @@ def test_peak_alloc_gib(rp: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None
 
 def test_cli_rejects_bad_names_before_writing(rp: ModuleType, tmp_path: Path, manifest_file: Path) -> None:
     out = tmp_path / "out" / "rows.csv"
-    with pytest.raises(NotImplementedError, match="Phase 1"):
-        rp.main(["--model", "internvl", "--manifest", str(manifest_file), "--out", str(out)])
+    with pytest.raises(NotImplementedError, match="unknown model 'not_a_model'"):
+        rp.main(["--model", "not_a_model", "--manifest", str(manifest_file), "--out", str(out)])
     assert rp.main(["--model", "qwen", "--manifest", str(manifest_file), "--out", str(out),
                     "--conditions", "original,bogus"]) == 1
     assert rp.main(["--model", "qwen", "--manifest", str(tmp_path / "missing.csv"), "--out", str(out)]) == 1

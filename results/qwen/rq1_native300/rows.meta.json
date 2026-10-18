@@ -1,0 +1,287 @@
+{
+  "script": "scripts/run_pope.py",
+  "experiment": "rq1_native300",
+  "benchmark": "pope",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "conditions": [
+    "original"
+  ],
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "limit": null,
+  "limit_per_split": 100,
+  "image_mode": "native",
+  "seed": 0,
+  "item_seed_rule": "numpy.random.default_rng([seed, int.from_bytes(hashlib.sha256(f'{split}|{question_id}|{condition}'.encode()).digest()[:8], 'little')]), seed = the run's --seed",
+  "condition_params": {
+    "original": {
+      "canvas": "native: no letterbox; the processor's own min_pixels / max_pixels (preprocessor_config), sides rounded to multiples of 28 px"
+    }
+  },
+  "visual_tokens": {
+    "original": {
+      "n_rows": 300,
+      "min": 198,
+      "max": 529,
+      "mean": 348.22
+    }
+  },
+  "device": "cuda",
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "n_probe_questions": 2,
+    "n_probe_forwards_per_dtype": 2,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 11.5787745000016
+    }
+  ],
+  "model_info": {
+    "name": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "dtype": "float16",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      123,
+      117,
+      104
+    ],
+    "n_layers": 36,
+    "image_token_id": 151655,
+    "expected_visual_tokens": null,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "native",
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 7.119335651397705,
+    "min_free_gb_required": 9.0
+  },
+  "s_per_forward": {
+    "image": 0.16304773333333333,
+    "text": null,
+    "source": "mean runtime_s of this selection's rows in rows.csv",
+    "detail": {
+      "image": {
+        "n": 300,
+        "mean_s": 0.16304773333333333,
+        "max_s": 0.24182
+      },
+      "text": {
+        "n": 0,
+        "mean_s": null,
+        "max_s": null
+      },
+      "by_condition": {
+        "original": {
+          "n": 300,
+          "mean_s": 0.16304773333333333,
+          "max_s": 0.24182
+        }
+      }
+    }
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 300,
+      "mean_s": 0.16304792800011153,
+      "median_s": 0.15915955000127724,
+      "max_s": 0.24182469999868772
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items": 10,
+    "by_condition": {
+      "original": {
+        "n": 10,
+        "agree": 10
+      }
+    },
+    "disagreements": []
+  },
+  "counts": {
+    "n_selected_questions": 300,
+    "n_expected_rows": 300,
+    "n_rows_done": 300,
+    "complete": true,
+    "n_questions_scored_this_run": 300,
+    "n_rows_written_this_run": 300
+  },
+  "dataset": {
+    "dataset_id": "lmms-lab/POPE",
+    "hf_split": "test",
+    "revision": "4db1276663dfa5eb8ad16a52d24c31a09e470896",
+    "n_rows": 9000,
+    "fingerprint": "8bdff0b1202c34d9"
+  },
+  "outputs": {
+    "rows": "results/qwen/rq1_native300/rows.csv",
+    "meta": "results/qwen/rq1_native300/rows.meta.json",
+    "log": "results/qwen/rq1_native300/rows.log"
+  },
+  "wall_s_this_run": 68.06856389999666,
+  "runs": [
+    {
+      "started_at_utc": "2026-10-18T01:30:58+00:00",
+      "command": "scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv",
+      "device": "cuda",
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_questions_scored": 300,
+      "n_rows_written": 300,
+      "mean_s_image_forward": 0.16304792800011153,
+      "mean_s_text_forward": null,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 11.5787745000016
+        }
+      ],
+      "max_memory_allocated_gib": 7.119335651397705,
+      "fallbacks": []
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv",
+  "argv": [
+    "scripts/run_pope.py",
+    "--model",
+    "qwen",
+    "--manifest",
+    "pope_analysis_1500",
+    "--conditions",
+    "original",
+    "--image-mode",
+    "native",
+    "--limit-per-split",
+    "100",
+    "--out",
+    "results/qwen/rq1_native300/rows.csv"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": "f9dfc0c9c3af23f64d4fc54b73cb1d28094a53c8",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-18T01:30:58+00:00",
+  "written_at_utc": "2026-10-18T01:32:06+00:00"
+}

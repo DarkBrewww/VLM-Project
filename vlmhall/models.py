@@ -1,4 +1,4 @@
-"""H1 model registry and loader: ``load_model(name, device, dtype) -> ModelBundle`` (qwen branch only in Phase 0).
+"""H1 model registry and loader: ``load_model(name, device, dtype) -> ModelBundle`` (qwen and internvl).
 
 A bundle holds the model, its processor and tokenizer, the device and dtype, the canvas side (448, S4), the
 number of LLM layers, and the single-token yes/no ids. ``bundle.build_inputs(question, image | None)`` builds
@@ -11,15 +11,22 @@ score_yes_no, greedy_generate). Kept: the prompt ("<question>\\nAnswer the quest
 the processor with min_pixels == max_pixels == 448 * 448, sdpa attention, float16 by default, the letterbox
 fill = the image-normalization mean, logits_to_keep=1 with use_cache=False, and plain argmax decoding for the
 greedy check. Changes:
-- Models are looked up by short name ("qwen"); internvl and llava raise NotImplementedError until Phase 1.
+- Models are looked up by short name ("qwen", "internvl"); llava raises NotImplementedError until P1-4.
 - ``build_inputs`` takes the image the model is shown (a condition's output, or None for a text-only chat)
   and letterboxes it onto the canvas; a canvas that is already image_side x image_side passes through
   unchanged. Conditions are applied by the caller (vlmhall.conditions).
-- Inputs carry ``image_token_positions``; a canvas that does not give (image_side / 28)^2 visual tokens raises.
+- Inputs carry ``image_token_positions``; a canvas that does not give the model's visual-token count
+  ((image_side / 28)^2 for qwen, 256 for internvl's single 448 tile) raises.
 - The bundle records ``n_layers`` (LLM decoder layers) and ``unload()`` frees the weights before a reload.
 - Scoring math (logsumexp over yes/no variants, p_yes) lives in vlmhall.scoring; this module returns logits.
 - ``image_mode="native"`` (qwen only, SPEC R1.5 / S4): the processor keeps its own min/max pixels (the model's
   preprocessor_config), the image is not letterboxed, and the visual-token count comes from image_grid_thw.
+
+internvl (OpenGVLab/InternVL3-2B-hf, the transformers-native InternVLForConditionalGeneration): one 448 x 448
+tile per image (``crop_to_patches=False`` on every image call, so no dynamic tiling and no thumbnail), 14 px
+patches pixel-shuffled by 0.5 -> 16 x 16 = 256 ``<IMG_CONTEXT>`` tokens; the processor's own chat template
+(no system prompt); letterbox fill = the processor's image_mean (ImageNet mean); n_layers = the Qwen2 LLM's
+decoder layers (text_config).
 
 Weights are always loaded unquantized in the requested dtype (SPEC I6).
 """
@@ -42,15 +49,23 @@ from vlmhall.scoring import NO_VARIANTS, YES_VARIANTS, single_token_ids
 
 log = logging.getLogger(__name__)
 
-# Registry: short name -> Hugging Face model id. Phase 1 adds internvl and llava.
-MODEL_IDS: dict[str, str] = {"qwen": "Qwen/Qwen2.5-VL-3B-Instruct"}
-PHASE1_MODELS: tuple[str, ...] = ("internvl", "llava")
+# Registry: short name -> Hugging Face model id. P1-4 adds llava.
+MODEL_IDS: dict[str, str] = {"qwen": "Qwen/Qwen2.5-VL-3B-Instruct", "internvl": "OpenGVLab/InternVL3-2B-hf"}
+PHASE1_MODELS: tuple[str, ...] = ("llava",)
 KNOWN_MODELS: tuple[str, ...] = (*MODEL_IDS, *PHASE1_MODELS)
 
 PROMPT_SUFFIX = "Answer the question using a single word."
 # Qwen2.5-VL: 14 px patches merged 2x2, so one visual token per 28 x 28 px; 448 x 448 = 256 visual tokens.
 QWEN_PATCH_PX = 28
 QWEN_MERGE_SIZE = 2
+# InternVL3: the vision tower takes one fixed 448 x 448 tile of 14 px patches (32 x 32), pixel-shuffled by
+# downsample_ratio 0.5 to 16 x 16 = 256 visual tokens.
+INTERNVL_TILE_PX = 448
+INTERNVL_PATCH_PX = 14
+INTERNVL_DOWNSAMPLE = 0.5
+# Processor kwargs on every image call: one tile, no dynamic tiling (the processor's own default is
+# crop_to_patches=True, which overrides the preprocessor_config's False and tiles non-square inputs).
+INTERNVL_IMAGE_KWARGS: dict[str, Any] = {"crop_to_patches": False}
 IMAGE_MODES: tuple[str, ...] = ("letterbox", "native")  # native: the processor's own resolution (R1.5)
 NATIVE_MODELS: tuple[str, ...] = ("qwen",)
 GREEDY_MAX_NEW_TOKENS = 3
@@ -59,11 +74,11 @@ GREEDY_MAX_NEW_TOKENS = 3
 # --------------------------------------------------------------------------- pure helpers
 
 def model_id(name: str) -> str:
-    """Hugging Face id for a registry name; NotImplementedError for internvl / llava (Phase 1) and unknown names."""
+    """Hugging Face id for a registry name; NotImplementedError for llava (Phase 1, P1-4) and unknown names."""
     if name in MODEL_IDS:
         return MODEL_IDS[name]
     if name in PHASE1_MODELS:
-        raise NotImplementedError(f"model {name!r} comes in Phase 1; Phase 0 implements only {list(MODEL_IDS)}")
+        raise NotImplementedError(f"model {name!r} comes in Phase 1; implemented so far: {list(MODEL_IDS)}")
     raise NotImplementedError(f"unknown model {name!r}; known: {', '.join(KNOWN_MODELS)}")
 
 
@@ -77,6 +92,39 @@ def check_image_side(image_side: int, patch_px: int = QWEN_PATCH_PX) -> int:
 def qwen_visual_tokens(image_side: int) -> int:
     """Visual tokens Qwen2.5-VL gives an image_side x image_side canvas: (image_side / 28)^2 (256 at 448)."""
     return (check_image_side(image_side) // QWEN_PATCH_PX) ** 2
+
+
+def internvl_visual_tokens(tile_px: int = INTERNVL_TILE_PX, patch_px: int = INTERNVL_PATCH_PX,
+                           downsample_ratio: float = INTERNVL_DOWNSAMPLE) -> int:
+    """Visual tokens of one InternVL tile: ((tile_px / patch_px) * downsample_ratio)^2 (256 for 448, 14, 0.5)."""
+    if tile_px <= 0 or patch_px <= 0 or tile_px % patch_px:
+        raise ValueError(f"tile side {tile_px} is not a positive multiple of the {patch_px} px patch")
+    side = (tile_px // patch_px) * float(downsample_ratio)
+    if side <= 0 or side != int(side):
+        raise ValueError(f"{tile_px // patch_px} patches per side x downsample_ratio {downsample_ratio} is not a "
+                         "whole number of tokens")
+    return int(side) ** 2
+
+
+def check_model_image_side(name: str, image_side: int) -> int:
+    """The canvas side a model accepts: qwen any positive multiple of 28; internvl exactly its 448 tile."""
+    if name == "internvl":
+        if image_side != INTERNVL_TILE_PX:
+            raise ValueError(f"internvl takes one fixed {INTERNVL_TILE_PX} x {INTERNVL_TILE_PX} tile; "
+                             f"image_side must be {INTERNVL_TILE_PX}, got {image_side}")
+        return image_side
+    if name == "qwen":
+        return check_image_side(image_side)
+    raise ValueError(f"no canvas rule for model {name!r}")
+
+
+def canvas_visual_tokens(name: str, image_side: int) -> int:
+    """Visual tokens one image_side x image_side canvas gives model `name` (256 at 448 for qwen and internvl)."""
+    if name == "internvl":
+        return internvl_visual_tokens(check_model_image_side(name, image_side))
+    if name == "qwen":
+        return qwen_visual_tokens(image_side)
+    raise ValueError(f"no visual-token rule for model {name!r}")
 
 
 def qwen_grid_visual_tokens(grid_thw: Any, merge_size: int = QWEN_MERGE_SIZE) -> int:
@@ -181,6 +229,7 @@ class ModelBundle:
     image_token_id: int
     prompt_suffix: str = PROMPT_SUFFIX
     image_mode: str = "letterbox"  # "native": no letterbox, the processor's own resolution (qwen, R1.5)
+    image_kwargs: dict[str, Any] = field(default_factory=dict)  # extra processor kwargs on image calls only
 
     @property
     def tokenizer(self) -> Any:
@@ -192,8 +241,8 @@ class ModelBundle:
 
     @property
     def expected_visual_tokens(self) -> int | None:
-        """Visual tokens per image: (image_side / 28)^2 on the letterbox canvas; None in native mode (varies)."""
-        return None if self.image_mode == "native" else qwen_visual_tokens(self.image_side)
+        """Visual tokens per image on the letterbox canvas (canvas_visual_tokens); None in native mode (varies)."""
+        return None if self.image_mode == "native" else canvas_visual_tokens(self.name, self.image_side)
 
     def build_inputs(self, question: str, image: Image.Image | None) -> ModelInputs:
         """Chat inputs for one question; `image` is what the model is shown (None: a text-only chat).
@@ -209,7 +258,10 @@ class ModelBundle:
         prompt = self.processor.apply_chat_template(
             chat_messages(question, shown is not None, self.prompt_suffix), tokenize=False,
             add_generation_prompt=True)
-        enc = self.processor(text=[prompt], images=None if shown is None else [shown], return_tensors="pt")
+        if shown is None:
+            enc = self.processor(text=[prompt], images=None, return_tensors="pt")
+        else:
+            enc = self.processor(text=[prompt], images=[shown], return_tensors="pt", **self.image_kwargs)
         positions = image_token_positions(enc["input_ids"], self.image_token_id)
         if shown is None:
             expected, where = 0, "a text-only chat"
@@ -219,8 +271,9 @@ class ModelBundle:
             expected = qwen_grid_visual_tokens(grid, merge)
             where = f"image_grid_thw {list(grid.tolist())} (native {shown.size[0]}x{shown.size[1]} image)"
         else:
-            expected = qwen_visual_tokens(self.image_side)
-            where = f"a {self.image_side}x{self.image_side} canvas (S4); did the processor resize it?"
+            expected = canvas_visual_tokens(self.name, self.image_side)
+            where = (f"a {self.image_side}x{self.image_side} canvas (S4); did the processor resize or tile it "
+                     f"(image kwargs {self.image_kwargs})?")
         if len(positions) != expected:
             raise RuntimeError(f"{len(positions)} image tokens in input_ids, expected {expected} for {where}")
         tensors = {k: (v.to(self.device) if isinstance(v, torch.Tensor) else v) for k, v in enc.items()}
@@ -262,7 +315,7 @@ class ModelBundle:
                 "image_side": self.image_side, "pad_fill": list(self.pad_fill), "n_layers": self.n_layers,
                 "image_token_id": self.image_token_id, "expected_visual_tokens": self.expected_visual_tokens,
                 "prompt_suffix": self.prompt_suffix, "image_mode": self.image_mode,
-                "token_ids": self.token_report}
+                "image_kwargs": dict(self.image_kwargs), "token_ids": self.token_report}
 
 
 # --------------------------------------------------------------------------- loader
@@ -307,17 +360,93 @@ def _load_qwen(device: str, dtype: str, image_side: int, image_mode: str = "lett
     )
 
 
+def _first_int(v: Any) -> int:
+    """An int from a side given as an int or a [h, w] pair (must be square)."""
+    if isinstance(v, (list, tuple)):
+        if len(v) != 2 or int(v[0]) != int(v[1]):
+            raise ValueError(f"expected a square [h, w] size, got {list(v)}")
+        return int(v[0])
+    return int(v)
+
+
+def _size_hw(size: Any) -> tuple[int, int]:
+    """(height, width) of an image processor's `size` (a dict or a SizeDict-like object)."""
+    get = size.get if isinstance(size, dict) else (lambda k: getattr(size, k, None))
+    h, w = get("height"), get("width")
+    if h is None or w is None:
+        raise ValueError(f"image processor size has no height/width: {size}")
+    return int(h), int(w)
+
+
+def internvl_layout(config: Any, processor: Any, image_side: int) -> dict[str, Any]:
+    """Check that the InternVL config and processor give one image_side tile of 256 tokens; return the facts.
+
+    Raises ValueError if the vision tower's tile, the image processor's resize target, the pixel-shuffle token
+    count and the processor's image_seq_length disagree, or if the image-token ids differ.
+    """
+    vis = config.vision_config
+    tile = _first_int(vis.image_size)
+    patch = _first_int(vis.patch_size)
+    ratio = float(config.downsample_ratio)
+    resize_hw = _size_hw(processor.image_processor.size)
+    tokens = internvl_visual_tokens(tile, patch, ratio)
+    seq_len = int(processor.image_seq_length)
+    problems = []
+    if tile != image_side:
+        problems.append(f"vision tower tile {tile} px != image_side {image_side}")
+    if resize_hw != (image_side, image_side):
+        problems.append(f"image processor resizes to {resize_hw}, not {image_side}x{image_side}")
+    if tokens != seq_len:
+        problems.append(f"pixel-shuffle gives {tokens} tokens per tile, processor image_seq_length is {seq_len}")
+    if tokens != internvl_visual_tokens():
+        problems.append(f"{tokens} tokens per tile, expected {internvl_visual_tokens()} (448 px, 14 px, 0.5)")
+    proc_id = getattr(processor, "image_token_id", None)
+    if proc_id is not None and int(proc_id) != int(config.image_token_id):
+        problems.append(f"processor image_token_id {proc_id} != config image_token_id {config.image_token_id}")
+    if problems:
+        raise ValueError("InternVL layout mismatch: " + "; ".join(problems))
+    return {"tile_px": tile, "patch_px": patch, "downsample_ratio": ratio, "visual_tokens": tokens,
+            "image_token_id": int(config.image_token_id)}
+
+
+def _load_internvl(device: str, dtype: str, image_side: int, image_mode: str = "letterbox") -> ModelBundle:
+    from transformers import AutoProcessor, InternVLForConditionalGeneration
+
+    mid = MODEL_IDS["internvl"]
+    check_image_mode("internvl", image_mode)  # letterbox only
+    processor = AutoProcessor.from_pretrained(mid)
+    model = InternVLForConditionalGeneration.from_pretrained(
+        mid, dtype=DTYPES[dtype], attn_implementation="sdpa", device_map=device,
+    ).eval()
+    layout = internvl_layout(model.config, processor, image_side)
+    yes_ids, no_ids, report = _yes_no_ids(processor.tokenizer)
+    n_layers = n_llm_layers(model.config)
+    n_params = sum(p.numel() for p in model.parameters())
+    vis_attn = getattr(getattr(model.config, "vision_config", None), "_attn_implementation", None)
+    log.info("loaded %s: %.2fB params, %s on %s, attention=%s (vision %s), processor=%s / %s, %d LLM layers, "
+             "tile %d px -> %d visual tokens, image kwargs %s", mid, n_params / 1e9, dtype, device,
+             getattr(model.config, "_attn_implementation", None), vis_attn, type(processor).__name__,
+             type(processor.image_processor).__name__, n_layers, layout["tile_px"], layout["visual_tokens"],
+             INTERNVL_IMAGE_KWARGS)
+    return ModelBundle(
+        name="internvl", model_id=mid, model=model, processor=processor, device=torch.device(device), dtype=dtype,
+        image_side=image_side, pad_fill=pad_fill_from_mean(processor.image_processor.image_mean),
+        n_layers=n_layers, yes_ids=yes_ids, no_ids=no_ids, token_report=report,
+        image_token_id=layout["image_token_id"], image_mode=image_mode, image_kwargs=dict(INTERNVL_IMAGE_KWARGS),
+    )
+
+
 def load_model(name: str, device: str = "auto", dtype: str = "float16", image_side: int = IMAGE_SIDE,
                image_mode: str = "letterbox") -> ModelBundle:
-    """Load a registry model (Phase 0: "qwen") unquantized in `dtype` on `device` ("auto" resolves both).
+    """Load a registry model ("qwen", "internvl") unquantized in `dtype` on `device` ("auto" resolves both).
 
     image_mode "native" (qwen only) feeds images at the processor's own resolution instead of the canvas.
     """
-    model_id(name)  # NotImplementedError for internvl / llava / unknown names, before any download
-    check_image_side(image_side)
+    model_id(name)  # NotImplementedError for llava / unknown names, before any download
+    check_model_image_side(name, image_side)
     check_image_mode(name, image_mode)
     device = resolve_device(device)
     dtype = resolve_dtype(dtype, device)
     check_versions()
-    loaders = {"qwen": _load_qwen}
+    loaders = {"qwen": _load_qwen, "internvl": _load_internvl}
     return loaders[name](device, dtype, image_side, image_mode)

@@ -54,7 +54,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Quick check (CPU, because R4 may hold the GPU): `.venv/Scripts/python scripts/run_pope.py --model internvl --manifest pope_analysis_1500 --conditions original,no_image --limit 10 --device cpu --out checks/internvl_cpu10/rows.csv` (≤ 10 min; lower --limit if slow and say so).
 - Acceptance: (1) offline tests with fake classes; (2) 256 visual tokens; (3) finite p_yes, mean yes_no_mass reported; (4) greedy ≥ 9/10 (or agree count on the items scored); pytest + ruff pass.
 - Dependencies: P1-2 (models.py), R3
-- Status: IN PROGRESS (dispatched 2026-10-17; GPU quick check allowed after R5 finishes)
+- Status: IN PROGRESS, reassignment 1 (2026-10-17): loader works (256 tokens, greedy 20/20 + 21/21, fp16, 0.049 s/image forward, peak 4.11 GiB; lead cross-check vs lws Mac run: 40/40 answers agree, max dp 0.0077); fixing a stale test
 
 ---
 ## P1-4: llava branch in models.py + Kaggle bundle
@@ -108,3 +108,4 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 
 ## Incident log
 (task | cause | action)
+- P1-3 | Phase 0 test tests/test_run_pope_cli.py (~l.365) still expected internvl to raise NotImplementedError; with the loader implemented it fails (outside P1-3's file list) | reassignment 1: same builder, file added, assert on an unregistered model name instead of llava (P1-4 would break it again)

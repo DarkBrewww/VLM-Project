@@ -25,8 +25,10 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Command: `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv > docs/pipeline/logs/R5.log 2>&1`
 - Machine: Manush laptop · Manifest: first 100 per split of pope_analysis_1500 (manifest order)
 - Output: results/qwen/rq1_native300/ (300 rows) · Est. time: ≈ 5 min
-- Depends on: P1-2, R4 finished (GPU)
-- Status: QUEUED
+- Depends on: P1-2 (DONE); run before R4 because the GPU was free (user: small tasks first)
+- Started: 2026-10-18T01:30:56Z (lead, background, commit f9dfc0c)
+- Finished: 2026-10-18T01:32Z local 21:32 (exit 0; 300/300 rows, 100 per split, 0 NaN, 0 dup keys, greedy 10/10, 0.163 s/forward, tokens 198-529, git f9dfc0c clean)
+- Status: DONE (analysis with analyze_resolution.py after R4)
 
 ## R6: internvl RQ1 on pope_analysis_1500 (all seven conditions)
 - Command: `.venv/Scripts/python scripts/run_rq1.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq1/rows.csv > docs/pipeline/logs/R6.log 2>&1`
