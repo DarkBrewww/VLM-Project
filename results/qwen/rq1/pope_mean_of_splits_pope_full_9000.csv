@@ -1,0 +1,5 @@
+model,manifest,split,metric,estimate,ci_lo,ci_hi,n,n_adversarial,n_popular,n_random,n_item_keys,n_boot_undefined,resampling,reason,n_boot,seed,partial
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,mean_of_splits,accuracy,0.8718888888888889,0.8620469203821548,0.8826446984777082,9000,3000,3000,3000,5170,0,cluster_item_key_joint,,1000,0,False
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,mean_of_splits,precision,0.9499655716126766,0.9410484632620256,0.9586488813007673,9000,3000,3000,3000,5170,0,cluster_item_key_joint,,1000,0,False
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,mean_of_splits,recall,0.786,0.7670951189182377,0.8066299305636893,9000,3000,3000,3000,5170,0,cluster_item_key_joint,,1000,0,False
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,mean_of_splits,f1,0.8600273553126629,0.8478081567747864,0.8732502884529755,9000,3000,3000,3000,5170,0,cluster_item_key_joint,,1000,0,False

@@ -1,0 +1,12 @@
+2026-10-18 13:02:06 INFO vlmhall.analyze_rq1: command: scripts/analyze_rq1.py --rows results/internvl/rq1/rows.csv --manifest pope_analysis_1500 --out results/internvl/rq1/
+2026-10-18 13:02:06 INFO vlmhall.analyze_rq1: read 10500 rows from results/internvl/rq1/rows.csv; manifest pope_analysis_1500 has 1500 keys (limit None)
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: model OpenGVLab/InternVL3-2B-hf, 1500 keys analysed (complete), FP counts {'adversarial': 22, 'popular': 16, 'random': 9, 'pooled': 47}
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE adversarial: n=500 acc=0.8660 F1=0.8595 recall=0.8200 yes_ratio=0.4540 fp=22
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE popular: n=500 acc=0.8780 F1=0.8705 recall=0.8200 yes_ratio=0.4420 fp=16
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE random: n=500 acc=0.8920 F1=0.8836 recall=0.8200 yes_ratio=0.4280 fp=9
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE pooled: n=1500 acc=0.8787 F1=0.8711 recall=0.8200 yes_ratio=0.4413 fp=47
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE mean_of_splits accuracy: 0.8786666666666667 [0.8527466678167523, 0.9023537681705172] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE mean_of_splits precision: 0.9295431452096415 [0.9068166906806916, 0.9518944420238463] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE mean_of_splits recall: 0.82 [0.770991780149675, 0.8639308560995856] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: POPE mean_of_splits f1: 0.8712159321466268 [0.8396026582751974, 0.9002538249449661] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-18 13:02:07 INFO vlmhall.analyze_rq1: wrote results/internvl/rq1/summary_pope_analysis_1500.json, results/internvl/rq1/pope_baseline_pope_analysis_1500.csv, results/internvl/rq1/pope_mean_of_splits_pope_analysis_1500.csv, results/internvl/rq1/rq1_condition_metrics_pope_analysis_1500.csv, results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv

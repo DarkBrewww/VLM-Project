@@ -1,0 +1,684 @@
+{
+  "script": "scripts/make_figures.py",
+  "device": "cpu (figures only; no model loaded)",
+  "dtype": null,
+  "results_root": "results",
+  "reportable_inputs": true,
+  "out": "figures",
+  "limit": null,
+  "models_selected": [
+    "qwen",
+    "internvl",
+    "llava"
+  ],
+  "registry": [
+    "rq1_reliance_pope_analysis_1500",
+    "rq1_reliance_pope_full_9000",
+    "rq1_fp_vs_tp_pope_analysis_1500",
+    "rq1_fp_vs_tp_pope_full_9000",
+    "rq1_fp_vs_tn_pope_analysis_1500",
+    "rq1_fp_vs_tn_pope_full_9000",
+    "pope_baseline_pope_analysis_1500",
+    "pope_baseline_pope_full_9000",
+    "rq2_knockout",
+    "rq2_knockout_fp_vs_tp",
+    "rq2_attention_fp_vs_tp",
+    "rq2_cross_family"
+  ],
+  "n_rendered": 8,
+  "n_skipped": 4,
+  "figures": [
+    {
+      "id": "rq1_reliance_pope_analysis_1500",
+      "kind": "rq1_reliance",
+      "description": "flip rate, KL and gap shift by counterfactual, all questions, per split and pooled (R1.2)",
+      "manifest": "pope_analysis_1500",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/rq1_condition_metrics_pope_analysis_1500.csv not found)"
+      },
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_reliance_pope_analysis_1500.png",
+          "sha256": "c72da2e3deaafde6c4fdfa23213dbb77209bd650dea64e8765e3396f31db463c"
+        },
+        "pdf": {
+          "name": "rq1_reliance_pope_analysis_1500.pdf",
+          "sha256": "0f4d07ad4cbda62601412ace8dbb32225dc3839bc7739405c39790d1498ee1af"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_analysis_1500.json",
+          "sha256": "f8ddd21b0ae5b4a1ec96634345fd310d39970fa1d4487a42dcf1e64328599398"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "condition_metrics",
+          "path": "results/qwen/rq1/rq1_condition_metrics_pope_analysis_1500.csv",
+          "sha256": "c972cd9f256a52eafdb31ca28b5760a93d76341c0dca640284c88653b163abf4"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/internvl/rq1/summary_pope_analysis_1500.json",
+          "sha256": "a1c36ef313ff2927510ced3a917695afcfb36eda82a4dfc114a88a3988fc40c2"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "condition_metrics",
+          "path": "results/internvl/rq1/rq1_condition_metrics_pope_analysis_1500.csv",
+          "sha256": "31b7fee17090bd250205e830c04d7404eb378ced26770f41dd7f80e5b22955b9"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest pope_analysis_1500. Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap (counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). Counterfactuals in SPEC R1.1 order. n questions per model and column: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500. FP counts (S3): qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "rq1_reliance_pope_full_9000",
+      "kind": "rq1_reliance",
+      "description": "flip rate, KL and gap shift by counterfactual, all questions, per split and pooled (R1.2)",
+      "manifest": "pope_full_9000",
+      "models_expected": [
+        "qwen"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen"
+      ],
+      "manifests_found": [
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_reliance_pope_full_9000.png",
+          "sha256": "5fd67d5c8cb72586acd586df41929ad5e3a856291f4ab6ce146d69c57258c6a3"
+        },
+        "pdf": {
+          "name": "rq1_reliance_pope_full_9000.pdf",
+          "sha256": "0cf72f1f43732cc6514eca3e97809bd13ff2759807a1bbf7553c932f6aca7d19"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_full_9000.json",
+          "sha256": "ac358c8fc29b665c8dbd02f39324646e147fd158dd7937e6527b953bc7804f91"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "condition_metrics",
+          "path": "results/qwen/rq1/rq1_condition_metrics_pope_full_9000.csv",
+          "sha256": "1f1795aad54d726c6acc526f9fb9d5e24e67a9a71f5218bbdfd588b9cc93e3b5"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest pope_full_9000. Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap (counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). Counterfactuals in SPEC R1.1 order. n questions per model and column: qwen: adversarial 3000, popular 3000, random 3000, pooled 9000. FP counts (S3): qwen: adversarial 112, popular 62, random 16, pooled 190. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "rq1_fp_vs_tp_pope_analysis_1500",
+      "kind": "rq1_fp_vs_tp",
+      "description": "primary R1.3 contrast FP vs TP by counterfactual with CIs; n_FP / n_TP per column (S3)",
+      "manifest": "pope_analysis_1500",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv not found)"
+      },
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_fp_vs_tp_pope_analysis_1500.png",
+          "sha256": "5f4839edef986e199631f7c8f968bd3d216fe5b897644fd025e8f2c7bacaf095"
+        },
+        "pdf": {
+          "name": "rq1_fp_vs_tp_pope_analysis_1500.pdf",
+          "sha256": "46f3d642fc134a288d6194797a489d2f42e73d8b934c99fa40dbb96e8e59ebcf"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_analysis_1500.json",
+          "sha256": "f8ddd21b0ae5b4a1ec96634345fd310d39970fa1d4487a42dcf1e64328599398"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "contrasts",
+          "path": "results/qwen/rq1/rq1_contrasts_pope_analysis_1500.csv",
+          "sha256": "10b5ee45c7ef4881e01e62fad7d12b9f4832135276ccbfbb4e85795c363aef60"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/internvl/rq1/summary_pope_analysis_1500.json",
+          "sha256": "a1c36ef313ff2927510ced3a917695afcfb36eda82a4dfc114a88a3988fc40c2"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "contrasts",
+          "path": "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv",
+          "sha256": "01fe78f9dc6859a2aca0fcc12800fcf7f4af4fb3d74a9bb9258ac1369752f9b1"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 16/182, popular 6/182, random 1/182, pooled 23/546; internvl: adversarial 22/205, popular 16/205, random 9/205, pooled 47/615. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "rq1_fp_vs_tp_pope_full_9000",
+      "kind": "rq1_fp_vs_tp",
+      "description": "primary R1.3 contrast FP vs TP by counterfactual with CIs; n_FP / n_TP per column (S3)",
+      "manifest": "pope_full_9000",
+      "models_expected": [
+        "qwen"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen"
+      ],
+      "manifests_found": [
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_fp_vs_tp_pope_full_9000.png",
+          "sha256": "08f89cda498cce3f28fa468ef51d6d7a3332b7dfb8cfa2ad3bc154503f5422cb"
+        },
+        "pdf": {
+          "name": "rq1_fp_vs_tp_pope_full_9000.pdf",
+          "sha256": "eea83c62efa99938999e77e7266ce0926529f53ef02d99d9c6c2318ecd917672"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_full_9000.json",
+          "sha256": "ac358c8fc29b665c8dbd02f39324646e147fd158dd7937e6527b953bc7804f91"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "contrasts",
+          "path": "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+          "sha256": "63dd9729f3778075e723c17f5d99d1b442fc7d32f55c07002c19f65ef32dff38"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_full_9000. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 112/1179, popular 62/1179, random 16/1179, pooled 190/3537. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "rq1_fp_vs_tn_pope_analysis_1500",
+      "kind": "rq1_fp_vs_tn",
+      "description": "secondary contrast FP vs TN by counterfactual with CIs and the S2 caveat",
+      "manifest": "pope_analysis_1500",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv not found)"
+      },
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_fp_vs_tn_pope_analysis_1500.png",
+          "sha256": "74e886a091ecf644df895ae1f24f5334de0af6b277bafbf0b7845d1ea2b92633"
+        },
+        "pdf": {
+          "name": "rq1_fp_vs_tn_pope_analysis_1500.pdf",
+          "sha256": "f3c396a40cee833d78d5f39c62cb3de27428e6a8cb1570b75b8c744d031bd9a6"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_analysis_1500.json",
+          "sha256": "f8ddd21b0ae5b4a1ec96634345fd310d39970fa1d4487a42dcf1e64328599398"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "contrasts",
+          "path": "results/qwen/rq1/rq1_contrasts_pope_analysis_1500.csv",
+          "sha256": "10b5ee45c7ef4881e01e62fad7d12b9f4832135276ccbfbb4e85795c363aef60"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/internvl/rq1/summary_pope_analysis_1500.json",
+          "sha256": "a1c36ef313ff2927510ced3a917695afcfb36eda82a4dfc114a88a3988fc40c2"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "contrasts",
+          "path": "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv",
+          "sha256": "01fe78f9dc6859a2aca0fcc12800fcf7f4af4fb3d74a9bb9258ac1369752f9b1"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 16/234, popular 6/244, random 1/249, pooled 23/727; internvl: adversarial 22/228, popular 16/234, random 9/241, pooled 47/703. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "rq1_fp_vs_tn_pope_full_9000",
+      "kind": "rq1_fp_vs_tn",
+      "description": "secondary contrast FP vs TN by counterfactual with CIs and the S2 caveat",
+      "manifest": "pope_full_9000",
+      "models_expected": [
+        "qwen"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen"
+      ],
+      "manifests_found": [
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_fp_vs_tn_pope_full_9000.png",
+          "sha256": "688465e53b885c54700a1457acc10936ca63d204a794c97e54ffbc6fb6c83e97"
+        },
+        "pdf": {
+          "name": "rq1_fp_vs_tn_pope_full_9000.pdf",
+          "sha256": "0865459c526c000ebcf3ac117022deb8cd10e125ad545d1f41cecd9ce4bb62c6"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_full_9000.json",
+          "sha256": "ac358c8fc29b665c8dbd02f39324646e147fd158dd7937e6527b953bc7804f91"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "contrasts",
+          "path": "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+          "sha256": "63dd9729f3778075e723c17f5d99d1b442fc7d32f55c07002c19f65ef32dff38"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_full_9000. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 112/1388, popular 62/1438, random 16/1484, pooled 190/4310. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "pope_baseline_pope_analysis_1500",
+      "kind": "pope_baseline",
+      "description": "POPE accuracy and F1 per split and pooled with CIs (H9)",
+      "manifest": "pope_analysis_1500",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/pope_baseline_pope_analysis_1500.csv not found)"
+      },
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500"
+      ],
+      "files": {
+        "png": {
+          "name": "pope_baseline_pope_analysis_1500.png",
+          "sha256": "d5dacc5bfd578ce03d58a77c7f16dc4619de7cede7450f3385a6f0facdce70ec"
+        },
+        "pdf": {
+          "name": "pope_baseline_pope_analysis_1500.pdf",
+          "sha256": "a128baa3a15ddea2d886c6fc1045efe30a65c450ca64e771ea2f42fddc1f70b6"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_analysis_1500.json",
+          "sha256": "f8ddd21b0ae5b4a1ec96634345fd310d39970fa1d4487a42dcf1e64328599398"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_analysis_1500",
+          "kind": "pope_baseline",
+          "path": "results/qwen/rq1/pope_baseline_pope_analysis_1500.csv",
+          "sha256": "cf13f5a52b03084418d3cc9aeb8e83367cd772ccee5c7d01a0c92d651d0a22b6"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/internvl/rq1/summary_pope_analysis_1500.json",
+          "sha256": "a1c36ef313ff2927510ced3a917695afcfb36eda82a4dfc114a88a3988fc40c2"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "pope_baseline",
+          "path": "results/internvl/rq1/pope_baseline_pope_analysis_1500.csv",
+          "sha256": "21831df24d61f7075ddda8b4ccd3bbcb62e14ada0c37859168472f2d7c9ff680"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "POPE baseline of the original condition (H9), manifest pope_analysis_1500: accuracy and F1 ('yes' = positive) per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000; replicates with an undefined metric left out). n questions per model and split: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500. FP counts: qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "pope_baseline_pope_full_9000",
+      "kind": "pope_baseline",
+      "description": "POPE accuracy and F1 per split and pooled with CIs (H9)",
+      "manifest": "pope_full_9000",
+      "models_expected": [
+        "qwen"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen"
+      ],
+      "manifests_found": [
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "pope_baseline_pope_full_9000.png",
+          "sha256": "74dcf6903a173bfd87ce26e8ba05636e5c3cb4ef19f7e3dfe18391b83ff33858"
+        },
+        "pdf": {
+          "name": "pope_baseline_pope_full_9000.pdf",
+          "sha256": "0edfb2593eab5d44bcc803a040f2614acb486d46f03a03ffcf4d0f81be583d04"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "summary",
+          "path": "results/qwen/rq1/summary_pope_full_9000.json",
+          "sha256": "ac358c8fc29b665c8dbd02f39324646e147fd158dd7937e6527b953bc7804f91"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "pope_baseline",
+          "path": "results/qwen/rq1/pope_baseline_pope_full_9000.csv",
+          "sha256": "3b4947fa0f1b01568429a58f19317b2fd757ab2b3173a0efe2e945cf38ed63ee"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "POPE baseline of the original condition (H9), manifest pope_full_9000: accuracy and F1 ('yes' = positive) per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000; replicates with an undefined metric left out). n questions per model and split: qwen: adversarial 3000, popular 3000, random 3000, pooled 9000. FP counts: qwen: adversarial 112, popular 62, random 16, pooled 190. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+        "git_dirty": false,
+        "git_dirty_paths": 0
+      }
+    },
+    {
+      "id": "rq2_knockout",
+      "kind": "rq2_knockout",
+      "description": "per model: knockout drop per layer, all questions, 95% CI band, R2.3 band shaded and the 10%-of-max threshold (R2.2, R2.3)",
+      "manifest": "pope_rq2_300",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "qwen": "no analyze_rq2 output (results/qwen/rq2/summary.json, results/qwen/rq2/rq2_band.csv not found)",
+        "internvl": "no analyze_rq2 output (results/internvl/rq2/summary.json, results/internvl/rq2/rq2_band.csv not found)",
+        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_band.csv not found)"
+      },
+      "status": "skipped",
+      "reason": "no analyze_rq2 output for any selected model"
+    },
+    {
+      "id": "rq2_knockout_fp_vs_tp",
+      "kind": "rq2_knockout_fp_vs_tp",
+      "description": "per model: knockout drop per layer for FP vs TP (primary) with CI bands and n per group, and FP - TP with its unpaired CI (R2.4, S3)",
+      "manifest": "pope_rq2_300",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "qwen": "no analyze_rq2 output (results/qwen/rq2/summary.json, results/qwen/rq2/rq2_knockout_by_layer.csv, results/qwen/rq2/rq2_contrasts_by_layer.csv, results/qwen/rq2/rq2_band.csv not found)",
+        "internvl": "no analyze_rq2 output (results/internvl/rq2/summary.json, results/internvl/rq2/rq2_knockout_by_layer.csv, results/internvl/rq2/rq2_contrasts_by_layer.csv, results/internvl/rq2/rq2_band.csv not found)",
+        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_knockout_by_layer.csv, results/llava/rq2/rq2_contrasts_by_layer.csv, results/llava/rq2/rq2_band.csv not found)"
+      },
+      "status": "skipped",
+      "reason": "no analyze_rq2 output for any selected model"
+    },
+    {
+      "id": "rq2_attention_fp_vs_tp",
+      "kind": "rq2_attention_fp_vs_tp",
+      "description": "per model: attention mass to image tokens per layer for FP vs TP and FP - TP; descriptive (R2.1, R2.5)",
+      "manifest": "pope_rq2_300",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "qwen": "no analyze_rq2 output (results/qwen/rq2/summary.json, results/qwen/rq2/rq2_attention_by_layer.csv, results/qwen/rq2/rq2_contrasts_by_layer.csv not found)",
+        "internvl": "no analyze_rq2 output (results/internvl/rq2/summary.json, results/internvl/rq2/rq2_attention_by_layer.csv, results/internvl/rq2/rq2_contrasts_by_layer.csv not found)",
+        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_attention_by_layer.csv, results/llava/rq2/rq2_contrasts_by_layer.csv not found)"
+      },
+      "status": "skipped",
+      "reason": "no analyze_rq2 output for any selected model"
+    },
+    {
+      "id": "rq2_cross_family",
+      "kind": "rq2_cross_family",
+      "description": "all models: knockout drop on relative depth l/L, each model's band and the cross-family consistency verdict of rq2_cross_model.json (R2.3)",
+      "manifest": "pope_rq2_300",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {
+        "qwen": "no analyze_rq2 output (results/qwen/rq2/summary.json, results/qwen/rq2/rq2_band.csv not found)",
+        "internvl": "no analyze_rq2 output (results/internvl/rq2/summary.json, results/internvl/rq2/rq2_band.csv not found)",
+        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_band.csv not found)"
+      },
+      "status": "skipped",
+      "reason": "no analyze_rq2 output for any selected model"
+    }
+  ],
+  "stale_files": [],
+  "pope_manifests_sha256": {
+    "qwen/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "internvl/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "qwen/pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "style": {
+    "palette": "Okabe-Ito",
+    "model_colors": {
+      "qwen": "#0072B2",
+      "internvl": "#E69F00",
+      "llava": "#009E73"
+    },
+    "model_markers": {
+      "qwen": "o",
+      "internvl": "s",
+      "llava": "^"
+    },
+    "dpi": 300,
+    "formats": [
+      "png",
+      "pdf"
+    ],
+    "condition_order": [
+      "gray",
+      "blur_low",
+      "blur_high",
+      "shuffle4",
+      "random_image",
+      "no_image"
+    ],
+    "scope_order": [
+      "adversarial",
+      "popular",
+      "random",
+      "pooled"
+    ],
+    "rq2_groups": {
+      "FP": "model colour, solid line, filled markers",
+      "TP": "#595959, dashed line, open markers"
+    },
+    "flag_color": "#D55E00"
+  },
+  "versions": {
+    "matplotlib": "3.11.2",
+    "pandas": "3.0.6",
+    "numpy": "2.5.3"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/make_figures.py --out figures/",
+  "argv": [
+    "scripts/make_figures.py",
+    "--out",
+    "figures/"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-18T17:02:53+00:00",
+  "written_at_utc": "2026-10-18T17:03:00+00:00"
+}

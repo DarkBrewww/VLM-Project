@@ -1,0 +1,91 @@
+2026-10-18 12:50:55 INFO vlmhall.run_pope: command: scripts/run_rq1.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq1/rows.csv
+2026-10-18 12:50:55 INFO vlmhall.run_pope: git at start: {'git_commit': '5e81959051472b997a5c21a1c34a6cb60a338bed', 'git_dirty': False, 'git_dirty_paths': 0}
+2026-10-18 12:50:55 INFO vlmhall.run_pope: manifest C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv: 1500 question(s) selected (splits ['adversarial', 'popular', 'random'], limit per split None, limit None), conditions ['original', 'gray', 'blur_low', 'blur_high', 'shuffle4', 'random_image', 'no_image'], image mode letterbox
+2026-10-18 12:50:55 INFO vlmhall.run_pope: random_image pool: 500 images from C:/Users/Manush/Desktop/VLM Project/manifests/pope_full_9000.csv; exclusion over the selection: {'n_records': 1500, 'removed_mean': 79.82, 'removed_min': 2, 'removed_max': 346, 'n_object_exclusion_fallback': 0}
+2026-10-18 12:50:55 INFO vlmhall.run_pope: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-10-18 12:50:55 INFO vlmhall.run_pope: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-18 12:50:55 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\internvl\rq1\rows.csv
+2026-10-18 12:50:55 INFO vlmhall.run_pope: 1500 of 1500 questions need scoring
+2026-10-18 12:50:55 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/781 [00:00<?, ?it/s]Loading weights:   3%|3         | 25/781 [00:00<00:03, 245.90it/s]Loading weights:   6%|6         | 50/781 [00:00<00:03, 186.01it/s]Loading weights:   9%|8         | 70/781 [00:00<00:04, 168.65it/s]Loading weights:  12%|#2        | 97/781 [00:00<00:03, 181.66it/s]Loading weights:  15%|#5        | 118/781 [00:00<00:03, 168.54it/s]Loading weights:  18%|#8        | 144/781 [00:00<00:03, 184.78it/s]Loading weights:  21%|##        | 163/781 [00:00<00:03, 185.14it/s]Loading weights:  23%|##3       | 182/781 [00:01<00:03, 175.58it/s]Loading weights:  26%|##6       | 204/781 [00:01<00:03, 174.76it/s]Loading weights:  29%|##9       | 229/781 [00:01<00:03, 178.67it/s]Loading weights:  32%|###2      | 252/781 [00:01<00:02, 183.84it/s]Loading weights:  35%|###5      | 275/781 [00:01<00:02, 190.03it/s]Loading weights:  38%|###7      | 295/781 [00:01<00:02, 186.88it/s]Loading weights:  40%|####      | 314/781 [00:01<00:02, 179.02it/s]Loading weights:  46%|####6     | 361/781 [00:01<00:01, 255.98it/s]Loading weights:  58%|#####8    | 456/781 [00:01<00:00, 446.80it/s]Loading weights:  72%|#######1  | 559/781 [00:02<00:00, 606.23it/s]Loading weights:  84%|########4 | 658/781 [00:02<00:00, 712.34it/s]Loading weights:  97%|#########6| 757/781 [00:02<00:00, 785.56it/s]Loading weights: 100%|##########| 781/781 [00:02<00:00, 344.49it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+2026-10-18 12:51:05 INFO vlmhall.models: loaded OpenGVLab/InternVL3-2B-hf: 2.09B params, float16 on cuda (device_map None, placement {}), attention=sdpa (vision sdpa), processor=InternVLProcessor / GotOcr2ImageProcessor, 28 LLM layers, tile 448 px -> 256 visual tokens, image kwargs {'crop_to_patches': False}
+2026-10-18 12:51:05 INFO vlmhall.run_pope: loaded internvl in float16 in 8.7 s (device_map None)
+2026-10-18 12:51:07 INFO vlmhall.device: dtype float16 gives finite logits on the probe
+2026-10-18 12:51:07 INFO vlmhall.run_pope: token ids: {'yes': {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}, 'no': {'No': [2753], 'no': [2152], ' No': [2308]}, 'yes_ids_used': [7414, 9454, 9693], 'no_ids_used': [2152, 2308, 2753]}; 28 LLM layers
+2026-10-18 12:51:07 INFO vlmhall.run_pope: original: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.run_pope: gray: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.run_pope: blur_low: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.run_pope: blur_high: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.run_pope: shuffle4: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.run_pope: random_image: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.run_pope: no_image: 0 visual tokens, 24 input tokens; prompt_template='<|im_start|>user\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-18 12:51:07 INFO vlmhall.device: GPU 0 memory after warm-up (guard baseline): alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:51:20 INFO vlmhall.run_pope: [25/1500] 0.55 s per question, ETA 13.5 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:51:29 INFO vlmhall.run_pope: [50/1500] 0.45 s per question, ETA 11.0 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:51:38 INFO vlmhall.run_pope: [75/1500] 0.43 s per question, ETA 10.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:51:48 INFO vlmhall.run_pope: [100/1500] 0.41 s per question, ETA 9.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:51:57 INFO vlmhall.run_pope: [125/1500] 0.41 s per question, ETA 9.3 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:52:07 INFO vlmhall.run_pope: [150/1500] 0.40 s per question, ETA 9.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:52:18 INFO vlmhall.run_pope: [175/1500] 0.41 s per question, ETA 9.0 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:52:28 INFO vlmhall.run_pope: [200/1500] 0.41 s per question, ETA 8.8 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:52:38 INFO vlmhall.run_pope: [225/1500] 0.41 s per question, ETA 8.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:52:48 INFO vlmhall.run_pope: [250/1500] 0.41 s per question, ETA 8.5 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:52:58 INFO vlmhall.run_pope: [275/1500] 0.41 s per question, ETA 8.3 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:53:08 INFO vlmhall.run_pope: [300/1500] 0.41 s per question, ETA 8.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:53:18 INFO vlmhall.run_pope: [325/1500] 0.41 s per question, ETA 7.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:53:28 INFO vlmhall.run_pope: [350/1500] 0.41 s per question, ETA 7.8 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:53:38 INFO vlmhall.run_pope: [375/1500] 0.40 s per question, ETA 7.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:53:49 INFO vlmhall.run_pope: [400/1500] 0.40 s per question, ETA 7.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:53:59 INFO vlmhall.run_pope: [425/1500] 0.40 s per question, ETA 7.3 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:54:09 INFO vlmhall.run_pope: [450/1500] 0.40 s per question, ETA 7.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:54:19 INFO vlmhall.run_pope: [475/1500] 0.40 s per question, ETA 6.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:54:29 INFO vlmhall.run_pope: [500/1500] 0.40 s per question, ETA 6.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:54:39 INFO vlmhall.run_pope: [525/1500] 0.40 s per question, ETA 6.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:54:49 INFO vlmhall.run_pope: [550/1500] 0.40 s per question, ETA 6.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:54:59 INFO vlmhall.run_pope: [575/1500] 0.40 s per question, ETA 6.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:55:09 INFO vlmhall.run_pope: [600/1500] 0.40 s per question, ETA 6.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:55:19 INFO vlmhall.run_pope: [625/1500] 0.40 s per question, ETA 5.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:55:29 INFO vlmhall.run_pope: [650/1500] 0.40 s per question, ETA 5.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:55:39 INFO vlmhall.run_pope: [675/1500] 0.40 s per question, ETA 5.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:55:49 INFO vlmhall.run_pope: [700/1500] 0.40 s per question, ETA 5.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:55:59 INFO vlmhall.run_pope: [725/1500] 0.40 s per question, ETA 5.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:56:09 INFO vlmhall.run_pope: [750/1500] 0.40 s per question, ETA 5.0 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:56:19 INFO vlmhall.run_pope: [775/1500] 0.40 s per question, ETA 4.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:56:30 INFO vlmhall.run_pope: [800/1500] 0.40 s per question, ETA 4.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:56:42 INFO vlmhall.run_pope: [825/1500] 0.41 s per question, ETA 4.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:56:52 INFO vlmhall.run_pope: [850/1500] 0.41 s per question, ETA 4.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:57:02 INFO vlmhall.run_pope: [875/1500] 0.41 s per question, ETA 4.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:57:12 INFO vlmhall.run_pope: [900/1500] 0.41 s per question, ETA 4.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:57:22 INFO vlmhall.run_pope: [925/1500] 0.41 s per question, ETA 3.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:57:33 INFO vlmhall.run_pope: [950/1500] 0.41 s per question, ETA 3.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:57:44 INFO vlmhall.run_pope: [975/1500] 0.41 s per question, ETA 3.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:57:56 INFO vlmhall.run_pope: [1000/1500] 0.41 s per question, ETA 3.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:58:07 INFO vlmhall.run_pope: [1025/1500] 0.41 s per question, ETA 3.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:58:18 INFO vlmhall.run_pope: [1050/1500] 0.41 s per question, ETA 3.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:58:29 INFO vlmhall.run_pope: [1075/1500] 0.41 s per question, ETA 2.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:58:39 INFO vlmhall.run_pope: [1100/1500] 0.41 s per question, ETA 2.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:58:50 INFO vlmhall.run_pope: [1125/1500] 0.41 s per question, ETA 2.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:59:00 INFO vlmhall.run_pope: [1150/1500] 0.41 s per question, ETA 2.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:59:12 INFO vlmhall.run_pope: [1175/1500] 0.41 s per question, ETA 2.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:59:24 INFO vlmhall.run_pope: [1200/1500] 0.41 s per question, ETA 2.1 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:59:36 INFO vlmhall.run_pope: [1225/1500] 0.42 s per question, ETA 1.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:59:48 INFO vlmhall.run_pope: [1250/1500] 0.42 s per question, ETA 1.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 12:59:59 INFO vlmhall.run_pope: [1275/1500] 0.42 s per question, ETA 1.6 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:00:10 INFO vlmhall.run_pope: [1300/1500] 0.42 s per question, ETA 1.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:00:22 INFO vlmhall.run_pope: [1325/1500] 0.42 s per question, ETA 1.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:00:33 INFO vlmhall.run_pope: [1350/1500] 0.42 s per question, ETA 1.0 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:00:44 INFO vlmhall.run_pope: [1375/1500] 0.42 s per question, ETA 0.9 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:00:55 INFO vlmhall.run_pope: [1400/1500] 0.42 s per question, ETA 0.7 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:01:05 INFO vlmhall.run_pope: [1425/1500] 0.42 s per question, ETA 0.5 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:01:16 INFO vlmhall.run_pope: [1450/1500] 0.42 s per question, ETA 0.4 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:01:27 INFO vlmhall.run_pope: [1475/1500] 0.42 s per question, ETA 0.2 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:01:39 INFO vlmhall.run_pope: [1500/1500] 0.42 s per question, ETA 0.0 min; alloc 3.92 GiB, reserved 4.13 GiB, peak 4.11 GiB, free 6.60 of 11.94 GiB
+2026-10-18 13:01:39 INFO vlmhall.device: image forwards on cuda: n=9000, mean 0.053 s, median 0.052 s, max 0.134 s
+2026-10-18 13:01:39 INFO vlmhall.device: text forwards on cuda: n=1500, mean 0.023 s, median 0.022 s, max 0.052 s
+2026-10-18 13:01:39 INFO vlmhall.run_pope: rows: 10500 of 10500 done (10500 written this run) in results/internvl/rq1/rows.csv
+2026-10-18 13:01:39 INFO vlmhall.run_pope: s per forward (rows): image 0.053197433333333335, text 0.023210033333333335; by condition {'original': 0.05076581333333333, 'gray': 0.053899140000000005, 'blur_low': 0.05320690666666667, 'blur_high': 0.05333730666666667, 'shuffle4': 0.05413169333333333, 'random_image': 0.05384374000000001, 'no_image': 0.023210033333333335}
+2026-10-18 13:01:39 INFO vlmhall.run_pope: greedy check: 70/70 agree (PASS)
+2026-10-18 13:01:39 INFO vlmhall.run_pope: meta written to results/internvl/rq1/rows.meta.json
+R6 EXIT 0

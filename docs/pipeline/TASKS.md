@@ -183,7 +183,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: tests on a fake bundle; GPU check `--model qwen --manifest pope_analysis_1500 --limit 2 --out checks/qwen_rq2_2/rows.csv` only when the GPU is free (not during R4/R6), else CPU with internvl --limit 1.
 - Acceptance: (1) 1 + n_layers rows per question; (2) resume adds 0 rows; (3) unmasked p_yes within 1e-2 of RQ1 sdpa for the same keys (eager vs sdpa); (4) pytest + ruff pass.
 - Dependencies: P2-1, P1-9 (run_pope changes)
-- Status: CODE DONE (2026-10-18, reassignment 1: layer_values() moves per-layer values to CPU fp32 before stacking; public API in run_rq2; bf16 refused, fp32 default on CPU; 474 passed; fp32 CPU eager vs sdpa |dp_yes| 6.75e-08). Acceptance (3) in fp16 on the GPU pending: lead runs it after R4.
+- Status: DONE (2026-10-18; lead GPU check: qwen fp16, 2 questions x 37 rows = 74, 0 NaN; eager vs RQ1 sdpa max |dp_yes| 0.00036 (< 1e-2); 4.2 s per question (0.12 s per forward); REQS R2.1, R2.2, R2.4, H4, H6, I3, I6)
 
 ---
 ## P2-3a: pope_rq2_300 builder (shared union of FPs), code only
@@ -258,6 +258,19 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Acceptance: tests pass; rq1 bundle unchanged; pytest + ruff pass.
 - Dependencies: P2-2 (code DONE)
 - Status: DONE (2026-10-18; --job rq1|rq2, rq2 refuses until pope_rq2_300 is frozen; run_llava_rq2.sh LF, fp16; README section 5; rq1 rebuilt from dca44da is byte-identical (zip sha 36bc375a...); 530 passed). Note: the llava eager-vs-sdpa comparison is done locally after R7 + R10 return.
+
+---
+## P2-8: Flag small-n contrasts in the RQ1 figures (fix task)
+- Type: ANALYZE
+- Goal: contrasts whose FP group is small (n_FP < 10; e.g. qwen random split, n_FP = 1) must not look precise in the figures.
+- Files: scripts/make_figures.py, tests/test_make_figures.py
+- Refs: docs/SPEC.md S3, R1.3, D4; figures/rq1_fp_vs_tp_pope_analysis_1500.png (qwen random column: n_FP = 1, collapsed CIs)
+- Approved deps: none
+- Details: in every contrast figure (FP vs TP, FP vs TN), points where either group has n < 10 are drawn hollow and without CI caps (or with a hatched CI), with a caption sentence: "Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful." Threshold as a module constant (MIN_GROUP_N = 10) and recorded in figures/manifest.json. No change to analysis outputs or to other figures' bytes except these contrast figures.
+- Quick check: fixture test with n_FP = 1 and n_FP = 40 groups; `.venv/Scripts/python scripts/make_figures.py --out checks/figures_p28/` and report which points became hollow.
+- Acceptance: tests pass; pytest + ruff pass.
+- Dependencies: P2-5 (DONE)
+- Status: IN PROGRESS (dispatched 2026-10-18)
 
 ---
 ## Carry-over to Phase 2

@@ -1,0 +1,5 @@
+model,manifest,split,metric,estimate,ci_lo,ci_hi,n,n_adversarial,n_popular,n_random,n_item_keys,n_boot_undefined,resampling,reason,n_boot,seed,partial
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,mean_of_splits,accuracy,0.8786666666666667,0.8527466678167523,0.9023537681705172,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,mean_of_splits,precision,0.9295431452096415,0.9068166906806916,0.9518944420238463,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,mean_of_splits,recall,0.82,0.770991780149675,0.8639308560995856,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,mean_of_splits,f1,0.8712159321466268,0.8396026582751974,0.9002538249449661,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False

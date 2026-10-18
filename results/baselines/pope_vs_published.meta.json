@@ -1,0 +1,175 @@
+{
+  "script": "scripts/baseline_table.py",
+  "device": "cpu (analysis only; no model loaded)",
+  "dtype": null,
+  "limit": null,
+  "models": [
+    "qwen",
+    "internvl",
+    "llava"
+  ],
+  "inputs": {
+    "published": {
+      "path": "external/published_pope.csv",
+      "sha256": "af94f539ec36925045c0c03ad455aaec886e64116856e01fb3fd1ca7ad9337f0"
+    },
+    "readme": {
+      "path": "external/README.md",
+      "sha256": "d6deea1db578d67fa0d7c15aad3fc4e27bd90ec3e627c061577c7c0066b6c6a8"
+    },
+    "our_baselines": [
+      {
+        "model": "qwen",
+        "manifest": "pope_analysis_1500",
+        "status": "ok",
+        "checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "files": {
+          "pope_baseline": "results/qwen/rq1/pope_baseline_pope_analysis_1500.csv",
+          "summary": "results/qwen/rq1/summary_pope_analysis_1500.json"
+        },
+        "sha256": {
+          "pope_baseline": "cf13f5a52b03084418d3cc9aeb8e83367cd772ccee5c7d01a0c92d651d0a22b6",
+          "summary": "f8ddd21b0ae5b4a1ec96634345fd310d39970fa1d4487a42dcf1e64328599398"
+        },
+        "notes": [],
+        "mean_of_splits_ci": "joint bootstrap (summary 'pope_mean_of_splits')"
+      },
+      {
+        "model": "qwen",
+        "manifest": "pope_full_9000",
+        "status": "ok",
+        "checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "files": {
+          "pope_baseline": "results/qwen/rq1/pope_baseline_pope_full_9000.csv",
+          "summary": "results/qwen/rq1/summary_pope_full_9000.json"
+        },
+        "sha256": {
+          "pope_baseline": "3b4947fa0f1b01568429a58f19317b2fd757ab2b3173a0efe2e945cf38ed63ee",
+          "summary": "ac358c8fc29b665c8dbd02f39324646e147fd158dd7937e6527b953bc7804f91"
+        },
+        "notes": [],
+        "mean_of_splits_ci": "joint bootstrap (summary 'pope_mean_of_splits')"
+      },
+      {
+        "model": "internvl",
+        "manifest": "pope_analysis_1500",
+        "status": "ok",
+        "checkpoint": "OpenGVLab/InternVL3-2B-hf",
+        "files": {
+          "pope_baseline": "results/internvl/rq1/pope_baseline_pope_analysis_1500.csv",
+          "summary": "results/internvl/rq1/summary_pope_analysis_1500.json"
+        },
+        "sha256": {
+          "pope_baseline": "21831df24d61f7075ddda8b4ccd3bbcb62e14ada0c37859168472f2d7c9ff680",
+          "summary": "a1c36ef313ff2927510ced3a917695afcfb36eda82a4dfc114a88a3988fc40c2"
+        },
+        "notes": [],
+        "mean_of_splits_ci": "joint bootstrap (summary 'pope_mean_of_splits')"
+      },
+      {
+        "model": "llava",
+        "manifest": "pope_analysis_1500",
+        "status": "pending",
+        "checkpoint": "llava-hf/llava-1.5-7b-hf",
+        "files": {
+          "pope_baseline": "results/llava/rq1/pope_baseline_pope_analysis_1500.csv",
+          "summary": "results/llava/rq1/summary_pope_analysis_1500.json"
+        },
+        "sha256": null,
+        "notes": [
+          "pending: no analyze_rq1 output (results/llava/rq1/pope_baseline_pope_analysis_1500.csv, results/llava/rq1/summary_pope_analysis_1500.json not found)"
+        ],
+        "mean_of_splits_ci": null
+      }
+    ]
+  },
+  "manifests": {
+    "qwen/pope_analysis_1500": {
+      "name": "pope_analysis_1500",
+      "sha256_in_summary": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+      "sha256_frozen_file": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+      "match": true
+    },
+    "qwen/pope_full_9000": {
+      "name": "pope_full_9000",
+      "sha256_in_summary": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "sha256_frozen_file": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "match": true
+    },
+    "internvl/pope_analysis_1500": {
+      "name": "pope_analysis_1500",
+      "sha256_in_summary": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+      "sha256_frozen_file": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+      "match": true
+    },
+    "llava/pope_analysis_1500": {
+      "name": "pope_analysis_1500",
+      "sha256_in_summary": null,
+      "sha256_frozen_file": null,
+      "match": null
+    }
+  },
+  "tolerance_pts": "3",
+  "compared_metrics": [
+    "accuracy",
+    "f1"
+  ],
+  "definitions": {
+    "per_split": "our value for the split vs the published value for the same split",
+    "mean_of_splits": "mean of our 3 per-split values (adversarial, popular, random), computed by this script",
+    "pooled": "analyze_rq1 'pooled' row: one confusion matrix over all questions of the 3 splits",
+    "unmatched": "published row not classified by this script; not compared"
+  },
+  "status_legend": {
+    "ok": "compared on complete analyze_rq1 output",
+    "partial": "compared, but the analyze_rq1 output is partial or was made with --limit (not reportable)",
+    "pending": "no analyze_rq1 output yet",
+    "incomplete": "analyze_rq1 output lacks the split or value this definition needs",
+    "unmatched": "no matched definition for the published row"
+  },
+  "counts": {
+    "rows": 19,
+    "compared": 9,
+    "compared_ok": 9,
+    "compared_partial": 0,
+    "abs_gap_le_3": 8,
+    "abs_gap_gt_3": 1,
+    "pending": 10,
+    "incomplete": 0,
+    "unmatched": 0
+  },
+  "outputs": {
+    "csv": "results/baselines/pope_vs_published.csv",
+    "md": "results/baselines/pope_vs_published.md",
+    "meta": "results/baselines/pope_vs_published.meta.json",
+    "log": "results/baselines/pope_vs_published.log"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/baseline_table.py --out results/baselines/",
+  "argv": [
+    "scripts/baseline_table.py",
+    "--out",
+    "results/baselines/"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-18T17:02:28+00:00",
+  "written_at_utc": "2026-10-18T17:02:29+00:00"
+}

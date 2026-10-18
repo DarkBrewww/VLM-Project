@@ -1,0 +1,128 @@
+{
+  "script": "scripts/analyze_resolution.py",
+  "inputs": {
+    "native": {
+      "rows": "results/qwen/rq1_native300/rows.csv",
+      "sha256": "ab1a3f74493bee3952d3648c71fe2a8b384cf144e67f223a6634f6eb4ebcff5c",
+      "n_rows_read": 300
+    },
+    "canvas": {
+      "rows": "results/qwen/rq1/rows.csv",
+      "sha256": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+      "n_rows_read": 63000
+    }
+  },
+  "limit": null,
+  "device": "cpu (analysis only; no model loaded)",
+  "dtype": null,
+  "definitions": {
+    "diff": "native - canvas",
+    "recall": "fraction of yes questions answered yes",
+    "ci": "95% paired percentile bootstrap over item_key clusters"
+  },
+  "condition": "original",
+  "n": 300,
+  "n_yes": 132,
+  "n_no": 168,
+  "n_item_keys": 194,
+  "n_by_split": {
+    "adversarial": 100,
+    "popular": 100,
+    "random": 100
+  },
+  "models": {
+    "native": [
+      "Qwen/Qwen2.5-VL-3B-Instruct"
+    ],
+    "canvas": [
+      "Qwen/Qwen2.5-VL-3B-Instruct"
+    ]
+  },
+  "recall": {
+    "native": 0.75,
+    "canvas": 0.7045454545454546,
+    "diff_native_minus_canvas": 0.045454545454545414,
+    "ci95": [
+      -0.04477611940298509,
+      0.13740458015267176
+    ],
+    "n": 132,
+    "n_item_keys": 45
+  },
+  "accuracy": {
+    "native": 0.8833333333333333,
+    "canvas": 0.8566666666666667,
+    "diff_native_minus_canvas": 0.026666666666666616,
+    "ci95": [
+      -0.012439670094694957,
+      0.06840949734942829
+    ],
+    "n": 300,
+    "n_item_keys": 194
+  },
+  "mcnemar_yes": {
+    "n": 12,
+    "b": 3,
+    "c": 9,
+    "p_exact": 0.14599609375,
+    "chi2_cc": 2.0833333333333335,
+    "p_chi2_cc": 0.1489146731787657,
+    "b_definition": "correct only on the canvas",
+    "c_definition": "correct only at native resolution"
+  },
+  "n_visual_tokens": {
+    "native": {
+      "min": 198.0,
+      "max": 529.0,
+      "mean": 348.22
+    },
+    "canvas": {
+      "min": 256.0,
+      "max": 256.0,
+      "mean": 256.0
+    }
+  },
+  "nan_rows": {
+    "native": [],
+    "canvas": [],
+    "n_native": 0,
+    "n_canvas": 0,
+    "n_keys_excluded": 0
+  },
+  "n_native_keys": 300,
+  "resampling": "cluster:item_key",
+  "n_boot": 1000,
+  "seed": 0,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_resolution.py --native results/qwen/rq1_native300/rows.csv --canvas results/qwen/rq1/rows.csv --out results/qwen/rq1_native300/resolution.json",
+  "argv": [
+    "scripts/analyze_resolution.py",
+    "--native",
+    "results/qwen/rq1_native300/rows.csv",
+    "--canvas",
+    "results/qwen/rq1/rows.csv",
+    "--out",
+    "results/qwen/rq1_native300/resolution.json"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-18T16:52:45+00:00",
+  "written_at_utc": "2026-10-18T16:52:45+00:00"
+}

@@ -1,0 +1,4 @@
+2026-10-18 12:52:45 INFO vlmhall.analyze_resolution: command: scripts/analyze_resolution.py --native results/qwen/rq1_native300/rows.csv --canvas results/qwen/rq1/rows.csv --out results/qwen/rq1_native300/resolution.json
+2026-10-18 12:52:45 INFO vlmhall.analyze_resolution: read 300 native rows (results/qwen/rq1_native300/rows.csv) and 63000 canvas rows (results/qwen/rq1/rows.csv)
+2026-10-18 12:52:45 INFO vlmhall.analyze_resolution: n=300 (yes 132): recall native 0.7500 canvas 0.7045 diff 0.0455 CI [-0.04477611940298509, 0.13740458015267176]; accuracy diff 0.0267 CI [-0.012439670094694957, 0.06840949734942829]; McNemar yes b=3 c=9 p_exact=0.146
+2026-10-18 12:52:45 INFO vlmhall.analyze_resolution: wrote results/qwen/rq1_native300/resolution.json

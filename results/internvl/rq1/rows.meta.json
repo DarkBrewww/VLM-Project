@@ -1,0 +1,516 @@
+{
+  "script": "scripts/run_rq1.py",
+  "experiment": "rq1",
+  "benchmark": "pope",
+  "model": "internvl",
+  "model_id": "OpenGVLab/InternVL3-2B-hf",
+  "conditions": [
+    "original",
+    "gray",
+    "blur_low",
+    "blur_high",
+    "shuffle4",
+    "random_image",
+    "no_image"
+  ],
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "limit": null,
+  "limit_per_split": null,
+  "image_mode": "letterbox",
+  "seed": 0,
+  "item_seed_rule": "numpy.random.default_rng([seed, int.from_bytes(hashlib.sha256(f'{split}|{question_id}|{condition}'.encode()).digest()[:8], 'little')]), seed = the run's --seed",
+  "condition_params": {
+    "original": {
+      "canvas": "letterbox",
+      "side": 448,
+      "pad_fill": [
+        124,
+        116,
+        104
+      ]
+    },
+    "gray": {
+      "side": 448,
+      "fill": [
+        124,
+        116,
+        104
+      ],
+      "fill_rule": "the bundle's normalization mean (= the letterbox pad)"
+    },
+    "blur_low": {
+      "filter": "PIL.ImageFilter.GaussianBlur (radius = sigma) on the letterboxed canvas",
+      "radius_px": 4.0,
+      "radius_rule": "side / 112"
+    },
+    "blur_high": {
+      "filter": "PIL.ImageFilter.GaussianBlur (radius = sigma) on the letterboxed canvas",
+      "radius_px": 16.0,
+      "radius_rule": "side / 28"
+    },
+    "shuffle4": {
+      "grid": 4,
+      "tile_px": 112,
+      "never_identity": true,
+      "rng": "numpy.random.default_rng([seed, int.from_bytes(hashlib.sha256(f'{split}|{question_id}|shuffle4'.encode()).digest()[:8], 'little')]), seed = the run's --seed"
+    },
+    "random_image": {
+      "pool_manifest": "pope_full_9000",
+      "exclusion_rule": "candidates = the pool's image_ids (sorted) minus the record's own image_id and minus every image with a POPE 'yes' question for the queried object (object parsed from the question; best-effort: if that leaves no candidate, only the own image is excluded); pick = candidates[rng.integers(len(candidates))]; then letterboxed like original",
+      "rng": "numpy.random.default_rng([seed, int.from_bytes(hashlib.sha256(f'{split}|{question_id}|random_image'.encode()).digest()[:8], 'little')]), seed = the run's --seed",
+      "pool_size": 500,
+      "n_images_with_yes_objects": 500,
+      "pool_manifest_sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "exclusion_over_selection": {
+        "n_records": 1500,
+        "removed_mean": 79.82,
+        "removed_min": 2,
+        "removed_max": 346,
+        "n_object_exclusion_fallback": 0
+      }
+    },
+    "no_image": {
+      "text_only": true
+    }
+  },
+  "visual_tokens": {
+    "original": {
+      "n_rows": 1500,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "gray": {
+      "n_rows": 1500,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "blur_low": {
+      "n_rows": 1500,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "blur_high": {
+      "n_rows": 1500,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "shuffle4": {
+      "n_rows": 1500,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "random_image": {
+      "n_rows": 1500,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "no_image": {
+      "n_rows": 1500,
+      "min": 0,
+      "max": 0,
+      "mean": 0.0
+    }
+  },
+  "device": "cuda",
+  "device_map": null,
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "n_probe_questions": 2,
+    "n_probe_forwards_per_dtype": 14,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "question",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 8.709604100000433
+    }
+  ],
+  "model_info": {
+    "name": "internvl",
+    "model_id": "OpenGVLab/InternVL3-2B-hf",
+    "dtype": "float16",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      124,
+      116,
+      104
+    ],
+    "n_layers": 28,
+    "image_token_id": 151667,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {
+      "crop_to_patches": false
+    },
+    "device_map": null,
+    "placement": {},
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 4.10858154296875,
+    "min_free_gb_required": 9.0,
+    "min_free_gb_checked_on": [
+      0
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "vram_free_gib": 10.767578125,
+        "vram_total_gib": 11.94000244140625
+      }
+    ],
+    "max_memory_allocated_gib_end_per_gpu": [
+      4.10858154296875
+    ]
+  },
+  "s_per_forward": {
+    "image": 0.053197433333333335,
+    "text": 0.023210033333333335,
+    "source": "mean runtime_s of this selection's rows in rows.csv",
+    "detail": {
+      "image": {
+        "n": 9000,
+        "mean_s": 0.053197433333333335,
+        "max_s": 0.13407
+      },
+      "text": {
+        "n": 1500,
+        "mean_s": 0.023210033333333335,
+        "max_s": 0.05178
+      },
+      "by_condition": {
+        "original": {
+          "n": 1500,
+          "mean_s": 0.05076581333333333,
+          "max_s": 0.12589
+        },
+        "gray": {
+          "n": 1500,
+          "mean_s": 0.053899140000000005,
+          "max_s": 0.1266
+        },
+        "blur_low": {
+          "n": 1500,
+          "mean_s": 0.05320690666666667,
+          "max_s": 0.09608
+        },
+        "blur_high": {
+          "n": 1500,
+          "mean_s": 0.05333730666666667,
+          "max_s": 0.09837
+        },
+        "shuffle4": {
+          "n": 1500,
+          "mean_s": 0.05413169333333333,
+          "max_s": 0.13407
+        },
+        "random_image": {
+          "n": 1500,
+          "mean_s": 0.05384374000000001,
+          "max_s": 0.09542
+        },
+        "no_image": {
+          "n": 1500,
+          "mean_s": 0.023210033333333335,
+          "max_s": 0.05178
+        }
+      }
+    }
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 9000,
+      "mean_s": 0.05319743687777049,
+      "median_s": 0.0517127499988419,
+      "max_s": 0.13406720000057248
+    },
+    "text": {
+      "n": 1500,
+      "mean_s": 0.02321006713332099,
+      "median_s": 0.02186249999977008,
+      "max_s": 0.051775800000541494
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 4.130859375
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.0
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 3.9228572845458984,
+        "reserved_gib": 4.130859375,
+        "max_allocated_gib": 4.10858154296875,
+        "free_gib": 6.595703125,
+        "total_gib": 11.94000244140625
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 1500,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": {
+    "n": 70,
+    "agree": 70,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items": 10,
+    "by_condition": {
+      "original": {
+        "n": 10,
+        "agree": 10
+      },
+      "gray": {
+        "n": 10,
+        "agree": 10
+      },
+      "blur_low": {
+        "n": 10,
+        "agree": 10
+      },
+      "blur_high": {
+        "n": 10,
+        "agree": 10
+      },
+      "shuffle4": {
+        "n": 10,
+        "agree": 10
+      },
+      "random_image": {
+        "n": 10,
+        "agree": 10
+      },
+      "no_image": {
+        "n": 10,
+        "agree": 10
+      }
+    },
+    "disagreements": []
+  },
+  "counts": {
+    "n_selected_questions": 1500,
+    "n_expected_rows": 10500,
+    "n_rows_done": 10500,
+    "complete": true,
+    "n_questions_scored_this_run": 1500,
+    "n_questions_todo_this_run": 1500,
+    "n_rows_written_this_run": 10500
+  },
+  "dataset": {
+    "dataset_id": "lmms-lab/POPE",
+    "hf_split": "test",
+    "revision": "4db1276663dfa5eb8ad16a52d24c31a09e470896",
+    "n_rows": 9000,
+    "fingerprint": "8bdff0b1202c34d9"
+  },
+  "outputs": {
+    "rows": "results/internvl/rq1/rows.csv",
+    "meta": "results/internvl/rq1/rows.meta.json",
+    "log": "results/internvl/rq1/rows.log"
+  },
+  "wall_s_this_run": 644.2070258000003,
+  "runs": [
+    {
+      "started_at_utc": "2026-10-18T16:50:55+00:00",
+      "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+      "git_dirty": false,
+      "git_dirty_paths": 0,
+      "command": "scripts/run_rq1.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq1/rows.csv",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_gpus_visible": 1,
+      "n_questions_scored": 1500,
+      "n_rows_written": 10500,
+      "mean_s_image_forward": 0.05319743687777049,
+      "mean_s_text_forward": 0.02321006713332099,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 8.709604100000433
+        }
+      ],
+      "max_memory_allocated_gib": 4.10858154296875,
+      "max_memory_allocated_gib_per_gpu": [
+        4.10858154296875
+      ],
+      "fallbacks": [],
+      "memory_guard": {
+        "enabled": true,
+        "device_indices": [
+          0
+        ],
+        "growth_warn_gib": 1.0,
+        "min_free_gib": 0.5,
+        "baseline_reserved_gib": {
+          "0": 4.130859375
+        },
+        "max_reserved_growth_gib": {
+          "0": 0.0
+        },
+        "last": {
+          "0": {
+            "allocated_gib": 3.9228572845458984,
+            "reserved_gib": 4.130859375,
+            "max_allocated_gib": 4.10858154296875,
+            "free_gib": 6.595703125,
+            "total_gib": 11.94000244140625
+          }
+        },
+        "warned_growth": false,
+        "n_checks": 1500,
+        "aborted": null
+      },
+      "aborted": null
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_rq1.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq1/rows.csv",
+  "argv": [
+    "scripts/run_rq1.py",
+    "--model",
+    "internvl",
+    "--manifest",
+    "pope_analysis_1500",
+    "--out",
+    "results/internvl/rq1/rows.csv"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-18T16:50:55+00:00",
+  "written_at_utc": "2026-10-18T17:01:39+00:00"
+}

@@ -47,7 +47,9 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Command: `.venv/Scripts/python scripts/run_rq1.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq1/rows.csv > docs/pipeline/logs/R6.log 2>&1`
 - Machine: Manush laptop · Output: results/internvl/rq1/ (10,500 rows) · Est. time: ≈ 0.5 h (PLAN 0.7 h)
 - Depends on: P1-3, R4 finished (GPU)
-- Status: QUEUED
+- Started: 2026-10-18T16:50:38Z (lead, background, commit 5e81959)
+- Finished 2026-10-18 13:01 local (exit 0). Validated: 10,500 rows = 1,500 x 7, all keys, 0 NaN, 0 dup, all fp16, 256 visual tokens, greedy 70/70, image 0.053 s / text 0.023 s per forward, git 5e81959 clean. Lead cross-check vs lws Mac run: 99.87% answer agreement on 1,500 originals.
+- Status: DONE
 
 ## R7: llava RQ1 on pope_analysis_1500 (Kaggle T4, HUMAN)
 - Command (Kaggle notebook cell): `!bash <bundle dir>/kaggle/run_llava_rq1.sh` (exact steps in kaggle/README.md, built by P1-4)
