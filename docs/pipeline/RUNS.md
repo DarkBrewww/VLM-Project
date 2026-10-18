@@ -10,7 +10,8 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Output: HF cache · Est. time: 5–20 min (network; 0 GPU-h)
 - Depends on: none
 - Started: 2026-10-18T01:10:05Z (lead, background)
-- Status: RUNNING
+- Finished: 2026-10-18T01:17Z (exit 0; internvl 4.0 GB, llava 14 GB in the HF cache)
+- Status: DONE
 
 ## R4: qwen RQ1 on pope_full_9000 (all seven conditions)
 - Command: `.venv/Scripts/python scripts/run_rq1.py --model qwen --manifest pope_full_9000 --out results/qwen/rq1/rows.csv > docs/pipeline/logs/R4.log 2>&1`

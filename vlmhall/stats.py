@@ -11,6 +11,8 @@ Ported from smoke_test/smoke_test.py (bootstrap_ci, mcnemar, _classification). C
 - ``n_boot`` below 1,000 raises (SPEC H7) unless ``allow_small=True``, which is for tests only.
 - ``paired_bootstrap_diff`` resamples the same questions for both arrays (the smoke test only had an
   independent two-sample difference).
+- ``unpaired_bootstrap_diff`` (P1-5) is that independent two-sample difference, seeded, with optional
+  cluster resampling inside each sample.
 CIs are 95% percentile intervals (``np.percentile`` at 2.5 and 97.5, linear interpolation, as in the smoke test).
 """
 
@@ -207,6 +209,46 @@ def paired_bootstrap_diff(a: ArrayLike, b: ArrayLike, n_boot: int = N_BOOT, seed
     reps = _replicates([a, b], stat, _draws(n, n_boot, seed, gidx), gidx)
     est_a, est_b = float(stat(a)), float(stat(b))
     out.update(estimate_a=est_a, estimate_b=est_b, diff=est_a - est_b, ci95=_ci95(reps[:, 0] - reps[:, 1]))
+    return out
+
+
+def unpaired_bootstrap_diff(a: ArrayLike, b: ArrayLike, n_boot: int = N_BOOT, seed: int = 0,
+                            groups_a: ArrayLike | None = None, groups_b: ArrayLike | None = None, *,
+                            stat: Stat = np.mean, allow_small: bool = False) -> dict:
+    """stat(a) - stat(b) for two independent samples (e.g. FP vs TP questions), with a 95% bootstrap CI.
+
+    Each replicate resamples a and b separately, each with its own size (a stratified two-sample
+    bootstrap). groups_a / groups_b: optional cluster label per item of a / b; whole clusters are then
+    drawn within that sample (e.g. item_key when pooling splits). One default_rng(seed) draws all of a's
+    resamples, then all of b's. ``n_groups_shared`` counts cluster labels that occur in both samples;
+    those clusters are resampled independently in a and in b. NaN when a or b is empty.
+    """
+    n_boot = _check_n_boot(n_boot, allow_small)
+    seed = _check_seed(seed)
+    a, b = _as_1d(a, "a"), _as_1d(b, "b")
+    n_a, n_b = len(a), len(b)
+    gidx_a = None if groups_a is None else _group_index(groups_a, n_a)
+    gidx_b = None if groups_b is None else _group_index(groups_b, n_b)
+    shared = None
+    if groups_a is not None and groups_b is not None:
+        shared = len(set(np.asarray(groups_a).tolist()) & set(np.asarray(groups_b).tolist()))
+    out = {"n": n_a + n_b, "n_a": n_a, "n_b": n_b, "n_groups_a": None if gidx_a is None else len(gidx_a[1]),
+           "n_groups_b": None if gidx_b is None else len(gidx_b[1]), "n_groups_shared": shared,
+           "estimate_a": math.nan, "estimate_b": math.nan, "diff": math.nan, "ci95": [math.nan, math.nan],
+           "n_boot": n_boot, "seed": seed}
+    if n_a == 0 or n_b == 0:
+        out["estimate_a"] = float(stat(a)) if n_a else math.nan
+        out["estimate_b"] = float(stat(b)) if n_b else math.nan
+        return out
+    rng = np.random.default_rng(seed)
+    k_a = n_a if gidx_a is None else len(gidx_a[1])
+    k_b = n_b if gidx_b is None else len(gidx_b[1])
+    draws_a = rng.integers(0, k_a, size=(n_boot, k_a))
+    draws_b = rng.integers(0, k_b, size=(n_boot, k_b))
+    reps_a = _replicates([a], stat, draws_a, gidx_a)[:, 0]
+    reps_b = _replicates([b], stat, draws_b, gidx_b)[:, 0]
+    est_a, est_b = float(stat(a)), float(stat(b))
+    out.update(estimate_a=est_a, estimate_b=est_b, diff=est_a - est_b, ci95=_ci95(reps_a - reps_b))
     return out
 
 

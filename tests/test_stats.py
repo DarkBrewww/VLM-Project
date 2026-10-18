@@ -269,6 +269,86 @@ def test_grouped_bootstrap_widens_ci_for_clustered_data() -> None:
     np.testing.assert_allclose(paired["ci95"], clustered["ci95"], rtol=0, atol=1e-12)
 
 
+# --------------------------------------------------------------------------- (6b) unpaired bootstrap (P1-5)
+
+
+def _two_samples() -> tuple[np.ndarray, np.ndarray]:
+    rng = np.random.default_rng(12)
+    return rng.normal(loc=1.0, size=40), rng.normal(loc=0.2, size=90)
+
+
+def test_unpaired_bootstrap_deterministic_and_contains_diff() -> None:
+    a, b = _two_samples()
+    r1 = stats.unpaired_bootstrap_diff(a, b, seed=3)
+    assert r1 == stats.unpaired_bootstrap_diff(a, b, seed=3)
+    assert r1["ci95"] != stats.unpaired_bootstrap_diff(a, b, seed=4)["ci95"]
+    assert r1["diff"] == pytest.approx(a.mean() - b.mean(), abs=1e-12)
+    assert r1["estimate_a"] == pytest.approx(a.mean(), abs=1e-12)
+    assert r1["estimate_b"] == pytest.approx(b.mean(), abs=1e-12)
+    assert r1["ci95"][0] <= r1["diff"] <= r1["ci95"][1]
+    assert r1["ci95"][0] > 0  # the samples differ by 0.8 standard deviations
+    assert (r1["n"], r1["n_a"], r1["n_b"], r1["n_boot"], r1["seed"]) == (130, 40, 90, 1000, 3)
+    assert r1["n_groups_a"] is None and r1["n_groups_b"] is None and r1["n_groups_shared"] is None
+
+
+def test_unpaired_bootstrap_sign_flips_with_order() -> None:
+    a, b = _two_samples()
+    ab, ba = stats.unpaired_bootstrap_diff(a, b, seed=0), stats.unpaired_bootstrap_diff(b, a, seed=0)
+    assert ba["diff"] == pytest.approx(-ab["diff"], abs=1e-12)
+    assert ba["ci95"][1] < 0 < ab["ci95"][0]
+
+
+def test_unpaired_bootstrap_matches_smoke_test_with_fresh_rng() -> None:
+    a, b = _two_samples()
+    smoke_ci = _smoke_function("bootstrap_diff_ci")(a, b, np.random.default_rng(9), 1000)
+    np.testing.assert_allclose(stats.unpaired_bootstrap_diff(a, b, seed=9)["ci95"], smoke_ci, rtol=0, atol=1e-12)
+
+
+def test_unpaired_bootstrap_resamples_independently() -> None:
+    # Not paired: equal arrays still give a CI of non-zero width (a paired bootstrap would give [0, 0]).
+    a = np.random.default_rng(0).normal(size=50)
+    res = stats.unpaired_bootstrap_diff(a, a.copy(), seed=0)
+    assert res["diff"] == 0.0 and res["ci95"][0] < 0 < res["ci95"][1]
+    assert stats.paired_bootstrap_diff(a, a.copy(), seed=0)["ci95"] == [0.0, 0.0]
+
+
+def test_unpaired_bootstrap_generic_stat_matches_mean() -> None:
+    a, b = _two_samples()
+    ga, gb = np.arange(40) // 4, np.arange(90) // 5
+    fast = stats.unpaired_bootstrap_diff(a, b, seed=1, groups_a=ga, groups_b=gb)
+    slow = stats.unpaired_bootstrap_diff(a, b, seed=1, groups_a=ga, groups_b=gb, stat=lambda v: float(np.mean(v)))
+    np.testing.assert_allclose(slow["ci95"], fast["ci95"], rtol=0, atol=1e-12)
+
+
+def test_unpaired_bootstrap_clusters() -> None:
+    rng = np.random.default_rng(6)
+    a = np.repeat(rng.normal(size=8), 10)  # 8 clusters of 10 identical values
+    b = np.repeat(rng.normal(size=12), 10)
+    ga = np.repeat([f"k{i}" for i in range(8)], 10)
+    gb = np.repeat([f"k{i}" for i in range(6, 18)], 10)  # k6, k7 occur in both samples
+    naive = stats.unpaired_bootstrap_diff(a, b, seed=0)
+    clustered = stats.unpaired_bootstrap_diff(a, b, seed=0, groups_a=ga, groups_b=gb)
+    assert (clustered["n_groups_a"], clustered["n_groups_b"], clustered["n_groups_shared"]) == (8, 12, 2)
+    assert clustered["diff"] == pytest.approx(naive["diff"], abs=1e-12)
+    assert np.diff(clustered["ci95"])[0] > 2 * np.diff(naive["ci95"])[0]
+    # Singleton clusters labelled in item order draw exactly the iid resamples.
+    single = stats.unpaired_bootstrap_diff(a, b, seed=0, groups_a=np.arange(80), groups_b=np.arange(120))
+    np.testing.assert_allclose(single["ci95"], naive["ci95"], rtol=0, atol=1e-12)
+
+
+def test_unpaired_bootstrap_empty_small_and_bad_groups() -> None:
+    res = stats.unpaired_bootstrap_diff([], [1.0, 2.0])
+    assert res["n_a"] == 0 and res["n_b"] == 2 and math.isnan(res["diff"]) and math.isnan(res["ci95"][0])
+    assert res["estimate_b"] == pytest.approx(1.5) and math.isnan(res["estimate_a"])
+    with pytest.raises(ValueError):
+        stats.unpaired_bootstrap_diff([1.0, 2.0], [1.0], n_boot=999)
+    assert stats.unpaired_bootstrap_diff([1.0, 2.0], [1.0], n_boot=10, allow_small=True)["n_boot"] == 10
+    with pytest.raises(ValueError):
+        stats.unpaired_bootstrap_diff([1.0, 2.0], [1.0], groups_a=[0])
+    with pytest.raises(TypeError):
+        stats.unpaired_bootstrap_diff([1.0, 2.0], [1.0], seed=None)
+
+
 # --------------------------------------------------------------------------- (7) POPE metrics
 
 
@@ -305,6 +385,7 @@ def test_every_result_dict_includes_n() -> None:
     four_items = [
         stats.bootstrap_ci(s, n_boot=10, allow_small=True),
         stats.paired_bootstrap_diff(s, s, n_boot=10, allow_small=True),
+        stats.unpaired_bootstrap_diff(s[:2], s[2:], n_boot=10, allow_small=True),
         stats.auroc(y, s),
         stats.precision_at_recall(y, s),
         stats.ece(y, s),

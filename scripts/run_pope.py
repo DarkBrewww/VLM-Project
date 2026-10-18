@@ -1,26 +1,38 @@
-"""Score POPE questions from a frozen manifest with logit yes/no scoring (SPEC H1, H4, H5, H6; PLAN Phase 0).
+"""Score POPE questions from a frozen manifest with logit yes/no scoring (SPEC H1, H4, H5, H6, R1.1, R1.5).
 
-For each manifest row (manifest order, filtered to --splits, first --limit rows) and each condition, one
-forward pass gives the next-token logits at the first assistant position; yes_logit / no_logit are the
-logsumexp over the single-token yes / no variants and p_yes their 2-way softmax (vlmhall.scoring).
+For each manifest row (manifest order, filtered to --splits, then the first --limit-per-split rows of each
+split, then the first --limit rows) and each condition (SPEC R1.1 names or the `rq1` preset), one forward
+pass gives the next-token logits at the first assistant position; yes_logit / no_logit are the logsumexp
+over the single-token yes / no variants and p_yes their 2-way softmax (vlmhall.scoring).
 
-Outputs (default results/<model>/<manifest name>/; --out takes a rows.csv path or a directory):
+Conditions are applied to the bundle's letterbox canvas (side and fill from the bundle) by
+vlmhall.conditions; random_image draws from the pope_full_9000 image pool through an image provider
+(image_id -> dataset image). --image-mode native (qwen only, condition original only; SPEC R1.5) shows the
+image at the processor's own resolution instead of the canvas and records its n_visual_tokens.
+
+Outputs (default results/<model>/<manifest name>/, with a _native suffix in native mode; --out takes a
+rows.csv path or a directory):
 - rows.csv: the smoke-test CSV columns plus benchmark, one row per (benchmark, split, question_id,
   condition), appended with flush + fsync per question; a rerun drops torn rows and skips done keys.
 - rows.meta.json: environment, command, manifest sha256, GPU name, VRAM at start, max_memory_allocated at
   end (null if this run loaded no model), model load seconds, dtype, token ids, mean s per image / text
   forward and the greedy agreement (both computed from the rows of this selection in rows.csv, so a resumed
-  run reports them too), plus a list of runs (each with its own load times and peak memory).
+  run reports them too), the image mode, every condition's fixed parameters (condition_params: blur radii,
+  shuffle tile size, gray fill, the random_image pool and exclusion counts) and the visual-token counts per
+  condition, plus a list of runs (each with its own load times and peak memory).
 - rows.log: the run log (appended).
 
 Before scoring: a VRAM guard on CUDA (--min-free-gb, default 9 GiB), and the fp16 finiteness probe on the
 first questions to score, falling back to --fallback-dtype on NaN/inf logits (also checked per question).
 The first 10 selected questions get a greedy-decoding check (H5) in every condition.
 
-Exit codes: 0 done; 1 error before scoring (too little free VRAM); 2 greedy agreement below 9/10.
+Exit codes: 0 done; 1 error before scoring (bad arguments, too little free VRAM); 2 greedy agreement below
+9/10.
 
     .venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 \\
         --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv
+    .venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original \
+        --image-mode native --limit-per-split 100 --out results/qwen/native300/rows.csv
 """
 
 from __future__ import annotations
@@ -33,7 +45,6 @@ import math
 import shlex
 import sys
 import time
-import zlib
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,7 +59,18 @@ import torch  # noqa: E402
 
 from vlmhall import manifests as M  # noqa: E402
 from vlmhall import models  # noqa: E402
-from vlmhall.conditions import TEXT_CONDITIONS, get_condition, letterbox, parse_conditions  # noqa: E402
+from vlmhall.conditions import (  # noqa: E402
+    RANDOM_IMAGE_POOL_MANIFEST,
+    SEED_RULE,
+    TEXT_CONDITIONS,
+    ConditionContext,
+    ImageProvider,
+    RandomImagePool,
+    condition_params,
+    get_condition,
+    letterbox,
+    parse_conditions,
+)
 from vlmhall.data import pope  # noqa: E402
 from vlmhall.device import (  # noqa: E402
     DEVICES,
@@ -62,7 +84,7 @@ from vlmhall.device import (  # noqa: E402
     resolve_device,
     resolve_dtype,
 )
-from vlmhall.io import ResumableCSV, read_results, setup_logging, utc_now, write_meta  # noqa: E402
+from vlmhall.io import ResumableCSV, read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
 from vlmhall.scoring import (  # noqa: E402
     GREEDY_MIN_AGREE,
     GREEDY_OF,
@@ -89,28 +111,39 @@ ROW_COLUMNS: tuple[str, ...] = ("benchmark", *SMOKE_COLUMNS)
 NUMERIC_COLUMNS: tuple[str, ...] = ("yes_logit", "no_logit", "p_yes", "correct", "runtime_s", "yes_no_mass",
                                     "n_visual_tokens")
 DEFAULT_CONDITIONS = "original,no_image"
+IMAGE_MODES = models.IMAGE_MODES  # letterbox (the canvas) | native (the processor's own resolution, R1.5)
+NATIVE_CONDITIONS = ("original",)
+NATIVE_SUFFIX = "_native"
 ROWS_NAME = "rows.csv"
 N_PROBE = 2  # questions used for warm-up and the dtype finiteness probe (smoke test --probe default)
 PROGRESS_EVERY = 25
 GiB = float(2**30)
-ITEM_SEED_RULE = "zlib.crc32(f'{seed}|{split}|{question_id}') (passed to each condition)"
+ITEM_SEED_RULE = SEED_RULE  # per (split, question_id, condition); see vlmhall.conditions.condition_rng
 
-Loader = Callable[[str, str, str], Any]
+Loader = Callable[..., Any]  # loader(name, device, dtype, image_mode=...) -> bundle
 
 
 # --------------------------------------------------------------------------- CLI and pure helpers
 
-def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+def parse_args(argv: Sequence[str] | None = None, *, default_conditions: str = DEFAULT_CONDITIONS,
+               default_out: str = "results/<model>/<manifest name>/rows.csv",
+               prog: str | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(prog=prog, description=__doc__.split("\n\n")[0])
     p.add_argument("--model", required=True, help=f"registry name ({', '.join(models.KNOWN_MODELS)}; "
                                                    "Phase 0 implements qwen)")
     p.add_argument("--manifest", required=True, help="manifest name in manifests/ (e.g. pope_analysis_1500) or a "
                                                       "CSV path")
-    p.add_argument("--conditions", default=DEFAULT_CONDITIONS, help="comma-separated SPEC R1.1 condition names")
+    p.add_argument("--conditions", default=default_conditions,
+                   help=f"comma-separated SPEC R1.1 condition names, or the preset rq1 (default {default_conditions})")
     p.add_argument("--splits", default=",".join(M.POPE_SPLITS), help="comma-separated POPE splits to keep")
+    p.add_argument("--limit-per-split", type=int, default=None,
+                   help="only the first K manifest rows of each selected split (applied before --limit)")
     p.add_argument("--limit", type=int, default=None, help="only the first K selected manifest rows")
-    p.add_argument("--out", default=None, help="rows CSV path, or a directory for rows.csv "
-                                               "(default results/<model>/<manifest name>/rows.csv)")
+    p.add_argument("--image-mode", default="letterbox", choices=list(IMAGE_MODES),
+                   help="letterbox: the model's square canvas (default); native: the processor's own resolution, "
+                        "no letterbox (qwen only, condition original only; SPEC R1.5)")
+    p.add_argument("--out", default=None, help=f"rows CSV path, or a directory for rows.csv (default {default_out}; "
+                                               f"{NATIVE_SUFFIX} is appended to the directory in native mode)")
     p.add_argument("--device", default="auto", choices=list(DEVICES))
     p.add_argument("--dtype", default="auto", choices=["auto", *DTYPES],
                    help="auto = float16 on cuda/mps, bfloat16 on cpu")
@@ -122,7 +155,19 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     args = p.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         p.error(f"--limit must be >= 1, got {args.limit}")
+    if args.limit_per_split is not None and args.limit_per_split < 1:
+        p.error(f"--limit-per-split must be >= 1, got {args.limit_per_split}")
+    if args.seed < 0:
+        p.error(f"--seed must be >= 0, got {args.seed}")
     return args
+
+
+def check_image_mode(model: str, image_mode: str, conditions: Sequence[str]) -> None:
+    """Native mode is qwen only and condition original only (R1.5); ValueError otherwise."""
+    models.check_image_mode(model, image_mode)
+    if image_mode == "native" and list(conditions) != list(NATIVE_CONDITIONS):
+        raise ValueError(f"--image-mode native runs only the condition(s) {list(NATIVE_CONDITIONS)}, "
+                         f"got {list(conditions)}")
 
 
 def parse_splits(spec: str | Iterable[str]) -> list[str]:
@@ -145,14 +190,15 @@ class OutputPaths:
     log: Path
 
 
-def output_paths(out: str | Path | None, model: str, manifest_name: str, root: Path = PROJECT_ROOT) -> OutputPaths:
+def output_paths(out: str | Path | None, model: str, experiment: str, root: Path = PROJECT_ROOT) -> OutputPaths:
     """rows.csv, rows.meta.json and rows.log locations.
 
-    out None -> root/results/<model>/<manifest_name>/rows.csv; a path ending in .csv is the rows file; any
+    out None -> root/results/<model>/<experiment>/rows.csv (experiment: the manifest name, or rq1 for
+    run_rq1.py; default_experiment adds the native suffix); a path ending in .csv is the rows file; any
     other path is a directory that gets rows.csv. Relative paths are taken from the project root.
     """
     if out is None:
-        rows = root / "results" / model / manifest_name / ROWS_NAME
+        rows = root / "results" / model / experiment / ROWS_NAME
     else:
         p = Path(out)
         if not p.is_absolute():
@@ -161,17 +207,50 @@ def output_paths(out: str | Path | None, model: str, manifest_name: str, root: P
     return OutputPaths(rows=rows, meta=rows.with_name(f"{rows.stem}.meta.json"), log=rows.with_suffix(".log"))
 
 
-def select_rows(manifest: pd.DataFrame, splits: Sequence[str], limit: int | None) -> pd.DataFrame:
-    """Manifest rows in the given splits, in manifest order, then the first `limit` of them."""
+def default_experiment(base: str, image_mode: str) -> str:
+    """Default results/<model>/<experiment>/ name: native-mode rows never share a file with canvas rows."""
+    return f"{base}{NATIVE_SUFFIX}" if image_mode == "native" else base
+
+
+def select_rows(manifest: pd.DataFrame, splits: Sequence[str], limit: int | None,
+                limit_per_split: int | None = None) -> pd.DataFrame:
+    """Manifest rows in the given splits, in manifest order; then the first `limit_per_split` rows of each
+    split (still in manifest order); then the first `limit` of those."""
     sel = manifest[manifest["split"].isin(list(splits))]
+    if limit_per_split is not None:
+        sel = sel.groupby("split", sort=False, group_keys=False).head(limit_per_split)
     if limit is not None:
         sel = sel.head(limit)
     return sel.reset_index(drop=True)
 
 
-def item_seed(seed: int, split: str, question_id: str) -> int:
-    """Per-question seed for stochastic conditions: stable across runs, platforms and resumes."""
-    return zlib.crc32(f"{seed}|{split}|{question_id}".encode())
+def image_row_index(pool_manifest: pd.DataFrame) -> dict[str, int]:
+    """image_id -> the smallest row_index of a manifest row showing it (where the provider loads it from)."""
+    out: dict[str, int] = {}
+    for img, idx in zip(pool_manifest["image_id"].astype(str), pool_manifest["row_index"], strict=True):
+        idx = int(idx)
+        if img not in out or idx < out[img]:
+            out[img] = idx
+    return out
+
+
+def make_image_provider(ds: Any, rows: Mapping[str, int]) -> ImageProvider:
+    """image_id -> PIL image from the POPE dataset (checks the dataset row shows that image)."""
+    n_rows = len(ds)
+
+    def provide(image_id: str) -> Any:
+        if image_id not in rows:
+            raise KeyError(f"image {image_id!r} is not in the random_image pool")
+        idx = rows[image_id]
+        if not 0 <= idx < n_rows:
+            raise IndexError(f"row_index {idx} of image {image_id} is outside the dataset ({n_rows} rows)")
+        src = ds[idx]
+        if str(src["image_source"]) != image_id:
+            raise ValueError(f"dataset row {idx} shows {src['image_source']}, the pool manifest says {image_id}; "
+                             "wrong dataset revision?")
+        return src["image"]
+
+    return provide
 
 
 def row_key(benchmark: str, split: str, question_id: str, condition: str) -> tuple[str, str, str, str]:
@@ -227,7 +306,7 @@ def greedy_summary(df: pd.DataFrame) -> dict[str, Any]:
 
 
 def forward_time_summary(df: pd.DataFrame) -> dict[str, dict[str, Any]]:
-    """Mean and max runtime_s per forward kind ("image" / "text") over the given rows."""
+    """Mean and max runtime_s per forward kind ("image" / "text") over the given rows, plus by_condition."""
     out: dict[str, dict[str, Any]] = {}
     for kind in ("image", "text"):
         if df.empty:
@@ -237,7 +316,38 @@ def forward_time_summary(df: pd.DataFrame) -> dict[str, dict[str, Any]]:
             ts = pd.to_numeric(df.loc[is_text if kind == "text" else ~is_text, "runtime_s"])
         out[kind] = {"n": len(ts), "mean_s": float(ts.mean()) if len(ts) else None,
                      "max_s": float(ts.max()) if len(ts) else None}
+    by_condition: dict[str, Any] = {}
+    if not df.empty:
+        for cond, g in df.groupby("condition", sort=False):
+            ts = pd.to_numeric(g["runtime_s"])
+            by_condition[str(cond)] = {"n": len(ts), "mean_s": float(ts.mean()), "max_s": float(ts.max())}
+    out["by_condition"] = by_condition
     return out
+
+
+def visual_token_summary(df: pd.DataFrame) -> dict[str, dict[str, Any]]:
+    """min / max / mean n_visual_tokens per condition over the given rows."""
+    out: dict[str, dict[str, Any]] = {}
+    if df.empty:
+        return out
+    for cond, g in df.groupby("condition", sort=False):
+        n = pd.to_numeric(g["n_visual_tokens"])
+        out[str(cond)] = {"n_rows": len(n), "min": int(n.min()), "max": int(n.max()), "mean": float(n.mean())}
+    return out
+
+
+def run_condition_params(conditions: Sequence[str], image_mode: str, side: int | None,
+                         fill: Sequence[int] | None, pool_info: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """condition_params for the meta (None if the canvas side / fill are unknown, e.g. no model info)."""
+    if image_mode == "native":
+        return {"original": {"canvas": "native: no letterbox; the processor's own min_pixels / max_pixels "
+                                       "(preprocessor_config), sides rounded to multiples of 28 px"}}
+    if side is None or fill is None:
+        return None
+    params = condition_params(conditions, int(side), [int(v) for v in fill])
+    if "random_image" in params and pool_info is not None:
+        params["random_image"].update(pool_info)
+    return params
 
 
 def peak_alloc_gib(device: str, model_loaded: bool) -> float | None:
@@ -268,19 +378,41 @@ def _display(p: Path) -> str:
 
 # --------------------------------------------------------------------------- scoring
 
-def show_image(bundle: Any, record: Mapping[str, Any], condition: str, seed: int) -> Any:
-    """The image the model is shown for `condition` (None for a text-only chat)."""
-    canvas = letterbox(record["image"], bundle.image_side, bundle.pad_fill)
-    return get_condition(condition)(canvas, record, seed)
+@dataclass(frozen=True)
+class ImageSource:
+    """What conditions need besides the bundle: the base seed, the image provider and the random_image pool."""
+    seed: int = 0
+    image_provider: ImageProvider | None = None
+    pool: RandomImagePool | None = None
 
 
-def score_item(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str], seed: int, gate: TimingGate,
-               greedy: bool) -> tuple[list[dict[str, Any]], bool]:
+def condition_context(bundle: Any, src: ImageSource) -> ConditionContext:
+    return ConditionContext(side=int(bundle.image_side), fill=tuple(bundle.pad_fill), seed=src.seed,
+                            image_provider=src.image_provider, pool=src.pool)
+
+
+def show_image(bundle: Any, record: Mapping[str, Any], condition: str, src: ImageSource) -> Any:
+    """The image the model is shown for `condition` (None for a text-only chat).
+
+    Native mode shows the dataset image itself (the bundle does not letterbox it); otherwise the condition
+    gets the bundle's letterbox canvas.
+    """
+    if getattr(bundle, "image_mode", "letterbox") == "native":
+        if condition not in NATIVE_CONDITIONS:
+            raise ValueError(f"native image mode supports {list(NATIVE_CONDITIONS)} only, not {condition!r}")
+        return record["image"]
+    ctx = condition_context(bundle, src)
+    canvas = letterbox(record["image"], ctx.side, ctx.fill)
+    return get_condition(condition)(canvas, record, ctx)
+
+
+def score_item(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str], src: ImageSource,
+               gate: TimingGate, greedy: bool) -> tuple[list[dict[str, Any]], bool]:
     """Score one question in each condition -> (rows, all logits finite). Greedy check rows get greedy_text."""
     rows, finite_all = [], True
     gt = str(record["answer"]).strip().lower()
     for cond in conditions:
-        shown = show_image(bundle, record, cond, seed)
+        shown = show_image(bundle, record, cond, src)
         inputs = bundle.build_inputs(record["question"], shown)
         kind = "text" if shown is None else "image"
         with gate.measure(kind):
@@ -314,9 +446,9 @@ def score_item(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str]
     return rows, finite_all
 
 
-def log_first_inputs(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str], seed: int) -> None:
+def log_first_inputs(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str], src: ImageSource) -> None:
     for cond in conditions:
-        inputs = bundle.build_inputs(record["question"], show_image(bundle, record, cond, seed))
+        inputs = bundle.build_inputs(record["question"], show_image(bundle, record, cond, src))
         grid = inputs.tensors.get("image_grid_thw") if isinstance(inputs.tensors, Mapping) else None
         extra = f", image_grid_thw {grid[0].tolist()}" if isinstance(grid, torch.Tensor) else ""
         span = (f", image tokens at {inputs.image_token_positions[0]}..{inputs.image_token_positions[-1]}"
@@ -329,17 +461,32 @@ def log_first_inputs(bundle: Any, record: Mapping[str, Any], conditions: Sequenc
 # --------------------------------------------------------------------------- run
 
 def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions: list[str], splits: list[str],
-        loader: Loader, dataset: Any | None) -> int:
+        loader: Loader, dataset: Any | None, pool_manifest: Path | None = None, script: str = SCRIPT) -> int:
     started = utc_now()
     t_run = time.perf_counter()
     log.info("command: %s", shlex.join(cmd))
     expected_model_id = models.model_id(args.model)
     manifest_file = M.manifest_path(args.manifest)
-    selected = select_rows(M.load_manifest(manifest_file), splits, args.limit)
+    selected = select_rows(M.load_manifest(manifest_file), splits, args.limit, args.limit_per_split)
     if selected.empty:
         raise ValueError(f"no rows of {manifest_file.as_posix()} in splits {splits}")
-    log.info("manifest %s: %d question(s) selected (splits %s, limit %s), conditions %s", manifest_file.as_posix(),
-             len(selected), splits, args.limit, conditions)
+    log.info("manifest %s: %d question(s) selected (splits %s, limit per split %s, limit %s), conditions %s, "
+             "image mode %s", manifest_file.as_posix(), len(selected), splits, args.limit_per_split, args.limit,
+             conditions, args.image_mode)
+
+    # random_image pool: every image of pope_full_9000, whatever manifest is being run.
+    pool: RandomImagePool | None = None
+    pool_df: pd.DataFrame | None = None
+    pool_info: dict[str, Any] | None = None
+    if "random_image" in conditions:
+        pool_file = pool_manifest if pool_manifest is not None else M.manifest_path(RANDOM_IMAGE_POOL_MANIFEST)
+        pool_df = M.load_manifest(pool_file)
+        pool = RandomImagePool.from_manifest(pool_df, source=pool_file.stem)
+        sel_records = selected[["split", "question_id", "image_id", "question"]].to_dict("records")
+        pool_info = {**pool.describe(), "pool_manifest_sha256": sha256_file(pool_file),
+                     "exclusion_over_selection": pool.exclusion_summary(sel_records)}
+        log.info("random_image pool: %d images from %s; exclusion over the selection: %s", pool.size,
+                 pool_file.as_posix(), pool_info["exclusion_over_selection"])
 
     device = resolve_device(args.device)
     dtype = resolve_dtype(args.dtype, device)
@@ -350,6 +497,10 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                  env_start["vram_total_gib"])
     log.info("env: %s", env_start)
     previous = read_previous_meta(paths.meta)
+    previous_mode = previous.get("image_mode", "letterbox") if previous else None
+    if previous_mode is not None and previous_mode != args.image_mode:
+        raise ValueError(f"{paths.rows} holds image mode {previous_mode!r} rows (its meta), not {args.image_mode!r}; "
+                         "one file per (model, experiment, image mode)")
 
     writer = ResumableCSV(paths.rows, ROW_COLUMNS, row_ok=finite_p_yes)
     existing = read_results(paths.rows, ROW_COLUMNS, row_ok=finite_p_yes)
@@ -373,7 +524,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
 
     def load(dt: str) -> Any:
         t0 = time.perf_counter()
-        b = loader(args.model, device, dt)
+        b = loader(args.model, device, dt, image_mode=args.image_mode)
         loads.append({"dtype": dt, "load_s": time.perf_counter() - t0})
         log.info("loaded %s in %s in %.1f s", args.model, dt, loads[-1]["load_s"])
         return b
@@ -397,6 +548,8 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                 dataset_info = {"dataset_id": "injected", "hf_split": None, "revision": None}
             dataset_info.update({"n_rows": len(ds), "fingerprint": getattr(ds, "_fingerprint", None)})
             todo_df = selected.iloc[[pos for pos, _ in todo]].reset_index(drop=True)
+            provider = make_image_provider(ds, image_row_index(pool_df)) if pool_df is not None else None
+            src = ImageSource(seed=args.seed, image_provider=provider, pool=pool)
 
             # Warm-up forwards (all conditions, first N_PROBE questions to score) that double as the
             # fp16 finiteness probe; finite_probe reloads the model in the fallback dtype on NaN/inf.
@@ -412,9 +565,8 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                     loaded.append(dt)
                 out = []
                 for rec in probe_records:
-                    seed = item_seed(args.seed, rec["split"], rec["question_id"])
                     for cond in conditions:
-                        shown = show_image(bundle, rec, cond, seed)
+                        shown = show_image(bundle, rec, cond, src)
                         out.append(bundle.next_token_logits(bundle.build_inputs(rec["question"], shown)))
                 return out
 
@@ -424,8 +576,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                           "n_probe_questions": len(probe_records),
                           "n_probe_forwards_per_dtype": len(probe_records) * len(conditions), "loaded": loaded}
             log.info("token ids: %s; %d LLM layers", bundle.token_report, bundle.n_layers)
-            log_first_inputs(bundle, probe_records[0], conditions,
-                             item_seed(args.seed, probe_records[0]["split"], probe_records[0]["question_id"]))
+            log_first_inputs(bundle, probe_records[0], conditions, src)
 
             t_start = time.perf_counter()
             records = pope.iter_records(todo_df, ds)
@@ -434,8 +585,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                 if (record["split"], record["question_id"]) != want:
                     raise RuntimeError(f"record {record['split']} q{record['question_id']} != selected {want}")
                 greedy = pos < N_GREEDY_CHECK
-                seed = item_seed(args.seed, record["split"], record["question_id"])
-                rows, finite = score_item(bundle, record, missing, seed, gate, greedy)
+                rows, finite = score_item(bundle, record, missing, src, gate, greedy)
                 if not finite:
                     if bundle.dtype == fallback:
                         raise RuntimeError(f"non-finite logits in {bundle.dtype} on {record['split']} "
@@ -446,7 +596,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                                       "from": bundle.dtype, "to": fallback})
                     bundle.unload()
                     bundle = load(fallback)
-                    rows, finite = score_item(bundle, record, missing, seed, gate, greedy)
+                    rows, finite = score_item(bundle, record, missing, src, gate, greedy)
                     if not finite:
                         raise RuntimeError(f"non-finite logits in {bundle.dtype} on {record['split']} "
                                            f"q{record['question_id']}")
@@ -473,6 +623,11 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         model_info = previous.get("model_info") if isinstance(previous.get("model_info"), dict) else None
         model_source = "previous meta" if model_info is not None else None
     timing_run = gate.summary()
+    side = model_info.get("image_side") if model_info else None
+    fill = model_info.get("pad_fill") if model_info else None
+    params = run_condition_params(conditions, args.image_mode, side, fill, pool_info)
+    if params is None and isinstance(previous.get("condition_params"), dict):
+        params = previous["condition_params"]
     this_run = {"started_at_utc": started, "command": shlex.join(cmd), "device": device, "dtype": run_dtype,
                 "gpu_name": env_start["gpu_name"], "n_questions_scored": len(todo), "n_rows_written": n_written,
                 "mean_s_image_forward": timing_run.get("image", {}).get("mean_s"),
@@ -481,7 +636,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     runs = previous.get("runs") if isinstance(previous.get("runs"), list) else []
     n_expected = len(selected) * len(conditions)
     meta = {
-        "script": SCRIPT,
+        "script": script,
         "experiment": paths.rows.parent.name,
         "benchmark": M.BENCHMARK,
         "model": args.model,
@@ -489,8 +644,12 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         "conditions": conditions,
         "splits": splits,
         "limit": args.limit,
+        "limit_per_split": args.limit_per_split,
+        "image_mode": args.image_mode,
         "seed": args.seed,
         "item_seed_rule": ITEM_SEED_RULE,
+        "condition_params": params,
+        "visual_tokens": visual_token_summary(df),
         "device": device,
         # The dtype that scored this run; on a resume that loaded no model, the rows' dtype if they share one.
         "dtype": run_dtype if run_dtype is not None else (rows_dtypes[0] if len(rows_dtypes) == 1 else None),
@@ -521,7 +680,8 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     }
     write_meta(paths.meta, meta, manifest=manifest_file, env=env_start, argv=cmd, started_at=started)
     log.info("rows: %d of %d done (%d written this run) in %s", len(df), n_expected, n_written, _display(paths.rows))
-    log.info("s per forward (rows): image %s, text %s", speed["image"]["mean_s"], speed["text"]["mean_s"])
+    log.info("s per forward (rows): image %s, text %s; by condition %s", speed["image"]["mean_s"],
+             speed["text"]["mean_s"], {c: v["mean_s"] for c, v in speed["by_condition"].items()})
     log.info("greedy check: %d/%d agree (%s)", greedy["agree"], greedy["n"], "PASS" if greedy["passed"] else "FAIL")
     log.info("meta written to %s", _display(paths.meta))
     if not greedy["passed"]:
@@ -531,14 +691,24 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     return 0
 
 
-def main(argv: Sequence[str] | None = None, *, loader: Loader | None = None, dataset: Any | None = None) -> int:
-    """CLI entry point. `loader(name, device, dtype)` and `dataset` are injectable (tests use fakes)."""
-    args = parse_args(argv)
-    cmd = [sys.argv[0], *sys.argv[1:]] if argv is None else [SCRIPT, *argv]
+def main(argv: Sequence[str] | None = None, *, loader: Loader | None = None, dataset: Any | None = None,
+         pool_manifest: str | Path | None = None, script: str = SCRIPT,
+         default_conditions: str = DEFAULT_CONDITIONS, experiment: str | None = None) -> int:
+    """CLI entry point.
+
+    `loader(name, device, dtype, image_mode=...)`, `dataset` and `pool_manifest` (the random_image pool,
+    default pope_full_9000) are injectable (tests use fakes). run_rq1.py sets `script`, `default_conditions`
+    and `experiment` (the default results/<model>/<experiment>/ directory; default: the manifest name).
+    """
+    default_out = f"results/<model>/{experiment or '<manifest name>'}/rows.csv"
+    args = parse_args(argv, default_conditions=default_conditions, default_out=default_out,
+                      prog=Path(script).name)
+    cmd = [sys.argv[0], *sys.argv[1:]] if argv is None else [script, *argv]
     models.model_id(args.model)  # NotImplementedError before any output is created
     try:
         conditions = parse_conditions(args.conditions)
         splits = parse_splits(args.splits)
+        check_image_mode(args.model, args.image_mode, conditions)
     except ValueError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
@@ -546,11 +716,17 @@ def main(argv: Sequence[str] | None = None, *, loader: Loader | None = None, dat
     if not manifest_file.exists():
         print(f"ERROR: manifest {manifest_file.as_posix()} not found", file=sys.stderr)
         return 1
-    paths = output_paths(args.out, args.model, manifest_file.stem)
+    pool_file = None if pool_manifest is None else M.manifest_path(pool_manifest)
+    if "random_image" in conditions:
+        want = pool_file if pool_file is not None else M.manifest_path(RANDOM_IMAGE_POOL_MANIFEST)
+        if not want.exists():
+            print(f"ERROR: random_image pool manifest {want.as_posix()} not found", file=sys.stderr)
+            return 1
+    paths = output_paths(args.out, args.model, default_experiment(experiment or manifest_file.stem, args.image_mode))
     paths.rows.parent.mkdir(parents=True, exist_ok=True)
     logger = setup_logging(paths.log)
     try:
-        return run(args, cmd, paths, conditions, splits, loader or models.load_model, dataset)
+        return run(args, cmd, paths, conditions, splits, loader or models.load_model, dataset, pool_file, script)
     finally:
         for h in list(logger.handlers):
             logger.removeHandler(h)

@@ -2,6 +2,7 @@
 Phase 0 tasks: docs/pipeline/archive/phase0_TASKS.md.
 Order: {P1-1, P1-2} → R4 (qwen full RQ1, GPU ≈ 2 h) while {P1-5, P1-3 (CPU check)} → P1-4 (CPU check) → R5, R6 (GPU) · R7 (Kaggle, HUMAN) → P1-6.
 Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks use CPU.
+User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its quick check on the GPU before R4 starts.
 
 ---
 ## P1-1: Git repository + run provenance
@@ -20,7 +21,7 @@ Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks u
 - Quick check: `git status --short | head -5 && git log --oneline -1 && git check-attr text manifests/pope_full_9000.csv && .venv/Scripts/python scripts/build_manifests.py --out manifests && .venv/Scripts/python -m pytest -q && .venv/Scripts/python -m ruff check vlmhall scripts tests`
 - Acceptance: (1) one commit; .venv/, lws_harness.zip and checks/ untracked; (2) manifests unchanged (build_manifests reports unchanged); (3) check-attr shows text unset for CSVs; (4) tests show write_meta records a 40-hex commit and git_dirty inside a temp git repo, and None outside one; (5) pytest + ruff pass.
 - Dependencies: none
-- Status: IN PROGRESS (dispatched 2026-10-17)
+- Status: DONE (2026-10-17; commit f4882b3, 164 files, 35.2 MB; manifests unchanged; -text attrs; REQS I1, H4)
 
 ---
 ## P1-2: RQ1 conditions + run_rq1.py + native-resolution mode
@@ -40,7 +41,7 @@ Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks u
 - Quick check (GPU, about 3 min): (a) `.venv/Scripts/python scripts/run_rq1.py --model qwen --manifest pope_analysis_1500 --limit 10 --out checks/qwen_rq1_10/rows.csv`; (b) `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit 5 --out checks/qwen_native5/rows.csv`; (c) a one-off pandas comparison showing that original and no_image p_yes in (a) equal results/qwen/regression20/rows.csv for the 10 shared questions.
 - Acceptance: (1) unit tests per condition: output size and mode, determinism by key, independence from manifest and order, shuffle never identity and tiles aligned, blur radii, gray colour = bundle fill, random_image ≠ own image and excludes known positives; (2) (a) writes 70 finite rows, greedy ≥ 9/10; (3) (c) max |dp_yes| = 0 for original and no_image; (4) (b) writes 5 rows with n_visual_tokens ≠ 256 recorded; (5) meta has condition parameters; pytest + ruff pass.
 - Dependencies: none (Phase 0 DONE)
-- Status: TODO
+- Status: DONE (2026-10-17; 70/70 finite rows, greedy 70/70, original/no_image = regression20 exactly; ~0.12 s/image forward all conditions; native 345-529 tokens; lead spot-checked flips; REQS R1.1, R1.5 input mode, S4)
 
 ---
 ## P1-3: internvl branch in models.py
@@ -53,7 +54,7 @@ Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks u
 - Quick check (CPU, because R4 may hold the GPU): `.venv/Scripts/python scripts/run_pope.py --model internvl --manifest pope_analysis_1500 --conditions original,no_image --limit 10 --device cpu --out checks/internvl_cpu10/rows.csv` (≤ 10 min; lower --limit if slow and say so).
 - Acceptance: (1) offline tests with fake classes; (2) 256 visual tokens; (3) finite p_yes, mean yes_no_mass reported; (4) greedy ≥ 9/10 (or agree count on the items scored); pytest + ruff pass.
 - Dependencies: P1-2 (models.py), R3
-- Status: TODO
+- Status: IN PROGRESS (dispatched 2026-10-17; GPU quick check allowed after R5 finishes)
 
 ---
 ## P1-4: llava branch in models.py + Kaggle bundle
@@ -86,7 +87,7 @@ Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks u
 - Quick check: tests on fixtures, then `.venv/Scripts/python scripts/analyze_rq1.py --rows checks/qwen_rq1_10/rows.csv --manifest pope_analysis_1500 --out checks/rq1_10/ --allow-partial` (partial data is allowed only with --allow-partial and is flagged in the output).
 - Acceptance: (1) tests: KL known values, flip, contrast sign and CI, cluster bootstrap by item_key, unpaired diff deterministic under seed, error on missing conditions, FP counts present; (2) quick check writes the outputs; (3) pytest + ruff pass.
 - Dependencies: P1-1 (stats/io untouched by P1-2; can start once P1-1 is DONE)
-- Status: TODO
+- Status: DONE (2026-10-17; 32 new tests, 287 total; lead recomputed no_image flip 0.65 on regression20 rows; REQS R1.2, R1.3, R1.4 FP counts, R1.5, H7, S2-S4)
 
 ---
 ## P1-6: H9 baseline table (published numbers + comparison script)
@@ -95,11 +96,11 @@ Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks u
 - Files: external/published_pope.csv, external/README.md (step 1, research agent), scripts/baseline_table.py, tests/test_baseline_table.py (step 2, builder); outputs results/baselines/pope_vs_published.csv and .md
 - Refs: docs/SPEC.md H9; docs/PLAN.md Phase 1 deliverables
 - Approved deps: none
-- Details: step 1 records only numbers stated in a source: model, split, metric, value, source, url, location (table/page), protocol notes (prompt, decoding, preprocessing), retrieved date; "not found" rows when absent. Step 2 reads results/<model>/rq1/summary.json (pope_analysis_1500 baseline) and the CSV; writes ours vs published, gap in points, |gap| ≤ 3 flag, protocol-difference column. Missing models are listed as pending, not dropped.
+- Details: step 1 records only numbers stated in a source: model, split, metric, value, source, url, location (table/page), protocol notes (prompt, decoding, preprocessing), retrieved date; "not found" rows when absent. Step 2 reads results/<model>/rq1/summary.json (pope_analysis_1500 baseline) and the CSV; writes ours vs published, gap in points, |gap| ≤ 3 flag, protocol-difference column. Missing models are listed as pending, not dropped. Match definitions: per-split F1 vs per-split; 'average' = mean of the 3 split F1s for the InternVL3 report / LLaVA paper rows; pooled F1 over all questions for lmms-eval and VLMEvalKit rows (state the definition used per row). Report our 95% CI next to each value and whether the published value lies inside it. qwen also gets a pope_full_9000 comparison (all questions) once R4 is done.
 - Quick check: tests on fixtures; then `.venv/Scripts/python scripts/baseline_table.py --out results/baselines/` on whatever summaries exist.
 - Acceptance: table produced from files only; every gap > 3 points has a protocol note; pytest + ruff pass.
 - Dependencies: P1-5; final table after R4, R6, R7
-- Status: TODO
+- Status: step 1 DONE (external/published_pope.csv: 23 found, 20 not found; lead spot-checked); step 2 IN PROGRESS (dispatched 2026-10-17)
 
 ---
 ## Carry-over to Phase 2
