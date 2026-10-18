@@ -50,3 +50,23 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Output: results/llava/rq1/ (10,500 rows) · Est. time: ≈ 1.5–2.5 h
 - Depends on: P1-4 (DONE), P1-9 (the memory-leak fix also applies to llava), then a bundle rebuild from a clean commit
 - Status: QUEUED (bundle rebuild pending)
+
+---
+# PHASE 2 runs (after the Phase 1 runs; one GPU job at a time)
+## R8: qwen RQ2 on pope_rq2_300
+- Command: `.venv/Scripts/python scripts/run_rq2.py --model qwen --manifest pope_rq2_300 --out results/qwen/rq2/rows.csv > docs/pipeline/logs/R8.log 2>&1`
+- Machine: Manush laptop · Output: results/qwen/rq2/ (300 x 37 rows) · Est. time: about 0.6-1 h (PLAN about 1 h; eager attention)
+- Depends on: P2-2, P2-3b
+- Status: QUEUED
+
+## R9: internvl RQ2 on pope_rq2_300
+- Command: `.venv/Scripts/python scripts/run_rq2.py --model internvl --manifest pope_rq2_300 --out results/internvl/rq2/rows.csv > docs/pipeline/logs/R9.log 2>&1`
+- Machine: Manush laptop · Output: results/internvl/rq2/ (300 x 29 rows) · Est. time: about 0.2-0.7 h (PLAN 0.7 h)
+- Depends on: P2-2, P2-3b
+- Status: QUEUED
+
+## R10: llava RQ2 on pope_rq2_300 (Kaggle T4, HUMAN)
+- Command: Kaggle bundle (rebuilt with run_rq2.py and pope_rq2_300) running `python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --out /kaggle/working/results/llava/rq2/rows.csv`
+- Machine: Kaggle GPU T4 x2 (HUMAN) · Output: results/llava/rq2/ (300 x 33 rows) · Est. time: about 1.6 h (PLAN)
+- Depends on: P2-2, P2-3b
+- Status: QUEUED

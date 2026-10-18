@@ -4,7 +4,7 @@ Order: {P1-1, P1-2} → R4 (qwen full RQ1, GPU ≈ 2 h) while {P1-5, P1-3 (CPU c
 Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks use CPU.
 User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its quick check on the GPU before R4 starts.
 
-## RESUMED 2026-10-18 (was paused 2026-10-17 ~22:00 local). Resume step 1 done (bit-exact check passed); R4 running again.
+## RESUMED 2026-10-18 (was paused 2026-10-17 ~22:00). R4 resumed 10:07, stopped again 10:26 for a GPU memory leak (P1-9); Phase 2 started early (user, 2026-10-18).
 - DONE: P1-1, P1-2, P1-3, P1-5, P1-6 (script; final table needs runs), P1-7; runs R3, R5.
 - PARTIAL: P1-4 (llava loader done; Kaggle bundle + CPU check left; see its Status).
 - PAUSED run: R4 (qwen RQ1, 894 of 9,000 questions done; resume the same command; see RUNS.md R4).
@@ -152,7 +152,99 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Quick check (GPU; the GPU is free; R4 is stopped): the reproduction command before and after the fix (same --limit, separate checks/ outputs); then a one-off pandas comparison of p_yes/logits between before and after outputs (must be bit-identical).
 - Acceptance: (1) after the fix, memory_allocated is flat (within 0.1 GiB) from question 50 to the end of the quick check and reserved is bounded; (2) s/question stable; (3) outputs bit-identical to the pre-fix outputs for the same keys; (4) tests for the memory warning/abort logic (simulated); pytest + ruff pass.
 - Dependencies: none
+- Status: DONE (2026-10-18; root cause: not a leak. fp16 NaN on adversarial q1658 (shuffle4) made the runner switch to fp32 for the rest of the run, ~14 GiB on a 12 GiB GPU -> sysmem spill. Fix: per-question fp32 rescoring then fp16 reload; MemoryGuard (warn at +1 GiB reserved, clean abort exit 3 below 0.5 GiB free); memory logged in progress lines. Quick check 300 q x 7: 7.02/7.10 GiB flat, 0.134 s/image forward, 2,100/2,100 rows bit-identical (lead recomputed); REQS H6, S1, VRAM guard)
+
+---
+# PHASE 2 (RQ2 + midterm), started early 2026-10-18 on the user's approval (overlaps Phase 1, as PLAN allows)
+Requirements: R2.1, R2.2, R2.3, R2.4, R2.5, D1, D3, D4. Decision (user, 2026-10-18): pope_rq2_300 = one shared manifest, union of all three models' FPs on pope_analysis_1500 (at most 100) + TP/TN fill to 300, seed 0.
+Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GPU) and R10 (Kaggle, HUMAN) -> P2-4 -> P2-5 -> P2-6 (from Oct 24).
+
+---
+## P2-1: vlmhall/attention.py (attention capture + image-key knockout)
+- Type: BUILD
+- Goal: per-layer attention mass from the answer position to the image tokens, and knockout of image-token keys at a single layer, for qwen, internvl and llava.
+- Files: vlmhall/attention.py, tests/test_attention.py
+- Refs: docs/SPEC.md R2.1, R2.2, I6; docs/PLAN.md Phase 2 (unit-test acceptance); vlmhall/models.py (ModelBundle: image_token_positions, n_layers)
+- Approved deps: none
+- Details: work on the language-model decoder layers of each family (Qwen2.5-VL text model; InternVL3's Qwen2 LLM; LLaVA's Llama), found through the bundle, not by hard-coded attribute paths where avoidable. Eager attention for R2 passes (switch the attention implementation for these passes only and record it). capture: for each layer, attention weights of the answer (last) query position, mean over heads, summed over image-token key positions -> mass per layer (also text-token mass for reference). knockout(l): at layer l only, all heads, the answer query (and any later positions) cannot attend to image-token keys (additive -inf on those mask entries); other layers unchanged. Context-manager API so nothing leaks into later forwards; no weights modified. No quantization.
+- Quick check: tests only, with tiny randomly initialised models built from small configs of each family's text backbone (no downloads): (1) masking layer l changes the final logits only when image keys exist; (2) masking with zero image tokens is a no-op (bit-identical logits); (3) hooks are removed after the context (logits equal the unhooked model); (4) attention mass per layer sums with text mass to 1 (within 1e-4) under eager; (5) knockout at l leaves the hidden states of layers < l unchanged.
+- Acceptance: tests (1)-(5) pass for at least the Qwen2 and Llama backbones (the three models use these); pytest + ruff pass; CPU only (CUDA_VISIBLE_DEVICES=-1).
+- Dependencies: none
+- Status: DONE (2026-10-18; get_decoder().layers, eager switch on the LLM only, forward hook capture, pre-hook knockout from the answer query on; 53 tests incl. tiny Qwen2.5-VL/InternVL/LLaVA; 424 passed; REQS R2.1, R2.2 mechanism, I6)
+
+---
+## P2-2: scripts/run_rq2.py (RQ2 runner)
+- Type: BUILD
+- Goal: for each question in pope_rq2_300: one unmasked eager forward with attention capture, then one knockout forward per layer; resume-safe rows.
+- Files: scripts/run_rq2.py, tests/test_run_rq2.py
+- Refs: docs/SPEC.md R2.1, R2.2, R2.4, H4, H6, I3, I6; scripts/run_pope.py (reuse its loading, manifest, writer, meta, VRAM guard, memory logging)
+- Approved deps: none
+- Details: rows keyed (benchmark, split, question_id, condition) with condition = "rq2_unmasked" or "knockout_L{l:02d}"; columns include layer, yes/no logits, p_yes, log p_2way(gt) and its delta vs unmasked, attention mass to image/text per layer (for unmasked rows: one row per layer or a JSON column; pick one and document it), n_visual_tokens, attn_implementation. Output results/<model>/rq2/rows.csv + meta. --device-map auto supported (llava on Kaggle). For the unmasked pass also record |p_yes(eager) - p_yes(RQ1 sdpa original)| for the same key when results/<model>/rq1/rows.csv exists.
+- Quick check: tests on a fake bundle; GPU check `--model qwen --manifest pope_analysis_1500 --limit 2 --out checks/qwen_rq2_2/rows.csv` only when the GPU is free (not during R4/R6), else CPU with internvl --limit 1.
+- Acceptance: (1) 1 + n_layers rows per question; (2) resume adds 0 rows; (3) unmasked p_yes within 1e-2 of RQ1 sdpa for the same keys (eager vs sdpa); (4) pytest + ruff pass.
+- Dependencies: P2-1, P1-9 (run_pope changes)
+- Status: TODO
+
+---
+## P2-3a: pope_rq2_300 builder (shared union of FPs), code only
+- Type: BUILD
+- Goal: deterministic builder for the shared RQ2 manifest from the three models' RQ1 rows.
+- Files: vlmhall/manifests.py (build_rq2_manifest), tests/test_manifests.py, scripts/build_rq2_manifest.py
+- Refs: docs/SPEC.md R2.4, H3, I3; user decision 2026-10-18 (Phase 2 header above)
+- Approved deps: none
+- Details: inputs results/{qwen,internvl,llava}/rq1/rows.csv restricted to pope_analysis_1500, condition original. FP union = questions that are FP for at least one model; if more than 100, take 100 seeded, stratified so each model keeps as many of its own FPs as possible (document the rule). Fill to 300 with questions correct for all three models: half TP (gt yes), half TN (gt no), seeded, stratified by split. Columns as other manifests + per-model outcome (TP/FP/TN/FN) columns + an is_fp_any flag. meta.json: rule, seed, per-model FP counts included/available, sha256 of the three inputs. Refuses to run if any model's rows are incomplete for pope_analysis_1500 (names the missing model) unless --allow-missing-models (fixtures/dry runs only; output must then go to checks/).
+- Quick check: fixture tests; dry run with --allow-missing-models on the rows that exist into checks/rq2_manifest_dry/.
+- Acceptance: deterministic; union and fill rules tested; pytest + ruff pass.
+- Dependencies: none
 - Status: IN PROGRESS (dispatched 2026-10-18)
+
+---
+## P2-3b: freeze pope_rq2_300
+- Type: BUILD
+- Goal: run build_rq2_manifest.py on the complete RQ1 rows of all three models and freeze manifests/pope_rq2_300.csv + meta.
+- Files: manifests/pope_rq2_300.csv, manifests/pope_rq2_300.meta.json, manifests/README.md
+- Refs: as P2-3a
+- Approved deps: none
+- Quick check: `.venv/Scripts/python scripts/build_rq2_manifest.py --out manifests`
+- Acceptance: 300 rows; per-model FP counts reported; README updated; pytest + ruff pass.
+- Dependencies: P2-3a, R4, R6, R7
+- Status: TODO
+
+---
+## P2-4: RQ2 analysis (vlmhall/rq2.py, scripts/analyze_rq2.py)
+- Type: ANALYZE
+- Goal: attention mass and knockout curves per layer with CIs, split by correct vs hallucinated; the image-access band per model (R2.3) and cross-family consistency.
+- Files: vlmhall/rq2.py, tests/test_rq2.py, scripts/analyze_rq2.py, tests/test_analyze_rq2.py
+- Refs: docs/SPEC.md R2.1-R2.5, H7, S3; docs/pipeline/CONTEXT.md
+- Approved deps: none
+- Details: per model and layer: mean delta log p(gt) with bootstrap CI (cluster by item_key), for all questions and per group (FP vs TP primary; correct vs incorrect); attention mass per layer with CI by group. Band = layers whose all-question drop CI excludes 0 and whose mean drop is at least 10% of the maximum mean drop; report contiguous runs. Cross-family: compare bands in relative depth l/L; consistent if the bands of at least 2 families overlap in relative depth (state the rule in the output). n per group next to every statistic. The summary text must keep R2.5 (attention descriptive, knockout causal). Outputs results/<model>/rq2/summary.json + CSVs, results/rq2_cross_model.json.
+- Quick check: fixture tests; run on checks/qwen_rq2_2 output with --allow-partial.
+- Acceptance: tests (band rule, CI, groups, cross-family rule); pytest + ruff pass.
+- Dependencies: P2-2
+- Status: TODO
+
+---
+## P2-5: scripts/make_figures.py (RQ1 + RQ2 figures, D4)
+- Type: ANALYZE
+- Goal: every figure generated from results/ only.
+- Files: scripts/make_figures.py, tests/test_make_figures.py (outputs figures/*.png and figures/*.pdf, script-written)
+- Refs: docs/SPEC.md D4, R1.2, R1.3, R2.1-R2.3
+- Approved deps: none
+- Details: RQ1: flip/KL/gap shift by condition per model; FP vs TP contrast with CIs and n. RQ2: knockout delta log p(gt) per layer with CI bands and the band shaded; attention mass per layer by group. Colour-blind-safe palette, consistent model colours, labelled axes and n in captions; each figure lists its input files in figures/manifest.json.
+- Quick check: fixture tests (figures render from synthetic summaries); run on whatever real summaries exist.
+- Acceptance: figures render; manifest.json lists inputs; pytest + ruff pass.
+- Dependencies: P1-5 (DONE), P2-4
+- Status: TODO
+
+---
+## P2-6: Midterm report + slides (D1)
+- Type: WRITE
+- Goal: midterm report and slides covering RQ1 and RQ2, every number from docs/pipeline/RESULTS.md.
+- Files: reports/midterm/ (format to confirm with the user on Oct 24)
+- Refs: docs/SPEC.md D1, D3, I1, I5, R2.5, S2 (FP vs TN caveat), section 0 "Harness rules" (text-only prompt keeps "in the image")
+- Approved deps: none
+- Dependencies: P2-4, P2-5, RESULTS.md entries
+- Status: TODO (writing starts Sat Oct 24)
 
 ---
 ## Carry-over to Phase 2
@@ -161,7 +253,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 ## Incident log
 (task | cause | action)
 - P1-4 | core.autocrlf would turn kaggle/run_llava_rq1.sh into CRLF, which breaks bash on Kaggle | .gitattributes eol=lf for *.sh; bundle writes .sh with LF; test added
-- R4 | GPU memory of the run_pope process grew ~3 GB over ~600 questions, VRAM filled, Windows spilled to RAM (1.7 s/forward, 170 warnings) | R4 stopped at 1,690 questions (rows valid); fix task P1-9; resume after it
+- R4 | VRAM filled and Windows spilled to RAM (1.7 s/forward, 170 warnings); P1-9 found the cause: a sticky fp16->fp32 fallback after one NaN question (q1658), not a leak | R4 stopped at 1,690 questions (rows valid); fixed by P1-9 (per-question fallback); the 33 questions q1658-1690 were scored in fp32 (231 rows, labelled in the dtype column) and are kept as is: fp32 is the more precise reference, and rescoring would mean overwriting results rows
 - P1-4 | llava CPU load hit MemoryError (needs ~14 GB commit; 11.6 GB free while R4 runs) | not a code bug; quick check deferred until R4 finishes
 - P1-8 | write_meta reads git HEAD when meta is written (end of run), so a commit made during a run would be recorded as the run's commit (H4 provenance) | fix task P1-8; for R4 the lead holds commits until it ends and records segment commits in RUNS.md
 - P1-7 | lead's spec resampled each split independently, ignoring that 242/250 yes items repeat across splits (CI too narrow); builder flagged it | reassignment 1: joint cluster bootstrap over item_keys across splits (CONTEXT rule)

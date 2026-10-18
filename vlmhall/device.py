@@ -3,7 +3,9 @@
 Ported from smoke_test/smoke_test.py (resolve_device, check_dtype, check_versions and the env dict
 in main). SPEC H6 and §0 S1: auto-select CUDA/MPS/CPU, probe fp16 for NaN/inf logits with a
 fallback, warn when a CUDA image forward takes more than 1 s, and log the GPU name and VRAM.
-PLAN "Backup runner": log torch.cuda.mem_get_info() at start and abort if < 9 GB is free.
+PLAN "Backup runner": log torch.cuda.mem_get_info() at start and abort if < 9 GB is free. During a run
+(P1-9), MemoryGuard warns once when reserved memory grows > 1 GiB above the post-warm-up level and stops the
+run cleanly (between questions) when less than 0.5 GiB of VRAM is free.
 
 VRAM sizes are in GiB (2**30 bytes), the unit nvidia-smi shows as MiB / 1024.
 """
@@ -36,6 +38,8 @@ DEVICES = ("auto", "cuda", "mps", "cpu")
 TIMING_KINDS = ("image", "text")
 SLOW_IMAGE_FORWARD_S = 1.0  # SPEC H6 / S1
 MIN_FREE_VRAM_GB = 9.0  # PLAN "Backup runner"
+RESERVED_GROWTH_WARN_GIB = 1.0  # MemoryGuard: warn once when reserved grows this far above the post-warm-up level
+MIN_FREE_VRAM_RUN_GIB = 0.5  # MemoryGuard: stop the run cleanly below this much free VRAM (sysmem spill, S1)
 _GIB = float(2**30)
 
 
@@ -241,6 +245,113 @@ def env_info(device: str | None = None, device_index: int = 0) -> dict[str, Any]
             "max_memory_allocated_gib": torch.cuda.max_memory_allocated(device_index) / _GIB,
         })
     return info
+
+
+def cuda_memory(device_index: int = 0) -> dict[str, float] | None:
+    """CUDA memory in GiB on one GPU (None without CUDA).
+
+    allocated_gib / reserved_gib / max_allocated_gib: this process's caching allocator (live tensors, memory it
+    holds, the peak since the last reset); free_gib / total_gib: torch.cuda.mem_get_info, device-wide (other
+    processes, the display and the CUDA context count too).
+    """
+    if not torch.cuda.is_available():
+        return None
+    free, total = torch.cuda.mem_get_info(device_index)
+    return {"allocated_gib": torch.cuda.memory_allocated(device_index) / _GIB,
+            "reserved_gib": torch.cuda.memory_reserved(device_index) / _GIB,
+            "max_allocated_gib": torch.cuda.max_memory_allocated(device_index) / _GIB,
+            "free_gib": free / _GIB, "total_gib": total / _GIB}
+
+
+def format_memory(mem: Mapping[str, float] | None) -> str:
+    """One log fragment for a cuda_memory() snapshot ("" for None)."""
+    if mem is None:
+        return ""
+    return (f"alloc {mem['allocated_gib']:.2f} GiB, reserved {mem['reserved_gib']:.2f} GiB, "
+            f"peak {mem['max_allocated_gib']:.2f} GiB, free {mem['free_gib']:.2f} of {mem['total_gib']:.2f} GiB")
+
+
+class VRAMExhausted(RuntimeError):
+    """Free VRAM fell below the run minimum (MemoryGuard): stop between questions; written rows are kept."""
+
+
+MemoryReader = Callable[[int], dict[str, float] | None]
+
+
+class MemoryGuard:
+    """Watches CUDA memory between questions of a run (P1-9; SPEC S1, PLAN "Backup runner").
+
+    ``set_baseline()`` after the warm-up records each GPU's reserved memory. ``check()`` (after every question)
+    logs a WARNING once per run when reserved grows more than `growth_warn_gib` above that baseline (a leak or
+    allocator fragmentation), and raises VRAMExhausted when a GPU's free VRAM (mem_get_info, device-wide) is
+    below `min_free_gib`: past that point Windows spills GPU memory into system RAM and every forward slows
+    down (S1). Off CUDA the guard does nothing. `read(device_index)` returns a cuda_memory()-style dict.
+    """
+
+    def __init__(self, device: str | torch.device, device_indices: Sequence[int] = (0,), *,
+                 growth_warn_gib: float = RESERVED_GROWTH_WARN_GIB, min_free_gib: float = MIN_FREE_VRAM_RUN_GIB,
+                 read: MemoryReader | None = None) -> None:
+        self.enabled = _device_type(device) == "cuda"
+        self.device_indices = [int(i) for i in device_indices]
+        self.growth_warn_gib = float(growth_warn_gib)
+        self.min_free_gib = float(min_free_gib)
+        self.read: MemoryReader = read if read is not None else cuda_memory
+        self.baseline: dict[int, float] = {}  # reserved GiB after the warm-up
+        self.last: dict[int, dict[str, float]] = {}
+        self.max_growth: dict[int, float] = {}
+        self.warned_growth = False
+        self.n_checks = 0
+        self.aborted: str | None = None
+
+    def snapshot(self) -> dict[int, dict[str, float]]:
+        """cuda_memory() of every watched GPU ({} when disabled or without CUDA); kept as `last`."""
+        if not self.enabled:
+            return {}
+        snap = {i: m for i in self.device_indices if (m := self.read(i)) is not None}
+        self.last = snap
+        return snap
+
+    def set_baseline(self) -> dict[int, dict[str, float]]:
+        """Record each GPU's reserved memory now (call after the warm-up forwards) and log it."""
+        snap = self.snapshot()
+        self.baseline = {i: m["reserved_gib"] for i, m in snap.items()}
+        for i, m in snap.items():
+            log.info("GPU %d memory after warm-up (guard baseline): %s", i, format_memory(m))
+        return snap
+
+    def check(self, where: str = "") -> dict[int, dict[str, float]]:
+        """Snapshot every watched GPU; warn once on reserved growth; raise VRAMExhausted on low free VRAM."""
+        snap = self.snapshot()
+        if not snap:
+            return snap
+        self.n_checks += 1
+        at = f" after {where}" if where else ""
+        for i, m in snap.items():
+            base = self.baseline.setdefault(i, m["reserved_gib"])
+            growth = m["reserved_gib"] - base
+            self.max_growth[i] = max(self.max_growth.get(i, 0.0), growth)
+            if growth > self.growth_warn_gib and not self.warned_growth:
+                self.warned_growth = True
+                log.warning("GPU MEMORY GROWTH on GPU %d%s: reserved %.2f GiB is %.2f GiB above the post-warm-up "
+                            "%.2f GiB (warn above %.1f GiB; a leak or allocator fragmentation; warned once per run). "
+                            "%s", i, at, m["reserved_gib"], growth, base, self.growth_warn_gib, format_memory(m))
+            if m["free_gib"] < self.min_free_gib:
+                self.aborted = (f"only {m['free_gib']:.2f} GiB VRAM free on GPU {i}{at} (minimum "
+                                f"{self.min_free_gib:.2f} GiB; {format_memory(m)}): the model no longer fits and "
+                                "Windows spills GPU memory into system RAM, so every forward slows down (S1). "
+                                "Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use "
+                                "the GPU) and rerun the same command to resume.")
+                raise VRAMExhausted(self.aborted)
+        return snap
+
+    def summary(self) -> dict[str, Any]:
+        """Guard settings and readings for a run's meta.json (GPU indices as string keys)."""
+        return {"enabled": self.enabled, "device_indices": list(self.device_indices),
+                "growth_warn_gib": self.growth_warn_gib, "min_free_gib": self.min_free_gib,
+                "baseline_reserved_gib": {str(i): v for i, v in self.baseline.items()},
+                "max_reserved_growth_gib": {str(i): v for i, v in self.max_growth.items()},
+                "last": {str(i): dict(m) for i, m in self.last.items()}, "warned_growth": self.warned_growth,
+                "n_checks": self.n_checks, "aborted": self.aborted}
 
 
 def check_free_vram(min_gb: float = MIN_FREE_VRAM_GB, device_index: int = 0) -> float:

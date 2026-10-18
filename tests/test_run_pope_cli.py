@@ -120,6 +120,8 @@ def manifest_file(tmp_path: Path, analysis: pd.DataFrame) -> Path:
 @dataclass
 class FakeState:
     nan_dtypes: set[str] = field(default_factory=set)
+    # questions whose image-condition logits are NaN in float16 only (a per-question fp16 overflow)
+    nan_fp16_questions: set[str] = field(default_factory=set)
     flips: int = 0  # the first `flips` greedy generations contradict the logit answer
     loads: list[tuple[str, str, str]] = field(default_factory=list)
     image_modes: list[str] = field(default_factory=list)
@@ -167,6 +169,9 @@ class FakeBundle:
 
     def _logits(self, inputs: ModelInputs) -> torch.Tensor:
         if self.dtype in self.state.nan_dtypes:
+            return torch.full((VOCAB,), float("nan"))
+        if (self.dtype == "float16" and inputs.prompt.startswith("<img>")
+                and inputs.prompt.removeprefix("<img>") in self.state.nan_fp16_questions):
             return torch.full((VOCAB,), float("nan"))
         key = f"{inputs.prompt}|{int(inputs.tensors['digest'][0])}"
         gap = (zlib.crc32(key.encode()) % 2001) / 100.0 - 10.0
@@ -509,6 +514,137 @@ def test_fp16_probe_falls_back(rp: ModuleType, tmp_path: Path, manifest_file: Pa
     with pytest.raises(RuntimeError, match="non-finite"):
         run_cli(rp, manifest_file, tmp_path / "exp2" / "rows.csv", FakeState(nan_dtypes={"float16", "float32"}),
                 fake_ds, limit=3)
+
+
+def test_nonfinite_question_falls_back_for_that_question_only(rp: ModuleType, tmp_path: Path, manifest_file: Path,
+                                                              analysis: pd.DataFrame,
+                                                              fake_ds: datasets.Dataset) -> None:
+    limit = 6
+    head = analysis.head(limit)
+    counts = head["question"].value_counts()
+    # a question past the N_PROBE warm-up questions whose text is unique in the selection
+    pos = next(p for p in range(rp.N_PROBE, limit) if counts[head["question"].iloc[p]] == 1)
+    bad = head.iloc[pos]
+    state = FakeState(nan_fp16_questions={str(bad["question"])})
+    out = tmp_path / "fb" / "rows.csv"
+    assert run_cli(rp, manifest_file, out, state, fake_ds, limit=limit) == 0
+    assert [d for _, _, d in state.loads] == ["float16", "float32", "float16"]  # back to fp16 afterwards
+    assert state.unloads == 3  # fp16 before the fallback, fp32 after it, fp16 at the end
+    rows = read_rows(out)
+    assert len(rows) == 2 * limit and all(math.isfinite(float(v)) for v in rows["p_yes"])
+    is_bad = (rows["split"] == bad["split"]) & (rows["question_id"] == bad["question_id"])
+    assert set(rows.loc[is_bad, "dtype"]) == {"float32"} and set(rows.loc[~is_bad, "dtype"]) == {"float16"}
+    meta = read_meta(out.with_name("rows.meta.json"))
+    assert meta["fallbacks"] == [{"split": bad["split"], "question_id": bad["question_id"], "from": "float16",
+                                  "to": "float32", "conditions": ["original"], "scope": "question"}]
+    assert meta["fallback_scope"] == "question" and meta["dtype"] == "float16"
+    assert meta["dtypes_in_rows"] == ["float16", "float32"]
+    assert [d["dtype"] for d in meta["model_loads_this_run"]] == ["float16", "float32", "float16"]
+    assert meta["memory_guard_this_run"]["enabled"] is False and meta["aborted"] is None  # cpu
+    assert "for this question only" in out.with_name("rows.log").read_text(encoding="utf-8")
+    # every other question is scored exactly as in a run without the NaN question
+    clean = tmp_path / "clean" / "rows.csv"
+    assert run_cli(rp, manifest_file, clean, FakeState(), fake_ds, limit=limit) == 0
+    c = read_rows(clean)
+    cols = [col for col in rp.ROW_COLUMNS if col != "runtime_s"]  # wall time differs between runs
+    assert rows.loc[~is_bad, cols].reset_index(drop=True).equals(c.loc[~is_bad, cols].reset_index(drop=True))
+    # no fallback dtype to go to: the non-finite question is an error
+    with pytest.raises(RuntimeError, match="non-finite logits in float16"):
+        run_cli(rp, manifest_file, tmp_path / "same" / "rows.csv",
+                FakeState(nan_fp16_questions=state.nan_fp16_questions), fake_ds, "--fallback-dtype", "float16",
+                limit=limit)
+
+
+def test_progress_memory(rp: ModuleType) -> None:
+    m = {"allocated_gib": 7.02, "reserved_gib": 7.1, "max_allocated_gib": 7.07, "free_gib": 3.63, "total_gib": 11.94}
+    assert rp.progress_memory({}) == ""
+    assert rp.progress_memory({0: m}) == "; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.63 of 11.94 GiB"
+    two = rp.progress_memory({1: m, 0: m})
+    assert two.startswith("; GPU 0: alloc 7.02 GiB") and "; GPU 1: alloc 7.02 GiB" in two
+
+
+class FakeMemory:
+    """A fake cuda_memory() for run_pope: one snapshot per call from `free` / `reserved` lists (last repeats)."""
+
+    def __init__(self, free: list[float], reserved: list[float] | None = None) -> None:
+        self.free, self.reserved = list(free), list(reserved or [7.1])
+        self.calls = 0
+
+    def __call__(self, index: int = 0) -> dict[str, float]:
+        self.calls += 1
+        free = self.free.pop(0) if len(self.free) > 1 else self.free[0]
+        reserved = self.reserved.pop(0) if len(self.reserved) > 1 else self.reserved[0]
+        return {"allocated_gib": 7.0, "reserved_gib": reserved, "max_allocated_gib": 7.05, "free_gib": free,
+                "total_gib": 11.94}
+
+
+@pytest.fixture()
+def fake_cuda_run(rp: ModuleType, monkeypatch: pytest.MonkeyPatch) -> Any:
+    """Run on a pretend CUDA device without touching a GPU; returns a setter for the fake memory readings."""
+    monkeypatch.setattr(rp, "resolve_device", lambda name: "cuda")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda *a, **k: None)
+    monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda *a, **k: None)
+    monkeypatch.setattr(rp, "check_free_vram", lambda min_gb, device_index=0: 14.5)
+
+    def set_memory(fake: FakeMemory) -> FakeMemory:
+        monkeypatch.setattr(rp, "cuda_memory", fake)
+        return fake
+
+    return set_memory
+
+
+def cuda_argv(manifest: Path, out: Path, limit: int) -> list[str]:
+    return ["--model", "qwen", "--manifest", str(manifest), "--out", str(out), "--device", "cuda", "--dtype",
+            "float16", "--limit", str(limit)]
+
+
+def test_memory_guard_stops_cleanly_and_the_run_resumes(rp: ModuleType, tmp_path: Path, manifest_file: Path,
+                                                        fake_ds: datasets.Dataset, fake_cuda_run: Any) -> None:
+    out = tmp_path / "guard" / "rows.csv"
+    # baseline after warm-up, then one reading per question: free VRAM drops below 0.5 GiB after question 4
+    fake = fake_cuda_run(FakeMemory(free=[3.6, 3.6, 3.6, 3.6, 0.3]))
+    assert rp.main(cuda_argv(manifest_file, out, 6), loader=make_loader(FakeState()), dataset=fake_ds) == \
+        rp.EXIT_VRAM_ABORT == 3
+    assert fake.calls == 5
+    rows = read_rows(out)
+    assert len(rows) == 4 * 2  # only whole questions
+    meta = read_meta(out.with_name("rows.meta.json"))
+    assert "only 0.30 GiB VRAM free on GPU 0 after" in meta["aborted"]
+    assert meta["runs"][-1]["aborted"] == meta["aborted"]
+    assert meta["counts"]["complete"] is False and meta["counts"]["n_rows_done"] == 8
+    assert (meta["counts"]["n_questions_scored_this_run"], meta["counts"]["n_questions_todo_this_run"]) == (4, 6)
+    g = meta["memory_guard_this_run"]
+    assert (g["enabled"], g["n_checks"], g["device_indices"], g["baseline_reserved_gib"]) == (True, 4, [0], {"0": 7.1})
+    assert g["last"]["0"]["free_gib"] == 0.3
+    log_text = out.with_name("rows.log").read_text(encoding="utf-8")
+    assert "ABORTING the run" in log_text and "[4/6]" in log_text and "free 0.30 of 11.94 GiB" in log_text
+    assert "exit code 3" in log_text
+
+    # Resume with enough free VRAM: only the two missing questions are scored, and the rows equal a straight run.
+    fake_cuda_run(FakeMemory(free=[3.6]))
+    assert rp.main(cuda_argv(manifest_file, out, 6), loader=make_loader(FakeState()), dataset=fake_ds) == 0
+    resumed = read_rows(out)
+    assert len(resumed) == 12 and resumed.iloc[:8].equals(rows)
+    straight = tmp_path / "straight" / "rows.csv"
+    assert rp.main(cuda_argv(manifest_file, straight, 6), loader=make_loader(FakeState()), dataset=fake_ds) == 0
+    assert p_yes_by_key(resumed) == p_yes_by_key(read_rows(straight))
+    meta2 = read_meta(out.with_name("rows.meta.json"))
+    assert meta2["aborted"] is None and meta2["counts"]["complete"] is True
+    assert [r["aborted"] for r in meta2["runs"]] == [meta["aborted"], None]
+
+
+def test_memory_guard_warns_once_on_growth_in_a_run(rp: ModuleType, tmp_path: Path, manifest_file: Path,
+                                                   fake_ds: datasets.Dataset, fake_cuda_run: Any) -> None:
+    out = tmp_path / "growth" / "rows.csv"
+    fake_cuda_run(FakeMemory(free=[3.6], reserved=[7.1, 7.1, 8.6, 8.9, 9.4]))
+    assert rp.main(cuda_argv(manifest_file, out, 5), loader=make_loader(FakeState()), dataset=fake_ds) == 0
+    log_text = out.with_name("rows.log").read_text(encoding="utf-8")
+    assert log_text.count("GPU MEMORY GROWTH") == 1 and "reserved 8.60 GiB is 1.50 GiB above" in log_text
+    assert "[5/5]" in log_text and "reserved 9.40 GiB" in log_text  # the memory is on the progress line
+    g = read_meta(out.with_name("rows.meta.json"))["memory_guard_this_run"]
+    assert g["warned_growth"] is True and g["max_reserved_growth_gib"]["0"] == pytest.approx(2.3)
+    assert g["aborted"] is None and g["n_checks"] == 5
 
 
 def test_splits_filter_and_model_guard(rp: ModuleType, tmp_path: Path, manifest_file: Path, analysis: pd.DataFrame,

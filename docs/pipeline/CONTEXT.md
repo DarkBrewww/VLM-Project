@@ -1,9 +1,8 @@
-# CONTEXT: Phase 1 (Three-model harness + RQ1). Every builder reads this first.
-Phase 1, Sun Oct 18 – Thu Oct 22 2026. Phase 2 (RQ2 + midterm) overlaps from Oct 20. Midterm Oct 27 · freeze Nov 10.
-Goal: POPE baselines for qwen, internvl and llava, all seven condition variants, RQ1 reliance results with CIs, H9 table.
-Phase 0 is done (see HANDOFF.md, last section; docs/pipeline/archive/phase0_*.md).
+# CONTEXT: Phase 1 (harness + RQ1, Oct 18–22) and Phase 2 (RQ2 + midterm, started early Oct 18, due Oct 27). Every builder reads this first.
+P1 goal: POPE baselines for 3 models, 7 conditions, RQ1 contrasts with CIs, H9 table. P2 goal: per-layer attention + image-key knockout, image-access band, midterm report/slides. Freeze Nov 10.
+Phase 0 done (HANDOFF.md; docs/pipeline/archive/phase0_*.md). Task IDs: P1-* and P2-* in TASKS.md.
 ## Documents
-HANDOFF.md · docs/PLAN.md (Phase 1) · docs/SPEC.md (§0, §1, §2 H1/H2/H5/H9, §3 R1) · docs/CSE590_Project_Proposal.pdf
+HANDOFF.md · docs/PLAN.md (Phases 1, 2) · docs/SPEC.md (§0, §1, §2, §3 R1, §4 R2, §7 D1/D3/D4) · docs/CSE590_Project_Proposal.pdf
 smoke_test/: frozen. reference/lws_harness/: teammate's Mac harness + results, read-only, NOT reportable (I1); use only to cross-check.
 external/: published baseline numbers with citations (H9). These are not our results.
 State: docs/pipeline/{CONTEXT,TASKS,RUNS,RESULTS}.md · run logs: docs/pipeline/logs/
@@ -27,7 +26,7 @@ results/<model>/<experiment>/ (rows.csv, rows.meta.json, rows.log, summary.json;
 - vlmhall.scoring: single_token_ids, yes_no_logits, p_yes, kl_two_way, logit_gap, first_word, greedy_agreement
 - vlmhall.conditions: letterbox, CONDITIONS, ALIASES, parse_conditions (P1-2 implements the 5 stubs + rq1 preset)
 - vlmhall.manifests / vlmhall.data.pope: builders, RULES, rq4_exclusion_mask, load_pope_split, iter_records
-- vlmhall.models: load_model -> ModelBundle; qwen DONE; internvl (P1-3), llava (P1-4); vlmhall.rq1 (P1-5)
+- vlmhall.models: load_model -> ModelBundle (qwen, internvl, llava DONE; device_map auto); vlmhall.rq1 (DONE); vlmhall.attention (P2-1); vlmhall.rq2 (P2-4)
 ## Verification
 .venv/Scripts/python -m pytest -q   (GPU tests opt-in: --run-gpu)
 .venv/Scripts/python -m ruff check vlmhall scripts tests
@@ -41,6 +40,7 @@ results/<model>/<experiment>/ (rows.csv, rows.meta.json, rows.log, summary.json;
 - R1.4: qwen on pope_full_9000; internvl, llava on pope_analysis_1500; FP counts next to every FP statistic (S3)
 - R1.5: qwen native resolution vs 448 canvas on 300 questions; report the recall difference (S4)
 - Pooled-over-splits statistics resample by item_key (yes questions repeat across splits).
+- P2: R2.1 attention mass answer-position → image tokens per layer (mean over heads, eager); R2.2 knockout of image-token keys at one layer ℓ for the answer query, every ℓ, Δ log p(gt); R2.3 band = layers whose drop CI excludes 0 and ≥ 10% of max drop, consistency across ≥ 2 families; R2.4 split correct vs hallucinated, pope_rq2_300 = shared, union of all models' FPs (≤ 100) + TP/TN fill (user decision Oct 18); R2.5 attention descriptive, knockout causal; D1 midterm; D3 RESULTS.md; D4 figures only via scripts/make_figures.py from results/.
 ## Machines
 - Manush laptop, RTX 5070 Ti Laptop 12 GB: qwen (0.119 s/image forward) and internvl runs; abort if < 9 GiB free. One GPU job at a time.
 - While a full run uses the GPU, builder quick checks run on CPU (bf16). Hide the GPU with CUDA_VISIBLE_DEVICES=-1 (an empty value does not work on Windows).

@@ -26,15 +26,22 @@ rows.csv path or a directory):
 
 Before scoring: a VRAM guard on CUDA (--min-free-gb, default 9 GiB, on GPU 0; with --device-map auto on every
 visible GPU), and the fp16 finiteness probe on the first questions to score, falling back to --fallback-dtype on
-NaN/inf logits (also checked per question). The first 10 selected questions get a greedy-decoding check (H5) in
-every condition.
+NaN/inf logits. Logits are also checked per question: a question with NaN/inf logits is re-scored in
+--fallback-dtype and the run then reloads the primary dtype (fallback scope "question"; the meta lists each
+fallback with its conditions), so a float32 copy never stays loaded (P1-9: qwen in float32 needs 14 GiB, which
+spills on a 12 GB GPU). The first 10 selected questions get a greedy-decoding check (H5) in every condition.
+
+During scoring (CUDA, P1-9): every progress line logs allocated / reserved / peak / free GiB; after every question
+a memory guard (vlmhall.device.MemoryGuard, on the guarded GPUs) warns once if reserved memory grows more than
+1 GiB above its post-warm-up level, and stops the run cleanly if less than 0.5 GiB of VRAM is free (rows written
+so far are kept; rerun to resume). The meta records the guard's readings (memory_guard_this_run).
 
 --device-map auto (CUDA only, needs accelerate) spreads the model over all visible GPUs (llava-1.5-7b on
 Kaggle's T4 x2); the default `none` puts the whole model on --device. The meta records the device_map, the
 model's placement (modules per GPU), and free VRAM at start and peak allocation at end for every visible GPU.
 
 Exit codes: 0 done; 1 error before scoring (bad arguments, too little free VRAM); 2 greedy agreement below
-9/10.
+9/10; 3 stopped by the memory guard (less than 0.5 GiB VRAM free during scoring; the meta is written).
 
     .venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 \\
         --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv
@@ -83,11 +90,15 @@ from vlmhall.device import (  # noqa: E402
     DEVICES,
     DTYPES,
     MIN_FREE_VRAM_GB,
+    MemoryGuard,
     TimingGate,
+    VRAMExhausted,
     all_finite,
     check_free_vram,
+    cuda_memory,
     env_info,
     finite_probe,
+    format_memory,
     resolve_device,
     resolve_dtype,
 )
@@ -135,6 +146,9 @@ PROGRESS_EVERY = 25
 GiB = float(2**30)
 ITEM_SEED_RULE = SEED_RULE  # per (split, question_id, condition); see vlmhall.conditions.condition_rng
 NO_DEVICE_MAP = "none"  # --device-map value for "the whole model on --device" (load_model device_map=None)
+# A per-question NaN/inf re-scores only that question in --fallback-dtype; the run then reloads the primary dtype.
+FALLBACK_SCOPE = "question"
+EXIT_VRAM_ABORT = 3  # the memory guard stopped the run (too little free VRAM); rows so far are kept
 
 Loader = Callable[..., Any]  # loader(name, device, dtype, image_mode=..[, device_map=..]) -> bundle
 
@@ -368,6 +382,16 @@ def run_condition_params(conditions: Sequence[str], image_mode: str, side: int |
     return params
 
 
+def progress_memory(snap: Mapping[int, Mapping[str, float]]) -> str:
+    """The memory part of a progress line ("; alloc .. GiB, reserved .. GiB, ..."; per GPU if several; "" if
+    there are no CUDA readings)."""
+    if not snap:
+        return ""
+    if len(snap) == 1:
+        return f"; {format_memory(next(iter(snap.values())))}"
+    return "; " + "; ".join(f"GPU {i}: {format_memory(m)}" for i, m in sorted(snap.items()))
+
+
 def peak_alloc_gib(device: str, model_loaded: bool) -> float | None:
     """torch.cuda.max_memory_allocated() in GiB since the reset before loading; None off CUDA or when this run
     loaded no model (a resume with nothing to score would otherwise write 0.0 over the scoring run's peak)."""
@@ -468,9 +492,12 @@ def show_image(bundle: Any, record: Mapping[str, Any], condition: str, src: Imag
 
 
 def score_item(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str], src: ImageSource,
-               gate: TimingGate, greedy: bool) -> tuple[list[dict[str, Any]], bool]:
-    """Score one question in each condition -> (rows, all logits finite). Greedy check rows get greedy_text."""
-    rows, finite_all = [], True
+               gate: TimingGate, greedy: bool) -> tuple[list[dict[str, Any]], list[str]]:
+    """Score one question in each condition -> (rows, conditions whose logits had NaN/inf; [] if all finite).
+
+    Greedy check rows get greedy_text."""
+    rows: list[dict[str, Any]] = []
+    nonfinite: list[str] = []
     gt = str(record["answer"]).strip().lower()
     for cond in conditions:
         shown = show_image(bundle, record, cond, src)
@@ -480,7 +507,8 @@ def score_item(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str]
             logits = bundle.next_token_logits(inputs)
         runtime = gate.times[kind][-1]
         finite = all_finite(logits)
-        finite_all &= finite
+        if not finite:
+            nonfinite.append(cond)
         yes_logit, no_logit = yes_no_logits(logits, bundle.yes_ids, bundle.no_ids)
         p = p_yes(yes_logit, no_logit)
         pred = predict(p)
@@ -504,7 +532,7 @@ def score_item(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str]
             "runtime_s": round(runtime, 5), "yes_no_mass": yes_no_mass(logits, bundle.yes_ids, bundle.no_ids),
             "top_token": top_tok, "n_visual_tokens": inputs.n_visual_tokens, "greedy_text": greedy_text,
         })
-    return rows, finite_all
+    return rows, nonfinite
 
 
 def log_first_inputs(bundle: Any, record: Mapping[str, Any], conditions: Sequence[str], src: ImageSource) -> None:
@@ -593,6 +621,10 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     dataset_info: dict[str, Any] | None = None
     min_free = args.min_free_gb if args.min_free_gb is not None else (MIN_FREE_VRAM_GB if device == "cuda" else 0.0)
     n_written = 0
+    n_scored = 0
+    # During scoring: warn on reserved-memory growth, stop cleanly when free VRAM runs out (P1-9).
+    guard = MemoryGuard(device, guarded_gpus(device_map) if device == "cuda" else [0], read=cuda_memory)
+    aborted: str | None = None
 
     def load(dt: str) -> Any:
         t0 = time.perf_counter()
@@ -650,6 +682,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                           "n_probe_forwards_per_dtype": len(probe_records) * len(conditions), "loaded": loaded}
             log.info("token ids: %s; %d LLM layers", bundle.token_report, bundle.n_layers)
             log_first_inputs(bundle, probe_records[0], conditions, src)
+            guard.set_baseline()
 
             t_start = time.perf_counter()
             records = pope.iter_records(todo_df, ds)
@@ -657,27 +690,41 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                 want = (str(selected.at[pos, "split"]), str(selected.at[pos, "question_id"]))
                 if (record["split"], record["question_id"]) != want:
                     raise RuntimeError(f"record {record['split']} q{record['question_id']} != selected {want}")
+                where = f"{record['split']} q{record['question_id']}"
                 greedy = pos < N_GREEDY_CHECK
-                rows, finite = score_item(bundle, record, missing, src, gate, greedy)
-                if not finite:
-                    if bundle.dtype == fallback:
-                        raise RuntimeError(f"non-finite logits in {bundle.dtype} on {record['split']} "
-                                           f"q{record['question_id']}")
-                    log.warning("%s gave NaN/inf logits on %s q%s: FALLING BACK TO %s and re-scoring the question",
-                                bundle.dtype, record["split"], record["question_id"], fallback)
+                rows, nonfinite = score_item(bundle, record, missing, src, gate, greedy)
+                if nonfinite:
+                    # Only this question is re-scored in the fallback dtype; the run then goes back to the
+                    # primary dtype (P1-9: a whole-run fp32 fallback doubles the weights, e.g. qwen 7 -> 14 GiB,
+                    # which spills on a 12 GB GPU and makes later rows depend on processing order).
+                    primary = bundle.dtype
+                    if primary == fallback:
+                        raise RuntimeError(f"non-finite logits in {primary} on {where} ({nonfinite})")
+                    log.warning("%s gave NaN/inf logits on %s (conditions %s): FALLING BACK TO %s for this question "
+                                "only, then reloading %s", primary, where, nonfinite, fallback, primary)
                     fallbacks.append({"split": record["split"], "question_id": record["question_id"],
-                                      "from": bundle.dtype, "to": fallback})
+                                      "from": primary, "to": fallback, "conditions": nonfinite,
+                                      "scope": FALLBACK_SCOPE})
                     bundle.unload()
                     bundle = load(fallback)
-                    rows, finite = score_item(bundle, record, missing, src, gate, greedy)
-                    if not finite:
-                        raise RuntimeError(f"non-finite logits in {bundle.dtype} on {record['split']} "
-                                           f"q{record['question_id']}")
+                    rows, nonfinite = score_item(bundle, record, missing, src, gate, greedy)
+                    if nonfinite:
+                        raise RuntimeError(f"non-finite logits in {bundle.dtype} on {where} ({nonfinite})")
+                    bundle.unload()
+                    bundle = load(primary)
                 n_written += writer.write_rows(rows)  # one write + fsync per question
-                if k % PROGRESS_EVERY == 0 or k == len(todo):
+                n_scored = k
+                try:
+                    guard.check(where)  # between questions: an abort leaves only complete questions
+                except VRAMExhausted as e:
+                    aborted = str(e)
+                    log.error("ABORTING the run: %s", e)
+                if aborted or k % PROGRESS_EVERY == 0 or k == len(todo):
                     rate = (time.perf_counter() - t_start) / k
-                    log.info("[%d/%d] %.2f s per question, ETA %.1f min", k, len(todo), rate,
-                             rate * (len(todo) - k) / 60)
+                    log.info("[%d/%d] %.2f s per question, ETA %.1f min%s", k, len(todo), rate,
+                             rate * (len(todo) - k) / 60, progress_memory(guard.last))
+                if aborted:
+                    break
             model_info = bundle.info()
     finally:
         writer.close()
@@ -697,6 +744,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         model_info = previous.get("model_info") if isinstance(previous.get("model_info"), dict) else None
         model_source = "previous meta" if model_info is not None else None
     timing_run = gate.summary()
+    memory = guard.summary()
     side = model_info.get("image_side") if model_info else None
     fill = model_info.get("pad_fill") if model_info else None
     params = run_condition_params(conditions, args.image_mode, side, fill, pool_info)
@@ -704,11 +752,11 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         params = previous["condition_params"]
     this_run = {"started_at_utc": started, **git, "command": shlex.join(cmd), "device": device,
                 "device_map": device_map, "dtype": run_dtype, "gpu_name": env_start["gpu_name"],
-                "n_gpus_visible": len(gpus_start), "n_questions_scored": len(todo), "n_rows_written": n_written,
+                "n_gpus_visible": len(gpus_start), "n_questions_scored": n_scored, "n_rows_written": n_written,
                 "mean_s_image_forward": timing_run.get("image", {}).get("mean_s"),
                 "mean_s_text_forward": timing_run.get("text", {}).get("mean_s"), "model_loads": loads,
                 "max_memory_allocated_gib": max_alloc, "max_memory_allocated_gib_per_gpu": max_alloc_devices,
-                "fallbacks": fallbacks}
+                "fallbacks": fallbacks, "memory_guard": memory, "aborted": aborted}
     runs = previous.get("runs") if isinstance(previous.get("runs"), list) else []
     n_expected = len(selected) * len(conditions)
     meta = {
@@ -736,6 +784,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         "dtypes_in_rows": rows_dtypes,
         "dtype_probe": probe_info,
         "fallbacks": fallbacks,
+        "fallback_scope": FALLBACK_SCOPE,
         "model_loads_this_run": loads,
         "model_info": model_info,
         "model_info_source": model_source,
@@ -748,9 +797,12 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         "s_per_forward": {"image": speed["image"]["mean_s"], "text": speed["text"]["mean_s"],
                           "source": "mean runtime_s of this selection's rows in rows.csv", "detail": speed},
         "timing_this_run": timing_run,
+        "memory_guard_this_run": memory,
+        "aborted": aborted,
         "greedy_check": greedy,
         "counts": {"n_selected_questions": len(selected), "n_expected_rows": n_expected, "n_rows_done": len(df),
-                   "complete": len(df) == n_expected, "n_questions_scored_this_run": len(todo),
+                   "complete": len(df) == n_expected, "n_questions_scored_this_run": n_scored,
+                   "n_questions_todo_this_run": len(todo),
                    "n_rows_written_this_run": n_written},
         "dataset": dataset_info,
         "outputs": {"rows": _display(paths.rows), "meta": _display(paths.meta), "log": _display(paths.log)},
@@ -763,6 +815,10 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
              speed["text"]["mean_s"], {c: v["mean_s"] for c, v in speed["by_condition"].items()})
     log.info("greedy check: %d/%d agree (%s)", greedy["agree"], greedy["n"], "PASS" if greedy["passed"] else "FAIL")
     log.info("meta written to %s", _display(paths.meta))
+    if aborted:
+        log.error("stopped by the memory guard after %d of %d questions; exit code %d. Rerun the same command to "
+                  "resume", n_scored, len(todo), EXIT_VRAM_ABORT)
+        return EXIT_VRAM_ABORT
     if not greedy["passed"]:
         log.error("greedy agreement %d/%d is below %d/%d (H5); exit code 2", greedy["agree"], greedy["n"],
                   GREEDY_MIN_AGREE, GREEDY_OF)
