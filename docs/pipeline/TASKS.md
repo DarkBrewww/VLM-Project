@@ -270,7 +270,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: fixture test with n_FP = 1 and n_FP = 40 groups; `.venv/Scripts/python scripts/make_figures.py --out checks/figures_p28/` and report which points became hollow.
 - Acceptance: tests pass; pytest + ruff pass.
 - Dependencies: P2-5 (DONE)
-- Status: IN PROGRESS (dispatched 2026-10-18)
+- Status: DONE (2026-10-18; MIN_GROUP_N = 10, hollow markers + dotted CI + caption; hollow on pope_analysis_1500: qwen popular (n_FP 6) and random (1), internvl random (9); none on pope_full_9000; only the 2 affected figures changed bytes; 543 passed; REQS S3, R1.3, D4). Lead regenerated figures/.
 
 ---
 ## Carry-over to Phase 2

@@ -14,7 +14,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 import pytest
+from matplotlib.axes import Axes
+from matplotlib.collections import LineCollection
+from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
+from matplotlib.lines import Line2D
 from matplotlib.text import Text
 from PIL import Image
 
@@ -135,6 +139,90 @@ def test_ci_masks_and_draw_points_handle_undefined_values(mf: ModuleType) -> Non
     assert mf.draw_points(ax, np.arange(4.0), est, lo, hi, "llava") == (1, 1)
 
 
+def test_small_group_mask_and_cells(mf: ModuleType) -> None:
+    assert mf.MIN_GROUP_N == 10
+    mask = mf.small_group_mask([1, 40, 9, 10, np.nan, np.nan], [182, 182, 205, 10, 5, 300])
+    assert mask.tolist() == [True, False, True, False, True, False]  # either group < 10; NaN alone is not small
+    assert mf.small_group_mask([5], [182], min_n=5).tolist() == [False]
+    t = pd.DataFrame({"split": ["random", "pooled", "random", "adversarial", "popular"],
+                      "diff": [0.1, 0.2, np.nan, 0.3, 0.4], "n_a": [1, 6, 1, 40, 6], "n_b": [182, 546, 182, 182, 9]})
+    assert mf.small_n_cells(t) == {"popular": 1, "random": 1, "pooled": 1}  # undrawn (NaN) point not counted
+    assert mf.small_n_cells(t[t["split"] == "adversarial"]) == {}
+
+
+def _markers(ax: Axes) -> list[Line2D]:
+    return [ln for ln in ax.get_lines() if ln.get_marker() not in (None, "None", "")]
+
+
+def _solid(c: LineCollection) -> bool:
+    return all(dashes is None for _, dashes in c.get_linestyle())
+
+
+def test_draw_points_hollow_points_have_open_markers_and_dotted_bars_without_caps(mf: ModuleType) -> None:
+    est, lo, hi = np.array([1.0, 2.0, 3.0]), np.array([0.5, 1.5, np.nan]), np.array([1.5, 2.5, 3.5])
+    ax = Figure().subplots()
+    assert mf.draw_points(ax, np.arange(3.0), est, lo, hi, "qwen", hollow=[False, True, True]) == (0, 1)
+    filled, empty = _markers(ax)
+    assert filled.get_xydata()[:, 1].tolist() == [1.0] and empty.get_xydata()[:, 1].tolist() == [2.0, 3.0]
+    assert to_rgba(filled.get_markerfacecolor()) == to_rgba(mf.MODEL_COLORS["qwen"])
+    assert to_rgba(empty.get_markerfacecolor()) == to_rgba("white")
+    assert to_rgba(empty.get_markeredgecolor()) == to_rgba(mf.MODEL_COLORS["qwen"])
+    bars = [c for c in ax.collections if isinstance(c, LineCollection)]
+    solid = [c for c in bars if _solid(c)]
+    dotted = [c for c in bars if not _solid(c)]
+    assert len(solid) == 3 and all(len(c.get_segments()) == 1 for c in solid)  # bar + 2 caps for point 0 only
+    assert len(dotted) == 1 and len(dotted[0].get_segments()) == 1  # point 1's bar, no caps; point 2 has no CI
+    plain, none_hollow = Figure().subplots(), Figure().subplots()
+    mf.draw_points(plain, np.arange(3.0), est, lo, hi, "qwen")
+    mf.draw_points(none_hollow, np.arange(3.0), est, lo, hi, "qwen", hollow=[False] * 3)
+    for a in (plain, none_hollow):  # hollow all False draws exactly as without it
+        assert len(a.collections) == 3 and len(_markers(a)) == 1 and all(_solid(c) for c in a.collections)
+    with pytest.raises(ValueError, match="shape"):
+        mf.draw_points(Figure().subplots(), np.arange(3.0), est, lo, hi, "qwen", hollow=[True])
+
+
+def contrast_inputs(mf: ModuleType, n_fp: dict[str, int], tmp_path: Path, n_tp: int = 182) -> Any:
+    """FigureInputs with one synthetic analyze_rq1 FP_vs_TP table for qwen: per split in n_fp, n_FP questions."""
+    rows = [{"model": CHECKPOINTS["qwen"], "manifest": "pope_analysis_1500", "split": split, "resampling": "iid",
+             "n_boot": 1000.0, "partial": False, "counterfactual": cf, "contrast": "FP_vs_TP", "group_a": "FP",
+             "group_b": "TP", "metric": metric, "diff": 0.1 * i, "ci_lo": 0.1 * i - 0.05, "ci_hi": 0.1 * i + 0.05,
+             "n_a": float(n_a), "n_b": float(n_tp), "n_fp": float(n_a)}
+            for split, n_a in n_fp.items() for i, cf in enumerate(rq1.COUNTERFACTUALS) for metric in rq1.METRICS]
+    path = tmp_path / "rq1_contrasts_pope_analysis_1500.csv"
+    table = mf.ModelTable(model="qwen", manifest="pope_analysis_1500", kind="contrasts", table=pd.DataFrame(rows),
+                          checkpoint=CHECKPOINTS["qwen"], not_reportable=False,
+                          files=[mf.InputFile("qwen", "pope_analysis_1500", "contrasts", path, "0" * 64)])
+    return mf.FigureInputs(tables={"qwen": table})
+
+
+def test_contrast_figure_draws_small_n_points_hollow(mf: ModuleType, tmp_path: Path) -> None:
+    spec = _spec(mf, "rq1_fp_vs_tp_pope_analysis_1500")
+    rendered = spec.render(contrast_inputs(mf, {"adversarial": 40, "random": 1}, tmp_path), spec)
+    n_points = len(rq1.COUNTERFACTUALS)
+    assert rendered.record == {"small_n": {"min_group_n": 10, "style": mf.SMALL_N_STYLE,
+                                           "hollow_points": {"qwen": {"random": n_points * len(rq1.METRICS)}}}}
+    assert mf.SMALL_N_SENTENCE == "Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful."
+    assert mf.SMALL_N_SENTENCE in rendered.caption and "Hollow (n < 10 in a group) per model: qwen: random." in (
+        rendered.caption)
+    assert any(mf.SMALL_N_SENTENCE in t.replace("\n", " ") for t in _texts(rendered.fig))  # in the figure footnote
+    assert any(n.startswith("qwen: 18 point(s) with n < 10 in a group drawn hollow") for n in rendered.notes)
+    axes = rendered.fig.axes  # rows = metrics, columns = adversarial (n_FP = 40), random (n_FP = 1)
+    assert len(axes) == 2 * len(rq1.METRICS)
+    color = to_rgba(mf.MODEL_COLORS["qwen"])
+    for adversarial, random in zip(axes[0::2], axes[1::2], strict=True):
+        (big,), (small,) = _markers(adversarial), _markers(random)
+        assert len(big.get_xydata()) == len(small.get_xydata()) == n_points
+        assert to_rgba(big.get_markerfacecolor()) == color  # n_FP = 40: filled, solid bars with caps
+        assert len(adversarial.collections) == 3 and all(_solid(c) for c in adversarial.collections)
+        assert to_rgba(small.get_markerfacecolor()) == to_rgba("white")  # n_FP = 1: hollow, dotted bar, no caps
+        assert to_rgba(small.get_markeredgecolor()) == color
+        assert len(random.collections) == 1 and not _solid(random.collections[0])
+        assert len(random.collections[0].get_segments()) == n_points
+    rendered = spec.render(contrast_inputs(mf, {"adversarial": 40}, tmp_path), spec)
+    assert rendered.record["small_n"]["hollow_points"] == {} and mf.SMALL_N_SENTENCE not in rendered.caption
+    assert not any(mf.SMALL_N_SENTENCE in t.replace("\n", " ") for t in _texts(rendered.fig))
+
+
 def test_resampling_text_groups_scopes_by_method(mf: ModuleType) -> None:
     t = pd.DataFrame({"split": ["pooled", "random", "adversarial", "random"],
                       "resampling": ["cluster:item_key", "iid", "iid", "iid"]})
@@ -209,6 +297,27 @@ def test_captions_report_n_fp_per_column_and_the_s2_caveat(full_run: dict[str, A
     assert rq1.S2_CAVEAT not in figs["rq1_fp_vs_tp_pope_analysis_1500"]["caption"]
     assert "primary contrast" in figs["rq1_fp_vs_tp_pope_analysis_1500"]["caption"]
     assert "FP counts (S3): qwen: adversarial" in figs["rq1_reliance_pope_full_9000"]["caption"]
+
+
+def test_manifest_records_min_group_n_and_hollow_points(mf: ModuleType, full_run: dict[str, Any],
+                                                        results: Path) -> None:
+    man, figs = full_run["manifest"], full_run["figures"]
+    assert man["min_group_n"] == mf.MIN_GROUP_N == 10 and "n < 10" in man["style"]["small_n"]
+    for fid in RQ1_IDS:
+        rec = figs[fid]
+        if rec["kind"] not in ("rq1_fp_vs_tp", "rq1_fp_vs_tn"):
+            assert "small_n" not in rec and mf.SMALL_N_SENTENCE not in rec["caption"]  # other figures unchanged
+            continue
+        name = "FP_vs_TP" if rec["kind"] == "rq1_fp_vs_tp" else "FP_vs_TN"
+        expected = {}
+        for m in rec["models"]:
+            ct = pd.read_csv(results / m / "rq1" / f"rq1_contrasts_{rec['manifest']}.csv")
+            cells = mf.small_n_cells(ct[ct["contrast"] == name])
+            if cells:
+                expected[m] = cells
+        assert expected  # the synthetic manifest has 6 yes / 6 no questions per split: every n_FP < 10
+        assert rec["small_n"] == {"min_group_n": 10, "style": mf.SMALL_N_STYLE, "hollow_points": expected}
+        assert mf.SMALL_N_SENTENCE in rec["caption"]
 
 
 def test_limit_renders_first_k_and_output_is_deterministic(mf: ModuleType, results: Path, full_run: dict[str, Any],

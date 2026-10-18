@@ -23,7 +23,9 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
                              consistency verdict of rq2_cross_model.json (R2.3)
 RQ1 figures have one column per split plus pooled (R1.3 per split) and counterfactuals in R1.1 order. Every point
 is a value analyze_rq1 wrote, with its 95% bootstrap CI as error bar (per split: questions iid; pooled: item_key
-clusters). Each model has one fixed Okabe-Ito colour, marker and x offset in every figure.
+clusters). Each model has one fixed Okabe-Ito colour, marker and x offset in every figure. In the contrast figures
+(2, 3) a point where either group has n < MIN_GROUP_N (10) questions is drawn hollow, its CI bar dotted and without
+caps, and the caption says that its bootstrap CI is not meaningful (S3; e.g. one FP question in a split).
 RQ2 curves are values analyze_rq2 wrote (95% percentile bootstrap CIs over item_key clusters as shaded bands), at the
 0-based LLM layer (figures 5-7) or the centre of the layer's relative-depth interval [l/L, (l+1)/L) (figure 8).
 Degenerate or partial RQ2 inputs (partial or --limit analyze_rq2 output, fewer than 2 item_key clusters, an empty
@@ -31,8 +33,9 @@ FP or TP group) render with a visible "DEGENERATE / PARTIAL INPUT" note in the m
 
 Outputs in --out (default figures/): <figure>.png (300 dpi) and <figure>.pdf (vector) per rendered figure;
 manifest.json (vlmhall.io.write_meta: command, environment, git state at start): per figure its file names and
-sha256, the input files and sha256, caption, notes, command and git state at start; skipped figures and models
-with the reason; registry files in --out that this run did not write ("stale_files"); make_figures.log.
+sha256, the input files and sha256, caption, notes, command and git state at start (contrast figures also
+"small_n": the threshold and the hollow points per model and split); skipped figures and models with the reason;
+min_group_n; registry files in --out that this run did not write ("stale_files"); make_figures.log.
 Figures are reportable only when made from the project's results/ with complete, non --limit analyze_rq1 /
 analyze_rq2 outputs (RQ2: on pope_rq2_300, consistent with rq2_cross_model.json) (manifest.json:
 reportable_inputs, per figure not_reportable).
@@ -109,6 +112,11 @@ DPI = 300
 FORMATS: tuple[str, ...] = ("png", "pdf")
 SAVE_METADATA: dict[str, dict[str, Any] | None] = {"png": None, "pdf": {"CreationDate": None}}  # reproducible PDF
 CAP_HALF_WIDTH = 0.05  # error-bar cap half width, x units
+# Contrast points (figures 2, 3) where either group has fewer questions than this: hollow marker, dotted CI bar
+# without caps (S3: with so few questions the bootstrap CI of the group mean is not meaningful, e.g. n_FP = 1).
+MIN_GROUP_N = 10
+SMALL_N_SENTENCE = f"Hollow markers: n < {MIN_GROUP_N} in a group; the bootstrap CI is not meaningful."
+SMALL_N_STYLE = "hollow marker, CI bar dotted without caps"
 STYLE: dict[str, Any] = {
     "font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 7, "axes.labelsize": 8,
     "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 8, "figure.titlesize": 9,
@@ -257,6 +265,7 @@ class Rendered:
     fig: Figure
     caption: str
     notes: list[str] = field(default_factory=list)
+    record: dict[str, Any] = field(default_factory=dict)  # extra fields of the figure's manifest.json record
 
 
 @dataclass(frozen=True)
@@ -418,6 +427,22 @@ def ci_masks(est: Sequence[float], lo: Sequence[float], hi: Sequence[float]) -> 
     return point, point & np.isfinite(a) & np.isfinite(b)
 
 
+def small_group_mask(n_a: Sequence[float], n_b: Sequence[float], min_n: int = MIN_GROUP_N) -> np.ndarray:
+    """True where either group's count is finite and below min_n (such a contrast point is drawn hollow). An empty
+    count (NaN) does not by itself make a point hollow."""
+    a, b = (np.asarray(x, dtype=float) for x in (n_a, n_b))
+    return (np.isfinite(a) & (a < min_n)) | (np.isfinite(b) & (b < min_n))
+
+
+def small_n_cells(table: pd.DataFrame, value_col: str = "diff", min_n: int = MIN_GROUP_N) -> dict[str, int]:
+    """{split: number of drawn points (finite value) with n < min_n in a group} of one model's contrast rows,
+    splits in SCOPE_ORDER; {} if none."""
+    drawn = np.isfinite(table[value_col].to_numpy(dtype=float))
+    hollow = small_group_mask(table["n_a"], table["n_b"], min_n) & drawn
+    counts = table.loc[hollow, "split"].value_counts()
+    return {s: int(counts[s]) for s in ordered(counts.index, SCOPE_ORDER)}
+
+
 def resampling_text(tables: Iterable[pd.DataFrame]) -> str:
     """'adversarial, popular, random: iid; pooled: cluster:item_key' from the tables' split / resampling columns."""
     by_method: dict[str, list[str]] = {}
@@ -454,19 +479,33 @@ def model_label(t: ModelTable) -> str:
     return f"{t.model} ({t.checkpoint})" + (" [not reportable]" if t.not_reportable else "")
 
 
-def draw_points(ax: Axes, x: np.ndarray, est: np.ndarray, lo: np.ndarray, hi: np.ndarray,
-                model: str) -> tuple[int, int]:
-    """Markers at the estimates and vertical 95% CI bars; returns (points not drawn, points without a CI bar)."""
+def draw_points(ax: Axes, x: np.ndarray, est: np.ndarray, lo: np.ndarray, hi: np.ndarray, model: str,
+                hollow: Sequence[bool] | np.ndarray | None = None) -> tuple[int, int]:
+    """Markers at the estimates and vertical 95% CI bars with caps; returns (points not drawn, points without a CI
+    bar). hollow (one bool per point; contrast figures, n < MIN_GROUP_N in a group): open marker and a dotted CI bar
+    without caps. hollow=None (or all False) draws exactly as without it."""
     xs = np.asarray(x, dtype=float) + MODEL_OFFSETS[model]
+    est, lo, hi = (np.asarray(v, dtype=float) for v in (est, lo, hi))
     point, bar = ci_masks(est, lo, hi)
+    open_ = np.zeros_like(point) if hollow is None else np.asarray(hollow, dtype=bool)
+    if open_.shape != point.shape:
+        raise ValueError(f"hollow has shape {open_.shape}, expected {point.shape}")
     color = MODEL_COLORS[model]
-    if bar.any():
-        ax.vlines(xs[bar], lo[bar], hi[bar], colors=color, linewidth=1.1, zorder=2)
-        for y in (lo[bar], hi[bar]):
-            ax.hlines(y, xs[bar] - CAP_HALF_WIDTH, xs[bar] + CAP_HALF_WIDTH, colors=color, linewidth=1.1, zorder=2)
-    if point.any():
-        ax.plot(xs[point], est[point], linestyle="none", marker=MODEL_MARKERS[model], markersize=4.5, color=color,
+    solid, dotted = bar & ~open_, bar & open_
+    if solid.any():
+        ax.vlines(xs[solid], lo[solid], hi[solid], colors=color, linewidth=1.1, zorder=2)
+        for y in (lo[solid], hi[solid]):
+            ax.hlines(y, xs[solid] - CAP_HALF_WIDTH, xs[solid] + CAP_HALF_WIDTH, colors=color, linewidth=1.1,
+                      zorder=2)
+    if dotted.any():
+        ax.vlines(xs[dotted], lo[dotted], hi[dotted], colors=color, linewidth=0.9, linestyles=":", zorder=2)
+    filled, empty = point & ~open_, point & open_
+    if filled.any():
+        ax.plot(xs[filled], est[filled], linestyle="none", marker=MODEL_MARKERS[model], markersize=4.5, color=color,
                 markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+    if empty.any():
+        ax.plot(xs[empty], est[empty], linestyle="none", marker=MODEL_MARKERS[model], markersize=4.5,
+                markerfacecolor="white", markeredgecolor=color, markeredgewidth=0.9, zorder=3)
     return int((~point).sum()), int((point & ~bar).sum())
 
 
@@ -514,8 +553,9 @@ def _input_name(t: ModelTable) -> str:
 
 def _scope_grid(inputs: FigureInputs, value_col: str, header: Callable[[pd.DataFrame], str],
                 ylabel: Callable[[str], str], zero_line: Callable[[str], bool], footnote: list[str],
-                title: str) -> tuple[Figure, list[str], list[str]]:
-    """Rows = METRICS, columns = splits + pooled, x = counterfactuals; one series per model."""
+                title: str, n_cols: tuple[str, str] | None = None) -> tuple[Figure, list[str], list[str]]:
+    """Rows = METRICS, columns = splits + pooled, x = counterfactuals; one series per model. n_cols (the two group
+    count columns of a contrast): points with n < MIN_GROUP_N in either group are drawn hollow (draw_points)."""
     tables = {m: t.table for m, t in inputs.tables.items()}
     conds = ordered(pd.concat([t["counterfactual"] for t in tables.values()]), CONDITION_ORDER)
     scopes = ordered(pd.concat([t["split"] for t in tables.values()]), SCOPE_ORDER)
@@ -536,8 +576,9 @@ def _scope_grid(inputs: FigureInputs, value_col: str, header: Callable[[pd.DataF
                 if d.empty:
                     counts[m][0] += len(conds)
                     continue
-                v = aligned(d, "counterfactual", conds, (value_col, "ci_lo", "ci_hi"))
-                n_missing, n_no_ci = draw_points(ax, x, v[value_col], v["ci_lo"], v["ci_hi"], m)
+                v = aligned(d, "counterfactual", conds, (value_col, "ci_lo", "ci_hi", *(n_cols or ())))
+                hollow = small_group_mask(v[n_cols[0]], v[n_cols[1]]) if n_cols else None
+                n_missing, n_no_ci = draw_points(ax, x, v[value_col], v["ci_lo"], v["ci_hi"], m, hollow)
                 counts[m][0] += n_missing
                 counts[m][1] += n_no_ci
             if i == 0:
@@ -595,6 +636,9 @@ def render_contrast(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     footnote = [f"Points: diff = mean({ga}) − mean({gb}) of the per-question metric; bars: unpaired bootstrap "
                 f"95% CIs ({resampling}; n_boot={n_boot}). Outcomes from the original condition. Column headers: "
                 f"n_{ga} / n_{gb} per model (S3)."]
+    small = {m: c for m, c in ((m, small_n_cells(t)) for m, t in tables.items()) if c}
+    if small:
+        footnote.append(f"{SMALL_N_SENTENCE} Their CI bar is dotted, without caps.")
     if caveat:
         footnote.append(f"Caveat {caveat}.")
     footnote += skipped_footnote(inputs)
@@ -602,7 +646,11 @@ def render_contrast(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     fig, scopes, notes = _scope_grid(
         inputs, "diff", header=lambda d: f"n_{ga}={n_range(d['n_a'])}, n_{gb}={n_range(d['n_b'])}",
         ylabel=lambda metric: f"{ga} − {gb} difference\n{METRIC_SHORT[metric]}", zero_line=lambda metric: True,
-        footnote=footnote, title=f"RQ1 {kind}: {ga} vs {gb} by counterfactual condition ({spec.manifest})")
+        footnote=footnote, title=f"RQ1 {kind}: {ga} vs {gb} by counterfactual condition ({spec.manifest})",
+        n_cols=("n_a", "n_b"))
+    for m, cells in small.items():
+        notes.append(f"{m}: {sum(cells.values())} point(s) with n < {MIN_GROUP_N} in a group drawn hollow, CI bar "
+                     "dotted without caps (" + ", ".join(f"{s} {k}" for s, k in cells.items()) + ")")
     listing = count_listing(tables, scopes, lambda d: f"{n_range(d['n_a'])}/{n_range(d['n_b'])}")
     caption = (
         f"RQ1 {kind}: {ga} vs {gb}, manifest {spec.manifest}. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come "
@@ -611,11 +659,15 @@ def render_contrast(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
         "shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired "
         f"bootstrap 95% percentile CIs written by analyze_rq1 ({resampling}; n_boot={n_boot}). "
         f"n_{ga} / n_{gb} per model and column (S3): {listing}.")
+    if small:
+        caption += (f" {SMALL_N_SENTENCE} Their CI bar is dotted, without caps. Hollow (n < {MIN_GROUP_N} in a "
+                    "group) per model: " + "; ".join(f"{m}: {', '.join(c)}" for m, c in small.items()) + ".")
     if name == "FP_vs_TP":
         caption += " FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2)."
     if caveat:
         caption += f" {rq1.S2_CAVEAT}"
-    return Rendered(fig, _caption_tail(caption, inputs), notes)
+    record = {"small_n": {"min_group_n": MIN_GROUP_N, "style": SMALL_N_STYLE, "hollow_points": small}}
+    return Rendered(fig, _caption_tail(caption, inputs), notes, record)
 
 
 def render_pope_baseline(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
@@ -1391,6 +1443,7 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
                        inputs=[f.record() for f in inputs.files],
                        not_reportable=bool(inputs.not_reportable or not reportable_root),
                        caption=rendered.caption, notes=notes, command=command, git=dict(git))
+            rec.update(rendered.record)
             records.append(rec)
             log.info("%s: rendered %s (models %s)", spec.fig_id, ", ".join(f["name"] for f in files.values()),
                      list(inputs.tables))
@@ -1415,13 +1468,15 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "n_skipped": len(records) - len(done),
             "figures": records,
             "stale_files": stale,
+            "min_group_n": MIN_GROUP_N,
             "pope_manifests_sha256": pope_manifests,
             "style": {"palette": "Okabe-Ito", "model_colors": MODEL_COLORS, "model_markers": MODEL_MARKERS,
                       "dpi": DPI, "formats": list(FORMATS), "condition_order": list(CONDITION_ORDER),
                       "scope_order": list(SCOPE_ORDER),
                       "rq2_groups": {RQ2_FP: "model colour, solid line, filled markers",
                                      RQ2_TP: f"{TP_COLOR}, dashed line, open markers"},
-                      "flag_color": FLAG_COLOR},
+                      "flag_color": FLAG_COLOR,
+                      "small_n": f"contrast points with n < {MIN_GROUP_N} in a group: {SMALL_N_STYLE}"},
             "versions": {"matplotlib": matplotlib.__version__, "pandas": pd.__version__, "numpy": np.__version__},
         }
         write_meta(out_dir / MANIFEST_NAME, meta, device="cpu", env=env_info("cpu"), argv=cmd, started_at=started,

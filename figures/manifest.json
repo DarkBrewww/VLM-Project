@@ -95,9 +95,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -148,9 +148,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -178,11 +178,11 @@
       "files": {
         "png": {
           "name": "rq1_fp_vs_tp_pope_analysis_1500.png",
-          "sha256": "5f4839edef986e199631f7c8f968bd3d216fe5b897644fd025e8f2c7bacaf095"
+          "sha256": "6c316772d0f7eaf39857768e94bd0da5cea45b6e7d14481ab3481267b15b6824"
         },
         "pdf": {
           "name": "rq1_fp_vs_tp_pope_analysis_1500.pdf",
-          "sha256": "46f3d642fc134a288d6194797a489d2f42e73d8b934c99fa40dbb96e8e59ebcf"
+          "sha256": "19235fff8f6abe07a0e39caa28353149d7b6cb6bd81e5340a441afaae3ea7a12"
         }
       },
       "inputs": [
@@ -216,13 +216,29 @@
         }
       ],
       "not_reportable": false,
-      "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 16/182, popular 6/182, random 1/182, pooled 23/546; internvl: adversarial 22/205, popular 16/205, random 9/205, pooled 47/615. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
-      "notes": [],
+      "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 16/182, popular 6/182, random 1/182, pooled 23/546; internvl: adversarial 22/205, popular 16/205, random 9/205, pooled 47/615. Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful. Their CI bar is dotted, without caps. Hollow (n < 10 in a group) per model: qwen: popular, random; internvl: random. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "notes": [
+        "qwen: 36 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (popular 18, random 18)",
+        "internvl: 18 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (random 18)"
+      ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "small_n": {
+        "min_group_n": 10,
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {
+          "qwen": {
+            "popular": 18,
+            "random": 18
+          },
+          "internvl": {
+            "random": 18
+          }
+        }
       }
     },
     {
@@ -273,9 +289,14 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "small_n": {
+        "min_group_n": 10,
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {}
       }
     },
     {
@@ -303,11 +324,11 @@
       "files": {
         "png": {
           "name": "rq1_fp_vs_tn_pope_analysis_1500.png",
-          "sha256": "74e886a091ecf644df895ae1f24f5334de0af6b277bafbf0b7845d1ea2b92633"
+          "sha256": "28a663d96eba7d034b19dee60cfd45a0d1b42e089701a8f83c0f47b9f07e713c"
         },
         "pdf": {
           "name": "rq1_fp_vs_tn_pope_analysis_1500.pdf",
-          "sha256": "f3c396a40cee833d78d5f39c62cb3de27428e6a8cb1570b75b8c744d031bd9a6"
+          "sha256": "553b574b352a1a697456be0a62c3f1b2e8c91cbfb67787405645fdd5f2827cdf"
         }
       },
       "inputs": [
@@ -341,13 +362,29 @@
         }
       ],
       "not_reportable": false,
-      "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 16/234, popular 6/244, random 1/249, pooled 23/727; internvl: adversarial 22/228, popular 16/234, random 9/241, pooled 47/703. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
-      "notes": [],
+      "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 16/234, popular 6/244, random 1/249, pooled 23/727; internvl: adversarial 22/228, popular 16/234, random 9/241, pooled 47/703. Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful. Their CI bar is dotted, without caps. Hollow (n < 10 in a group) per model: qwen: popular, random; internvl: random. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "notes": [
+        "qwen: 36 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (popular 18, random 18)",
+        "internvl: 18 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (random 18)"
+      ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "small_n": {
+        "min_group_n": 10,
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {
+          "qwen": {
+            "popular": 18,
+            "random": 18
+          },
+          "internvl": {
+            "random": 18
+          }
+        }
       }
     },
     {
@@ -398,9 +435,14 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "small_n": {
+        "min_group_n": 10,
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {}
       }
     },
     {
@@ -470,9 +512,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -523,9 +565,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -606,6 +648,7 @@
     }
   ],
   "stale_files": [],
+  "min_group_n": 10,
   "pope_manifests_sha256": {
     "qwen/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
     "internvl/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
@@ -646,7 +689,8 @@
       "FP": "model colour, solid line, filled markers",
       "TP": "#595959, dashed line, open markers"
     },
-    "flag_color": "#D55E00"
+    "flag_color": "#D55E00",
+    "small_n": "contrast points with n < 10 in a group: hollow marker, CI bar dotted without caps"
   },
   "versions": {
     "matplotlib": "3.11.2",
@@ -676,9 +720,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-10-18T17:02:53+00:00",
-  "written_at_utc": "2026-10-18T17:03:00+00:00"
+  "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-10-18T17:09:57+00:00",
+  "written_at_utc": "2026-10-18T17:10:03+00:00"
 }
