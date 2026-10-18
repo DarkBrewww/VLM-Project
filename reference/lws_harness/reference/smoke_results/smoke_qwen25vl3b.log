@@ -1,0 +1,51 @@
+2026-10-11 12:37:33 INFO env: {'python': '3.13.2', 'platform': 'Windows-11-10.0.26300-SP0', 'torch': '2.6.0', 'transformers': '4.49.0', 'datasets': '2.2.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-11 12:38:14 INFO env: {'python': '3.13.2', 'platform': 'Windows-11-10.0.26300-SP0', 'torch': '2.6.0', 'transformers': '4.49.0', 'datasets': '2.2.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-11 12:38:24 INFO env: {'python': '3.13.2', 'platform': 'Windows-11-10.0.26300-SP0', 'torch': '2.6.0', 'transformers': '4.49.0', 'datasets': '2.2.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-11 14:23:27 INFO env: {'python': '3.13.2', 'platform': 'Windows-11-10.0.26300-SP0', 'torch': '2.14.1+cu130', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-11 14:23:54 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-11 14:23:54 INFO sample row: {'id': '0', 'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'} | image (640, 427) RGB
+2026-10-11 14:23:54 INFO category 'adversarial': 3000 rows
+2026-10-11 14:23:54 INFO sampled 500 questions (seed 0): 250 yes / 250 no, 330 distinct images
+2026-10-11 14:23:54 INFO 20 of 20 questions need scoring
+2026-10-11 14:30:43 INFO loaded Qwen/Qwen2.5-VL-3B-Instruct: 3.75B params, float16 on cuda, attention=sdpa, image processor=Qwen2VLImageProcessor
+2026-10-11 14:30:43 INFO with_image: 256 visual tokens, 448x448 canvas -> 32x32 patches -> 2x2 merge, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-11 14:30:43 INFO no_image: 0 visual tokens, 35 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-11 14:30:43 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-11 14:30:43 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-11 14:30:59 INFO dtype float16 gives finite logits on 2 probe question(s) x 2 condition(s)
+2026-10-11 14:34:39 INFO [20/20] 11.02 s per question, ETA 0.0 min
+2026-10-11 14:34:40 INFO summary written to results\smoke_summary.json
+2026-10-11 14:34:58 INFO env: {'python': '3.13.2', 'platform': 'Windows-11-10.0.26300-SP0', 'torch': '2.14.1+cu130', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-11 14:35:00 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-11 14:35:00 INFO sample row: {'id': '0', 'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'} | image (640, 427) RGB
+2026-10-11 14:35:00 INFO category 'adversarial': 3000 rows
+2026-10-11 14:35:00 INFO sampled 500 questions (seed 0): 250 yes / 250 no, 330 distinct images
+2026-10-11 14:35:00 INFO resuming: 40 rows already in results\smoke_qwen25vl3b.csv
+2026-10-11 14:35:00 INFO 480 of 500 questions need scoring
+2026-10-11 14:35:20 INFO loaded Qwen/Qwen2.5-VL-3B-Instruct: 3.75B params, float16 on cuda, attention=sdpa, image processor=Qwen2VLImageProcessor
+2026-10-11 14:35:20 INFO with_image: 256 visual tokens, 448x448 canvas -> 32x32 patches -> 2x2 merge, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-11 14:35:20 INFO no_image: 0 visual tokens, 35 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a person in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-11 14:35:20 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-11 14:35:20 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-11 14:35:35 INFO dtype float16 gives finite logits on 2 probe question(s) x 2 condition(s)
+2026-10-11 14:38:27 INFO [25/480] 6.90 s per question, ETA 52.3 min
+2026-10-11 14:41:20 INFO [50/480] 6.90 s per question, ETA 49.4 min
+2026-10-11 14:44:12 INFO [75/480] 6.90 s per question, ETA 46.6 min
+2026-10-11 14:47:05 INFO [100/480] 6.90 s per question, ETA 43.7 min
+2026-10-11 14:49:57 INFO [125/480] 6.90 s per question, ETA 40.8 min
+2026-10-11 14:52:50 INFO [150/480] 6.90 s per question, ETA 37.9 min
+2026-10-11 14:55:42 INFO [175/480] 6.90 s per question, ETA 35.1 min
+2026-10-11 14:58:35 INFO [200/480] 6.90 s per question, ETA 32.2 min
+2026-10-11 15:01:27 INFO [225/480] 6.90 s per question, ETA 29.3 min
+2026-10-11 15:04:20 INFO [250/480] 6.90 s per question, ETA 26.5 min
+2026-10-11 15:07:13 INFO [275/480] 6.90 s per question, ETA 23.6 min
+2026-10-11 15:10:05 INFO [300/480] 6.90 s per question, ETA 20.7 min
+2026-10-11 15:12:58 INFO [325/480] 6.90 s per question, ETA 17.8 min
+2026-10-11 15:15:50 INFO [350/480] 6.90 s per question, ETA 15.0 min
+2026-10-11 15:18:43 INFO [375/480] 6.90 s per question, ETA 12.1 min
+2026-10-11 15:21:35 INFO [400/480] 6.90 s per question, ETA 9.2 min
+2026-10-11 15:24:28 INFO [425/480] 6.90 s per question, ETA 6.3 min
+2026-10-11 15:27:20 INFO [450/480] 6.90 s per question, ETA 3.5 min
+2026-10-11 15:30:13 INFO [475/480] 6.90 s per question, ETA 0.6 min
+2026-10-11 15:30:48 INFO [480/480] 6.90 s per question, ETA 0.0 min
+2026-10-11 15:30:48 INFO summary written to results\smoke_summary.json

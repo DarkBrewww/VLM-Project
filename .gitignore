@@ -1,0 +1,11 @@
+# Local environment, large archives, scratch and build output (never committed)
+/.venv/
+/lws_harness.zip
+/checks/
+/dist/
+
+# Python / tool caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/

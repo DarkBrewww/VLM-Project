@@ -1,0 +1,237 @@
+removing 1830 float16 rows; 8670 float32 rows kept
+2026-10-16 10:28:23 INFO env: {'python': '3.12.13', 'platform': 'macOS-27.0.1-arm64-arm-64bit', 'torch': '2.14.1', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-16 10:28:23 INFO model Qwen/Qwen2.5-VL-3B-Instruct | splits ['adversarial', 'popular', 'random'] | n=500 seed=0 | conditions ['with_image', 'gray', 'blur_mild', 'blur_strong', 'patch_shuffle', 'random_image', 'no_image'] | shard 1/1 -> results/pope/qwen2.5-vl-3b.csv
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-10-16 10:28:24 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-16 10:28:24 INFO sample row: {'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'}
+2026-10-16 10:28:24 INFO POPE adversarial: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-16 10:28:24 INFO POPE popular: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-16 10:28:24 INFO POPE random: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-16 10:28:24 INFO random_image pool: 500 distinct POPE images
+2026-10-16 10:28:24 INFO resuming: 8670 rows already in results/pope/qwen2.5-vl-3b.csv
+2026-10-16 10:28:24 INFO 1500 of 1500 questions need scoring
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:01<20:20,  1.48s/it]Loading weights:  16%|█▋        | 135/824 [00:01<00:06, 98.88it/s]Loading weights:  19%|█▉        | 160/824 [00:01<00:06, 106.11it/s]Loading weights:  22%|██▏       | 180/824 [00:02<00:05, 113.95it/s]Loading weights:  24%|██▍       | 199/824 [00:02<00:06, 89.45it/s] Loading weights:  26%|██▌       | 213/824 [00:02<00:06, 92.20it/s]Loading weights:  28%|██▊       | 231/824 [00:02<00:06, 87.87it/s]Loading weights:  29%|██▉       | 243/824 [00:02<00:06, 91.98it/s]Loading weights:  31%|███       | 255/824 [00:03<00:06, 87.48it/s]Loading weights:  32%|███▏      | 267/824 [00:03<00:06, 88.42it/s]Loading weights:  34%|███▍      | 279/824 [00:03<00:06, 86.45it/s]Loading weights:  35%|███▌      | 291/824 [00:03<00:06, 81.49it/s]Loading weights:  36%|███▋      | 300/824 [00:03<00:06, 78.30it/s]Loading weights:  38%|███▊      | 309/824 [00:03<00:08, 58.59it/s]Loading weights:  38%|███▊      | 316/824 [00:04<00:09, 51.29it/s]Loading weights:  40%|███▉      | 327/824 [00:04<00:11, 44.03it/s]Loading weights:  41%|████      | 339/824 [00:04<00:10, 48.06it/s]Loading weights:  42%|████▏     | 345/824 [00:04<00:10, 43.97it/s]Loading weights:  43%|████▎     | 351/824 [00:05<00:11, 40.67it/s]Loading weights:  43%|████▎     | 356/824 [00:05<00:12, 36.84it/s]Loading weights:  44%|████▍     | 363/824 [00:05<00:11, 38.79it/s]Loading weights:  46%|████▌     | 375/824 [00:05<00:11, 37.44it/s]Loading weights:  47%|████▋     | 387/824 [00:06<00:11, 39.52it/s]Loading weights:  48%|████▊     | 392/824 [00:06<00:12, 35.67it/s]Loading weights:  48%|████▊     | 399/824 [00:06<00:12, 33.46it/s]Loading weights:  49%|████▉     | 403/824 [00:06<00:13, 30.12it/s]Loading weights:  50%|████▉     | 411/824 [00:06<00:12, 33.88it/s]Loading weights:  51%|█████▏    | 423/824 [00:07<00:13, 29.29it/s]Loading weights:  54%|█████▎    | 442/824 [00:07<00:07, 49.27it/s]Loading weights:  55%|█████▌    | 456/824 [00:07<00:05, 62.68it/s]Loading weights:  57%|█████▋    | 472/824 [00:07<00:04, 76.41it/s]Loading weights:  59%|█████▊    | 483/824 [00:07<00:04, 82.40it/s]Loading weights:  60%|██████    | 498/824 [00:07<00:03, 88.82it/s]Loading weights:  63%|██████▎   | 516/824 [00:08<00:02, 106.80it/s]Loading weights:  64%|██████▍   | 529/824 [00:08<00:02, 107.71it/s]Loading weights:  66%|██████▌   | 541/824 [00:08<00:02, 103.56it/s]Loading weights:  67%|██████▋   | 553/824 [00:08<00:02, 101.23it/s]Loading weights:  68%|██████▊   | 564/824 [00:08<00:02, 100.04it/s]Loading weights:  70%|██████▉   | 576/824 [00:08<00:02, 104.77it/s]Loading weights:  72%|███████▏  | 594/824 [00:08<00:02, 105.46it/s]Loading weights:  75%|███████▌  | 618/824 [00:08<00:01, 124.91it/s]Loading weights:  78%|███████▊  | 640/824 [00:09<00:01, 144.07it/s]Loading weights:  79%|███████▉  | 655/824 [00:09<00:01, 113.68it/s]Loading weights:  81%|████████  | 668/824 [00:09<00:01, 116.08it/s]Loading weights:  84%|████████▎ | 690/824 [00:09<00:01, 133.99it/s]Loading weights:  86%|████████▌ | 706/824 [00:09<00:00, 140.13it/s]Loading weights:  88%|████████▊ | 726/824 [00:09<00:00, 135.51it/s]Loading weights:  90%|████████▉ | 741/824 [00:09<00:00, 136.43it/s]Loading weights:  92%|█████████▏| 762/824 [00:09<00:00, 148.66it/s]Loading weights:  95%|█████████▌| 784/824 [00:10<00:00, 160.35it/s]Loading weights:  97%|█████████▋| 801/824 [00:10<00:00, 151.65it/s]Loading weights: 100%|█████████▉| 821/824 [00:10<00:00, 118.24it/s]Loading weights: 100%|██████████| 824/824 [00:10<00:00, 78.80it/s] 
+2026-10-16 10:29:14 INFO loaded Qwen/Qwen2.5-VL-3B-Instruct (qwen2_5_vl): 3.75B params, float32 on mps, attention=sdpa, image processor=Qwen2VLImageProcessor, canvas 448 px
+2026-10-16 10:29:15 INFO with_image: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO gray: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO blur_mild: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO blur_strong: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO patch_shuffle: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO random_image: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO no_image: 0 visual tokens, 35 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 10:29:15 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-16 10:29:15 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-16 10:29:43 INFO dtype float32 gives finite logits on 2 probe question(s) x 7 condition(s)
+2026-10-16 10:30:27 WARNING greedy check DISAGREES adversarial:2611 random_image: generated 'Yes', logit answer no (p_yes=0.468, yes/no mass=0.995, top token 'Yes')
+2026-10-16 10:33:51 INFO [25/1500] 9.88 s per question, ETA 243.0 min
+2026-10-16 10:36:35 INFO [50/1500] 8.23 s per question, ETA 199.0 min
+2026-10-16 10:37:29 INFO [75/1500] 6.21 s per question, ETA 147.6 min
+2026-10-16 10:37:56 INFO [100/1500] 4.92 s per question, ETA 114.9 min
+2026-10-16 10:38:22 INFO [125/1500] 4.15 s per question, ETA 95.1 min
+2026-10-16 10:38:49 INFO [150/1500] 3.64 s per question, ETA 81.8 min
+2026-10-16 10:39:16 INFO [175/1500] 3.27 s per question, ETA 72.2 min
+2026-10-16 10:39:42 INFO [200/1500] 2.99 s per question, ETA 64.8 min
+2026-10-16 10:40:09 INFO [225/1500] 2.78 s per question, ETA 59.1 min
+2026-10-16 10:40:36 INFO [250/1500] 2.61 s per question, ETA 54.4 min
+2026-10-16 10:41:02 INFO [275/1500] 2.47 s per question, ETA 50.4 min
+2026-10-16 10:41:29 INFO [300/1500] 2.35 s per question, ETA 47.1 min
+2026-10-16 10:41:56 INFO [325/1500] 2.25 s per question, ETA 44.2 min
+2026-10-16 10:42:23 INFO [350/1500] 2.17 s per question, ETA 41.6 min
+2026-10-16 10:42:50 INFO [375/1500] 2.10 s per question, ETA 39.3 min
+2026-10-16 10:43:17 INFO [400/1500] 2.03 s per question, ETA 37.3 min
+2026-10-16 10:43:44 INFO [425/1500] 1.98 s per question, ETA 35.4 min
+2026-10-16 10:44:10 INFO [450/1500] 1.93 s per question, ETA 33.7 min
+2026-10-16 10:44:37 INFO [475/1500] 1.88 s per question, ETA 32.1 min
+2026-10-16 10:45:03 INFO [500/1500] 1.84 s per question, ETA 30.7 min
+2026-10-16 10:45:43 INFO [525/1500] 1.83 s per question, ETA 29.7 min
+2026-10-16 10:46:09 INFO [550/1500] 1.79 s per question, ETA 28.4 min
+2026-10-16 10:46:36 INFO [575/1500] 1.76 s per question, ETA 27.1 min
+2026-10-16 10:47:02 INFO [600/1500] 1.73 s per question, ETA 26.0 min
+2026-10-16 10:47:30 INFO [625/1500] 1.71 s per question, ETA 24.9 min
+2026-10-16 10:47:56 INFO [650/1500] 1.68 s per question, ETA 23.8 min
+2026-10-16 10:48:23 INFO [675/1500] 1.66 s per question, ETA 22.8 min
+2026-10-16 10:48:50 INFO [700/1500] 1.64 s per question, ETA 21.8 min
+2026-10-16 10:49:16 INFO [725/1500] 1.62 s per question, ETA 20.9 min
+2026-10-16 10:49:43 INFO [750/1500] 1.60 s per question, ETA 20.0 min
+2026-10-16 10:50:09 INFO [775/1500] 1.58 s per question, ETA 19.1 min
+2026-10-16 10:50:36 INFO [800/1500] 1.57 s per question, ETA 18.3 min
+2026-10-16 10:51:02 INFO [825/1500] 1.55 s per question, ETA 17.4 min
+2026-10-16 10:51:29 INFO [850/1500] 1.54 s per question, ETA 16.6 min
+2026-10-16 10:51:55 INFO [875/1500] 1.52 s per question, ETA 15.9 min
+2026-10-16 10:52:22 INFO [900/1500] 1.51 s per question, ETA 15.1 min
+2026-10-16 10:52:48 INFO [925/1500] 1.50 s per question, ETA 14.3 min
+2026-10-16 10:53:15 INFO [950/1500] 1.49 s per question, ETA 13.6 min
+2026-10-16 10:53:42 INFO [975/1500] 1.48 s per question, ETA 12.9 min
+2026-10-16 10:54:09 INFO [1000/1500] 1.47 s per question, ETA 12.2 min
+2026-10-16 10:54:49 INFO [1025/1500] 1.47 s per question, ETA 11.6 min
+2026-10-16 10:55:16 INFO [1050/1500] 1.46 s per question, ETA 10.9 min
+2026-10-16 10:55:43 INFO [1075/1500] 1.45 s per question, ETA 10.3 min
+2026-10-16 10:56:10 INFO [1100/1500] 1.44 s per question, ETA 9.6 min
+2026-10-16 10:56:36 INFO [1125/1500] 1.43 s per question, ETA 9.0 min
+2026-10-16 10:57:03 INFO [1150/1500] 1.43 s per question, ETA 8.3 min
+2026-10-16 10:57:29 INFO [1175/1500] 1.42 s per question, ETA 7.7 min
+2026-10-16 10:57:56 INFO [1200/1500] 1.41 s per question, ETA 7.1 min
+2026-10-16 10:58:23 INFO [1225/1500] 1.40 s per question, ETA 6.4 min
+2026-10-16 10:58:49 INFO [1250/1500] 1.40 s per question, ETA 5.8 min
+2026-10-16 10:59:16 INFO [1275/1500] 1.39 s per question, ETA 5.2 min
+2026-10-16 10:59:42 INFO [1300/1500] 1.38 s per question, ETA 4.6 min
+2026-10-16 11:00:09 INFO [1325/1500] 1.38 s per question, ETA 4.0 min
+2026-10-16 11:00:35 INFO [1350/1500] 1.37 s per question, ETA 3.4 min
+2026-10-16 11:01:02 INFO [1375/1500] 1.37 s per question, ETA 2.8 min
+2026-10-16 11:01:28 INFO [1400/1500] 1.36 s per question, ETA 2.3 min
+2026-10-16 11:01:55 INFO [1425/1500] 1.36 s per question, ETA 1.7 min
+2026-10-16 11:02:22 INFO [1450/1500] 1.35 s per question, ETA 1.1 min
+2026-10-16 11:02:49 INFO [1475/1500] 1.35 s per question, ETA 0.6 min
+2026-10-16 11:03:16 INFO [1500/1500] 1.34 s per question, ETA 0.0 min
+2026-10-16 11:03:16 INFO done: results/pope/qwen2.5-vl-3b.csv. Next: python analyze.py
+/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
+  return _nanquantile_unchecked(
+# POPE baseline and RQ1 report
+
+## 1. POPE baseline (with_image)
+
+| model | split | n | accuracy [95% CI] | precision | recall | F1 | yes-ratio |
+|---|---|---|---|---|---|---|---|
+| internvl3-2b | adversarial | 500 | 0.864 [0.832, 0.892] | 0.899 | 0.820 | 0.858 | 0.456 |
+| internvl3-2b | popular | 500 | 0.876 [0.844, 0.902] | 0.923 | 0.820 | 0.869 | 0.444 |
+| internvl3-2b | random | 500 | 0.892 [0.866, 0.918] | 0.958 | 0.820 | 0.884 | 0.428 |
+| internvl3-2b | all | 1500 | 0.877 [0.859, 0.895] | 0.926 | 0.820 | 0.870 | 0.443 |
+| qwen2.5-vl-3b | adversarial | 500 | 0.832 [0.798, 0.864] | 0.919 | 0.728 | 0.812 | 0.396 |
+| qwen2.5-vl-3b | popular | 500 | 0.852 [0.822, 0.882] | 0.968 | 0.728 | 0.831 | 0.376 |
+| qwen2.5-vl-3b | random | 500 | 0.862 [0.832, 0.892] | 0.995 | 0.728 | 0.841 | 0.366 |
+| qwen2.5-vl-3b | all | 1500 | 0.849 [0.830, 0.865] | 0.960 | 0.728 | 0.828 | 0.379 |
+| qwen2.5-vl-3b.fp16-backup | adversarial | 500 | 0.832 [0.798, 0.864] | 0.919 | 0.728 | 0.812 | 0.396 |
+| qwen2.5-vl-3b.fp16-backup | popular | 500 | 0.850 [0.820, 0.880] | 0.963 | 0.728 | 0.829 | 0.378 |
+| qwen2.5-vl-3b.fp16-backup | random | 500 | 0.862 [0.832, 0.892] | 0.995 | 0.728 | 0.841 | 0.366 |
+| qwen2.5-vl-3b.fp16-backup | all | 1500 | 0.848 [0.829, 0.863] | 0.958 | 0.728 | 0.827 | 0.380 |
+
+## 2. All conditions (all splits pooled)
+
+| model | condition | accuracy | F1 | yes-ratio | flip rate vs with_image | mean KL | McNemar p |
+|---|---|---|---|---|---|---|---|
+| internvl3-2b | with_image | 0.877 | 0.870 | 0.443 | n/a | n/a |  |
+| internvl3-2b | gray | 0.500 | n/a | 0.000 | 0.443 | 2.332 | 1.5e-125 |
+| internvl3-2b | blur_mild | 0.795 | 0.763 | 0.365 | 0.151 | 0.408 | 9.3e-17 |
+| internvl3-2b | blur_strong | 0.606 | 0.488 | 0.270 | 0.393 | 0.738 | 7e-69 |
+| internvl3-2b | patch_shuffle | 0.873 | 0.869 | 0.474 | 0.085 | 0.162 | 0.59 |
+| internvl3-2b | random_image | 0.485 | 0.085 | 0.063 | 0.463 | 3.234 | 3.2e-129 |
+| internvl3-2b | no_image | 0.500 | 0.655 | 0.951 | 0.556 | 0.870 | 3.6e-93 |
+| qwen2.5-vl-3b | with_image | 0.849 | 0.828 | 0.379 | n/a | n/a |  |
+| qwen2.5-vl-3b | gray | 0.483 | 0.227 | 0.169 | 0.449 | 0.633 | 1.2e-113 |
+| qwen2.5-vl-3b | blur_mild | 0.786 | 0.771 | 0.434 | 0.184 | 0.257 | 1.6e-08 |
+| qwen2.5-vl-3b | blur_strong | 0.581 | 0.503 | 0.343 | 0.391 | 0.497 | 5.8e-67 |
+| qwen2.5-vl-3b | patch_shuffle | 0.847 | 0.829 | 0.393 | 0.067 | 0.068 | 0.92 |
+| qwen2.5-vl-3b | random_image | 0.489 | 0.066 | 0.047 | 0.394 | 1.583 | 4.2e-133 |
+| qwen2.5-vl-3b | no_image | 0.425 | 0.555 | 0.791 | 0.665 | 0.677 | 8.3e-97 |
+| qwen2.5-vl-3b.fp16-backup | with_image | 0.848 | 0.827 | 0.380 | n/a | n/a |  |
+| qwen2.5-vl-3b.fp16-backup | gray | 0.483 | 0.227 | 0.169 | 0.449 | 0.633 | 2.1e-113 |
+| qwen2.5-vl-3b.fp16-backup | blur_mild | 0.786 | 0.771 | 0.434 | 0.185 | 0.257 | 2.4e-08 |
+| qwen2.5-vl-3b.fp16-backup | blur_strong | 0.581 | 0.503 | 0.343 | 0.392 | 0.497 | 1.8e-66 |
+| qwen2.5-vl-3b.fp16-backup | patch_shuffle | 0.847 | 0.829 | 0.393 | 0.067 | 0.068 | 1 |
+| qwen2.5-vl-3b.fp16-backup | random_image | 0.489 | 0.066 | 0.047 | 0.395 | 1.583 | 4.6e-132 |
+| qwen2.5-vl-3b.fp16-backup | no_image | 0.425 | 0.555 | 0.791 | 0.664 | 0.677 | 1.4e-96 |
+
+## 3. RQ1: do hallucinated answers depend on the image less? (all splits pooled)
+
+Reliance = answer flips (flip) or KL shift (kl) against with_image, per counterfactual or averaged (all6 = all six counterfactuals; visual5 = without no_image). FP = hallucination (said yes, object absent); TP = said yes, object present.
+
+### 3a. Primary contrast: FP vs TP (same 'yes' answer, object absent vs present)
+
+Negative FP - TP = hallucinations move less when the image changes (the RQ1 hypothesis). The last column compares FP with TP of similar confidence (quintiles of the 'yes' answers).
+
+| model | metric | n FP / TP | FP | TP | FP - TP [95% CI] | FP - TP within confidence quintiles [95% CI] |
+|---|---|---|---|---|---|---|
+| internvl3-2b | reliance_flip_visual5 | 49 / 615 | 0.714 | 0.571 | 0.143 [0.085, 0.197] | 0.070 [0.002, 0.132] |
+| internvl3-2b | reliance_kl_visual5 | 49 / 615 | 2.352 | 2.814 | -0.462 [-0.725, -0.132] | 0.077 [-0.210, 0.378] |
+| internvl3-2b | flip_gray | 49 / 615 | 1.000 | 1.000 | 0.000 [0.000, 0.000] | 0.000 [0.000, 0.000] |
+| internvl3-2b | flip_blur_mild | 49 / 615 | 0.571 | 0.234 | 0.337 [0.194, 0.474] | 0.103 [-0.052, 0.255] |
+| internvl3-2b | flip_blur_strong | 49 / 615 | 0.755 | 0.629 | 0.126 [-0.010, 0.246] | 0.120 [-0.032, 0.252] |
+| internvl3-2b | flip_patch_shuffle | 49 / 615 | 0.306 | 0.041 | 0.265 [0.135, 0.401] | 0.141 [-0.014, 0.280] |
+| internvl3-2b | flip_random_image | 49 / 615 | 0.939 | 0.953 | -0.014 [-0.090, 0.049] | -0.012 [-0.098, 0.054] |
+| internvl3-2b | flip_no_image | 49 / 615 | 0.061 | 0.054 | 0.008 [-0.055, 0.086] | 0.014 [-0.054, 0.094] |
+| internvl3-2b | kl_gray | 49 / 615 | 3.759 | 5.238 | -1.479 [-1.890, -1.137] | -0.067 [-0.414, 0.323] |
+| internvl3-2b | kl_blur_mild | 49 / 615 | 1.620 | 0.641 | 0.979 [0.437, 1.539] | 0.651 [0.104, 1.249] |
+| internvl3-2b | kl_blur_strong | 49 / 615 | 0.906 | 1.212 | -0.306 [-0.577, -0.025] | 0.093 [-0.171, 0.384] |
+| internvl3-2b | kl_patch_shuffle | 49 / 615 | 0.621 | 0.065 | 0.556 [0.257, 0.941] | 0.411 [0.110, 0.750] |
+| internvl3-2b | kl_random_image | 49 / 615 | 4.853 | 6.911 | -2.058 [-2.836, -1.227] | -0.701 [-1.573, 0.225] |
+| internvl3-2b | kl_no_image | 49 / 615 | 0.089 | 0.253 | -0.164 [-0.192, -0.133] | -0.033 [-0.057, -0.008] |
+| qwen2.5-vl-3b | reliance_flip_visual5 | 23 / 546 | 0.557 | 0.525 | 0.031 [-0.074, 0.139] | 0.007 [-0.095, 0.117] |
+| qwen2.5-vl-3b | reliance_kl_visual5 | 23 / 546 | 0.533 | 1.211 | -0.678 [-0.813, -0.536] | -0.324 [-0.461, -0.184] |
+| qwen2.5-vl-3b | flip_gray | 23 / 546 | 0.522 | 0.885 | -0.363 [-0.578, -0.160] | -0.210 [-0.424, 0.003] |
+| qwen2.5-vl-3b | flip_blur_mild | 23 / 546 | 0.435 | 0.159 | 0.275 [0.080, 0.489] | 0.185 [-0.034, 0.394] |
+| qwen2.5-vl-3b | flip_blur_strong | 23 / 546 | 0.652 | 0.560 | 0.092 [-0.095, 0.289] | 0.067 [-0.140, 0.262] |
+| qwen2.5-vl-3b | flip_patch_shuffle | 23 / 546 | 0.261 | 0.062 | 0.199 [0.026, 0.385] | 0.041 [-0.132, 0.234] |
+| qwen2.5-vl-3b | flip_random_image | 23 / 546 | 0.913 | 0.960 | -0.047 [-0.181, 0.046] | -0.049 [-0.188, 0.058] |
+| qwen2.5-vl-3b | flip_no_image | 23 / 546 | 0.043 | 0.346 | -0.303 [-0.374, -0.194] | -0.147 [-0.240, -0.029] |
+| qwen2.5-vl-3b | kl_gray | 23 / 546 | 0.171 | 1.182 | -1.011 [-1.099, -0.922] | -0.368 [-0.456, -0.278] |
+| qwen2.5-vl-3b | kl_blur_mild | 23 / 546 | 0.361 | 0.275 | 0.086 [-0.103, 0.325] | 0.080 [-0.139, 0.320] |
+| qwen2.5-vl-3b | kl_blur_strong | 23 / 546 | 0.236 | 0.688 | -0.452 [-0.561, -0.335] | -0.183 [-0.303, -0.073] |
+| qwen2.5-vl-3b | kl_patch_shuffle | 23 / 546 | 0.157 | 0.070 | 0.088 [0.019, 0.173] | -0.039 [-0.154, 0.066] |
+| qwen2.5-vl-3b | kl_random_image | 23 / 546 | 1.739 | 3.842 | -2.103 [-2.621, -1.551] | -1.111 [-1.616, -0.637] |
+| qwen2.5-vl-3b | kl_no_image | 23 / 546 | 0.057 | 0.415 | -0.358 [-0.389, -0.326] | -0.079 [-0.099, -0.059] |
+| qwen2.5-vl-3b.fp16-backup | reliance_flip_visual5 | 24 / 546 | 0.567 | 0.525 | 0.041 [-0.058, 0.149] | 0.016 [-0.078, 0.112] |
+| qwen2.5-vl-3b.fp16-backup | reliance_kl_visual5 | 24 / 546 | 0.525 | 1.211 | -0.686 [-0.821, -0.542] | -0.347 [-0.481, -0.211] |
+| qwen2.5-vl-3b.fp16-backup | flip_gray | 24 / 546 | 0.500 | 0.885 | -0.385 [-0.586, -0.185] | -0.240 [-0.445, -0.042] |
+| qwen2.5-vl-3b.fp16-backup | flip_blur_mild | 24 / 546 | 0.458 | 0.159 | 0.299 [0.105, 0.491] | 0.208 [0.002, 0.421] |
+| qwen2.5-vl-3b.fp16-backup | flip_blur_strong | 24 / 546 | 0.667 | 0.560 | 0.106 [-0.109, 0.279] | 0.078 [-0.118, 0.259] |
+| qwen2.5-vl-3b.fp16-backup | flip_patch_shuffle | 24 / 546 | 0.292 | 0.062 | 0.229 [0.061, 0.403] | 0.080 [-0.097, 0.264] |
+| qwen2.5-vl-3b.fp16-backup | flip_random_image | 24 / 546 | 0.917 | 0.960 | -0.043 [-0.172, 0.048] | -0.044 [-0.175, 0.055] |
+| qwen2.5-vl-3b.fp16-backup | flip_no_image | 24 / 546 | 0.042 | 0.346 | -0.304 [-0.375, -0.203] | -0.157 [-0.249, -0.053] |
+| qwen2.5-vl-3b.fp16-backup | kl_gray | 24 / 546 | 0.168 | 1.181 | -1.014 [-1.097, -0.927] | -0.397 [-0.478, -0.313] |
+| qwen2.5-vl-3b.fp16-backup | kl_blur_mild | 24 / 546 | 0.354 | 0.275 | 0.079 [-0.116, 0.304] | 0.063 [-0.144, 0.306] |
+| qwen2.5-vl-3b.fp16-backup | kl_blur_strong | 24 / 546 | 0.231 | 0.688 | -0.457 [-0.566, -0.338] | -0.203 [-0.315, -0.093] |
+| qwen2.5-vl-3b.fp16-backup | kl_patch_shuffle | 24 / 546 | 0.152 | 0.069 | 0.083 [0.011, 0.165] | -0.039 [-0.141, 0.072] |
+| qwen2.5-vl-3b.fp16-backup | kl_random_image | 24 / 546 | 1.720 | 3.841 | -2.121 [-2.631, -1.567] | -1.157 [-1.670, -0.689] |
+| qwen2.5-vl-3b.fp16-backup | kl_no_image | 24 / 546 | 0.059 | 0.415 | -0.356 [-0.383, -0.324] | -0.085 [-0.104, -0.066] |
+
+### 3b. FP vs TN and FP vs correct (answer direction differs; read with care)
+
+FP answered 'yes' and TN 'no'. Gray and random images push both models towards 'no', so 'yes' answers flip under them whatever the image contributed; this contrast mostly measures answer direction, not reliance.
+
+| model | metric | n FP / TN / correct | FP | TN | correct | FP - TN [95% CI] | FP lower than TN by [95% CI] | FP lower than correct by [95% CI] |
+|---|---|---|---|---|---|---|---|---|
+| internvl3-2b | reliance_flip_all6 | 49 / 701 / 1316 | 0.605 | 0.215 | 0.341 | 0.390 [0.343, 0.438] | -181% [-205, -158] | -77% [-92, -63] |
+| internvl3-2b | reliance_kl_all6 | 49 / 701 / 1316 | 1.975 | 0.410 | 1.334 | 1.565 [1.345, 1.803] | -382% [-442, -324] | -48% [-67, -31] |
+| internvl3-2b | reliance_flip_visual5 | 49 / 701 / 1316 | 0.714 | 0.068 | 0.303 | 0.646 [0.592, 0.704] | -948% [-1114, -810] | -135% [-157, -114] |
+| internvl3-2b | reliance_kl_visual5 | 49 / 701 / 1316 | 2.352 | 0.206 | 1.424 | 2.146 [1.883, 2.449] | -1043% [-1249, -879] | -65% [-87, -46] |
+| qwen2.5-vl-3b | reliance_flip_all6 | 23 / 727 / 1273 | 0.471 | 0.252 | 0.356 | 0.219 [0.128, 0.316] | -87% [-125, -50] | -32% [-58, -7] |
+| qwen2.5-vl-3b | reliance_kl_all6 | 23 / 727 / 1273 | 0.454 | 0.365 | 0.671 | 0.089 [-0.022, 0.206] | -24% [-56, 6] | 32% [13, 50] |
+| qwen2.5-vl-3b | reliance_flip_visual5 | 23 / 727 / 1273 | 0.557 | 0.130 | 0.299 | 0.427 [0.322, 0.536] | -329% [-432, -242] | -86% [-124, -49] |
+| qwen2.5-vl-3b | reliance_kl_visual5 | 23 / 727 / 1273 | 0.533 | 0.253 | 0.664 | 0.280 [0.145, 0.407] | -111% [-162, -57] | 20% [-1, 40] |
+| qwen2.5-vl-3b.fp16-backup | reliance_flip_all6 | 24 / 726 / 1272 | 0.479 | 0.252 | 0.356 | 0.227 [0.138, 0.322] | -90% [-129, -54] | -34% [-61, -11] |
+| qwen2.5-vl-3b.fp16-backup | reliance_kl_all6 | 24 / 726 / 1272 | 0.447 | 0.365 | 0.671 | 0.082 [-0.031, 0.196] | -23% [-55, 8] | 33% [16, 49] |
+| qwen2.5-vl-3b.fp16-backup | reliance_flip_visual5 | 24 / 726 / 1272 | 0.567 | 0.130 | 0.300 | 0.437 [0.334, 0.546] | -337% [-436, -252] | -89% [-124, -53] |
+| qwen2.5-vl-3b.fp16-backup | reliance_kl_visual5 | 24 / 726 / 1272 | 0.525 | 0.253 | 0.664 | 0.272 [0.136, 0.404] | -107% [-163, -53] | 21% [0, 40] |
+
+Robustness (visual5 metrics; FP - TN within strata, weighted by FP count):
+
+| model | metric | within prior-agreement strata [95% CI] | within confidence quintiles [95% CI] |
+|---|---|---|---|
+| internvl3-2b | reliance_flip_visual5 | 0.688 [0.622, 0.741] | 0.582 [0.519, 0.636] |
+| internvl3-2b | reliance_kl_visual5 | 2.279 [2.004, 2.558] | 1.858 [1.567, 2.192] |
+| qwen2.5-vl-3b | reliance_flip_visual5 | 0.513 [0.395, 0.619] | 0.324 [0.216, 0.427] |
+| qwen2.5-vl-3b | reliance_kl_visual5 | 0.377 [0.241, 0.528] | 0.248 [0.133, 0.376] |
+| qwen2.5-vl-3b.fp16-backup | reliance_flip_visual5 | 0.523 [0.405, 0.632] | 0.332 [0.231, 0.435] |
+| qwen2.5-vl-3b.fp16-backup | reliance_kl_visual5 | 0.369 [0.234, 0.538] | 0.236 [0.126, 0.359] |
+
+Prior agreement rate (with_image answer == no_image answer) by group:
+
+- internvl3-2b: correct 0.47, hallucinated (FP) 0.94, TN 0.05, TP 0.95, FN 0.03
+- qwen2.5-vl-3b: correct 0.36, hallucinated (FP) 0.96, TN 0.14, TP 0.65, FN 0.12
+- qwen2.5-vl-3b.fp16-backup: correct 0.36, hallucinated (FP) 0.96, TN 0.14, TP 0.65, FN 0.12
+
+## 4. Checks
+
+- **internvl3-2b**: greedy check 210/210 agree; 0.20 s per image pass, 0.04 s per text-only pass; 0.52 h of forward passes; dtypes {'blur_mild/float16': 1500, 'blur_strong/float16': 1500, 'gray/float16': 1500, 'no_image/float16': 1500, 'patch_shuffle/float16': 1500, 'random_image/float16': 1500, 'with_image/float16': 1500}; devices {'mps': 10500}
+- **qwen2.5-vl-3b**: greedy check 208/210 agree; 1.07 s per image pass, 0.14 s per text-only pass; 2.72 h of forward passes; dtypes {'blur_mild/float32': 1500, 'blur_strong/float32': 1500, 'gray/float32': 1500, 'no_image/float32': 1500, 'patch_shuffle/float32': 1500, 'random_image/float32': 1500, 'with_image/float32': 1500}; devices {'mps': 10500}
+  - WARNING: greedy check: 2/210 generations disagree with the logit answer
+- **qwen2.5-vl-3b.fp16-backup**: greedy check 208/210 agree; 0.94 s per image pass, 0.14 s per text-only pass; 2.41 h of forward passes; dtypes {'blur_mild/float16': 55, 'blur_mild/float32': 1445, 'blur_strong/float16': 55, 'blur_strong/float32': 1445, 'gray/float16': 55, 'gray/float32': 1445, 'no_image/float16': 55, 'no_image/float32': 1445, 'patch_shuffle/float16': 55, 'patch_shuffle/float32': 1445, 'random_image/float16': 55, 'random_image/float32': 1445, 'with_image/float16': 1500}; devices {'mps': 10500}
+  - WARNING: greedy check: 2/210 generations disagree with the logit answer
+
+wrote results/analysis figures: ['results/analysis/fig_rq1_flip.png', 'results/analysis/fig_rq1_kl.png', 'results/analysis/fig_conditions_accuracy.png', 'results/analysis/fig_conditions_yes_ratio.png']

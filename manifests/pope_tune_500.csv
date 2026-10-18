@@ -1,0 +1,501 @@
+benchmark,split,question_id,image_id,question,answer,item_key,row_index
+pope,adversarial,1476,COCO_val2014_000000236370,Is there a tv in the image?,no,COCO_val2014_000000236370|is there a tv in the image?,1475
+pope,adversarial,2120,COCO_val2014_000000467887,Is there a car in the image?,no,COCO_val2014_000000467887|is there a car in the image?,2119
+pope,adversarial,370,COCO_val2014_000000354088,Is there a truck in the image?,no,COCO_val2014_000000354088|is there a truck in the image?,369
+pope,adversarial,528,COCO_val2014_000000207205,Is there a bowl in the image?,no,COCO_val2014_000000207205|is there a bowl in the image?,527
+pope,adversarial,233,COCO_val2014_000000031773,Is there a mouse in the image?,yes,COCO_val2014_000000031773|is there a mouse in the image?,232
+pope,adversarial,944,COCO_val2014_000000111817,Is there a car in the image?,no,COCO_val2014_000000111817|is there a car in the image?,943
+pope,adversarial,101,COCO_val2014_000000482476,Is there a handbag in the image?,yes,COCO_val2014_000000482476|is there a handbag in the image?,100
+pope,adversarial,2752,COCO_val2014_000000372817,Is there a truck in the image?,no,COCO_val2014_000000372817|is there a truck in the image?,2751
+pope,adversarial,2755,COCO_val2014_000000536073,Is there a knife in the image?,yes,COCO_val2014_000000536073|is there a knife in the image?,2754
+pope,adversarial,1115,COCO_val2014_000000378873,Is there a person in the image?,yes,COCO_val2014_000000378873|is there a person in the image?,1114
+pope,adversarial,2191,COCO_val2014_000000372819,Is there a dog in the image?,yes,COCO_val2014_000000372819|is there a dog in the image?,2190
+pope,adversarial,1787,COCO_val2014_000000510138,Is there a couch in the image?,yes,COCO_val2014_000000510138|is there a couch in the image?,1786
+pope,adversarial,2467,COCO_val2014_000000458325,Is there a car in the image?,yes,COCO_val2014_000000458325|is there a car in the image?,2466
+pope,adversarial,369,COCO_val2014_000000354088,Is there a car in the image?,yes,COCO_val2014_000000354088|is there a car in the image?,368
+pope,adversarial,2886,COCO_val2014_000000069863,Is there a chair in the image?,no,COCO_val2014_000000069863|is there a chair in the image?,2885
+pope,adversarial,2814,COCO_val2014_000000396068,Is there a couch in the image?,no,COCO_val2014_000000396068|is there a couch in the image?,2813
+pope,adversarial,1213,COCO_val2014_000000112664,Is there a person in the image?,yes,COCO_val2014_000000112664|is there a person in the image?,1212
+pope,adversarial,186,COCO_val2014_000000291936,Is there a handbag in the image?,no,COCO_val2014_000000291936|is there a handbag in the image?,185
+pope,adversarial,1829,COCO_val2014_000000198397,Is there a sports ball in the image?,yes,COCO_val2014_000000198397|is there a sports ball in the image?,1828
+pope,adversarial,851,COCO_val2014_000000288042,Is there an umbrella in the imange?,yes,COCO_val2014_000000288042|is there an umbrella in the imange?,850
+pope,adversarial,2664,COCO_val2014_000000405205,Is there a traffic light in the image?,no,COCO_val2014_000000405205|is there a traffic light in the image?,2663
+pope,adversarial,2893,COCO_val2014_000000429913,Is there a baseball glove in the image?,yes,COCO_val2014_000000429913|is there a baseball glove in the image?,2892
+pope,adversarial,2289,COCO_val2014_000000021327,Is there a pizza in the image?,yes,COCO_val2014_000000021327|is there a pizza in the image?,2288
+pope,adversarial,2923,COCO_val2014_000000377951,Is there a pizza in the image?,yes,COCO_val2014_000000377951|is there a pizza in the image?,2922
+pope,adversarial,2610,COCO_val2014_000000574454,Is there a bicycle in the image?,no,COCO_val2014_000000574454|is there a bicycle in the image?,2609
+pope,adversarial,1429,COCO_val2014_000000017379,Is there a tv in the image?,yes,COCO_val2014_000000017379|is there a tv in the image?,1428
+pope,adversarial,247,COCO_val2014_000000456178,Is there a traffic light in the image?,yes,COCO_val2014_000000456178|is there a traffic light in the image?,246
+pope,adversarial,2214,COCO_val2014_000000545353,Is there a bottle in the image?,no,COCO_val2014_000000545353|is there a bottle in the image?,2213
+pope,adversarial,1121,COCO_val2014_000000574790,Is there a car in the image?,yes,COCO_val2014_000000574790|is there a car in the image?,1120
+pope,adversarial,17,COCO_val2014_000000429109,Is there a car in the image?,yes,COCO_val2014_000000429109|is there a car in the image?,16
+pope,adversarial,2834,COCO_val2014_000000399702,Is there a person in the image?,no,COCO_val2014_000000399702|is there a person in the image?,2833
+pope,adversarial,1054,COCO_val2014_000000018150,Is there a car in the image?,no,COCO_val2014_000000018150|is there a car in the image?,1053
+pope,adversarial,403,COCO_val2014_000000528905,Is there a person in the image?,yes,COCO_val2014_000000528905|is there a person in the image?,402
+pope,adversarial,1506,COCO_val2014_000000384040,Is there a cake in the image?,no,COCO_val2014_000000384040|is there a cake in the image?,1505
+pope,adversarial,1703,COCO_val2014_000000108189,Is there a dining table in the image?,yes,COCO_val2014_000000108189|is there a dining table in the image?,1702
+pope,adversarial,2349,COCO_val2014_000000477598,Is there a person in the image?,yes,COCO_val2014_000000477598|is there a person in the image?,2348
+pope,adversarial,396,COCO_val2014_000000170365,Is there a vase in the image?,no,COCO_val2014_000000170365|is there a vase in the image?,395
+pope,adversarial,67,COCO_val2014_000000353180,Is there a backpack in the image?,yes,COCO_val2014_000000353180|is there a backpack in the image?,66
+pope,adversarial,9,COCO_val2014_000000210789,Is there a person in the image?,yes,COCO_val2014_000000210789|is there a person in the image?,8
+pope,adversarial,1139,COCO_val2014_000000246145,Is there a dining table in the image?,yes,COCO_val2014_000000246145|is there a dining table in the image?,1138
+pope,adversarial,422,COCO_val2014_000000249715,Is there a dining table in the image?,no,COCO_val2014_000000249715|is there a dining table in the image?,421
+pope,adversarial,760,COCO_val2014_000000044520,Is there a car in the image?,no,COCO_val2014_000000044520|is there a car in the image?,759
+pope,adversarial,2754,COCO_val2014_000000372817,Is there a backpack in the image?,no,COCO_val2014_000000372817|is there a backpack in the image?,2753
+pope,adversarial,2740,COCO_val2014_000000050627,Is there a car in the image?,no,COCO_val2014_000000050627|is there a car in the image?,2739
+pope,adversarial,46,COCO_val2014_000000461331,Is there a book in the image?,no,COCO_val2014_000000461331|is there a book in the image?,45
+pope,adversarial,2645,COCO_val2014_000000429706,Is there a person in the image?,yes,COCO_val2014_000000429706|is there a person in the image?,2644
+pope,adversarial,947,COCO_val2014_000000111817,Is there a cake in the image?,yes,COCO_val2014_000000111817|is there a cake in the image?,946
+pope,adversarial,2802,COCO_val2014_000000355776,Is there a bottle in the image?,no,COCO_val2014_000000355776|is there a bottle in the image?,2801
+pope,adversarial,1166,COCO_val2014_000000327038,Is there a car in the image?,no,COCO_val2014_000000327038|is there a car in the image?,1165
+pope,adversarial,330,COCO_val2014_000000236865,Is there a truck in the image?,no,COCO_val2014_000000236865|is there a truck in the image?,329
+pope,adversarial,2506,COCO_val2014_000000073182,Is there a backpack in the image?,no,COCO_val2014_000000073182|is there a backpack in the image?,2505
+pope,adversarial,2943,COCO_val2014_000000468997,Is there a person in the image?,yes,COCO_val2014_000000468997|is there a person in the image?,2942
+pope,adversarial,1375,COCO_val2014_000000037900,Is there a backpack in the image?,yes,COCO_val2014_000000037900|is there a backpack in the image?,1374
+pope,adversarial,2028,COCO_val2014_000000091954,Is there a bus in the image?,no,COCO_val2014_000000091954|is there a bus in the image?,2027
+pope,adversarial,2967,COCO_val2014_000000122962,Is there a person in the image?,yes,COCO_val2014_000000122962|is there a person in the image?,2966
+pope,adversarial,743,COCO_val2014_000000065001,Is there a car in the image?,yes,COCO_val2014_000000065001|is there a car in the image?,742
+pope,adversarial,1909,COCO_val2014_000000459680,Is there a person in the image?,yes,COCO_val2014_000000459680|is there a person in the image?,1908
+pope,adversarial,2470,COCO_val2014_000000458325,Is there a bus in the image?,no,COCO_val2014_000000458325|is there a bus in the image?,2469
+pope,adversarial,664,COCO_val2014_000000245642,Is there a motorcycle in the image?,no,COCO_val2014_000000245642|is there a motorcycle in the image?,663
+pope,adversarial,2005,COCO_val2014_000000263594,Is there a bird in the image?,yes,COCO_val2014_000000263594|is there a bird in the image?,2004
+pope,adversarial,507,COCO_val2014_000000148766,Is there a bowl in the image?,yes,COCO_val2014_000000148766|is there a bowl in the image?,506
+pope,adversarial,1551,COCO_val2014_000000015338,Is there a person in the image?,yes,COCO_val2014_000000015338|is there a person in the image?,1550
+pope,adversarial,1105,COCO_val2014_000000040361,Is there a person in the image?,yes,COCO_val2014_000000040361|is there a person in the image?,1104
+pope,adversarial,1549,COCO_val2014_000000015338,Is there a truck in the image?,yes,COCO_val2014_000000015338|is there a truck in the image?,1548
+pope,adversarial,749,COCO_val2014_000000482275,Is there a vase in the image?,yes,COCO_val2014_000000482275|is there a vase in the image?,748
+pope,adversarial,2135,COCO_val2014_000000125524,Is there a fire hydrant in the image?,yes,COCO_val2014_000000125524|is there a fire hydrant in the image?,2134
+pope,adversarial,755,COCO_val2014_000000140983,Is there a person in the image?,yes,COCO_val2014_000000140983|is there a person in the image?,754
+pope,adversarial,1439,COCO_val2014_000000511622,Is there a person in the image?,yes,COCO_val2014_000000511622|is there a person in the image?,1438
+pope,adversarial,2579,COCO_val2014_000000516601,Is there a skis in the image?,yes,COCO_val2014_000000516601|is there a skis in the image?,2578
+pope,adversarial,2632,COCO_val2014_000000117527,Is there a car in the image?,no,COCO_val2014_000000117527|is there a car in the image?,2631
+pope,adversarial,2962,COCO_val2014_000000003845,Is there a knife in the image?,no,COCO_val2014_000000003845|is there a knife in the image?,2961
+pope,adversarial,1468,COCO_val2014_000000391735,Is there a sink in the image?,no,COCO_val2014_000000391735|is there a sink in the image?,1467
+pope,adversarial,1676,COCO_val2014_000000246999,Is there a person in the image?,no,COCO_val2014_000000246999|is there a person in the image?,1675
+pope,adversarial,497,COCO_val2014_000000069189,Is there a handbag in the image?,yes,COCO_val2014_000000069189|is there a handbag in the image?,496
+pope,adversarial,514,COCO_val2014_000000175506,Is there a dining table in the image?,no,COCO_val2014_000000175506|is there a dining table in the image?,513
+pope,adversarial,51,COCO_val2014_000000544456,Is there a person in the image?,yes,COCO_val2014_000000544456|is there a person in the image?,50
+pope,adversarial,1579,COCO_val2014_000000468169,Is there a person in the image?,yes,COCO_val2014_000000468169|is there a person in the image?,1578
+pope,adversarial,2828,COCO_val2014_000000159969,Is there a handbag in the image?,no,COCO_val2014_000000159969|is there a handbag in the image?,2827
+pope,adversarial,1466,COCO_val2014_000000391735,Is there a car in the image?,no,COCO_val2014_000000391735|is there a car in the image?,1465
+pope,adversarial,2993,COCO_val2014_000000361430,Is there a spoon in the image?,yes,COCO_val2014_000000361430|is there a spoon in the image?,2992
+pope,adversarial,2225,COCO_val2014_000000579415,Is there a handbag in the image?,yes,COCO_val2014_000000579415|is there a handbag in the image?,2224
+pope,adversarial,1028,COCO_val2014_000000153300,Is there an oven in the imange?,no,COCO_val2014_000000153300|is there an oven in the imange?,1027
+pope,adversarial,1288,COCO_val2014_000000201148,Is there a dining table in the image?,no,COCO_val2014_000000201148|is there a dining table in the image?,1287
+pope,adversarial,2803,COCO_val2014_000000575355,Is there a chair in the image?,yes,COCO_val2014_000000575355|is there a chair in the image?,2802
+pope,adversarial,2445,COCO_val2014_000000238029,Is there a wine glass in the image?,yes,COCO_val2014_000000238029|is there a wine glass in the image?,2444
+pope,adversarial,1810,COCO_val2014_000000392364,Is there a bus in the image?,no,COCO_val2014_000000392364|is there a bus in the image?,1809
+pope,adversarial,2792,COCO_val2014_000000514248,Is there a truck in the image?,no,COCO_val2014_000000514248|is there a truck in the image?,2791
+pope,adversarial,1777,COCO_val2014_000000245448,Is there a truck in the image?,yes,COCO_val2014_000000245448|is there a truck in the image?,1776
+pope,adversarial,27,COCO_val2014_000000458338,Is there a person in the image?,yes,COCO_val2014_000000458338|is there a person in the image?,26
+pope,adversarial,428,COCO_val2014_000000080022,Is there a car in the image?,no,COCO_val2014_000000080022|is there a car in the image?,427
+pope,adversarial,1292,COCO_val2014_000000307166,Is there a person in the image?,no,COCO_val2014_000000307166|is there a person in the image?,1291
+pope,adversarial,2007,COCO_val2014_000000263594,Is there a truck in the image?,yes,COCO_val2014_000000263594|is there a truck in the image?,2006
+pope,adversarial,2732,COCO_val2014_000000214421,Is there a chair in the image?,no,COCO_val2014_000000214421|is there a chair in the image?,2731
+pope,adversarial,120,COCO_val2014_000000381895,Is there a couch in the image?,no,COCO_val2014_000000381895|is there a couch in the image?,119
+pope,adversarial,2584,COCO_val2014_000000562155,Is there a truck in the image?,no,COCO_val2014_000000562155|is there a truck in the image?,2583
+pope,adversarial,2300,COCO_val2014_000000298633,Is there a car in the image?,no,COCO_val2014_000000298633|is there a car in the image?,2299
+pope,adversarial,781,COCO_val2014_000000369541,Is there a dog in the image?,yes,COCO_val2014_000000369541|is there a dog in the image?,780
+pope,adversarial,1922,COCO_val2014_000000276693,Is there a car in the image?,no,COCO_val2014_000000276693|is there a car in the image?,1921
+pope,adversarial,188,COCO_val2014_000000063953,Is there a car in the image?,no,COCO_val2014_000000063953|is there a car in the image?,187
+pope,adversarial,312,COCO_val2014_000000437347,Is there a tennis racket in the image?,no,COCO_val2014_000000437347|is there a tennis racket in the image?,311
+pope,adversarial,910,COCO_val2014_000000567886,Is there a car in the image?,no,COCO_val2014_000000567886|is there a car in the image?,909
+pope,adversarial,2722,COCO_val2014_000000367528,Is there a car in the image?,no,COCO_val2014_000000367528|is there a car in the image?,2721
+pope,adversarial,86,COCO_val2014_000000219622,Is there a dining table in the image?,no,COCO_val2014_000000219622|is there a dining table in the image?,85
+pope,adversarial,2425,COCO_val2014_000000472375,Is there a dog in the image?,yes,COCO_val2014_000000472375|is there a dog in the image?,2424
+pope,adversarial,121,COCO_val2014_000000336872,Is there a bowl in the image?,yes,COCO_val2014_000000336872|is there a bowl in the image?,120
+pope,adversarial,225,COCO_val2014_000000360600,Is there a fork in the image?,yes,COCO_val2014_000000360600|is there a fork in the image?,224
+pope,adversarial,1583,COCO_val2014_000000468169,Is there a sports ball in the image?,yes,COCO_val2014_000000468169|is there a sports ball in the image?,1582
+pope,adversarial,762,COCO_val2014_000000044520,Is there a truck in the image?,no,COCO_val2014_000000044520|is there a truck in the image?,761
+pope,adversarial,416,COCO_val2014_000000007320,Is there a chair in the image?,no,COCO_val2014_000000007320|is there a chair in the image?,415
+pope,adversarial,1517,COCO_val2014_000000463640,Is there a dining table in the image?,yes,COCO_val2014_000000463640|is there a dining table in the image?,1516
+pope,adversarial,2332,COCO_val2014_000000303971,Is there a car in the image?,no,COCO_val2014_000000303971|is there a car in the image?,2331
+pope,adversarial,2564,COCO_val2014_000000156282,Is there a car in the image?,no,COCO_val2014_000000156282|is there a car in the image?,2563
+pope,adversarial,2475,COCO_val2014_000000388237,Is there a person in the image?,yes,COCO_val2014_000000388237|is there a person in the image?,2474
+pope,adversarial,2019,COCO_val2014_000000500680,Is there a handbag in the image?,yes,COCO_val2014_000000500680|is there a handbag in the image?,2018
+pope,adversarial,2010,COCO_val2014_000000263594,Is there a bus in the image?,no,COCO_val2014_000000263594|is there a bus in the image?,2009
+pope,adversarial,2507,COCO_val2014_000000073182,Is there a bicycle in the image?,yes,COCO_val2014_000000073182|is there a bicycle in the image?,2506
+pope,adversarial,2260,COCO_val2014_000000549390,Is there a car in the image?,no,COCO_val2014_000000549390|is there a car in the image?,2259
+pope,adversarial,1881,COCO_val2014_000000495311,Is there a person in the image?,yes,COCO_val2014_000000495311|is there a person in the image?,1880
+pope,adversarial,2080,COCO_val2014_000000445200,Is there a fork in the image?,no,COCO_val2014_000000445200|is there a fork in the image?,2079
+pope,adversarial,1249,COCO_val2014_000000388983,Is there a person in the image?,yes,COCO_val2014_000000388983|is there a person in the image?,1248
+pope,adversarial,1242,COCO_val2014_000000153865,Is there an umbrella in the imange?,no,COCO_val2014_000000153865|is there an umbrella in the imange?,1241
+pope,adversarial,2655,COCO_val2014_000000283168,Is there a sandwich in the image?,yes,COCO_val2014_000000283168|is there a sandwich in the image?,2654
+pope,adversarial,2964,COCO_val2014_000000003845,Is there a person in the image?,no,COCO_val2014_000000003845|is there a person in the image?,2963
+pope,adversarial,273,COCO_val2014_000000205729,Is there a person in the image?,yes,COCO_val2014_000000205729|is there a person in the image?,272
+pope,adversarial,2127,COCO_val2014_000000120792,Is there a remote in the image?,yes,COCO_val2014_000000120792|is there a remote in the image?,2126
+pope,adversarial,907,COCO_val2014_000000567886,Is there a teddy bear in the image?,yes,COCO_val2014_000000567886|is there a teddy bear in the image?,906
+pope,adversarial,2319,COCO_val2014_000000553992,Is there a person in the image?,yes,COCO_val2014_000000553992|is there a person in the image?,2318
+pope,adversarial,660,COCO_val2014_000000204360,Is there a handbag in the image?,no,COCO_val2014_000000204360|is there a handbag in the image?,659
+pope,adversarial,2484,COCO_val2014_000000038645,Is there a vase in the image?,no,COCO_val2014_000000038645|is there a vase in the image?,2483
+pope,adversarial,1868,COCO_val2014_000000304387,Is there a car in the image?,no,COCO_val2014_000000304387|is there a car in the image?,1867
+pope,adversarial,1908,COCO_val2014_000000418680,Is there a dog in the image?,no,COCO_val2014_000000418680|is there a dog in the image?,1907
+pope,adversarial,2612,COCO_val2014_000000415727,Is there a handbag in the image?,no,COCO_val2014_000000415727|is there a handbag in the image?,2611
+pope,adversarial,2372,COCO_val2014_000000325347,Is there a handbag in the image?,no,COCO_val2014_000000325347|is there a handbag in the image?,2371
+pope,adversarial,412,COCO_val2014_000000239347,Is there a book in the image?,no,COCO_val2014_000000239347|is there a book in the image?,411
+pope,adversarial,2797,COCO_val2014_000000355776,Is there a person in the image?,yes,COCO_val2014_000000355776|is there a person in the image?,2796
+pope,adversarial,2126,COCO_val2014_000000120792,Is there a car in the image?,no,COCO_val2014_000000120792|is there a car in the image?,2125
+pope,adversarial,1159,COCO_val2014_000000275863,Is there a chair in the image?,yes,COCO_val2014_000000275863|is there a chair in the image?,1158
+pope,adversarial,1558,COCO_val2014_000000441156,Is there a car in the image?,no,COCO_val2014_000000441156|is there a car in the image?,1557
+pope,adversarial,89,COCO_val2014_000000219622,Is there a frisbee in the image?,yes,COCO_val2014_000000219622|is there a frisbee in the image?,88
+pope,adversarial,2373,COCO_val2014_000000325347,Is there a person in the image?,yes,COCO_val2014_000000325347|is there a person in the image?,2372
+pope,adversarial,2680,COCO_val2014_000000224155,Is there a sink in the image?,no,COCO_val2014_000000224155|is there a sink in the image?,2679
+pope,adversarial,788,COCO_val2014_000000007795,Is there a person in the image?,no,COCO_val2014_000000007795|is there a person in the image?,787
+pope,adversarial,262,COCO_val2014_000000485564,Is there a dining table in the image?,no,COCO_val2014_000000485564|is there a dining table in the image?,261
+pope,adversarial,1022,COCO_val2014_000000449432,Is there a skis in the image?,no,COCO_val2014_000000449432|is there a skis in the image?,1021
+pope,adversarial,2154,COCO_val2014_000000088507,Is there a dining table in the image?,no,COCO_val2014_000000088507|is there a dining table in the image?,2153
+pope,adversarial,2386,COCO_val2014_000000061507,Is there a motorcycle in the image?,no,COCO_val2014_000000061507|is there a motorcycle in the image?,2385
+pope,adversarial,1335,COCO_val2014_000000299074,Is there a cell phone in the image?,yes,COCO_val2014_000000299074|is there a cell phone in the image?,1334
+pope,adversarial,2370,COCO_val2014_000000337502,Is there a bottle in the image?,no,COCO_val2014_000000337502|is there a bottle in the image?,2369
+pope,adversarial,1944,COCO_val2014_000000172342,Is there a banana in the image?,no,COCO_val2014_000000172342|is there a banana in the image?,1943
+pope,adversarial,2983,COCO_val2014_000000121959,Is there a chair in the image?,yes,COCO_val2014_000000121959|is there a chair in the image?,2982
+pope,adversarial,206,COCO_val2014_000000553165,Is there a handbag in the image?,no,COCO_val2014_000000553165|is there a handbag in the image?,205
+pope,adversarial,1061,COCO_val2014_000000303534,Is there a chair in the image?,yes,COCO_val2014_000000303534|is there a chair in the image?,1060
+pope,adversarial,2881,COCO_val2014_000000069863,Is there a car in the image?,yes,COCO_val2014_000000069863|is there a car in the image?,2880
+pope,adversarial,1384,COCO_val2014_000000534516,Is there a dining table in the image?,no,COCO_val2014_000000534516|is there a dining table in the image?,1383
+pope,adversarial,1949,COCO_val2014_000000384970,Is there a car in the image?,yes,COCO_val2014_000000384970|is there a car in the image?,1948
+pope,adversarial,1537,COCO_val2014_000000318209,Is there a sandwich in the image?,yes,COCO_val2014_000000318209|is there a sandwich in the image?,1536
+pope,adversarial,1417,COCO_val2014_000000424585,Is there a truck in the image?,yes,COCO_val2014_000000424585|is there a truck in the image?,1416
+pope,adversarial,1785,COCO_val2014_000000510138,Is there a wine glass in the image?,yes,COCO_val2014_000000510138|is there a wine glass in the image?,1784
+pope,adversarial,228,COCO_val2014_000000360600,Is there a spoon in the image?,no,COCO_val2014_000000360600|is there a spoon in the image?,227
+pope,adversarial,2061,COCO_val2014_000000262736,Is there a truck in the image?,yes,COCO_val2014_000000262736|is there a truck in the image?,2060
+pope,adversarial,50,COCO_val2014_000000544456,Is there a handbag in the image?,no,COCO_val2014_000000544456|is there a handbag in the image?,49
+pope,adversarial,650,COCO_val2014_000000414516,Is there a car in the image?,no,COCO_val2014_000000414516|is there a car in the image?,649
+pope,adversarial,2067,COCO_val2014_000000076416,Is there a bicycle in the image?,yes,COCO_val2014_000000076416|is there a bicycle in the image?,2066
+pope,adversarial,2571,COCO_val2014_000000052689,Is there a bench in the image?,yes,COCO_val2014_000000052689|is there a bench in the image?,2570
+pope,adversarial,2083,COCO_val2014_000000433574,Is there a person in the image?,yes,COCO_val2014_000000433574|is there a person in the image?,2082
+pope,adversarial,1711,COCO_val2014_000000239773,Is there a baseball glove in the image?,yes,COCO_val2014_000000239773|is there a baseball glove in the image?,1710
+pope,adversarial,1106,COCO_val2014_000000040361,Is there a car in the image?,no,COCO_val2014_000000040361|is there a car in the image?,1105
+pope,popular,2709,COCO_val2014_000000505933,Is there a train in the image?,yes,COCO_val2014_000000505933|is there a train in the image?,5708
+pope,popular,361,COCO_val2014_000000575755,Is there a sandwich in the image?,yes,COCO_val2014_000000575755|is there a sandwich in the image?,3360
+pope,popular,2935,COCO_val2014_000000235203,Is there a person in the image?,yes,COCO_val2014_000000235203|is there a person in the image?,5934
+pope,popular,1870,COCO_val2014_000000304387,Is there a car in the image?,no,COCO_val2014_000000304387|is there a car in the image?,4869
+pope,popular,121,COCO_val2014_000000336872,Is there a bowl in the image?,yes,COCO_val2014_000000336872|is there a bowl in the image?,3120
+pope,popular,937,COCO_val2014_000000280734,Is there a pizza in the image?,yes,COCO_val2014_000000280734|is there a pizza in the image?,3936
+pope,popular,1636,COCO_val2014_000000499105,Is there a car in the image?,no,COCO_val2014_000000499105|is there a car in the image?,4635
+pope,popular,933,COCO_val2014_000000327771,Is there a bed in the image?,yes,COCO_val2014_000000327771|is there a bed in the image?,3932
+pope,popular,1871,COCO_val2014_000000304387,Is there a kite in the image?,yes,COCO_val2014_000000304387|is there a kite in the image?,4870
+pope,popular,2068,COCO_val2014_000000076416,Is there a car in the image?,no,COCO_val2014_000000076416|is there a car in the image?,5067
+pope,popular,1827,COCO_val2014_000000198397,Is there a person in the image?,yes,COCO_val2014_000000198397|is there a person in the image?,4826
+pope,popular,1221,COCO_val2014_000000377879,Is there a train in the image?,yes,COCO_val2014_000000377879|is there a train in the image?,4220
+pope,popular,869,COCO_val2014_000000314992,Is there a cell phone in the image?,yes,COCO_val2014_000000314992|is there a cell phone in the image?,3868
+pope,popular,1747,COCO_val2014_000000246199,Is there a banana in the image?,yes,COCO_val2014_000000246199|is there a banana in the image?,4746
+pope,popular,2293,COCO_val2014_000000390157,Is there a wine glass in the image?,yes,COCO_val2014_000000390157|is there a wine glass in the image?,5292
+pope,popular,2572,COCO_val2014_000000052689,Is there a car in the image?,no,COCO_val2014_000000052689|is there a car in the image?,5571
+pope,popular,2951,COCO_val2014_000000401398,Is there a vase in the image?,yes,COCO_val2014_000000401398|is there a vase in the image?,5950
+pope,popular,2530,COCO_val2014_000000564511,Is there a car in the image?,no,COCO_val2014_000000564511|is there a car in the image?,5529
+pope,popular,1272,COCO_val2014_000000244455,Is there a cup in the image?,no,COCO_val2014_000000244455|is there a cup in the image?,4271
+pope,popular,2424,COCO_val2014_000000154846,Is there a cup in the image?,no,COCO_val2014_000000154846|is there a cup in the image?,5423
+pope,popular,1153,COCO_val2014_000000376959,Is there a chair in the image?,yes,COCO_val2014_000000376959|is there a chair in the image?,4152
+pope,popular,1112,COCO_val2014_000000378873,Is there a car in the image?,no,COCO_val2014_000000378873|is there a car in the image?,4111
+pope,popular,2625,COCO_val2014_000000514292,Is there a teddy bear in the image?,yes,COCO_val2014_000000514292|is there a teddy bear in the image?,5624
+pope,popular,2165,COCO_val2014_000000155131,Is there a tennis racket in the image?,yes,COCO_val2014_000000155131|is there a tennis racket in the image?,5164
+pope,popular,534,COCO_val2014_000000427113,Is there a chair in the image?,no,COCO_val2014_000000427113|is there a chair in the image?,3533
+pope,popular,26,COCO_val2014_000000458338,Is there a dining table in the image?,no,COCO_val2014_000000458338|is there a dining table in the image?,3025
+pope,popular,1250,COCO_val2014_000000388983,Is there a car in the image?,no,COCO_val2014_000000388983|is there a car in the image?,4249
+pope,popular,252,COCO_val2014_000000456178,Is there a cup in the image?,no,COCO_val2014_000000456178|is there a cup in the image?,3251
+pope,popular,1431,COCO_val2014_000000017379,Is there a sink in the image?,yes,COCO_val2014_000000017379|is there a sink in the image?,4430
+pope,popular,225,COCO_val2014_000000360600,Is there a fork in the image?,yes,COCO_val2014_000000360600|is there a fork in the image?,3224
+pope,popular,1211,COCO_val2014_000000124930,Is there a spoon in the image?,yes,COCO_val2014_000000124930|is there a spoon in the image?,4210
+pope,popular,2753,COCO_val2014_000000372817,Is there a handbag in the image?,yes,COCO_val2014_000000372817|is there a handbag in the image?,5752
+pope,popular,2369,COCO_val2014_000000337502,Is there an oven in the image?,yes,COCO_val2014_000000337502|is there an oven in the image?,5368
+pope,popular,2836,COCO_val2014_000000399702,Is there a car in the image?,no,COCO_val2014_000000399702|is there a car in the image?,5835
+pope,popular,1851,COCO_val2014_000000286342,Is there a mouse in the image?,yes,COCO_val2014_000000286342|is there a mouse in the image?,4850
+pope,popular,1865,COCO_val2014_000000405740,Is there a laptop in the image?,yes,COCO_val2014_000000405740|is there a laptop in the image?,4864
+pope,popular,817,COCO_val2014_000000500473,Is there a person in the image?,yes,COCO_val2014_000000500473|is there a person in the image?,3816
+pope,popular,490,COCO_val2014_000000455157,Is there a chair in the image?,no,COCO_val2014_000000455157|is there a chair in the image?,3489
+pope,popular,2233,COCO_val2014_000000355256,Is there a person in the image?,yes,COCO_val2014_000000355256|is there a person in the image?,5232
+pope,popular,1790,COCO_val2014_000000001171,Is there a person in the image?,no,COCO_val2014_000000001171|is there a person in the image?,4789
+pope,popular,2571,COCO_val2014_000000052689,Is there a bench in the image?,yes,COCO_val2014_000000052689|is there a bench in the image?,5570
+pope,popular,363,COCO_val2014_000000575755,Is there a carrot in the image?,yes,COCO_val2014_000000575755|is there a carrot in the image?,3362
+pope,popular,1646,COCO_val2014_000000281028,Is there a dining table in the image?,no,COCO_val2014_000000281028|is there a dining table in the image?,4645
+pope,popular,626,COCO_val2014_000000094944,Is there a dining table in the image?,no,COCO_val2014_000000094944|is there a dining table in the image?,3625
+pope,popular,2439,COCO_val2014_000000267684,Is there a person in the image?,yes,COCO_val2014_000000267684|is there a person in the image?,5438
+pope,popular,599,COCO_val2014_000000105732,Is there a skis in the image?,yes,COCO_val2014_000000105732|is there a skis in the image?,3598
+pope,popular,2242,COCO_val2014_000000304819,Is there a car in the image?,no,COCO_val2014_000000304819|is there a car in the image?,5241
+pope,popular,2966,COCO_val2014_000000122962,Is there a car in the image?,no,COCO_val2014_000000122962|is there a car in the image?,5965
+pope,popular,2748,COCO_val2014_000000233426,Is there a chair in the image?,no,COCO_val2014_000000233426|is there a chair in the image?,5747
+pope,popular,697,COCO_val2014_000000093946,Is there a person in the image?,yes,COCO_val2014_000000093946|is there a person in the image?,3696
+pope,popular,2108,COCO_val2014_000000410597,Is there a car in the image?,no,COCO_val2014_000000410597|is there a car in the image?,5107
+pope,popular,543,COCO_val2014_000000013348,Is there a person in the image?,yes,COCO_val2014_000000013348|is there a person in the image?,3542
+pope,popular,1290,COCO_val2014_000000201148,Is there a chair in the image?,no,COCO_val2014_000000201148|is there a chair in the image?,4289
+pope,popular,2945,COCO_val2014_000000468997,Is there a sports ball in the image?,yes,COCO_val2014_000000468997|is there a sports ball in the image?,5944
+pope,popular,1691,COCO_val2014_000000331366,Is there a bicycle in the image?,yes,COCO_val2014_000000331366|is there a bicycle in the image?,4690
+pope,popular,1683,COCO_val2014_000000338291,Is there a backpack in the image?,yes,COCO_val2014_000000338291|is there a backpack in the image?,4682
+pope,popular,2404,COCO_val2014_000000328301,Is there a dining table in the image?,no,COCO_val2014_000000328301|is there a dining table in the image?,5403
+pope,popular,2752,COCO_val2014_000000372817,Is there a chair in the image?,no,COCO_val2014_000000372817|is there a chair in the image?,5751
+pope,popular,826,COCO_val2014_000000327532,Is there a car in the image?,no,COCO_val2014_000000327532|is there a car in the image?,3825
+pope,popular,654,COCO_val2014_000000414516,Is there a bottle in the image?,no,COCO_val2014_000000414516|is there a bottle in the image?,3653
+pope,popular,2826,COCO_val2014_000000230175,Is there a chair in the image?,no,COCO_val2014_000000230175|is there a chair in the image?,5825
+pope,popular,2741,COCO_val2014_000000050627,Is there a sports ball in the image?,yes,COCO_val2014_000000050627|is there a sports ball in the image?,5740
+pope,popular,2810,COCO_val2014_000000396068,Is there a dining table in the image?,no,COCO_val2014_000000396068|is there a dining table in the image?,5809
+pope,popular,2149,COCO_val2014_000000088507,Is there a backpack in the image?,yes,COCO_val2014_000000088507|is there a backpack in the image?,5148
+pope,popular,829,COCO_val2014_000000167110,Is there a car in the image?,yes,COCO_val2014_000000167110|is there a car in the image?,3828
+pope,popular,1403,COCO_val2014_000000463522,Is there a dog in the image?,yes,COCO_val2014_000000463522|is there a dog in the image?,4402
+pope,popular,45,COCO_val2014_000000461331,Is there a toaster in the image?,yes,COCO_val2014_000000461331|is there a toaster in the image?,3044
+pope,popular,1370,COCO_val2014_000000280810,Is there a person in the image?,no,COCO_val2014_000000280810|is there a person in the image?,4369
+pope,popular,1146,COCO_val2014_000000313162,Is there a chair in the image?,no,COCO_val2014_000000313162|is there a chair in the image?,4145
+pope,popular,2794,COCO_val2014_000000514248,Is there a chair in the image?,no,COCO_val2014_000000514248|is there a chair in the image?,5793
+pope,popular,2704,COCO_val2014_000000163814,Is there a car in the image?,no,COCO_val2014_000000163814|is there a car in the image?,5703
+pope,popular,2843,COCO_val2014_000000555538,Is there a sports ball in the image?,yes,COCO_val2014_000000555538|is there a sports ball in the image?,5842
+pope,popular,1291,COCO_val2014_000000307166,Is there a pizza in the image?,yes,COCO_val2014_000000307166|is there a pizza in the image?,4290
+pope,popular,847,COCO_val2014_000000288042,Is there a truck in the image?,yes,COCO_val2014_000000288042|is there a truck in the image?,3846
+pope,popular,2006,COCO_val2014_000000263594,Is there a person in the image?,no,COCO_val2014_000000263594|is there a person in the image?,5005
+pope,popular,1353,COCO_val2014_000000025972,Is there a couch in the image?,yes,COCO_val2014_000000025972|is there a couch in the image?,4352
+pope,popular,2258,COCO_val2014_000000549390,Is there a dining table in the image?,no,COCO_val2014_000000549390|is there a dining table in the image?,5257
+pope,popular,1012,COCO_val2014_000000273450,Is there a chair in the image?,no,COCO_val2014_000000273450|is there a chair in the image?,4011
+pope,popular,1128,COCO_val2014_000000011241,Is there a car in the image?,no,COCO_val2014_000000011241|is there a car in the image?,4127
+pope,popular,58,COCO_val2014_000000017708,Is there a car in the image?,no,COCO_val2014_000000017708|is there a car in the image?,3057
+pope,popular,708,COCO_val2014_000000032610,Is there a chair in the image?,no,COCO_val2014_000000032610|is there a chair in the image?,3707
+pope,popular,452,COCO_val2014_000000083275,Is there a dining table in the image?,no,COCO_val2014_000000083275|is there a dining table in the image?,3451
+pope,popular,1448,COCO_val2014_000000039516,Is there a person in the image?,no,COCO_val2014_000000039516|is there a person in the image?,4447
+pope,popular,1157,COCO_val2014_000000376959,Is there a cell phone in the image?,yes,COCO_val2014_000000376959|is there a cell phone in the image?,4156
+pope,popular,2115,COCO_val2014_000000382617,Is there a dining table in the image?,yes,COCO_val2014_000000382617|is there a dining table in the image?,5114
+pope,popular,1693,COCO_val2014_000000348524,Is there a snowboard in the image?,yes,COCO_val2014_000000348524|is there a snowboard in the image?,4692
+pope,popular,232,COCO_val2014_000000031773,Is there a chair in the image?,no,COCO_val2014_000000031773|is there a chair in the image?,3231
+pope,popular,853,COCO_val2014_000000270609,Is there a person in the image?,yes,COCO_val2014_000000270609|is there a person in the image?,3852
+pope,popular,384,COCO_val2014_000000456552,Is there a chair in the image?,no,COCO_val2014_000000456552|is there a chair in the image?,3383
+pope,popular,524,COCO_val2014_000000207205,Is there a person in the image?,no,COCO_val2014_000000207205|is there a person in the image?,3523
+pope,popular,194,COCO_val2014_000000526321,Is there a person in the image?,no,COCO_val2014_000000526321|is there a person in the image?,3193
+pope,popular,281,COCO_val2014_000000424792,Is there a vase in the image?,yes,COCO_val2014_000000424792|is there a vase in the image?,3280
+pope,popular,507,COCO_val2014_000000148766,Is there a bowl in the image?,yes,COCO_val2014_000000148766|is there a bowl in the image?,3506
+pope,popular,1109,COCO_val2014_000000040361,Is there a baseball bat in the image?,yes,COCO_val2014_000000040361|is there a baseball bat in the image?,4108
+pope,popular,1344,COCO_val2014_000000120648,Is there a chair in the image?,no,COCO_val2014_000000120648|is there a chair in the image?,4343
+pope,popular,2419,COCO_val2014_000000154846,Is there a pizza in the image?,yes,COCO_val2014_000000154846|is there a pizza in the image?,5418
+pope,popular,2542,COCO_val2014_000000462805,Is there a car in the image?,no,COCO_val2014_000000462805|is there a car in the image?,5541
+pope,popular,2470,COCO_val2014_000000458325,Is there a chair in the image?,no,COCO_val2014_000000458325|is there a chair in the image?,5469
+pope,popular,2329,COCO_val2014_000000303971,Is there a tv in the image?,yes,COCO_val2014_000000303971|is there a tv in the image?,5328
+pope,popular,2954,COCO_val2014_000000323752,Is there a dining table in the image?,no,COCO_val2014_000000323752|is there a dining table in the image?,5953
+pope,popular,2583,COCO_val2014_000000562155,Is there a car in the image?,yes,COCO_val2014_000000562155|is there a car in the image?,5582
+pope,popular,294,COCO_val2014_000000012333,Is there a cup in the image?,no,COCO_val2014_000000012333|is there a cup in the image?,3293
+pope,popular,2860,COCO_val2014_000000560744,Is there a backpack in the image?,no,COCO_val2014_000000560744|is there a backpack in the image?,5859
+pope,popular,1981,COCO_val2014_000000452297,Is there a banana in the image?,yes,COCO_val2014_000000452297|is there a banana in the image?,4980
+pope,popular,1332,COCO_val2014_000000287035,Is there a cup in the image?,no,COCO_val2014_000000287035|is there a cup in the image?,4331
+pope,popular,2828,COCO_val2014_000000159969,Is there a dining table in the image?,no,COCO_val2014_000000159969|is there a dining table in the image?,5827
+pope,popular,1553,COCO_val2014_000000015338,Is there a sports ball in the image?,yes,COCO_val2014_000000015338|is there a sports ball in the image?,4552
+pope,popular,1007,COCO_val2014_000000189694,Is there a bottle in the image?,yes,COCO_val2014_000000189694|is there a bottle in the image?,4006
+pope,popular,2772,COCO_val2014_000000092624,Is there a car in the image?,no,COCO_val2014_000000092624|is there a car in the image?,5771
+pope,popular,2154,COCO_val2014_000000088507,Is there a chair in the image?,no,COCO_val2014_000000088507|is there a chair in the image?,5153
+pope,popular,864,COCO_val2014_000000208028,Is there a chair in the image?,no,COCO_val2014_000000208028|is there a chair in the image?,3863
+pope,popular,2071,COCO_val2014_000000541783,Is there a backpack in the image?,yes,COCO_val2014_000000541783|is there a backpack in the image?,5070
+pope,popular,1190,COCO_val2014_000000498100,Is there a car in the image?,no,COCO_val2014_000000498100|is there a car in the image?,4189
+pope,popular,1630,COCO_val2014_000000183965,Is there a car in the image?,no,COCO_val2014_000000183965|is there a car in the image?,4629
+pope,popular,1622,COCO_val2014_000000397665,Is there a dining table in the image?,no,COCO_val2014_000000397665|is there a dining table in the image?,4621
+pope,popular,330,COCO_val2014_000000236865,Is there a cup in the image?,no,COCO_val2014_000000236865|is there a cup in the image?,3329
+pope,popular,2392,COCO_val2014_000000084410,Is there a dining table in the image?,no,COCO_val2014_000000084410|is there a dining table in the image?,5391
+pope,popular,2444,COCO_val2014_000000238029,Is there a car in the image?,no,COCO_val2014_000000238029|is there a car in the image?,5443
+pope,popular,769,COCO_val2014_000000203479,Is there a person in the image?,yes,COCO_val2014_000000203479|is there a person in the image?,3768
+pope,popular,1025,COCO_val2014_000000449432,Is there a handbag in the image?,yes,COCO_val2014_000000449432|is there a handbag in the image?,4024
+pope,popular,785,COCO_val2014_000000369541,Is there a frisbee in the image?,yes,COCO_val2014_000000369541|is there a frisbee in the image?,3784
+pope,popular,2523,COCO_val2014_000000209290,Is there a fork in the image?,yes,COCO_val2014_000000209290|is there a fork in the image?,5522
+pope,popular,2183,COCO_val2014_000000238691,Is there a handbag in the image?,yes,COCO_val2014_000000238691|is there a handbag in the image?,5182
+pope,popular,1529,COCO_val2014_000000524979,Is there a sports ball in the image?,yes,COCO_val2014_000000524979|is there a sports ball in the image?,4528
+pope,popular,1405,COCO_val2014_000000511341,Is there a backpack in the image?,yes,COCO_val2014_000000511341|is there a backpack in the image?,4404
+pope,popular,1494,COCO_val2014_000000302405,Is there a chair in the image?,no,COCO_val2014_000000302405|is there a chair in the image?,4493
+pope,popular,2054,COCO_val2014_000000167724,Is there a dining table in the image?,no,COCO_val2014_000000167724|is there a dining table in the image?,5053
+pope,popular,2391,COCO_val2014_000000084410,Is there a wine glass in the image?,yes,COCO_val2014_000000084410|is there a wine glass in the image?,5390
+pope,popular,1299,COCO_val2014_000000313034,Is there a person in the image?,yes,COCO_val2014_000000313034|is there a person in the image?,4298
+pope,popular,1188,COCO_val2014_000000175437,Is there a cup in the image?,no,COCO_val2014_000000175437|is there a cup in the image?,4187
+pope,popular,1856,COCO_val2014_000000093948,Is there a person in the image?,no,COCO_val2014_000000093948|is there a person in the image?,4855
+pope,popular,1166,COCO_val2014_000000327038,Is there a dining table in the image?,no,COCO_val2014_000000327038|is there a dining table in the image?,4165
+pope,popular,1657,COCO_val2014_000000442809,Is there a bottle in the image?,yes,COCO_val2014_000000442809|is there a bottle in the image?,4656
+pope,popular,1833,COCO_val2014_000000349936,Is there a dining table in the image?,yes,COCO_val2014_000000349936|is there a dining table in the image?,4832
+pope,popular,1022,COCO_val2014_000000449432,Is there a dining table in the image?,no,COCO_val2014_000000449432|is there a dining table in the image?,4021
+pope,popular,2296,COCO_val2014_000000390157,Is there a chair in the image?,no,COCO_val2014_000000390157|is there a chair in the image?,5295
+pope,popular,1623,COCO_val2014_000000397665,Is there a person in the image?,yes,COCO_val2014_000000397665|is there a person in the image?,4622
+pope,popular,2943,COCO_val2014_000000468997,Is there a person in the image?,yes,COCO_val2014_000000468997|is there a person in the image?,5942
+pope,popular,2490,COCO_val2014_000000071738,Is there a cup in the image?,no,COCO_val2014_000000071738|is there a cup in the image?,5489
+pope,popular,2333,COCO_val2014_000000303971,Is there a remote in the image?,yes,COCO_val2014_000000303971|is there a remote in the image?,5332
+pope,popular,573,COCO_val2014_000000397705,Is there a bed in the image?,yes,COCO_val2014_000000397705|is there a bed in the image?,3572
+pope,popular,2412,COCO_val2014_000000307262,Is there a car in the image?,no,COCO_val2014_000000307262|is there a car in the image?,5411
+pope,popular,2472,COCO_val2014_000000458325,Is there a cup in the image?,no,COCO_val2014_000000458325|is there a cup in the image?,5471
+pope,popular,2607,COCO_val2014_000000574454,Is there a surfboard in the image?,yes,COCO_val2014_000000574454|is there a surfboard in the image?,5606
+pope,popular,2993,COCO_val2014_000000361430,Is there a spoon in the image?,yes,COCO_val2014_000000361430|is there a spoon in the image?,5992
+pope,popular,128,COCO_val2014_000000075591,Is there a person in the image?,no,COCO_val2014_000000075591|is there a person in the image?,3127
+pope,popular,2570,COCO_val2014_000000052689,Is there a dining table in the image?,no,COCO_val2014_000000052689|is there a dining table in the image?,5569
+pope,popular,395,COCO_val2014_000000170365,Is there a toilet in the image?,yes,COCO_val2014_000000170365|is there a toilet in the image?,3394
+pope,popular,1985,COCO_val2014_000000452297,Is there a bowl in the image?,yes,COCO_val2014_000000452297|is there a bowl in the image?,4984
+pope,popular,1335,COCO_val2014_000000299074,Is there a cell phone in the image?,yes,COCO_val2014_000000299074|is there a cell phone in the image?,4334
+pope,popular,554,COCO_val2014_000000190185,Is there a person in the image?,no,COCO_val2014_000000190185|is there a person in the image?,3553
+pope,popular,1186,COCO_val2014_000000175437,Is there a chair in the image?,no,COCO_val2014_000000175437|is there a chair in the image?,4185
+pope,popular,387,COCO_val2014_000000350898,Is there a bottle in the image?,yes,COCO_val2014_000000350898|is there a bottle in the image?,3386
+pope,popular,462,COCO_val2014_000000406403,Is there a chair in the image?,no,COCO_val2014_000000406403|is there a chair in the image?,3461
+pope,popular,1423,COCO_val2014_000000100215,Is there a clock in the image?,yes,COCO_val2014_000000100215|is there a clock in the image?,4422
+pope,popular,2100,COCO_val2014_000000114941,Is there a cup in the image?,no,COCO_val2014_000000114941|is there a cup in the image?,5099
+pope,popular,827,COCO_val2014_000000327532,Is there a sports ball in the image?,yes,COCO_val2014_000000327532|is there a sports ball in the image?,3826
+pope,popular,1673,COCO_val2014_000000097994,Is there a dining table in the image?,yes,COCO_val2014_000000097994|is there a dining table in the image?,4672
+pope,popular,942,COCO_val2014_000000280734,Is there a cup in the image?,no,COCO_val2014_000000280734|is there a cup in the image?,3941
+pope,popular,351,COCO_val2014_000000084447,Is there a motorcycle in the image?,yes,COCO_val2014_000000084447|is there a motorcycle in the image?,3350
+pope,popular,1666,COCO_val2014_000000482829,Is there a car in the image?,no,COCO_val2014_000000482829|is there a car in the image?,4665
+pope,popular,1238,COCO_val2014_000000153865,Is there a dining table in the image?,no,COCO_val2014_000000153865|is there a dining table in the image?,4237
+pope,popular,120,COCO_val2014_000000381895,Is there a chair in the image?,no,COCO_val2014_000000381895|is there a chair in the image?,3119
+pope,popular,846,COCO_val2014_000000443240,Is there a car in the image?,no,COCO_val2014_000000443240|is there a car in the image?,3845
+pope,popular,600,COCO_val2014_000000105732,Is there a chair in the image?,no,COCO_val2014_000000105732|is there a chair in the image?,3599
+pope,popular,2316,COCO_val2014_000000042685,Is there a chair in the image?,no,COCO_val2014_000000042685|is there a chair in the image?,5315
+pope,popular,741,COCO_val2014_000000065001,Is there a motorcycle in the image?,yes,COCO_val2014_000000065001|is there a motorcycle in the image?,3740
+pope,random,2641,COCO_val2014_000000429706,Is there a tv in the image?,yes,COCO_val2014_000000429706|is there a tv in the image?,8640
+pope,random,497,COCO_val2014_000000069189,Is there a handbag in the image?,yes,COCO_val2014_000000069189|is there a handbag in the image?,6496
+pope,random,1376,COCO_val2014_000000037900,Is there a banana in the image?,no,COCO_val2014_000000037900|is there a banana in the image?,7375
+pope,random,1108,COCO_val2014_000000040361,Is there a skis in the image?,no,COCO_val2014_000000040361|is there a skis in the image?,7107
+pope,random,931,COCO_val2014_000000327771,Is there a vase in the image?,yes,COCO_val2014_000000327771|is there a vase in the image?,6930
+pope,random,2495,COCO_val2014_000000170077,Is there a handbag in the image?,yes,COCO_val2014_000000170077|is there a handbag in the image?,8494
+pope,random,1628,COCO_val2014_000000183965,Is there a broccoli in the image?,no,COCO_val2014_000000183965|is there a broccoli in the image?,7627
+pope,random,2024,COCO_val2014_000000091954,Is there an apple in the image?,no,COCO_val2014_000000091954|is there an apple in the image?,8023
+pope,random,2767,COCO_val2014_000000092624,Is there a giraffe in the image?,yes,COCO_val2014_000000092624|is there a giraffe in the image?,8766
+pope,random,2277,COCO_val2014_000000368541,Is there a truck in the image?,yes,COCO_val2014_000000368541|is there a truck in the image?,8276
+pope,random,2497,COCO_val2014_000000378751,Is there a tv in the image?,yes,COCO_val2014_000000378751|is there a tv in the image?,8496
+pope,random,2982,COCO_val2014_000000497599,Is there a dog in the image?,no,COCO_val2014_000000497599|is there a dog in the image?,8981
+pope,random,2311,COCO_val2014_000000042685,Is there a person in the image?,yes,COCO_val2014_000000042685|is there a person in the image?,8310
+pope,random,1256,COCO_val2014_000000295377,Is there a baseball glove in the image?,no,COCO_val2014_000000295377|is there a baseball glove in the image?,7255
+pope,random,852,COCO_val2014_000000288042,Is there a train in the image?,no,COCO_val2014_000000288042|is there a train in the image?,6851
+pope,random,383,COCO_val2014_000000456552,Is there a skateboard in the image?,yes,COCO_val2014_000000456552|is there a skateboard in the image?,6382
+pope,random,797,COCO_val2014_000000303099,Is there a toilet in the image?,yes,COCO_val2014_000000303099|is there a toilet in the image?,6796
+pope,random,1472,COCO_val2014_000000236370,Is there a stop sign in the image?,no,COCO_val2014_000000236370|is there a stop sign in the image?,7471
+pope,random,1106,COCO_val2014_000000040361,Is there a knife in the image?,no,COCO_val2014_000000040361|is there a knife in the image?,7105
+pope,random,2015,COCO_val2014_000000501294,Is there a couch in the image?,yes,COCO_val2014_000000501294|is there a couch in the image?,8014
+pope,random,1000,COCO_val2014_000000468934,Is there a bird in the image?,no,COCO_val2014_000000468934|is there a bird in the image?,6999
+pope,random,92,COCO_val2014_000000300368,Is there a teddy bear in the image?,no,COCO_val2014_000000300368|is there a teddy bear in the image?,6091
+pope,random,1331,COCO_val2014_000000287035,Is there a laptop in the image?,yes,COCO_val2014_000000287035|is there a laptop in the image?,7330
+pope,random,1950,COCO_val2014_000000384970,Is there a microwave in the image?,no,COCO_val2014_000000384970|is there a microwave in the image?,7949
+pope,random,642,COCO_val2014_000000387098,Is there a traffic light in the image?,no,COCO_val2014_000000387098|is there a traffic light in the image?,6641
+pope,random,377,COCO_val2014_000000311327,Is there a handbag in the image?,yes,COCO_val2014_000000311327|is there a handbag in the image?,6376
+pope,random,2655,COCO_val2014_000000283168,Is there a sandwich in the image?,yes,COCO_val2014_000000283168|is there a sandwich in the image?,8654
+pope,random,2228,COCO_val2014_000000233521,Is there a baseball glove in the image?,no,COCO_val2014_000000233521|is there a baseball glove in the image?,8227
+pope,random,1675,COCO_val2014_000000246999,Is there a tv in the image?,yes,COCO_val2014_000000246999|is there a tv in the image?,7674
+pope,random,781,COCO_val2014_000000369541,Is there a dog in the image?,yes,COCO_val2014_000000369541|is there a dog in the image?,6780
+pope,random,1654,COCO_val2014_000000199122,Is there a refrigerator in the image?,no,COCO_val2014_000000199122|is there a refrigerator in the image?,7653
+pope,random,2871,COCO_val2014_000000434179,Is there a spoon in the image?,yes,COCO_val2014_000000434179|is there a spoon in the image?,8870
+pope,random,1057,COCO_val2014_000000303534,Is there a tv in the image?,yes,COCO_val2014_000000303534|is there a tv in the image?,7056
+pope,random,191,COCO_val2014_000000063953,Is there a skateboard in the image?,yes,COCO_val2014_000000063953|is there a skateboard in the image?,6190
+pope,random,1230,COCO_val2014_000000377401,Is there a keyboard in the image?,no,COCO_val2014_000000377401|is there a keyboard in the image?,7229
+pope,random,1058,COCO_val2014_000000303534,Is there an airplane in the image?,no,COCO_val2014_000000303534|is there an airplane in the image?,7057
+pope,random,2342,COCO_val2014_000000343967,Is there a kite in the image?,no,COCO_val2014_000000343967|is there a kite in the image?,8341
+pope,random,1203,COCO_val2014_000000396338,Is there a truck in the image?,yes,COCO_val2014_000000396338|is there a truck in the image?,7202
+pope,random,349,COCO_val2014_000000084447,Is there a person in the image?,yes,COCO_val2014_000000084447|is there a person in the image?,6348
+pope,random,1420,COCO_val2014_000000424585,Is there a toaster in the image?,no,COCO_val2014_000000424585|is there a toaster in the image?,7419
+pope,random,832,COCO_val2014_000000167110,Is there a cup in the image?,no,COCO_val2014_000000167110|is there a cup in the image?,6831
+pope,random,2788,COCO_val2014_000000465346,Is there an airplane in the image?,no,COCO_val2014_000000465346|is there an airplane in the image?,8787
+pope,random,2184,COCO_val2014_000000238691,Is there a fork in the image?,no,COCO_val2014_000000238691|is there a fork in the image?,8183
+pope,random,2168,COCO_val2014_000000252135,Is there a potted plant in the image?,no,COCO_val2014_000000252135|is there a potted plant in the image?,8167
+pope,random,2165,COCO_val2014_000000155131,Is there a tennis racket in the image?,yes,COCO_val2014_000000155131|is there a tennis racket in the image?,8164
+pope,random,2513,COCO_val2014_000000246928,Is there a bed in the image?,yes,COCO_val2014_000000246928|is there a bed in the image?,8512
+pope,random,2678,COCO_val2014_000000224155,Is there a traffic light in the image?,no,COCO_val2014_000000224155|is there a traffic light in the image?,8677
+pope,random,1085,COCO_val2014_000000124629,Is there a tennis racket in the image?,yes,COCO_val2014_000000124629|is there a tennis racket in the image?,7084
+pope,random,718,COCO_val2014_000000226097,Is there a dining table in the image?,no,COCO_val2014_000000226097|is there a dining table in the image?,6717
+pope,random,256,COCO_val2014_000000565941,Is there a wine glass in the image?,no,COCO_val2014_000000565941|is there a wine glass in the image?,6255
+pope,random,689,COCO_val2014_000000069196,Is there an airplane in the image?,yes,COCO_val2014_000000069196|is there an airplane in the image?,6688
+pope,random,1522,COCO_val2014_000000365822,Is there a tie in the image?,no,COCO_val2014_000000365822|is there a tie in the image?,7521
+pope,random,1202,COCO_val2014_000000396338,Is there a cat in the image?,no,COCO_val2014_000000396338|is there a cat in the image?,7201
+pope,random,1341,COCO_val2014_000000120648,Is there a dining table in the image?,yes,COCO_val2014_000000120648|is there a dining table in the image?,7340
+pope,random,1187,COCO_val2014_000000175437,Is there a donut in the image?,yes,COCO_val2014_000000175437|is there a donut in the image?,7186
+pope,random,1346,COCO_val2014_000000186709,Is there a microwave in the image?,no,COCO_val2014_000000186709|is there a microwave in the image?,7345
+pope,random,1062,COCO_val2014_000000303534,Is there a bowl in the image?,no,COCO_val2014_000000303534|is there a bowl in the image?,7061
+pope,random,432,COCO_val2014_000000080022,Is there a truck in the image?,no,COCO_val2014_000000080022|is there a truck in the image?,6431
+pope,random,351,COCO_val2014_000000084447,Is there a motorcycle in the image?,yes,COCO_val2014_000000084447|is there a motorcycle in the image?,6350
+pope,random,30,COCO_val2014_000000458338,Is there a kite in the image?,no,COCO_val2014_000000458338|is there a kite in the image?,6029
+pope,random,2870,COCO_val2014_000000434179,Is there a bicycle in the image?,no,COCO_val2014_000000434179|is there a bicycle in the image?,8869
+pope,random,1064,COCO_val2014_000000278771,Is there a train in the image?,no,COCO_val2014_000000278771|is there a train in the image?,7063
+pope,random,1001,COCO_val2014_000000468934,Is there a fork in the image?,yes,COCO_val2014_000000468934|is there a fork in the image?,7000
+pope,random,2253,COCO_val2014_000000199940,Is there a bowl in the image?,yes,COCO_val2014_000000199940|is there a bowl in the image?,8252
+pope,random,1214,COCO_val2014_000000112664,Is there a microwave in the image?,no,COCO_val2014_000000112664|is there a microwave in the image?,7213
+pope,random,2263,COCO_val2014_000000235541,Is there a giraffe in the image?,yes,COCO_val2014_000000235541|is there a giraffe in the image?,8262
+pope,random,582,COCO_val2014_000000287305,Is there a tv in the image?,no,COCO_val2014_000000287305|is there a tv in the image?,6581
+pope,random,1610,COCO_val2014_000000236023,Is there a dining table in the image?,no,COCO_val2014_000000236023|is there a dining table in the image?,7609
+pope,random,769,COCO_val2014_000000203479,Is there a person in the image?,yes,COCO_val2014_000000203479|is there a person in the image?,6768
+pope,random,2958,COCO_val2014_000000323752,Is there a skis in the image?,no,COCO_val2014_000000323752|is there a skis in the image?,8957
+pope,random,2631,COCO_val2014_000000117527,Is there a person in the image?,yes,COCO_val2014_000000117527|is there a person in the image?,8630
+pope,random,851,COCO_val2014_000000288042,Is there an umbrella in the image?,yes,COCO_val2014_000000288042|is there an umbrella in the image?,6850
+pope,random,694,COCO_val2014_000000366141,Is there a traffic light in the image?,no,COCO_val2014_000000366141|is there a traffic light in the image?,6693
+pope,random,370,COCO_val2014_000000354088,Is there a cat in the image?,no,COCO_val2014_000000354088|is there a cat in the image?,6369
+pope,random,1245,COCO_val2014_000000383185,Is there a spoon in the image?,yes,COCO_val2014_000000383185|is there a spoon in the image?,7244
+pope,random,1333,COCO_val2014_000000299074,Is there a person in the image?,yes,COCO_val2014_000000299074|is there a person in the image?,7332
+pope,random,613,COCO_val2014_000000580294,Is there a person in the image?,yes,COCO_val2014_000000580294|is there a person in the image?,6612
+pope,random,2141,COCO_val2014_000000196053,Is there a tennis racket in the image?,yes,COCO_val2014_000000196053|is there a tennis racket in the image?,8140
+pope,random,2884,COCO_val2014_000000069863,Is there a stop sign in the image?,no,COCO_val2014_000000069863|is there a stop sign in the image?,8883
+pope,random,2812,COCO_val2014_000000396068,Is there a sandwich in the image?,no,COCO_val2014_000000396068|is there a sandwich in the image?,8811
+pope,random,2149,COCO_val2014_000000088507,Is there a backpack in the image?,yes,COCO_val2014_000000088507|is there a backpack in the image?,8148
+pope,random,1837,COCO_val2014_000000333756,Is there a person in the image?,yes,COCO_val2014_000000333756|is there a person in the image?,7836
+pope,random,1183,COCO_val2014_000000175437,Is there a person in the image?,yes,COCO_val2014_000000175437|is there a person in the image?,7182
+pope,random,12,COCO_val2014_000000210789,Is there a cell phone in the image?,no,COCO_val2014_000000210789|is there a cell phone in the image?,6011
+pope,random,836,COCO_val2014_000000300876,Is there an apple in the image?,no,COCO_val2014_000000300876|is there an apple in the image?,6835
+pope,random,1911,COCO_val2014_000000459680,Is there an orange in the image?,yes,COCO_val2014_000000459680|is there an orange in the image?,7910
+pope,random,482,COCO_val2014_000000318204,Is there a baseball glove in the image?,no,COCO_val2014_000000318204|is there a baseball glove in the image?,6481
+pope,random,2723,COCO_val2014_000000367528,Is there a remote in the image?,yes,COCO_val2014_000000367528|is there a remote in the image?,8722
+pope,random,1269,COCO_val2014_000000244455,Is there a person in the image?,yes,COCO_val2014_000000244455|is there a person in the image?,7268
+pope,random,1819,COCO_val2014_000000436127,Is there a clock in the image?,yes,COCO_val2014_000000436127|is there a clock in the image?,7818
+pope,random,1398,COCO_val2014_000000316237,Is there a spoon in the image?,no,COCO_val2014_000000316237|is there a spoon in the image?,7397
+pope,random,2287,COCO_val2014_000000021327,Is there a tv in the image?,yes,COCO_val2014_000000021327|is there a tv in the image?,8286
+pope,random,629,COCO_val2014_000000094944,Is there a person in the image?,yes,COCO_val2014_000000094944|is there a person in the image?,6628
+pope,random,194,COCO_val2014_000000526321,Is there a truck in the image?,no,COCO_val2014_000000526321|is there a truck in the image?,6193
+pope,random,477,COCO_val2014_000000332025,Is there a person in the image?,yes,COCO_val2014_000000332025|is there a person in the image?,6476
+pope,random,2790,COCO_val2014_000000465346,Is there an elephant in the image?,no,COCO_val2014_000000465346|is there an elephant in the image?,8789
+pope,random,1967,COCO_val2014_000000379404,Is there a dining table in the image?,yes,COCO_val2014_000000379404|is there a dining table in the image?,7966
+pope,random,2540,COCO_val2014_000000462805,Is there a baseball glove in the image?,no,COCO_val2014_000000462805|is there a baseball glove in the image?,8539
+pope,random,1154,COCO_val2014_000000376959,Is there a broccoli in the image?,no,COCO_val2014_000000376959|is there a broccoli in the image?,7153
+pope,random,1843,COCO_val2014_000000474741,Is there a backpack in the image?,yes,COCO_val2014_000000474741|is there a backpack in the image?,7842
+pope,random,1581,COCO_val2014_000000468169,Is there a bench in the image?,yes,COCO_val2014_000000468169|is there a bench in the image?,7580
+pope,random,1497,COCO_val2014_000000554328,Is there a person in the image?,yes,COCO_val2014_000000554328|is there a person in the image?,7496
+pope,random,1277,COCO_val2014_000000303652,Is there a knife in the image?,yes,COCO_val2014_000000303652|is there a knife in the image?,7276
+pope,random,182,COCO_val2014_000000291936,Is there a toilet in the image?,no,COCO_val2014_000000291936|is there a toilet in the image?,6181
+pope,random,2885,COCO_val2014_000000069863,Is there a potted plant in the image?,yes,COCO_val2014_000000069863|is there a potted plant in the image?,8884
+pope,random,1101,COCO_val2014_000000316700,Is there a broccoli in the image?,yes,COCO_val2014_000000316700|is there a broccoli in the image?,7100
+pope,random,427,COCO_val2014_000000080022,Is there a person in the image?,yes,COCO_val2014_000000080022|is there a person in the image?,6426
+pope,random,1200,COCO_val2014_000000375909,Is there a train in the image?,no,COCO_val2014_000000375909|is there a train in the image?,7199
+pope,random,261,COCO_val2014_000000485564,Is there a person in the image?,yes,COCO_val2014_000000485564|is there a person in the image?,6260
+pope,random,2929,COCO_val2014_000000533201,Is there a truck in the image?,yes,COCO_val2014_000000533201|is there a truck in the image?,8928
+pope,random,1172,COCO_val2014_000000513136,Is there an orange in the image?,no,COCO_val2014_000000513136|is there an orange in the image?,7171
+pope,random,387,COCO_val2014_000000350898,Is there a bottle in the image?,yes,COCO_val2014_000000350898|is there a bottle in the image?,6386
+pope,random,1696,COCO_val2014_000000348524,Is there a cat in the image?,no,COCO_val2014_000000348524|is there a cat in the image?,7695
+pope,random,1304,COCO_val2014_000000355342,Is there a surfboard in the image?,no,COCO_val2014_000000355342|is there a surfboard in the image?,7303
+pope,random,1174,COCO_val2014_000000513136,Is there a stop sign in the image?,no,COCO_val2014_000000513136|is there a stop sign in the image?,7173
+pope,random,1435,COCO_val2014_000000511622,Is there a bowl in the image?,yes,COCO_val2014_000000511622|is there a bowl in the image?,7434
+pope,random,1042,COCO_val2014_000000249720,Is there a wine glass in the image?,no,COCO_val2014_000000249720|is there a wine glass in the image?,7041
+pope,random,231,COCO_val2014_000000031773,Is there a person in the image?,yes,COCO_val2014_000000031773|is there a person in the image?,6230
+pope,random,1757,COCO_val2014_000000372009,Is there a teddy bear in the image?,yes,COCO_val2014_000000372009|is there a teddy bear in the image?,7756
+pope,random,22,COCO_val2014_000000211674,Is there a broccoli in the image?,no,COCO_val2014_000000211674|is there a broccoli in the image?,6021
+pope,random,86,COCO_val2014_000000219622,Is there a carrot in the image?,no,COCO_val2014_000000219622|is there a carrot in the image?,6085
+pope,random,2225,COCO_val2014_000000579415,Is there a handbag in the image?,yes,COCO_val2014_000000579415|is there a handbag in the image?,8224
+pope,random,1431,COCO_val2014_000000017379,Is there a sink in the image?,yes,COCO_val2014_000000017379|is there a sink in the image?,7430
+pope,random,67,COCO_val2014_000000353180,Is there a backpack in the image?,yes,COCO_val2014_000000353180|is there a backpack in the image?,6066
+pope,random,759,COCO_val2014_000000044520,Is there a train in the image?,yes,COCO_val2014_000000044520|is there a train in the image?,6758
+pope,random,2302,COCO_val2014_000000298633,Is there a sink in the image?,no,COCO_val2014_000000298633|is there a sink in the image?,8301
+pope,random,2736,COCO_val2014_000000214421,Is there a remote in the image?,no,COCO_val2014_000000214421|is there a remote in the image?,8735
+pope,random,1711,COCO_val2014_000000239773,Is there a baseball glove in the image?,yes,COCO_val2014_000000239773|is there a baseball glove in the image?,7710
+pope,random,2370,COCO_val2014_000000337502,Is there a sink in the image?,no,COCO_val2014_000000337502|is there a sink in the image?,8369
+pope,random,909,COCO_val2014_000000567886,Is there a person in the image?,yes,COCO_val2014_000000567886|is there a person in the image?,6908
+pope,random,204,COCO_val2014_000000042190,Is there a wine glass in the image?,no,COCO_val2014_000000042190|is there a wine glass in the image?,6203
+pope,random,2651,COCO_val2014_000000429580,Is there a frisbee in the image?,yes,COCO_val2014_000000429580|is there a frisbee in the image?,8650
+pope,random,890,COCO_val2014_000000079446,Is there a dog in the image?,no,COCO_val2014_000000079446|is there a dog in the image?,6889
+pope,random,1520,COCO_val2014_000000365822,Is there a cell phone in the image?,no,COCO_val2014_000000365822|is there a cell phone in the image?,7519
+pope,random,2925,COCO_val2014_000000377951,Is there a dining table in the image?,yes,COCO_val2014_000000377951|is there a dining table in the image?,8924
+pope,random,2510,COCO_val2014_000000246928,Is there a couch in the image?,no,COCO_val2014_000000246928|is there a couch in the image?,8509
+pope,random,2748,COCO_val2014_000000233426,Is there a surfboard in the image?,no,COCO_val2014_000000233426|is there a surfboard in the image?,8747
+pope,random,2647,COCO_val2014_000000429580,Is there a dog in the image?,yes,COCO_val2014_000000429580|is there a dog in the image?,8646
+pope,random,747,COCO_val2014_000000482275,Is there a knife in the image?,yes,COCO_val2014_000000482275|is there a knife in the image?,6746
+pope,random,2274,COCO_val2014_000000068418,Is there an umbrella in the image?,no,COCO_val2014_000000068418|is there an umbrella in the image?,8273
+pope,random,2715,COCO_val2014_000000318550,Is there a truck in the image?,yes,COCO_val2014_000000318550|is there a truck in the image?,8714
+pope,random,984,COCO_val2014_000000197219,Is there a bear in the image?,no,COCO_val2014_000000197219|is there a bear in the image?,6983
+pope,random,1486,COCO_val2014_000000377352,Is there a suitcase in the image?,no,COCO_val2014_000000377352|is there a suitcase in the image?,7485
+pope,random,2366,COCO_val2014_000000337502,Is there a motorcycle in the image?,no,COCO_val2014_000000337502|is there a motorcycle in the image?,8365
+pope,random,520,COCO_val2014_000000353096,Is there a train in the image?,no,COCO_val2014_000000353096|is there a train in the image?,6519
+pope,random,2742,COCO_val2014_000000050627,Is there an elephant in the image?,no,COCO_val2014_000000050627|is there an elephant in the image?,8741
+pope,random,966,COCO_val2014_000000419453,Is there a sandwich in the image?,no,COCO_val2014_000000419453|is there a sandwich in the image?,6965
+pope,random,1678,COCO_val2014_000000246999,Is there a suitcase in the image?,no,COCO_val2014_000000246999|is there a suitcase in the image?,7677
+pope,random,1373,COCO_val2014_000000280810,Is there a laptop in the image?,yes,COCO_val2014_000000280810|is there a laptop in the image?,7372
+pope,random,927,COCO_val2014_000000102906,Is there a car in the image?,yes,COCO_val2014_000000102906|is there a car in the image?,6926
+pope,random,2232,COCO_val2014_000000233521,Is there a tie in the image?,no,COCO_val2014_000000233521|is there a tie in the image?,8231
+pope,random,2496,COCO_val2014_000000170077,Is there a banana in the image?,no,COCO_val2014_000000170077|is there a banana in the image?,8495
+pope,random,186,COCO_val2014_000000291936,Is there a dog in the image?,no,COCO_val2014_000000291936|is there a dog in the image?,6185
+pope,random,2782,COCO_val2014_000000079213,Is there a car in the image?,no,COCO_val2014_000000079213|is there a car in the image?,8781
+pope,random,1009,COCO_val2014_000000273450,Is there a person in the image?,yes,COCO_val2014_000000273450|is there a person in the image?,7008
+pope,random,1340,COCO_val2014_000000120648,Is there a bear in the image?,no,COCO_val2014_000000120648|is there a bear in the image?,7339
+pope,random,2131,COCO_val2014_000000125524,Is there a person in the image?,yes,COCO_val2014_000000125524|is there a person in the image?,8130
+pope,random,2093,COCO_val2014_000000212241,Is there a train in the image?,yes,COCO_val2014_000000212241|is there a train in the image?,8092
+pope,random,2917,COCO_val2014_000000534942,Is there a bed in the image?,yes,COCO_val2014_000000534942|is there a bed in the image?,8916
+pope,random,19,COCO_val2014_000000211674,Is there a person in the image?,yes,COCO_val2014_000000211674|is there a person in the image?,6018
+pope,random,1495,COCO_val2014_000000554328,Is there a baseball glove in the image?,yes,COCO_val2014_000000554328|is there a baseball glove in the image?,7494
+pope,random,1974,COCO_val2014_000000044801,Is there a banana in the image?,no,COCO_val2014_000000044801|is there a banana in the image?,7973
+pope,random,1105,COCO_val2014_000000040361,Is there a person in the image?,yes,COCO_val2014_000000040361|is there a person in the image?,7104
+pope,random,1903,COCO_val2014_000000418680,Is there a snowboard in the image?,yes,COCO_val2014_000000418680|is there a snowboard in the image?,7902
+pope,random,2430,COCO_val2014_000000472375,Is there an oven in the image?,no,COCO_val2014_000000472375|is there an oven in the image?,8429
+pope,random,192,COCO_val2014_000000063953,Is there a zebra in the image?,no,COCO_val2014_000000063953|is there a zebra in the image?,6191

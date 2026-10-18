@@ -1,0 +1,99 @@
+{
+  "name": "pope_analysis_1500",
+  "seed": 0,
+  "n": 1500,
+  "counts": {
+    "n_rows": 1500,
+    "n_yes": 750,
+    "n_no": 750,
+    "by_split": {
+      "adversarial": {
+        "n": 500,
+        "yes": 250,
+        "no": 250
+      },
+      "popular": {
+        "n": 500,
+        "yes": 250,
+        "no": 250
+      },
+      "random": {
+        "n": 500,
+        "yes": 250,
+        "no": 250
+      }
+    },
+    "n_images": 330,
+    "n_item_keys": 916,
+    "n_item_keys_yes": 258
+  },
+  "smoke_check": {
+    "smoke_csv": "C:/Users/Manush/Desktop/VLM Project/smoke_test/results/smoke_qwen25vl3b.csv",
+    "n_smoke": 500,
+    "n_api": 500,
+    "same_set": true,
+    "same_order": true
+  },
+  "rule": "per split (adversarial, popular, random), exactly smoke_test.load_pope: the split's rows in dataset order, rng = numpy.random.default_rng(seed) (fresh per split), rng.choice(yes positions, n//2, replace=False), rng.choice(no positions, n - n//2, replace=False), concatenated, rng.shuffle; rows in sampled order; n = 500 per split",
+  "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+  "columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "image_id",
+    "question",
+    "answer",
+    "item_key",
+    "row_index"
+  ],
+  "benchmark": "pope",
+  "builder": "scripts/build_manifests.py",
+  "source": {
+    "kind": "hf",
+    "dataset_id": "lmms-lab/POPE",
+    "hf_split": "test",
+    "revision": "4db1276663dfa5eb8ad16a52d24c31a09e470896",
+    "n_rows": 9000,
+    "columns": [
+      "id",
+      "question_id",
+      "question",
+      "answer",
+      "image_source",
+      "image",
+      "category"
+    ],
+    "fingerprint": "8bdff0b1202c34d9"
+  },
+  "limit_per_split": null,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/build_manifests.py --out manifests",
+  "argv": [
+    "scripts/build_manifests.py",
+    "--out",
+    "manifests"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": null,
+  "started_at_utc": "2026-10-18T00:17:28+00:00",
+  "written_at_utc": "2026-10-18T00:17:29+00:00"
+}

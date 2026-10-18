@@ -1,0 +1,281 @@
+benchmark,question_id,image_id,split,condition,question,gt_answer,pred_answer,yes_logit,no_logit,p_yes,correct,model,prompt_template,dtype,runtime_s,yes_no_mass,top_token,n_visual_tokens,greedy_text
+pope,2428,COCO_val2014_000000472375,adversarial,original,Is there a car in the image?,no,no,22.028732299804688,26.801179885864258,0.008388683759738298,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11814,0.9989527531020534,No,256,'No'
+pope,2428,COCO_val2014_000000472375,adversarial,no_image,Is there a car in the image?,no,yes,26.232929229736328,25.416534423828125,0.6934705220253816,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02441,0.9953994373282656,Yes,0,'Yes'
+pope,494,COCO_val2014_000000069189,adversarial,original,Is there a boat in the image?,no,no,23.041149139404297,26.732925415039062,0.02432140787919151,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a boat in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11403,0.9974897749061671,No,256,'No'
+pope,494,COCO_val2014_000000069189,adversarial,no_image,Is there a boat in the image?,no,yes,25.69624137878418,24.76589012145996,0.7171465425549155,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a boat in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.0266,0.992885237253194,Yes,0,'Yes'
+pope,2611,COCO_val2014_000000415727,adversarial,original,Is there a backpack in the image?,yes,yes,26.08063507080078,23.269168853759766,0.9432923009753535,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a backpack in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11592,0.9989673226879154,Yes,256,'Yes'
+pope,2611,COCO_val2014_000000415727,adversarial,no_image,Is there a backpack in the image?,yes,yes,25.897436141967773,25.029691696166992,0.7042761474402464,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a backpack in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02524,0.9902608187447103,Yes,0,'Yes'
+pope,2880,COCO_val2014_000000008749,adversarial,original,Is there a chair in the image?,no,no,22.45452880859375,26.619226455688477,0.015296784525651709,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a chair in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.12417,0.9990357294173198,No,256,'No'
+pope,2880,COCO_val2014_000000008749,adversarial,no_image,Is there a chair in the image?,no,yes,25.895174026489258,24.780853271484375,0.7529337559101026,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a chair in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.0266,0.9877396867701382,Yes,0,'Yes'
+pope,296,COCO_val2014_000000480122,adversarial,original,Is there a person in the image?,no,no,22.60588836669922,27.93255615234375,0.0048367307506160286,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11598,0.9994043708797655,No,256,'No'
+pope,296,COCO_val2014_000000480122,adversarial,no_image,Is there a person in the image?,no,no,25.692991256713867,25.778535842895508,0.4786268856822957,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.0243,0.9918941285291442,No,0,'No'
+pope,1273,COCO_val2014_000000303652,adversarial,original,Is there a spoon in the image?,yes,no,23.638519287109375,24.540836334228516,0.28857457631347616,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a spoon in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.12099,0.9973378199848391,no,256,'no'
+pope,1273,COCO_val2014_000000303652,adversarial,no_image,Is there a spoon in the image?,yes,yes,25.264610290527344,25.059228897094727,0.5511656210477628,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a spoon in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02522,0.9831884768903529,Yes,0,'Yes'
+pope,1198,COCO_val2014_000000375909,adversarial,original,Is there a person in the image?,no,no,22.534603118896484,26.932937622070312,0.012148406084309109,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11776,0.9987928725194166,No,256,'No'
+pope,1198,COCO_val2014_000000375909,adversarial,no_image,Is there a person in the image?,no,no,25.692991256713867,25.778535842895508,0.4786268856822957,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02356,0.9918941285291442,No,0,'No'
+pope,14,COCO_val2014_000000429109,adversarial,original,Is there a dining table in the image?,no,no,22.554773330688477,27.43696403503418,0.007523359437988542,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a dining table in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11612,0.9990359957851147,no,256,'no'
+pope,14,COCO_val2014_000000429109,adversarial,no_image,Is there a dining table in the image?,no,yes,26.137798309326172,25.072214126586914,0.7437562428464045,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a dining table in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.0249,0.9907252802056163,Yes,0,'Yes'
+pope,1006,COCO_val2014_000000189694,adversarial,original,Is there a car in the image?,no,no,21.722740173339844,27.70246124267578,0.0025231493713451496,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.12277,0.9987581125775534,No,256,'No'
+pope,1006,COCO_val2014_000000189694,adversarial,no_image,Is there a car in the image?,no,yes,26.232929229736328,25.416534423828125,0.6934705220253816,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02728,0.9953994373282656,Yes,0,'Yes'
+pope,2031,COCO_val2014_000000454607,adversarial,original,Is there a person in the image?,yes,yes,26.302818298339844,24.885072708129883,0.8049847527792985,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.12023,0.9990404928192766,Yes,256,'Yes'
+pope,2031,COCO_val2014_000000454607,adversarial,no_image,Is there a person in the image?,yes,no,25.692991256713867,25.778535842895508,0.4786268856822957,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02434,0.9918941285291442,No,0,'No'
+pope,2665,COCO_val2014_000000123570,adversarial,original,Is there a person in the image?,yes,yes,28.688678741455078,22.469730377197266,0.998012619268314,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.1157,0.9991497666507334,Yes,256,
+pope,2665,COCO_val2014_000000123570,adversarial,no_image,Is there a person in the image?,yes,no,25.692991256713867,25.778535842895508,0.4786268856822957,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.0248,0.9918941285291442,No,0,
+pope,1151,COCO_val2014_000000529668,adversarial,original,Is there a cell phone in the image?,yes,yes,28.0561466217041,21.65188217163086,0.9983482460731172,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a cell phone in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.1211,0.9991685046333134,Yes,256,
+pope,1151,COCO_val2014_000000529668,adversarial,no_image,Is there a cell phone in the image?,yes,yes,25.323617935180664,25.20849609375,0.5287487167148447,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a cell phone in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02602,0.9914339553580471,Yes,0,
+pope,2402,COCO_val2014_000000328301,adversarial,original,Is there a person in the image?,no,no,22.81136131286621,26.351396560668945,0.028194322185351367,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.12369,0.9987149819483464,No,256,
+pope,2402,COCO_val2014_000000328301,adversarial,no_image,Is there a person in the image?,no,no,25.692991256713867,25.778535842895508,0.4786268856822957,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02816,0.9918941285291442,No,0,
+pope,350,COCO_val2014_000000084447,adversarial,original,Is there a car in the image?,no,no,22.465055465698242,28.021276473999023,0.003848480387502343,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11597,0.9990805243881394,No,256,
+pope,350,COCO_val2014_000000084447,adversarial,no_image,Is there a car in the image?,no,yes,26.232929229736328,25.416534423828125,0.6934705220253816,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02705,0.9953994373282656,Yes,0,
+pope,388,COCO_val2014_000000350898,adversarial,original,Is there a person in the image?,no,no,22.675872802734375,27.6259822845459,0.007032822562611221,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11753,0.9991281355140558,No,256,
+pope,388,COCO_val2014_000000350898,adversarial,no_image,Is there a person in the image?,no,no,25.692991256713867,25.778535842895508,0.4786268856822957,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02658,0.9918941285291442,No,0,
+pope,1716,COCO_val2014_000000239773,adversarial,original,Is there a tennis racket in the image?,no,no,21.85273551940918,28.103790283203125,0.0019247073941835858,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a tennis racket in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11796,0.9988711067321755,No,256,
+pope,1716,COCO_val2014_000000239773,adversarial,no_image,Is there a tennis racket in the image?,no,yes,25.385290145874023,25.06065559387207,0.5804533108868263,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a tennis racket in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02528,0.9884079038840614,Yes,0,
+pope,2906,COCO_val2014_000000141278,adversarial,original,Is there a person in the image?,no,no,22.634033203125,28.727102279663086,0.0022533776809479534,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11922,0.9996137878483399,No,256,
+pope,2906,COCO_val2014_000000141278,adversarial,no_image,Is there a person in the image?,no,no,25.692991256713867,25.778535842895508,0.4786268856822957,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a person in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02491,0.9918941285291442,No,0,
+pope,1830,COCO_val2014_000000198397,adversarial,original,Is there a baseball glove in the image?,no,no,22.903663635253906,25.777511596679688,0.05346159695073112,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a baseball glove in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11885,0.9930712644942485,No,256,
+pope,1830,COCO_val2014_000000198397,adversarial,no_image,Is there a baseball glove in the image?,no,yes,25.450742721557617,25.075756072998047,0.5926633767401119,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a baseball glove in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02881,0.9916005506980959,Yes,0,
+pope,880,COCO_val2014_000000467176,adversarial,original,Is there a car in the image?,no,no,21.623172760009766,26.821826934814453,0.005493646879290233,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.11941,0.998832097249085,no,256,
+pope,880,COCO_val2014_000000467176,adversarial,no_image,Is there a car in the image?,no,yes,26.232929229736328,25.416534423828125,0.6934705220253816,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a car in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02871,0.9953994373282656,Yes,0,
+pope,932,COCO_val2014_000000327771,adversarial,original,Is there a potted plant in the image?,no,no,24.654191970825195,24.760486602783203,0.4734513340877191,1,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Is there a potted plant in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.12072,0.9965798485443695,No,256,
+pope,932,COCO_val2014_000000327771,adversarial,no_image,Is there a potted plant in the image?,no,yes,25.741300582885742,24.56134605407715,0.7649396278240401,0,Qwen/Qwen2.5-VL-3B-Instruct,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+Is there a potted plant in the image?
+Answer the question using a single word.<|im_end|>
+<|im_start|>assistant
+",float16,0.02789,0.9909739140890488,Yes,0,

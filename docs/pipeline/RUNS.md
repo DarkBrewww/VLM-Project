@@ -1,0 +1,41 @@
+# RUNS: Phase 1
+Phase 0 runs: docs/pipeline/archive/phase0_RUNS.md (R0, R1 DONE; R2 deferred, optional, Adwait).
+Run logs: docs/pipeline/logs/<ID>.log. Commands for Git Bash from the project root. The lead commits to git before each full run.
+GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, quick checks ≈ 0.3 h). Kaggle T4: about 2 h (R7). Network: R3.
+
+---
+## R3: Prefetch internvl and llava weights into the HF cache
+- Command: `.venv/Scripts/python -c "from huggingface_hub import snapshot_download as s; print(s('OpenGVLab/InternVL3-2B-hf')); print(s('llava-hf/llava-1.5-7b-hf'))" > docs/pipeline/logs/R3.log 2>&1`
+- Machine: Manush laptop (≈ 18 GB to C:\Users\Manush\.cache\huggingface; 100 GB free)
+- Output: HF cache · Est. time: 5–20 min (network; 0 GPU-h)
+- Depends on: none
+- Started: 2026-10-18T01:10:05Z (lead, background)
+- Status: RUNNING
+
+## R4: qwen RQ1 on pope_full_9000 (all seven conditions)
+- Command: `.venv/Scripts/python scripts/run_rq1.py --model qwen --manifest pope_full_9000 --out results/qwen/rq1/rows.csv > docs/pipeline/logs/R4.log 2>&1`
+- Machine: Manush laptop (close Chrome/games; guard 9 GiB)
+- Manifest: pope_full_9000 (its pope_analysis_1500 subset is used for the 3-model comparison)
+- Output: results/qwen/rq1/ (63,000 rows) · Est. time: ≈ 2 h (9,000 × (6 × 0.119 s + 0.026 s) plus image prep)
+- Depends on: P1-1, P1-2
+- Status: QUEUED
+
+## R5: qwen R1.5 native resolution, 300 questions
+- Command: `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv > docs/pipeline/logs/R5.log 2>&1`
+- Machine: Manush laptop · Manifest: first 100 per split of pope_analysis_1500 (manifest order)
+- Output: results/qwen/rq1_native300/ (300 rows) · Est. time: ≈ 5 min
+- Depends on: P1-2, R4 finished (GPU)
+- Status: QUEUED
+
+## R6: internvl RQ1 on pope_analysis_1500 (all seven conditions)
+- Command: `.venv/Scripts/python scripts/run_rq1.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq1/rows.csv > docs/pipeline/logs/R6.log 2>&1`
+- Machine: Manush laptop · Output: results/internvl/rq1/ (10,500 rows) · Est. time: ≈ 0.5 h (PLAN 0.7 h)
+- Depends on: P1-3, R4 finished (GPU)
+- Status: QUEUED
+
+## R7: llava RQ1 on pope_analysis_1500 (Kaggle T4, HUMAN)
+- Command (Kaggle notebook cell): `!bash <bundle dir>/kaggle/run_llava_rq1.sh` (exact steps in kaggle/README.md, built by P1-4)
+- Machine: Kaggle GPU T4 x2 (HUMAN: upload dist/kaggle_llava_rq1.zip as a dataset, run, download the results zip)
+- Output: results/llava/rq1/ (10,500 rows) · Est. time: ≈ 1.5–2.5 h
+- Depends on: P1-4
+- Status: QUEUED

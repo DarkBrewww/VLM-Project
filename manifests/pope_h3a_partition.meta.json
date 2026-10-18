@@ -1,0 +1,69 @@
+{
+  "name": "pope_h3a_partition",
+  "seed": 0,
+  "n": null,
+  "counts": {
+    "n_images": 500,
+    "n_train": 250,
+    "n_test": 250
+  },
+  "derived_from": {
+    "pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "rule": "every POPE image_id, sorted; rng = numpy.random.default_rng(seed); perm = rng.permutation(n_images); ids at perm[:n_images // 2] are train, the rest test",
+  "sha256": "89e97977cf5ac2562af1a0621205cf5520de8157a571d2d72775ff73c1d398b8",
+  "columns": [
+    "image_id",
+    "partition"
+  ],
+  "benchmark": "pope",
+  "builder": "scripts/build_manifests.py",
+  "source": {
+    "kind": "hf",
+    "dataset_id": "lmms-lab/POPE",
+    "hf_split": "test",
+    "revision": "4db1276663dfa5eb8ad16a52d24c31a09e470896",
+    "n_rows": 9000,
+    "columns": [
+      "id",
+      "question_id",
+      "question",
+      "answer",
+      "image_source",
+      "image",
+      "category"
+    ],
+    "fingerprint": "8bdff0b1202c34d9"
+  },
+  "limit_per_split": null,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/build_manifests.py --out manifests",
+  "argv": [
+    "scripts/build_manifests.py",
+    "--out",
+    "manifests"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_h3a_partition",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_h3a_partition.csv",
+    "sha256": "89e97977cf5ac2562af1a0621205cf5520de8157a571d2d72775ff73c1d398b8"
+  },
+  "git_commit": null,
+  "started_at_utc": "2026-10-18T00:17:28+00:00",
+  "written_at_utc": "2026-10-18T00:17:29+00:00"
+}

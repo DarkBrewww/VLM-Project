@@ -1,0 +1,29 @@
+# Exact pins of the top-level packages installed in .venv by run R0 (from `pip freeze`, Oct 17 2026).
+# Python 3.12 (3.13 also allowed by pyproject.toml). Windows/Linux with an NVIDIA GPU (CUDA 13.0 wheels):
+#   py -3.12 -m venv .venv
+#   .venv/Scripts/python -m pip install -r requirements.txt
+# The +cu130 torch builds come from the PyTorch index below; PyPI's Windows torch is CPU-only.
+# On a Mac, drop the "+cu130" suffixes (MPS builds come from PyPI).
+--extra-index-url https://download.pytorch.org/whl/cu130
+
+torch==2.14.1+cu130
+torchvision==0.29.1+cu130
+
+# smoke_test/requirements.txt set
+transformers==5.17.0
+accelerate==1.15.0
+datasets==5.0.1
+huggingface-hub==1.33.0
+hf-xet==1.6.0
+tokenizers==0.23.2
+safetensors==0.8.0
+pyarrow==25.0.1
+numpy==2.5.3
+pandas==3.0.6
+pillow==12.3.0
+
+# tooling and analysis
+pytest==9.1.1
+ruff==0.17.1
+scikit-learn==1.9.1
+matplotlib==3.11.2

@@ -1,0 +1,36 @@
+[project]
+name = "vlmhall"
+version = "0.0.0"
+description = "Object hallucination and visual reliance in small open VLMs (research harness)."
+requires-python = ">=3.12,<3.14"
+# Pinned dependencies live in requirements.txt. The package is not installed;
+# scripts and tests put the project root on sys.path instead.
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = ["smoke_test", "reference", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+# Never recurse into the frozen smoke test, the read-only reference harness, outputs or the venv.
+norecursedirs = [
+    ".*",
+    "*.egg",
+    "build",
+    "dist",
+    "smoke_test",
+    "reference",
+    "results",
+    "manifests",
+    "figures",
+    "reports",
+    "checks",
+]
+markers = [
+    "gpu: needs a CUDA GPU (and possibly model weights); skipped unless pytest is run with --run-gpu",
+]

@@ -1,0 +1,6 @@
+# No line-ending conversion for data, manifests and results, so recorded sha256s stay valid.
+*.csv -text
+*.json -text
+manifests/** -text
+results/** -text
+smoke_test/results/** -text

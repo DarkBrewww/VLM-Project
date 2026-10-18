@@ -1,0 +1,64 @@
+{
+  "model": "OpenGVLab/InternVL3-2B-hf",
+  "family": "internvl",
+  "image_side": 448,
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "n": "500",
+  "seed": 0,
+  "conditions": [
+    "with_image",
+    "gray",
+    "blur_mild",
+    "blur_strong",
+    "patch_shuffle",
+    "random_image",
+    "no_image"
+  ],
+  "shard": "1/1",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "env": {
+    "python": "3.12.13",
+    "platform": "macOS-27.0.1-arm64-arm-64bit",
+    "torch": "2.14.1",
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  }
+}

@@ -1,0 +1,6 @@
+2026-10-17 20:17:28 INFO vlmhall.build_manifests: command: scripts/build_manifests.py --out manifests
+2026-10-17 20:17:28 INFO vlmhall.build_manifests: source: {'kind': 'hf', 'dataset_id': 'lmms-lab/POPE', 'hf_split': 'test', 'revision': '4db1276663dfa5eb8ad16a52d24c31a09e470896', 'n_rows': 9000, 'columns': ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category'], 'fingerprint': '8bdff0b1202c34d9'}
+2026-10-17 20:17:28 INFO vlmhall.build_manifests: sizes: full=9000 analysis=1500 tune=500 api=500 (seed 0, limit None)
+2026-10-17 20:18:22 INFO vlmhall.build_manifests: command: scripts/build_manifests.py --out manifests
+2026-10-17 20:18:24 INFO vlmhall.build_manifests: source: {'kind': 'hf', 'dataset_id': 'lmms-lab/POPE', 'hf_split': 'test', 'revision': '4db1276663dfa5eb8ad16a52d24c31a09e470896', 'n_rows': 9000, 'columns': ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category'], 'fingerprint': '8bdff0b1202c34d9'}
+2026-10-17 20:18:24 INFO vlmhall.build_manifests: sizes: full=9000 analysis=1500 tune=500 api=500 (seed 0, limit None)

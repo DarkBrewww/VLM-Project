@@ -1,0 +1,76 @@
+{
+  "model": "llava-hf/llava-1.5-7b-hf",
+  "family": "llava",
+  "image_side": 336,
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "n": "500",
+  "seed": 0,
+  "conditions": [
+    "with_image",
+    "gray",
+    "blur_mild",
+    "blur_strong",
+    "patch_shuffle",
+    "random_image",
+    "no_image"
+  ],
+  "shard": "1/1",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        3869
+      ],
+      "yes": [
+        4874
+      ],
+      " Yes": [
+        29871,
+        3869
+      ],
+      "\u2581yes": [
+        4874
+      ],
+      "\u2581Yes": [
+        3869
+      ]
+    },
+    "no": {
+      "No": [
+        1939
+      ],
+      "no": [
+        694
+      ],
+      " No": [
+        29871,
+        1939
+      ],
+      "\u2581no": [
+        694
+      ],
+      "\u2581No": [
+        1939
+      ]
+    },
+    "yes_ids_used": [
+      3869,
+      4874
+    ],
+    "no_ids_used": [
+      694,
+      1939
+    ]
+  },
+  "env": {
+    "python": "3.13.15",
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  }
+}

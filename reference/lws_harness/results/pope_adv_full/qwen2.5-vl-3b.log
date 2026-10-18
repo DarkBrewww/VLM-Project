@@ -1,0 +1,139 @@
+2026-10-16 11:46:18 INFO env: {'python': '3.12.13', 'platform': 'macOS-27.0.1-arm64-arm-64bit', 'torch': '2.14.1', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-16 11:46:18 INFO model Qwen/Qwen2.5-VL-3B-Instruct | splits ['adversarial'] | n=all seed=0 | conditions ['with_image', 'gray', 'blur_mild', 'blur_strong', 'patch_shuffle', 'random_image', 'no_image'] | shard 1/1 -> results/pope_adv_full/qwen2.5-vl-3b.csv
+2026-10-16 11:46:19 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-16 11:46:19 INFO sample row: {'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'}
+2026-10-16 11:46:19 INFO POPE adversarial: 3000 questions (seed 0, full split): 1500 yes / 1500 no, 500 distinct images
+2026-10-16 11:46:19 INFO random_image pool: 500 distinct POPE images
+2026-10-16 11:46:19 INFO 3000 of 3000 questions need scoring
+2026-10-16 11:47:07 INFO loaded Qwen/Qwen2.5-VL-3B-Instruct (qwen2_5_vl): 3.75B params, float32 on mps, attention=sdpa, image processor=Qwen2VLImageProcessor, canvas 448 px
+2026-10-16 11:47:07 INFO with_image: 256 visual tokens, 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO gray: 256 visual tokens, 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO blur_mild: 256 visual tokens, 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO blur_strong: 256 visual tokens, 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO patch_shuffle: 256 visual tokens, 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO random_image: 256 visual tokens, 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO no_image: 0 visual tokens, 36 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-16 11:47:07 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-16 11:47:07 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-16 11:47:29 INFO dtype float32 gives finite logits on 2 probe question(s) x 7 condition(s)
+2026-10-16 11:51:34 INFO [25/3000] 9.83 s per question, ETA 487.3 min
+2026-10-16 11:54:31 INFO [50/3000] 8.45 s per question, ETA 415.6 min
+2026-10-16 11:58:14 INFO [75/3000] 8.60 s per question, ETA 419.2 min
+2026-10-16 12:00:56 INFO [100/3000] 8.07 s per question, ETA 390.1 min
+2026-10-16 12:03:40 INFO [125/3000] 7.77 s per question, ETA 372.4 min
+2026-10-16 12:06:24 INFO [150/3000] 7.57 s per question, ETA 359.4 min
+2026-10-16 12:09:07 INFO [175/3000] 7.42 s per question, ETA 349.3 min
+2026-10-16 12:11:49 INFO [200/3000] 7.30 s per question, ETA 340.8 min
+2026-10-16 12:14:31 INFO [225/3000] 7.21 s per question, ETA 333.5 min
+2026-10-16 12:17:14 INFO [250/3000] 7.14 s per question, ETA 327.2 min
+2026-10-16 12:19:56 INFO [275/3000] 7.08 s per question, ETA 321.6 min
+2026-10-16 12:22:38 INFO [300/3000] 7.03 s per question, ETA 316.4 min
+2026-10-16 12:25:20 INFO [325/3000] 6.99 s per question, ETA 311.6 min
+2026-10-16 12:28:02 INFO [350/3000] 6.95 s per question, ETA 307.1 min
+2026-10-16 12:30:45 INFO [375/3000] 6.92 s per question, ETA 302.9 min
+2026-10-16 12:33:27 INFO [400/3000] 6.90 s per question, ETA 298.8 min
+2026-10-16 12:36:09 INFO [425/3000] 6.87 s per question, ETA 294.9 min
+2026-10-16 12:38:51 INFO [450/3000] 6.85 s per question, ETA 291.1 min
+2026-10-16 12:41:33 INFO [475/3000] 6.83 s per question, ETA 287.5 min
+2026-10-16 12:44:16 INFO [500/3000] 6.81 s per question, ETA 283.9 min
+2026-10-16 12:46:58 INFO [525/3000] 6.80 s per question, ETA 280.4 min
+2026-10-16 12:49:40 INFO [550/3000] 6.78 s per question, ETA 277.0 min
+2026-10-16 12:52:22 INFO [575/3000] 6.77 s per question, ETA 273.7 min
+2026-10-16 12:55:04 INFO [600/3000] 6.76 s per question, ETA 270.4 min
+2026-10-16 12:57:46 INFO [625/3000] 6.75 s per question, ETA 267.1 min
+2026-10-16 13:00:28 INFO [650/3000] 6.74 s per question, ETA 263.9 min
+2026-10-16 13:03:11 INFO [675/3000] 6.73 s per question, ETA 260.7 min
+2026-10-16 13:05:53 INFO [700/3000] 6.72 s per question, ETA 257.6 min
+2026-10-16 13:08:35 INFO [725/3000] 6.71 s per question, ETA 254.5 min
+2026-10-16 13:11:17 INFO [750/3000] 6.70 s per question, ETA 251.4 min
+2026-10-16 13:13:59 INFO [775/3000] 6.70 s per question, ETA 248.3 min
+2026-10-16 13:16:41 INFO [800/3000] 6.69 s per question, ETA 245.3 min
+2026-10-16 13:19:23 INFO [825/3000] 6.68 s per question, ETA 242.3 min
+2026-10-16 13:22:05 INFO [850/3000] 6.68 s per question, ETA 239.3 min
+2026-10-16 13:24:47 INFO [875/3000] 6.67 s per question, ETA 236.3 min
+2026-10-16 13:27:29 INFO [900/3000] 6.67 s per question, ETA 233.3 min
+2026-10-16 13:30:12 INFO [925/3000] 6.66 s per question, ETA 230.4 min
+2026-10-16 13:32:54 INFO [950/3000] 6.66 s per question, ETA 227.5 min
+2026-10-16 13:35:36 INFO [975/3000] 6.65 s per question, ETA 224.6 min
+2026-10-16 13:38:18 INFO [1000/3000] 6.65 s per question, ETA 221.6 min
+2026-10-16 13:41:00 INFO [1025/3000] 6.65 s per question, ETA 218.7 min
+2026-10-16 13:43:42 INFO [1050/3000] 6.64 s per question, ETA 215.8 min
+2026-10-16 13:46:24 INFO [1075/3000] 6.64 s per question, ETA 213.0 min
+2026-10-16 13:49:06 INFO [1100/3000] 6.63 s per question, ETA 210.1 min
+2026-10-16 13:51:48 INFO [1125/3000] 6.63 s per question, ETA 207.2 min
+2026-10-16 13:54:30 INFO [1150/3000] 6.63 s per question, ETA 204.4 min
+2026-10-16 13:57:13 INFO [1175/3000] 6.62 s per question, ETA 201.5 min
+2026-10-16 13:59:57 INFO [1200/3000] 6.62 s per question, ETA 198.7 min
+2026-10-16 14:02:46 INFO [1225/3000] 6.63 s per question, ETA 196.0 min
+2026-10-16 14:05:28 INFO [1250/3000] 6.62 s per question, ETA 193.2 min
+2026-10-16 14:08:10 INFO [1275/3000] 6.62 s per question, ETA 190.3 min
+2026-10-16 14:10:52 INFO [1300/3000] 6.62 s per question, ETA 187.5 min
+2026-10-16 14:13:34 INFO [1325/3000] 6.62 s per question, ETA 184.7 min
+2026-10-16 14:16:16 INFO [1350/3000] 6.61 s per question, ETA 181.9 min
+2026-10-16 14:18:59 INFO [1375/3000] 6.61 s per question, ETA 179.0 min
+2026-10-16 14:21:41 INFO [1400/3000] 6.61 s per question, ETA 176.2 min
+2026-10-16 14:24:23 INFO [1425/3000] 6.61 s per question, ETA 173.4 min
+2026-10-16 14:27:05 INFO [1450/3000] 6.60 s per question, ETA 170.6 min
+2026-10-16 14:30:43 INFO [1475/3000] 6.60 s per question, ETA 167.9 min
+2026-10-16 14:33:25 INFO [1500/3000] 6.60 s per question, ETA 165.1 min
+2026-10-16 14:36:07 INFO [1525/3000] 6.60 s per question, ETA 162.3 min
+2026-10-16 14:38:49 INFO [1550/3000] 6.60 s per question, ETA 159.5 min
+2026-10-16 14:41:31 INFO [1575/3000] 6.60 s per question, ETA 156.7 min
+2026-10-16 14:44:13 INFO [1600/3000] 6.60 s per question, ETA 153.9 min
+2026-10-16 14:46:56 INFO [1625/3000] 6.59 s per question, ETA 151.1 min
+2026-10-16 14:49:38 INFO [1650/3000] 6.59 s per question, ETA 148.3 min
+2026-10-16 14:52:20 INFO [1675/3000] 6.59 s per question, ETA 145.5 min
+2026-10-16 14:55:02 INFO [1700/3000] 6.59 s per question, ETA 142.8 min
+2026-10-16 14:57:44 INFO [1725/3000] 6.59 s per question, ETA 140.0 min
+2026-10-16 15:00:26 INFO [1750/3000] 6.59 s per question, ETA 137.2 min
+2026-10-16 15:03:09 INFO [1775/3000] 6.58 s per question, ETA 134.4 min
+2026-10-16 15:05:51 INFO [1800/3000] 6.58 s per question, ETA 131.7 min
+2026-10-16 15:08:33 INFO [1825/3000] 6.58 s per question, ETA 128.9 min
+2026-10-16 15:11:15 INFO [1850/3000] 6.58 s per question, ETA 126.1 min
+2026-10-16 15:13:57 INFO [1875/3000] 6.58 s per question, ETA 123.4 min
+2026-10-16 15:16:39 INFO [1900/3000] 6.58 s per question, ETA 120.6 min
+2026-10-16 15:19:27 INFO [1925/3000] 6.58 s per question, ETA 117.9 min
+2026-10-16 15:22:11 INFO [1950/3000] 6.58 s per question, ETA 115.1 min
+2026-10-16 15:24:54 INFO [1975/3000] 6.58 s per question, ETA 112.4 min
+2026-10-16 15:27:37 INFO [2000/3000] 6.58 s per question, ETA 109.6 min
+2026-10-16 15:30:20 INFO [2025/3000] 6.58 s per question, ETA 106.9 min
+2026-10-16 15:33:03 INFO [2050/3000] 6.58 s per question, ETA 104.1 min
+2026-10-16 15:35:46 INFO [2075/3000] 6.58 s per question, ETA 101.4 min
+2026-10-16 15:38:28 INFO [2100/3000] 6.57 s per question, ETA 98.6 min
+2026-10-16 15:41:11 INFO [2125/3000] 6.57 s per question, ETA 95.9 min
+2026-10-16 15:43:54 INFO [2150/3000] 6.57 s per question, ETA 93.1 min
+2026-10-16 16:13:48 INFO [2175/3000] 6.58 s per question, ETA 90.4 min
+2026-10-16 16:16:30 INFO [2200/3000] 6.58 s per question, ETA 87.7 min
+2026-10-16 16:19:12 INFO [2225/3000] 6.58 s per question, ETA 84.9 min
+2026-10-16 16:21:55 INFO [2250/3000] 6.57 s per question, ETA 82.2 min
+2026-10-16 16:24:37 INFO [2275/3000] 6.57 s per question, ETA 79.4 min
+2026-10-16 16:27:21 INFO [2300/3000] 6.57 s per question, ETA 76.7 min
+2026-10-16 16:30:04 INFO [2325/3000] 6.57 s per question, ETA 73.9 min
+2026-10-16 16:32:48 INFO [2350/3000] 6.57 s per question, ETA 71.2 min
+2026-10-16 16:35:30 INFO [2375/3000] 6.57 s per question, ETA 68.5 min
+2026-10-16 16:38:14 INFO [2400/3000] 6.57 s per question, ETA 65.7 min
+2026-10-16 16:40:56 INFO [2425/3000] 6.57 s per question, ETA 63.0 min
+2026-10-16 16:43:39 INFO [2450/3000] 6.57 s per question, ETA 60.2 min
+2026-10-16 16:46:47 INFO [2475/3000] 6.58 s per question, ETA 57.6 min
+2026-10-16 16:49:59 INFO [2500/3000] 6.59 s per question, ETA 54.9 min
+2026-10-16 16:52:41 INFO [2525/3000] 6.59 s per question, ETA 52.2 min
+2026-10-16 16:55:25 INFO [2550/3000] 6.59 s per question, ETA 49.4 min
+2026-10-16 16:58:10 INFO [2575/3000] 6.59 s per question, ETA 46.7 min
+2026-10-16 17:04:36 INFO [2600/3000] 6.60 s per question, ETA 44.0 min
+2026-10-16 17:08:00 INFO [2625/3000] 6.60 s per question, ETA 41.3 min
+2026-10-16 17:10:44 INFO [2650/3000] 6.60 s per question, ETA 38.5 min
+2026-10-16 17:13:29 INFO [2675/3000] 6.60 s per question, ETA 35.8 min
+2026-10-16 17:17:55 INFO [2700/3000] 6.60 s per question, ETA 33.0 min
+2026-10-16 17:20:38 INFO [2725/3000] 6.60 s per question, ETA 30.3 min
+2026-10-16 17:23:20 INFO [2750/3000] 6.60 s per question, ETA 27.5 min
+2026-10-16 17:26:04 INFO [2775/3000] 6.60 s per question, ETA 24.8 min
+2026-10-16 17:28:47 INFO [2800/3000] 6.60 s per question, ETA 22.0 min
+2026-10-16 17:31:29 INFO [2825/3000] 6.60 s per question, ETA 19.3 min
+2026-10-16 17:34:11 INFO [2850/3000] 6.60 s per question, ETA 16.5 min
+2026-10-16 17:36:53 INFO [2875/3000] 6.60 s per question, ETA 13.7 min
+2026-10-16 17:39:35 INFO [2900/3000] 6.60 s per question, ETA 11.0 min
+2026-10-16 17:42:17 INFO [2925/3000] 6.60 s per question, ETA 8.2 min
+2026-10-16 17:44:59 INFO [2950/3000] 6.60 s per question, ETA 5.5 min
+2026-10-16 17:54:53 INFO [2975/3000] 6.60 s per question, ETA 2.8 min
+2026-10-16 21:35:58 INFO [3000/3000] 6.63 s per question, ETA 0.0 min
+2026-10-16 21:35:58 INFO done: results/pope_adv_full/qwen2.5-vl-3b.csv. Next: python analyze.py

@@ -1,0 +1,3 @@
+model,split,condition,n,accuracy,f1,yes_ratio,flip_rate_vs_with_image,mean_kl_vs_with_image,mcnemar_p
+qwen2.5-vl-3b,all,with_image,50,0.9,0.8648648648648648,0.32,,,
+qwen2.5-vl-3b,all,no_image,50,0.4,0.5,0.78,0.66,0.6841291144753237,1.0928604751825333e-05

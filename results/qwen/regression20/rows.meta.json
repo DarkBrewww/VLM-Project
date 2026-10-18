@@ -1,0 +1,252 @@
+{
+  "script": "scripts/run_pope.py",
+  "experiment": "regression20",
+  "benchmark": "pope",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "conditions": [
+    "original",
+    "no_image"
+  ],
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "limit": 20,
+  "seed": 0,
+  "item_seed_rule": "zlib.crc32(f'{seed}|{split}|{question_id}') (passed to each condition)",
+  "device": "cuda",
+  "dtype": "float16",
+  "dtype_this_run": null,
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": null,
+  "fallbacks": [],
+  "model_loads_this_run": [],
+  "model_info": {
+    "name": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "dtype": "float16",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      123,
+      117,
+      104
+    ],
+    "n_layers": 36,
+    "image_token_id": 151655,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "previous meta",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": null,
+    "min_free_gb_required": 9.0
+  },
+  "s_per_forward": {
+    "image": 0.11881299999999999,
+    "text": 0.026033,
+    "source": "mean runtime_s of this selection's rows in rows.csv",
+    "detail": {
+      "image": {
+        "n": 20,
+        "mean_s": 0.11881299999999999,
+        "max_s": 0.12417
+      },
+      "text": {
+        "n": 20,
+        "mean_s": 0.026033,
+        "max_s": 0.02881
+      }
+    }
+  },
+  "timing_this_run": {
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "greedy_check": {
+    "n": 20,
+    "agree": 20,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items": 10,
+    "by_condition": {
+      "original": {
+        "n": 10,
+        "agree": 10
+      },
+      "no_image": {
+        "n": 10,
+        "agree": 10
+      }
+    },
+    "disagreements": []
+  },
+  "counts": {
+    "n_selected_questions": 20,
+    "n_expected_rows": 40,
+    "n_rows_done": 40,
+    "complete": true,
+    "n_questions_scored_this_run": 0,
+    "n_rows_written_this_run": 0
+  },
+  "dataset": null,
+  "outputs": {
+    "rows": "results/qwen/regression20/rows.csv",
+    "meta": "results/qwen/regression20/rows.meta.json",
+    "log": "results/qwen/regression20/rows.log"
+  },
+  "wall_s_this_run": 0.11814659999981814,
+  "runs": [
+    {
+      "started_at_utc": "2026-10-18T00:33:23+00:00",
+      "command": "scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv",
+      "device": "cuda",
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_questions_scored": 20,
+      "n_rows_written": 40,
+      "mean_s_image_forward": 0.11881317499983197,
+      "mean_s_text_forward": 0.026033815000027972,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 10.826257100001385
+        }
+      ],
+      "max_memory_allocated_gib": 7.07124137878418,
+      "fallbacks": []
+    },
+    {
+      "started_at_utc": "2026-10-18T00:33:44+00:00",
+      "command": "scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv",
+      "device": "cuda",
+      "dtype": null,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_questions_scored": 0,
+      "n_rows_written": 0,
+      "mean_s_image_forward": null,
+      "mean_s_text_forward": null,
+      "model_loads": [],
+      "max_memory_allocated_gib": null,
+      "fallbacks": []
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv",
+  "argv": [
+    "scripts/run_pope.py",
+    "--model",
+    "qwen",
+    "--manifest",
+    "pope_analysis_1500",
+    "--conditions",
+    "original,no_image",
+    "--limit",
+    "20",
+    "--out",
+    "results/qwen/regression20/rows.csv"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": null,
+  "started_at_utc": "2026-10-18T00:33:44+00:00",
+  "written_at_utc": "2026-10-18T00:33:44+00:00"
+}

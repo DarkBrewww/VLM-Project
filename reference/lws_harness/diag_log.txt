@@ -1,0 +1,103 @@
+===== mps
+torch 2.14.1 mps available: True
+mps matmul ok 5088.0
+STEP mps OK in 1s
+exit code: 0
+===== processor
+torch 2.14.1 mps available: True
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+config + processor ok
+STEP processor OK in 3s
+exit code: 0
+===== cpu
+torch 2.14.1 mps available: True
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   3%|▎         | 27/824 [00:00<00:03, 201.48it/s]Loading weights:  15%|█▍        | 123/824 [00:00<00:01, 537.33it/s]Loading weights:  22%|██▏       | 179/824 [00:00<00:02, 258.68it/s]Loading weights:  26%|██▌       | 216/824 [00:00<00:03, 179.73it/s]Loading weights:  29%|██▉       | 243/824 [00:01<00:03, 162.38it/s]Loading weights:  32%|███▏      | 265/824 [00:01<00:03, 171.57it/s]Loading weights:  35%|███▍      | 287/824 [00:01<00:03, 148.09it/s]Loading weights:  37%|███▋      | 305/824 [00:01<00:03, 140.22it/s]Loading weights:  39%|███▉      | 321/824 [00:01<00:03, 132.14it/s]Loading weights:  41%|████      | 336/824 [00:02<00:04, 119.65it/s]Loading weights:  43%|████▎     | 351/824 [00:02<00:03, 123.07it/s]Loading weights:  44%|████▍     | 364/824 [00:02<00:03, 121.45it/s]Loading weights:  47%|████▋     | 387/824 [00:02<00:03, 136.63it/s]Loading weights:  50%|████▉     | 411/824 [00:02<00:02, 141.12it/s]Loading weights:  56%|█████▌    | 460/824 [00:02<00:01, 220.58it/s]Loading weights:  63%|██████▎   | 516/824 [00:02<00:01, 302.18it/s]Loading weights:  69%|██████▉   | 570/824 [00:02<00:00, 336.27it/s]Loading weights:  74%|███████▎  | 606/824 [00:02<00:00, 338.14it/s]Loading weights:  78%|███████▊  | 642/824 [00:03<00:00, 311.52it/s]Loading weights:  83%|████████▎ | 687/824 [00:03<00:00, 346.79it/s]Loading weights:  88%|████████▊ | 724/824 [00:03<00:00, 350.38it/s]Loading weights:  94%|█████████▎| 772/824 [00:03<00:00, 384.15it/s]Loading weights: 100%|█████████▉| 821/824 [00:03<00:00, 349.64it/s]Loading weights: 100%|██████████| 824/824 [00:03<00:00, 230.76it/s]
+loaded on cpu
+text forward ok on cpu nan: False
+STEP cpu OK in 7s
+exit code: 0
+===== cpu_then_mps
+torch 2.14.1 mps available: True
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   0%|          | 1/824 [00:00<06:38,  2.06it/s]Loading weights:  41%|████▏     | 340/824 [00:00<00:00, 771.52it/s]Loading weights:  65%|██████▌   | 538/824 [00:01<00:00, 369.58it/s]Loading weights:  83%|████████▎ | 684/824 [00:01<00:00, 487.34it/s]Loading weights:  99%|█████████▉| 816/824 [00:01<00:00, 598.30it/s]Loading weights: 100%|██████████| 824/824 [00:01<00:00, 494.36it/s]
+loaded on cpu
+moved to mps
+text forward ok on mps:0 nan: False
+STEP cpu_then_mps OK in 8s
+exit code: 0
+===== direct_mps
+torch 2.14.1 mps available: True
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Fatal Python error: Segmentation fault
+
+Thread 0x0000000174a27000 (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 359 in wait
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 655 in wait
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/tqdm/_monitor.py", line 69 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x0000000173a1b000 (most recent call first):
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1240 in _materialize_copy
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1262 in _job
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x0000000172a0f000 (most recent call first):
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1240 in _materialize_copy
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1262 in _job
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Current thread 0x0000000171a03000 (most recent call first):
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1240 in _materialize_copy
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1262 in _job
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x00000001709f7000 (most recent call first):
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1240 in _materialize_copy
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1262 in _job
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1032 in _bootstrap
+
+Thread 0x00000001eec5ff80 (most recent call first):
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 355 in wait
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/_base.py", line 451 in result
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 970 in materialize_tensors
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1008 in convert
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1754 in convert_and_load_state_dict_in_model
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/modeling_utils.py", line 4456 in _load_pretrained_model
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/modeling_utils.py", line 4313 in from_pretrained
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/models/auto/auto_factory.py", line 402 in from_pretrained
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/diagnose.py", line 20 in <module>
+
+Extension modules: numpy._core._multiarray_umath, numpy.linalg._umath_linalg, torch._C, torch._C._dynamo.autograd_compiler, torch._C._dynamo.eval_frame, torch._C._dynamo.guards, torch._C._dynamo.utils, torch._C._fft, torch._C._linalg, torch._C._nested, torch._C._nn, torch._C._sparse, torch._C._special, regex._regex, markupsafe._speedups, PIL._imaging, yaml._yaml, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._pcg64, numpy.random._generator, numpy.random._mt19937, numpy.random._philox, numpy.random._sfc64, numpy.random.mtrand, psutil._psutil_osx, PIL._imagingft (total: 28)
+/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/multiprocessing/resource_tracker.py:279: UserWarning: resource_tracker: There appear to be 1 leaked semaphore objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+exit code: 139
+===== datasets_then_mps
+torch 2.14.1 mps available: True
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fatal Python error: Segmentation fault
+
+Thread 0x0000000173dcf000 (most recent call first):
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1240 in _materialize_copy
+  File "/Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/transformers/core_model_loading.py", line 1262 in _job
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 59 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py", line 93 in _worker
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1012 in run
+  File "/opt/homebrew/Cellar/python@3.12/3.12.13_1/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py", line 1075 in _bootstrap_inner
+  File exit code: 139

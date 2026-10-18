@@ -1,0 +1,2 @@
+2026-10-17 20:35:02 INFO vlmhall.check_regression: command: scripts/check_regression.py --run results/qwen/regression20/rows.csv --limit 20 --out results/qwen/regression20/regression.json
+2026-10-17 20:35:02 INFO vlmhall.check_regression: pass=False; wrote results/qwen/regression20/regression.json

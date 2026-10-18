@@ -1,0 +1,221 @@
+{
+  "per_condition": {
+    "with_image": {
+      "n": 20,
+      "accuracy": 0.95,
+      "accuracy_ci95": [
+        0.85,
+        1.0
+      ],
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889,
+      "yes_ratio": 0.2,
+      "tp": 4,
+      "fp": 0,
+      "fn": 1,
+      "tn": 15,
+      "mean_yes_no_mass": 0.9984512631341115,
+      "frac_yes_no_mass_below_0.5": 0.0,
+      "top_tokens": {
+        "No": 13,
+        "Yes": 4,
+        "no": 3
+      },
+      "n_visual_tokens": [
+        256
+      ]
+    },
+    "no_image": {
+      "n": 20,
+      "accuracy": 0.4,
+      "accuracy_ci95": [
+        0.2,
+        0.6
+      ],
+      "precision": 0.23076923076923078,
+      "recall": 0.6,
+      "f1": 0.33333333333333337,
+      "yes_ratio": 0.65,
+      "tp": 3,
+      "fp": 10,
+      "fn": 2,
+      "tn": 5,
+      "mean_yes_no_mass": 0.9916036236455168,
+      "frac_yes_no_mass_below_0.5": 0.0,
+      "top_tokens": {
+        "Yes": 13,
+        "No": 7
+      },
+      "n_visual_tokens": [
+        0
+      ]
+    }
+  },
+  "paired": {
+    "with_image_vs_no_image": {
+      "n_pairs": 20,
+      "flip_rate": 0.65,
+      "kl_definition": "KL(P_ref || P_cond) in nats on the 2-way yes/no softmax; groups use the ref outcome",
+      "kl_by_ref_outcome": {
+        "all": {
+          "n": 20,
+          "mean": 0.7460837137507254,
+          "mean_ci95": [
+            0.5837916751940703,
+            0.9019764550454696
+          ],
+          "median": 0.6524899652888164
+        },
+        "correct": {
+          "n": 19,
+          "mean": 0.7779321705253389,
+          "mean_ci95": [
+            0.6131110140701577,
+            0.9258071688941362
+          ],
+          "median": 0.669483729318684
+        },
+        "false_positive": {
+          "n": 0,
+          "mean": null,
+          "mean_ci95": [
+            null,
+            null
+          ],
+          "median": null
+        },
+        "false_negative": {
+          "n": 1,
+          "mean": 0.14096303503306648,
+          "mean_ci95": [
+            0.14096303503306648,
+            0.14096303503306648
+          ],
+          "median": 0.14096303503306648
+        },
+        "true_positive": {
+          "n": 4,
+          "mean": 0.43905876139467176,
+          "mean_ci95": [
+            0.2043595810591793,
+            0.6737579417301642
+          ],
+          "median": 0.4259691108415111
+        },
+        "true_negative": {
+          "n": 15,
+          "mean": 0.8682984129601834,
+          "mean_ci95": [
+            0.7073081127468224,
+            1.0279412925640061
+          ],
+          "median": 0.8539976223447148
+        }
+      },
+      "kl_fp_minus_tn": {
+        "diff": null,
+        "ci95": [
+          null,
+          null
+        ]
+      },
+      "mcnemar": {
+        "b": 12,
+        "c": 1,
+        "p_exact": 0.00341796875,
+        "chi2_cc": 7.6923076923076925,
+        "p_chi2_cc": 0.005545667315244055
+      }
+    }
+  },
+  "timing": {
+    "mean_s_per_forward": {
+      "with_image": 0.119169,
+      "no_image": 0.026369499999999997
+    },
+    "median_s_per_forward": {
+      "with_image": 0.11857999999999999,
+      "no_image": 0.02569
+    },
+    "mean_s_per_forward_all": 0.07276925000000001,
+    "projection": {
+      "questions": 1500,
+      "image_conditions": 5,
+      "text_conditions": 1,
+      "s_per_image_forward": 0.119169,
+      "s_per_text_forward": 0.026369499999999997,
+      "seconds": 933.32175,
+      "hours": 0.25925604166666666,
+      "note": "forward passes for one model only; excludes model load, preprocessing, greedy checks"
+    }
+  },
+  "dtype_counts": {
+    "no_image/float16": 20,
+    "with_image/float16": 20
+  },
+  "greedy_check": {
+    "n": 20,
+    "agree": 20,
+    "disagreements": []
+  },
+  "meta": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "dataset": "lmms-lab/POPE [test]",
+    "split": "adversarial",
+    "n": 500,
+    "seed": 0,
+    "limit": 20,
+    "conditions": [
+      "with_image",
+      "no_image"
+    ],
+    "image_side": 448,
+    "prompt_suffix": "Answer the question using a single word.",
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    },
+    "dtype_this_run": "float16",
+    "env": {
+      "python": "3.12.10",
+      "platform": "Windows-11-10.0.26200-SP0",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.17.0",
+      "datasets": "5.0.1",
+      "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+    },
+    "results_csv": "results\\qwen\\smoke_local20\\smoke_local20.csv",
+    "written_at": "2026-10-18T00:36:59+00:00"
+  }
+}

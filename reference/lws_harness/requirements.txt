@@ -1,0 +1,24 @@
+# smoke_test.py: Qwen2.5-VL-3B-Instruct on POPE.
+# Python 3.12 or 3.13 (numpy 2.5 dropped 3.11). Install into a fresh virtual environment,
+# not a conda base env.
+# Mac (Apple silicon): install this file as-is; PyTorch uses MPS.
+# Windows/Linux with an NVIDIA GPU: install the CUDA build of torch first, then this file:
+#   pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+# (2.14.1+cu130 satisfies the pins below, so pip keeps it.) PyPI's Windows torch is CPU-only.
+torch==2.14.1
+torchvision==0.29.1        # transformers 5.x Qwen2-VL image processor uses the torchvision backend
+transformers==5.17.0
+accelerate==1.15.0         # required for device_map (weights load straight onto the device)
+datasets==5.0.1
+huggingface-hub==1.33.0
+hf-xet==1.6.0
+tokenizers==0.23.2
+safetensors==0.8.0
+pyarrow==25.0.1
+numpy==2.5.3
+pandas==3.0.6
+pillow==12.3.0
+
+# Added for the harness (analysis figures and the offline test suite):
+matplotlib==3.11.2
+pytest==9.1.1

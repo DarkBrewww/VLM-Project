@@ -1,0 +1,310 @@
+{
+  "splits": [
+    "adversarial"
+  ],
+  "by_split": {
+    "adversarial": {
+      "per_condition": {
+        "with_image": {
+          "n": 50,
+          "accuracy": 0.9,
+          "accuracy_ci95": [
+            0.82,
+            0.98
+          ],
+          "precision": 1.0,
+          "recall": 0.7619047619047619,
+          "f1": 0.8648648648648648,
+          "yes_ratio": 0.32,
+          "tp": 16,
+          "fp": 0,
+          "fn": 5,
+          "tn": 29,
+          "mean_yes_no_mass": 0.998393624378846,
+          "frac_yes_no_mass_below_0.5": 0.0,
+          "top_tokens": {
+            "No": 25,
+            "Yes": 13,
+            "no": 9,
+            "yes": 3
+          },
+          "n_visual_tokens": [
+            256
+          ]
+        },
+        "no_image": {
+          "n": 50,
+          "accuracy": 0.4,
+          "accuracy_ci95": [
+            0.28,
+            0.54
+          ],
+          "precision": 0.38461538461538464,
+          "recall": 0.7142857142857143,
+          "f1": 0.5,
+          "yes_ratio": 0.78,
+          "tp": 15,
+          "fp": 24,
+          "fn": 6,
+          "tn": 5,
+          "mean_yes_no_mass": 0.9906711578508554,
+          "frac_yes_no_mass_below_0.5": 0.0,
+          "top_tokens": {
+            "Yes": 39,
+            "No": 11
+          },
+          "n_visual_tokens": [
+            0
+          ]
+        }
+      },
+      "paired": {
+        "with_image_vs_no_image": {
+          "n_pairs": 50,
+          "flip_rate": 0.66,
+          "kl_definition": "KL(P_ref || P_cond) in nats on the 2-way yes/no softmax; groups use the ref outcome",
+          "kl_by_ref_outcome": {
+            "all": {
+              "n": 50,
+              "mean": 0.6841291144753237,
+              "mean_ci95": [
+                0.5836016156204686,
+                0.7835767391774965
+              ],
+              "median": 0.6382919782374834
+            },
+            "correct": {
+              "n": 45,
+              "mean": 0.7217074873409681,
+              "mean_ci95": [
+                0.6124172845991379,
+                0.816008916025746
+              ],
+              "median": 0.6712270837866667
+            },
+            "false_positive": {
+              "n": 0,
+              "mean": null,
+              "mean_ci95": [
+                null,
+                null
+              ],
+              "median": null
+            },
+            "false_negative": {
+              "n": 5,
+              "mean": 0.34592375868452463,
+              "mean_ci95": [
+                0.08857097910981529,
+                0.7824738153695059
+              ],
+              "median": 0.14004535819932395
+            },
+            "true_positive": {
+              "n": 16,
+              "mean": 0.42434308085484895,
+              "mean_ci95": [
+                0.3004118323716293,
+                0.5434160923881624
+              ],
+              "median": 0.5416960951466233
+            },
+            "true_negative": {
+              "n": 29,
+              "mean": 0.8857706081608959,
+              "mean_ci95": [
+                0.7830173405100157,
+                0.9889437782612327
+              ],
+              "median": 0.9084654157408868
+            }
+          },
+          "kl_fp_minus_tn": {
+            "diff": null,
+            "ci95": [
+              null,
+              null
+            ]
+          },
+          "mcnemar": {
+            "b": 29,
+            "c": 4,
+            "p_exact": 1.0928604751825333e-05,
+            "chi2_cc": 17.454545454545453,
+            "p_chi2_cc": 2.9425984036183837e-05
+          }
+        }
+      }
+    },
+    "all": {
+      "per_condition": {
+        "with_image": {
+          "n": 50,
+          "accuracy": 0.9,
+          "accuracy_ci95": [
+            0.82,
+            0.98
+          ],
+          "precision": 1.0,
+          "recall": 0.7619047619047619,
+          "f1": 0.8648648648648648,
+          "yes_ratio": 0.32,
+          "tp": 16,
+          "fp": 0,
+          "fn": 5,
+          "tn": 29,
+          "mean_yes_no_mass": 0.998393624378846,
+          "frac_yes_no_mass_below_0.5": 0.0,
+          "top_tokens": {
+            "No": 25,
+            "Yes": 13,
+            "no": 9,
+            "yes": 3
+          },
+          "n_visual_tokens": [
+            256
+          ]
+        },
+        "no_image": {
+          "n": 50,
+          "accuracy": 0.4,
+          "accuracy_ci95": [
+            0.28,
+            0.54
+          ],
+          "precision": 0.38461538461538464,
+          "recall": 0.7142857142857143,
+          "f1": 0.5,
+          "yes_ratio": 0.78,
+          "tp": 15,
+          "fp": 24,
+          "fn": 6,
+          "tn": 5,
+          "mean_yes_no_mass": 0.9906711578508554,
+          "frac_yes_no_mass_below_0.5": 0.0,
+          "top_tokens": {
+            "Yes": 39,
+            "No": 11
+          },
+          "n_visual_tokens": [
+            0
+          ]
+        }
+      },
+      "paired": {
+        "with_image_vs_no_image": {
+          "n_pairs": 50,
+          "flip_rate": 0.66,
+          "kl_definition": "KL(P_ref || P_cond) in nats on the 2-way yes/no softmax; groups use the ref outcome",
+          "kl_by_ref_outcome": {
+            "all": {
+              "n": 50,
+              "mean": 0.6841291144753237,
+              "mean_ci95": [
+                0.5754626760976772,
+                0.7893683287826967
+              ],
+              "median": 0.6382919782374834
+            },
+            "correct": {
+              "n": 45,
+              "mean": 0.7217074873409681,
+              "mean_ci95": [
+                0.6194453433977992,
+                0.8195393059062761
+              ],
+              "median": 0.6712270837866667
+            },
+            "false_positive": {
+              "n": 0,
+              "mean": null,
+              "mean_ci95": [
+                null,
+                null
+              ],
+              "median": null
+            },
+            "false_negative": {
+              "n": 5,
+              "mean": 0.34592375868452463,
+              "mean_ci95": [
+                0.09067075811352368,
+                0.7771423853210114
+              ],
+              "median": 0.14004535819932395
+            },
+            "true_positive": {
+              "n": 16,
+              "mean": 0.42434308085484895,
+              "mean_ci95": [
+                0.30812626379160285,
+                0.5373793076451356
+              ],
+              "median": 0.5416960951466233
+            },
+            "true_negative": {
+              "n": 29,
+              "mean": 0.8857706081608959,
+              "mean_ci95": [
+                0.7759335477027226,
+                0.9854620297699833
+              ],
+              "median": 0.9084654157408868
+            }
+          },
+          "kl_fp_minus_tn": {
+            "diff": null,
+            "ci95": [
+              null,
+              null
+            ]
+          },
+          "mcnemar": {
+            "b": 29,
+            "c": 4,
+            "p_exact": 1.0928604751825333e-05,
+            "chi2_cc": 17.454545454545453,
+            "p_chi2_cc": 2.9425984036183837e-05
+          }
+        }
+      }
+    }
+  },
+  "reliance": {
+    "adversarial": {
+      "note": "needs with_image and all six counterfactuals"
+    },
+    "all": {
+      "note": "needs with_image and all six counterfactuals"
+    }
+  },
+  "timing": {
+    "mean_s_per_forward": {
+      "with_image": 0.42245360000000004,
+      "no_image": 0.0850512
+    },
+    "s_per_image_forward": 0.42245360000000004,
+    "s_per_text_forward": 0.0850512,
+    "total_forward_hours": 0.007048677777777779
+  },
+  "dtype_counts": {
+    "no_image/float16": 50,
+    "with_image/float16": 50
+  },
+  "device_counts": {
+    "mps": 100
+  },
+  "greedy_check": {
+    "n": 20,
+    "agree": 20,
+    "disagreements": []
+  },
+  "warnings": [],
+  "meta": {
+    "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "files": [
+      "results/check/qwen2.5-vl-3b.csv"
+    ],
+    "rows": 100
+  }
+}

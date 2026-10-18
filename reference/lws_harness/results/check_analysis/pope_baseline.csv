@@ -1,0 +1,3 @@
+model,split,n,accuracy,accuracy_ci_lo,accuracy_ci_hi,precision,recall,f1,yes_ratio,mean_yes_no_mass
+qwen2.5-vl-3b,adversarial,50,0.9,0.82,0.98,1.0,0.7619047619047619,0.8648648648648648,0.32,0.998393624378846
+qwen2.5-vl-3b,all,50,0.9,0.82,0.98,1.0,0.7619047619047619,0.8648648648648648,0.32,0.998393624378846

@@ -1,0 +1,30 @@
+2026-10-17 20:33:23 INFO vlmhall.run_pope: command: scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv
+2026-10-17 20:33:23 INFO vlmhall.run_pope: manifest C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv: 20 question(s) selected (splits ['adversarial', 'popular', 'random'], limit 20), conditions ['original', 'no_image']
+2026-10-17 20:33:23 INFO vlmhall.run_pope: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-10-17 20:33:23 INFO vlmhall.run_pope: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-17 20:33:23 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\regression20\rows.csv
+2026-10-17 20:33:23 INFO vlmhall.run_pope: 20 of 20 questions need scoring
+2026-10-17 20:33:23 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+2026-10-17 20:33:35 INFO vlmhall.models: loaded Qwen/Qwen2.5-VL-3B-Instruct: 3.75B params, float16 on cuda, attention=sdpa, image processor=Qwen2VLImageProcessor, 36 LLM layers
+2026-10-17 20:33:35 INFO vlmhall.run_pope: loaded qwen in float16 in 10.8 s
+2026-10-17 20:33:36 INFO vlmhall.device: dtype float16 gives finite logits on the probe
+2026-10-17 20:33:36 INFO vlmhall.run_pope: token ids: {'yes': {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}, 'no': {'No': [2753], 'no': [2152], ' No': [2308]}, 'yes_ids_used': [7414, 9454, 9693], 'no_ids_used': [2152, 2308, 2753]}; 36 LLM layers
+2026-10-17 20:33:36 INFO vlmhall.run_pope: original: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 20:33:36 INFO vlmhall.run_pope: no_image: 0 visual tokens, 35 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 20:33:41 INFO vlmhall.run_pope: [20/20] 0.27 s per question, ETA 0.0 min
+2026-10-17 20:33:42 INFO vlmhall.device: image forwards on cuda: n=20, mean 0.119 s, median 0.118 s, max 0.124 s
+2026-10-17 20:33:42 INFO vlmhall.device: text forwards on cuda: n=20, mean 0.026 s, median 0.026 s, max 0.029 s
+2026-10-17 20:33:42 INFO vlmhall.run_pope: rows: 40 of 40 done (40 written this run) in results/qwen/regression20/rows.csv
+2026-10-17 20:33:42 INFO vlmhall.run_pope: s per forward (rows): image 0.11881299999999999, text 0.026033
+2026-10-17 20:33:42 INFO vlmhall.run_pope: greedy check: 20/20 agree (PASS)
+2026-10-17 20:33:42 INFO vlmhall.run_pope: meta written to results/qwen/regression20/rows.meta.json
+2026-10-17 20:33:44 INFO vlmhall.run_pope: command: scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv
+2026-10-17 20:33:44 INFO vlmhall.run_pope: manifest C:/Users/Manush/Desktop/VLM Project/manifests/pope_analysis_1500.csv: 20 question(s) selected (splits ['adversarial', 'popular', 'random'], limit 20), conditions ['original', 'no_image']
+2026-10-17 20:33:44 INFO vlmhall.run_pope: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-10-17 20:33:44 INFO vlmhall.run_pope: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-17 20:33:44 INFO vlmhall.io: resuming: 40 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\regression20\rows.csv
+2026-10-17 20:33:44 INFO vlmhall.run_pope: 0 of 20 questions need scoring
+2026-10-17 20:33:44 INFO vlmhall.run_pope: rows: 40 of 40 done (0 written this run) in results/qwen/regression20/rows.csv
+2026-10-17 20:33:44 INFO vlmhall.run_pope: s per forward (rows): image 0.11881299999999999, text 0.026033
+2026-10-17 20:33:44 INFO vlmhall.run_pope: greedy check: 20/20 agree (PASS)
+2026-10-17 20:33:44 INFO vlmhall.run_pope: meta written to results/qwen/regression20/rows.meta.json

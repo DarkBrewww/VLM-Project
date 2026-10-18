@@ -1,0 +1,107 @@
+# HANDOFF: Looking Without Seeing (CSE 590, Fall 2026)
+
+Team: Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa.
+Read this first. The lead agent (`/lead`) appends one dated section at the end of each phase.
+
+## Start here (new Claude Code session)
+1. Open a terminal in the project folder and start Claude Code there. Commands only load from the folder Claude Code starts in:
+   ```
+   cd "C:\Users\Manush\Desktop\VLM Project"
+   claude
+   ```
+   In the desktop app, use the **Code** tab with `VLM Project` as the folder. Do not type `/lead` in a claude.ai chat; it only exists in Claude Code.
+2. Type `/model` and pick **Fable** or **Opus** for the leader.
+3. Type `/lead`. It reads this file, plans Phase 0 as 4–8 tasks in `docs/pipeline/TASKS.md`, lists the packages to install and the runs to queue, then **waits for your "go"**.
+4. If `/lead` is missing from the `/` menu: check that Claude Code was started in this folder, then restart it.
+
+## Project documents
+- `docs/PLAN.md`: phase plan, Oct 15 → Nov 14 (buffer to the Dec 10 final); compute budget; backup-runner rules; risks
+- `docs/SPEC.md`: requirement IDs (I, H, R1–R4, A, D); §0 holds the rules from the smoke test (S1–S4)
+- `docs/CSE590_Project_Proposal.pdf`: original proposal (read only when PLAN/SPEC leave a question open)
+- `smoke_test/`: original smoke-test code and results; frozen reference, do not edit
+- These files in this folder are the source of truth. The copies in the claude.ai "VLM Project" are for reading only.
+
+## Agent workflow
+- `.claude/commands/lead.md`: the `/lead` command (leader = Fable or Opus, chosen with `/model`). It plans, dispatches, checks results and diagnoses; it does not write project code.
+- `.claude/agents/vlm-builder.md`: the builder subagent, pinned to **Opus**. It implements one scoped task per dispatch.
+- State lives in `docs/pipeline/` (CONTEXT.md, TASKS.md, RUNS.md, RESULTS.md). The lead creates it on the first run, and later runs resume from it.
+- Agents never start a command over 10 minutes. Full experiment runs go in `docs/pipeline/RUNS.md` with the exact command, machine and estimated time. Say "run <ID>" to let the lead start one in the background, or run it yourself and tell the lead when it's done.
+
+## Current state, 2026-10-15
+- **Current phase: Phase 0 (Foundations), not started.** No harness code, venv or `docs/pipeline/` exists yet. `smoke_test/smoke_test.py` is the code to port.
+- Phase 0 dates: Oct 15–17. Midterm (RQ1 + RQ2) due Tue Oct 27.
+- Smoke test: done (Adwait, Oct 11) and verified. Its rules are in SPEC §0.
+- **Blocking issue S1:** image forwards are about 20× too slow on Adwait's laptop. Day-1 fix in SPEC §0. Phase 0 code work can proceed in parallel.
+
+## Machines
+| Person | Machine | Role |
+|---|---|---|
+| Manush | Windows 11, Core Ultra 9 275HX, 32 GB RAM, **RTX 5070 Ti Laptop 12 GB** (driver 592.01, CUDA 13.1) | Runs the agent pipeline and builder quick checks. **Backup runner** for qwen and internvl (not llava); see PLAN "Backup runner". The GPU also drives the display (≈ 2.3 GB used by apps), so close Chrome, games and video before long runs. |
+| Adwait | Windows + NVIDIA GPU (VRAM unknown) | Ran the smoke test; S1 fix; planned qwen full runs |
+| Vignesh | Unknown | llava on Kaggle T4 |
+The proposal assumed three Apple-silicon laptops; that is no longer accurate.
+
+## Setup commands (for the lead's setup task, or run them yourself first)
+The lead must list these in its plan, and your "go" approves them:
+```
+python -m venv .venv
+.venv/Scripts/python -m pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu130
+.venv/Scripts/python -m pip install -r smoke_test/requirements.txt
+.venv/Scripts/python -m pip install pytest ruff scikit-learn matplotlib
+```
+Python 3.12 or 3.13. The cu130 torch build supports the RTX 50-series.
+
+## Open to-dos (people)
+- [x] Agent files installed in `.claude/`.
+- [x] Manush's GPU recorded (RTX 5070 Ti Laptop, 12 GB).
+- [ ] **Manush:** NVIDIA Control Panel → Manage 3D Settings → *CUDA – Sysmem Fallback Policy* → *Prefer No Sysmem Fallback*.
+- [ ] **Manush:** once the venv exists, run a `--limit 5` speed check of `smoke_test.py`. Target: < 0.5 s per image forward.
+- [ ] **Adwait:** run `nvidia-smi` (GPU name and VRAM), set the same sysmem policy, rerun the `--limit 5` speed check. If his GPU has ≤ 8 GB, qwen full runs move to Manush's laptop (PLAN rerouting rule).
+- [ ] **Vignesh:** Kaggle account with phone verification (GPU access); confirm llava-1.5-7b-hf loads on a T4; collect the official VCD and PAI code and published POPE settings.
+- [ ] **Team decision:** should the midterm also include AMBER + HallusionBench baselines and a first detector (proposal timeline Oct 19–27)? The plan currently puts them in Phase 3 (Oct 28 – Nov 3). If yes, add qwen-only versions to Phase 2 (≈ 2–3 extra GPU-h); that change to PLAN needs Manush's approval.
+
+---
+
+## 2026-10-17: Phase 0 (Foundations) complete (lead, /lead session)
+**Phase completed:** Phase 0, on its planned end date (Sat Oct 17, local). Pipeline state: `docs/pipeline/` (CONTEXT, TASKS, RUNS, RESULTS). Tasks T1, T2, T3, T4a, T4b, T5, T6a, T6b, T6c and T7 are DONE. Runs R0 (venv + packages) and R1 (qwen + POPE download) are DONE. R2 (Adwait speed check) was deferred to Phase 1 by Manush.
+
+**Built:** `vlmhall/` (device, io, scoring, stats, conditions, manifests, models with the qwen branch, data/pope), `scripts/` (run_pope.py, build_manifests.py, check_regression.py), `tests/` (218 tests, 1 opt-in GPU test via `--run-gpu`), `manifests/` (frozen), `pyproject.toml`, `requirements.txt` (exact pins), `.venv` (Python 3.12, torch 2.14.1+cu130). `reference/lws_harness/` holds a teammate's Mac harness unpacked from `lws_harness.zip`. It is read-only, and its results are not reportable (I1).
+Verification: `.venv/Scripts/python -m pytest -q` → 217 passed, 1 skipped (218 passed with `--run-gpu`); `.venv/Scripts/python -m ruff check vlmhall scripts tests` → clean.
+
+**Requirements:**
+- Met: H1 (qwen branch), H2 (POPE only), H3a, H4, H5 (qwen), H6, H7, H8, H10 (on Manush's laptop); I1–I6 respected.
+- Partly met: H3. pope_full_9000, pope_analysis_1500, pope_tune_500 and api_500 are frozen. pope_rq2_300 exists only as a builder and needs each model's FPs (Phase 1/2). chair_500 and vqav2_1000 belong to their own phases.
+- Open (later phases by plan): H1 for internvl and llava; H2 for the other benchmarks; H9.
+
+**Key results** (each with its line in `docs/pipeline/RESULTS.md`):
+- qwen image forward on the RTX 5070 Ti Laptop (fp16): 0.11881299999999999 s mean; text-only 0.026033 s (lines 11–12). H10 passes. S1 is resolved on this machine (smoke run: 6.5 s per forward on Adwait's laptop).
+- **Machines (speed result for the Machines table):** Manush, RTX 5070 Ti Laptop 12 GB: qwen fp16 peak allocation 7.07124137878418 GiB (line 16), image forward as above. qwen and internvl full runs are assigned here; llava stays on Kaggle T4. Adwait: not measured (R2 deferred).
+- Port fidelity: harness vs the frozen `smoke_test.py` on the same machine, max abs p_yes diff 0.0, answers 40/40 (line 14). Harness vs `smoke_test/results/smoke_qwen25vl3b.csv` (other GPU): max abs p_yes diff 0.0035574979122808825, 35/40 pairs within 1e-3, answers 40/40 (line 13).
+- Greedy agreement (H5): 20/20 (line 15).
+- Manifests: the adversarial order equals the smoke sample, 500/500 (line 6); 258 distinct yes items among the 750 yes rows of pope_analysis_1500 (line 7); 330 images and 916 item_keys (line 8); the RQ4 test set excludes 1025 rows by tune item_key, leaving 7975 (line 9); the H3a partition is 250 train / 250 test images (line 10).
+
+**Incidents:**
+1. T1: `unzip -x` patterns were ignored, so the builder removed the extra paths it had just extracted. The zip is untouched.
+2. T7: the literal 1e-3 regression against Adwait's CSV failed. Diagnosis (T6c): every difference is about 1 fp16 ulp per logit, caused by cross-GPU numerics; the port is bit-exact on the same machine.
+
+**Deviations from the plan:**
+- The regression criterion is applied as "bit-exact vs `smoke_test.py` on the run machine, plus answers 40/40 and a cross-GPU max diff ≤ 5e-3". Manush approved this on 2026-10-17; PLAN text is unchanged. The same rule should replace the backup-runner check "`--limit 5` reproduces the smoke p_yes within 1e-3".
+- T4 and T6 were split (code vs real-data/GPU step), and T6c was added as a diagnostic.
+- The venv was created with `py -3.12`, because `python` is not on PATH and `py` defaults to 3.14.
+- The speed result is recorded in this section instead of the Machines table (the lead only appends to HANDOFF).
+- The H3a split (50/50 by image, seed 0), api_500 (= the smoke sample) and pope_tune_500 (250/250, stratified, disjoint from analysis) use the lead's defaults, accepted with "go".
+- Slack: none used. Phase 1 can start Oct 18 as planned; 24 days remain to the Nov 10 freeze.
+
+**Known limitations:**
+- POPE repeats each image's yes questions across splits, so pooled statistics over pope_analysis_1500 must resample by item_key (`stats.bootstrap_ci(groups=...)`), or CIs are too narrow.
+- On different GPUs, p_yes differs by up to about 0.004 near p = 0.5. Run each model's experiments on one machine, or record the machine per row.
+- There is no git repository, so SPEC I1 ("committed script") and the H4 git hash (null in meta) can't be satisfied yet.
+- Phase 1 carry-overs (in TASKS.md): stats needs an unpaired bootstrap of a difference (R1.3 FP vs TP); `mcnemar` keeps a smoke-test quirk in `chi2_cc` (report `p_exact`); `build_rq2_manifest` fills non-FP rows TP/TN; per-model vs shared pope_rq2_300 (I3) needs a decision before Phase 2.
+- SPEC R1.1 says "six conditions" but names seven; PLAN's budget assumes six passes per question.
+- Run meta files store some absolute paths (Python executable, reference CSV path).
+
+**Recommended next step:** start Phase 1 (needs Manush's go):
+- Initialize git so I1 and H4 can be met (git writes need approval).
+- Add the internvl and llava loaders and the five counterfactual conditions, and resolve the six-vs-seven condition count.
+- Add the unpaired bootstrap.
+- Queue the RQ1 runs: qwen on pope_full_9000 here (about 2 h estimated from the measured forward times for 7 conditions); internvl on pope_analysis_1500 here; llava on Kaggle.

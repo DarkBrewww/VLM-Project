@@ -1,0 +1,157 @@
+2026-10-15 16:22:30 INFO env: {'python': '3.12.13', 'platform': 'macOS-27.0.1-arm64-arm-64bit', 'torch': '2.14.1', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-15 16:22:30 INFO model OpenGVLab/InternVL3-2B-hf | splits ['adversarial', 'popular', 'random'] | n=500 seed=0 | conditions ['with_image'] | shard 1/1 -> results/pope/internvl3-2b.csv
+2026-10-15 16:22:31 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-15 16:22:31 INFO sample row: {'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'}
+2026-10-15 16:22:31 INFO POPE adversarial: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 16:22:31 INFO POPE popular: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 16:22:31 INFO POPE random: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 16:22:31 INFO random_image pool: 500 distinct POPE images
+2026-10-15 16:22:31 INFO 1500 of 1500 questions need scoring
+2026-10-15 16:23:09 INFO loaded OpenGVLab/InternVL3-2B-hf (internvl): 2.09B params, float16 on mps, attention=sdpa, image processor=GotOcr2ImageProcessor, canvas 448 px
+2026-10-15 16:23:09 INFO with_image: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 16:23:09 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-15 16:23:09 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-15 16:23:10 INFO dtype float16 gives finite logits on 2 probe question(s) x 1 condition(s)
+2026-10-15 16:23:18 INFO [25/1500] 0.32 s per question, ETA 7.9 min
+2026-10-15 16:23:23 INFO [50/1500] 0.25 s per question, ETA 6.2 min
+2026-10-15 16:23:28 INFO [75/1500] 0.23 s per question, ETA 5.5 min
+2026-10-15 16:23:33 INFO [100/1500] 0.22 s per question, ETA 5.2 min
+2026-10-15 16:23:37 INFO [125/1500] 0.22 s per question, ETA 4.9 min
+2026-10-15 16:23:42 INFO [150/1500] 0.21 s per question, ETA 4.8 min
+2026-10-15 16:23:47 INFO [175/1500] 0.21 s per question, ETA 4.6 min
+2026-10-15 16:23:52 INFO [200/1500] 0.21 s per question, ETA 4.5 min
+2026-10-15 16:23:56 INFO [225/1500] 0.20 s per question, ETA 4.3 min
+2026-10-15 16:24:01 INFO [250/1500] 0.20 s per question, ETA 4.2 min
+2026-10-15 16:24:06 INFO [275/1500] 0.20 s per question, ETA 4.1 min
+2026-10-15 16:24:11 INFO [300/1500] 0.20 s per question, ETA 4.0 min
+2026-10-15 16:24:16 INFO [325/1500] 0.20 s per question, ETA 3.9 min
+2026-10-15 16:24:20 INFO [350/1500] 0.20 s per question, ETA 3.8 min
+2026-10-15 16:24:25 INFO [375/1500] 0.20 s per question, ETA 3.7 min
+2026-10-15 16:24:30 INFO [400/1500] 0.20 s per question, ETA 3.6 min
+2026-10-15 16:24:35 INFO [425/1500] 0.20 s per question, ETA 3.6 min
+2026-10-15 16:24:40 INFO [450/1500] 0.20 s per question, ETA 3.5 min
+2026-10-15 16:24:44 INFO [475/1500] 0.20 s per question, ETA 3.4 min
+2026-10-15 16:24:49 INFO [500/1500] 0.20 s per question, ETA 3.3 min
+2026-10-15 16:24:57 INFO [525/1500] 0.20 s per question, ETA 3.3 min
+2026-10-15 16:25:01 INFO [550/1500] 0.20 s per question, ETA 3.2 min
+2026-10-15 16:25:06 INFO [575/1500] 0.20 s per question, ETA 3.1 min
+2026-10-15 16:25:11 INFO [600/1500] 0.20 s per question, ETA 3.0 min
+2026-10-15 16:25:16 INFO [625/1500] 0.20 s per question, ETA 2.9 min
+2026-10-15 16:25:20 INFO [650/1500] 0.20 s per question, ETA 2.8 min
+2026-10-15 16:25:25 INFO [675/1500] 0.20 s per question, ETA 2.7 min
+2026-10-15 16:25:30 INFO [700/1500] 0.20 s per question, ETA 2.7 min
+2026-10-15 16:25:35 INFO [725/1500] 0.20 s per question, ETA 2.6 min
+2026-10-15 16:25:40 INFO [750/1500] 0.20 s per question, ETA 2.5 min
+2026-10-15 16:25:44 INFO [775/1500] 0.20 s per question, ETA 2.4 min
+2026-10-15 16:25:49 INFO [800/1500] 0.20 s per question, ETA 2.3 min
+2026-10-15 16:25:54 INFO [825/1500] 0.20 s per question, ETA 2.2 min
+2026-10-15 16:25:59 INFO [850/1500] 0.20 s per question, ETA 2.1 min
+2026-10-15 16:26:03 INFO [875/1500] 0.20 s per question, ETA 2.1 min
+2026-10-15 16:26:08 INFO [900/1500] 0.20 s per question, ETA 2.0 min
+2026-10-15 16:26:13 INFO [925/1500] 0.20 s per question, ETA 1.9 min
+2026-10-15 16:26:18 INFO [950/1500] 0.20 s per question, ETA 1.8 min
+2026-10-15 16:26:22 INFO [975/1500] 0.20 s per question, ETA 1.7 min
+2026-10-15 16:26:27 INFO [1000/1500] 0.20 s per question, ETA 1.6 min
+2026-10-15 16:26:35 INFO [1025/1500] 0.20 s per question, ETA 1.6 min
+2026-10-15 16:26:39 INFO [1050/1500] 0.20 s per question, ETA 1.5 min
+2026-10-15 16:26:44 INFO [1075/1500] 0.20 s per question, ETA 1.4 min
+2026-10-15 16:26:49 INFO [1100/1500] 0.20 s per question, ETA 1.3 min
+2026-10-15 16:26:54 INFO [1125/1500] 0.20 s per question, ETA 1.2 min
+2026-10-15 16:26:59 INFO [1150/1500] 0.20 s per question, ETA 1.2 min
+2026-10-15 16:27:03 INFO [1175/1500] 0.20 s per question, ETA 1.1 min
+2026-10-15 16:27:08 INFO [1200/1500] 0.20 s per question, ETA 1.0 min
+2026-10-15 16:27:13 INFO [1225/1500] 0.20 s per question, ETA 0.9 min
+2026-10-15 16:27:18 INFO [1250/1500] 0.20 s per question, ETA 0.8 min
+2026-10-15 16:27:23 INFO [1275/1500] 0.20 s per question, ETA 0.7 min
+2026-10-15 16:27:28 INFO [1300/1500] 0.20 s per question, ETA 0.7 min
+2026-10-15 16:27:33 INFO [1325/1500] 0.20 s per question, ETA 0.6 min
+2026-10-15 16:27:38 INFO [1350/1500] 0.20 s per question, ETA 0.5 min
+2026-10-15 16:27:43 INFO [1375/1500] 0.20 s per question, ETA 0.4 min
+2026-10-15 16:27:47 INFO [1400/1500] 0.20 s per question, ETA 0.3 min
+2026-10-15 16:27:52 INFO [1425/1500] 0.20 s per question, ETA 0.2 min
+2026-10-15 16:27:57 INFO [1450/1500] 0.20 s per question, ETA 0.2 min
+2026-10-15 16:28:02 INFO [1475/1500] 0.20 s per question, ETA 0.1 min
+2026-10-15 16:28:07 INFO [1500/1500] 0.20 s per question, ETA 0.0 min
+2026-10-15 16:28:07 INFO done: results/pope/internvl3-2b.csv. Next: python analyze.py
+2026-10-15 19:02:30 INFO env: {'python': '3.12.13', 'platform': 'macOS-27.0.1-arm64-arm-64bit', 'torch': '2.14.1', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-15 19:02:30 INFO model OpenGVLab/InternVL3-2B-hf | splits ['adversarial', 'popular', 'random'] | n=500 seed=0 | conditions ['with_image', 'gray', 'blur_mild', 'blur_strong', 'patch_shuffle', 'random_image', 'no_image'] | shard 1/1 -> results/pope/internvl3-2b.csv
+2026-10-15 19:02:32 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-15 19:02:32 INFO sample row: {'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'}
+2026-10-15 19:02:32 INFO POPE adversarial: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 19:02:32 INFO POPE popular: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 19:02:32 INFO POPE random: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 19:02:32 INFO random_image pool: 500 distinct POPE images
+2026-10-15 19:02:32 INFO resuming: 1500 rows already in results/pope/internvl3-2b.csv
+2026-10-15 19:02:32 INFO 1500 of 1500 questions need scoring
+2026-10-15 19:02:36 INFO loaded OpenGVLab/InternVL3-2B-hf (internvl): 2.09B params, float16 on mps, attention=sdpa, image processor=GotOcr2ImageProcessor, canvas 448 px
+2026-10-15 19:02:36 INFO with_image: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO gray: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO blur_mild: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO blur_strong: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO patch_shuffle: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO random_image: 256 visual tokens, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO no_image: 0 visual tokens, 24 input tokens; prompt_template='<|im_start|>user\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 19:02:36 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-15 19:02:36 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-15 19:02:39 INFO dtype float16 gives finite logits on 2 probe question(s) x 7 condition(s)
+2026-10-15 19:03:23 INFO [25/1500] 1.75 s per question, ETA 43.0 min
+2026-10-15 19:03:51 INFO [50/1500] 1.44 s per question, ETA 34.7 min
+2026-10-15 19:04:19 INFO [75/1500] 1.33 s per question, ETA 31.6 min
+2026-10-15 19:04:48 INFO [100/1500] 1.28 s per question, ETA 29.9 min
+2026-10-15 19:05:16 INFO [125/1500] 1.25 s per question, ETA 28.7 min
+2026-10-15 19:05:44 INFO [150/1500] 1.23 s per question, ETA 27.7 min
+2026-10-15 19:06:12 INFO [175/1500] 1.21 s per question, ETA 26.8 min
+2026-10-15 19:06:40 INFO [200/1500] 1.20 s per question, ETA 26.0 min
+2026-10-15 19:07:07 INFO [225/1500] 1.19 s per question, ETA 25.3 min
+2026-10-15 19:07:35 INFO [250/1500] 1.18 s per question, ETA 24.7 min
+2026-10-15 19:08:03 INFO [275/1500] 1.18 s per question, ETA 24.0 min
+2026-10-15 19:08:31 INFO [300/1500] 1.17 s per question, ETA 23.4 min
+2026-10-15 19:08:58 INFO [325/1500] 1.17 s per question, ETA 22.8 min
+2026-10-15 19:09:26 INFO [350/1500] 1.16 s per question, ETA 22.3 min
+2026-10-15 19:09:53 INFO [375/1500] 1.16 s per question, ETA 21.7 min
+2026-10-15 19:10:21 INFO [400/1500] 1.15 s per question, ETA 21.2 min
+2026-10-15 19:10:49 INFO [425/1500] 1.15 s per question, ETA 20.6 min
+2026-10-15 19:11:16 INFO [450/1500] 1.15 s per question, ETA 20.1 min
+2026-10-15 19:11:44 INFO [475/1500] 1.15 s per question, ETA 19.6 min
+2026-10-15 19:12:11 INFO [500/1500] 1.14 s per question, ETA 19.1 min
+2026-10-15 19:12:55 INFO [525/1500] 1.17 s per question, ETA 19.0 min
+2026-10-15 19:13:23 INFO [550/1500] 1.17 s per question, ETA 18.5 min
+2026-10-15 19:13:51 INFO [575/1500] 1.17 s per question, ETA 18.0 min
+2026-10-15 19:14:18 INFO [600/1500] 1.17 s per question, ETA 17.5 min
+2026-10-15 19:14:46 INFO [625/1500] 1.16 s per question, ETA 17.0 min
+2026-10-15 19:15:14 INFO [650/1500] 1.16 s per question, ETA 16.4 min
+2026-10-15 19:15:42 INFO [675/1500] 1.16 s per question, ETA 15.9 min
+2026-10-15 19:16:10 INFO [700/1500] 1.16 s per question, ETA 15.4 min
+2026-10-15 19:16:38 INFO [725/1500] 1.16 s per question, ETA 14.9 min
+2026-10-15 19:17:06 INFO [750/1500] 1.16 s per question, ETA 14.4 min
+2026-10-15 19:17:34 INFO [775/1500] 1.15 s per question, ETA 13.9 min
+2026-10-15 19:18:01 INFO [800/1500] 1.15 s per question, ETA 13.4 min
+2026-10-15 19:18:28 INFO [825/1500] 1.15 s per question, ETA 12.9 min
+2026-10-15 19:18:56 INFO [850/1500] 1.15 s per question, ETA 12.4 min
+2026-10-15 19:19:24 INFO [875/1500] 1.15 s per question, ETA 12.0 min
+2026-10-15 19:19:51 INFO [900/1500] 1.15 s per question, ETA 11.5 min
+2026-10-15 19:20:19 INFO [925/1500] 1.15 s per question, ETA 11.0 min
+2026-10-15 19:20:46 INFO [950/1500] 1.14 s per question, ETA 10.5 min
+2026-10-15 19:21:13 INFO [975/1500] 1.14 s per question, ETA 10.0 min
+2026-10-15 19:21:40 INFO [1000/1500] 1.14 s per question, ETA 9.5 min
+2026-10-15 19:22:23 INFO [1025/1500] 1.15 s per question, ETA 9.1 min
+2026-10-15 19:22:50 INFO [1050/1500] 1.15 s per question, ETA 8.6 min
+2026-10-15 19:23:17 INFO [1075/1500] 1.15 s per question, ETA 8.2 min
+2026-10-15 19:23:43 INFO [1100/1500] 1.15 s per question, ETA 7.7 min
+2026-10-15 19:24:10 INFO [1125/1500] 1.15 s per question, ETA 7.2 min
+2026-10-15 19:24:36 INFO [1150/1500] 1.15 s per question, ETA 6.7 min
+2026-10-15 19:25:03 INFO [1175/1500] 1.14 s per question, ETA 6.2 min
+2026-10-15 19:25:29 INFO [1200/1500] 1.14 s per question, ETA 5.7 min
+2026-10-15 19:25:56 INFO [1225/1500] 1.14 s per question, ETA 5.2 min
+2026-10-15 19:26:22 INFO [1250/1500] 1.14 s per question, ETA 4.7 min
+2026-10-15 19:26:50 INFO [1275/1500] 1.14 s per question, ETA 4.3 min
+2026-10-15 19:27:16 INFO [1300/1500] 1.14 s per question, ETA 3.8 min
+2026-10-15 19:27:43 INFO [1325/1500] 1.14 s per question, ETA 3.3 min
+2026-10-15 19:28:10 INFO [1350/1500] 1.13 s per question, ETA 2.8 min
+2026-10-15 19:28:38 INFO [1375/1500] 1.13 s per question, ETA 2.4 min
+2026-10-15 19:29:04 INFO [1400/1500] 1.13 s per question, ETA 1.9 min
+2026-10-15 19:29:32 INFO [1425/1500] 1.13 s per question, ETA 1.4 min
+2026-10-15 19:29:59 INFO [1450/1500] 1.13 s per question, ETA 0.9 min
+2026-10-15 19:30:26 INFO [1475/1500] 1.13 s per question, ETA 0.5 min
+2026-10-15 19:30:53 INFO [1500/1500] 1.13 s per question, ETA 0.0 min
+2026-10-15 19:30:53 INFO done: results/pope/internvl3-2b.csv. Next: python analyze.py

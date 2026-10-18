@@ -1,0 +1,2 @@
+2026-10-17 20:37:15 INFO vlmhall.check_regression: command: scripts/check_regression.py --run results/qwen/regression20/rows.csv --reference results/qwen/smoke_local20/smoke_local20.csv --limit 20 --out results/qwen/regression20/same_machine.json
+2026-10-17 20:37:15 INFO vlmhall.check_regression: pass=True; wrote results/qwen/regression20/same_machine.json

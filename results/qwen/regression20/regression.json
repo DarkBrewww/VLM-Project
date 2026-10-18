@@ -1,0 +1,206 @@
+{
+  "check": "qwen regression vs smoke test + H10 speed (docs/PLAN.md Phase 0 acceptance)",
+  "pass": false,
+  "failures": [
+    "5 pair(s) with |p_yes diff| > 0.001"
+  ],
+  "checks": {
+    "pairs_complete": true,
+    "p_yes_finite": true,
+    "p_yes_within_tol": false,
+    "answers_agree": true,
+    "regression_pass": false,
+    "h10_pass": true,
+    "meta_complete": true,
+    "reference_has_limit_questions": true
+  },
+  "params": {
+    "limit": 20,
+    "tol": 0.001,
+    "max_s": 0.5,
+    "join_on": [
+      "split",
+      "question_id",
+      "condition"
+    ],
+    "condition_aliases": {
+      "with_image": "original"
+    },
+    "benchmark": "pope",
+    "meta_fields": {
+      "gpu_name": "gpu.name",
+      "vram_total_gib": "gpu.vram_total_gib",
+      "vram_free_gib": "gpu.vram_free_gib_start",
+      "device": "device",
+      "image_forward_mean_s": "s_per_forward.image",
+      "text_forward_mean_s": "s_per_forward.text"
+    }
+  },
+  "n_reference_questions": 20,
+  "n_pairs": 40,
+  "overall": {
+    "n_expected": 40,
+    "n_pairs": 40,
+    "n_missing": 0,
+    "n_nonfinite_p_yes": 0,
+    "max_abs_p_yes_diff": 0.0035574979122808825,
+    "mean_abs_p_yes_diff": 0.00054136564720457,
+    "n_within_tol": 35,
+    "n_answer_agree": 40,
+    "answer_agreement": 1.0,
+    "pass": false
+  },
+  "conditions": {
+    "original": {
+      "n_expected": 20,
+      "n_pairs": 20,
+      "n_missing": 0,
+      "n_nonfinite_p_yes": 0,
+      "max_abs_p_yes_diff": 0.0035574979122808825,
+      "mean_abs_p_yes_diff": 0.0003434979674375873,
+      "n_within_tol": 19,
+      "n_answer_agree": 20,
+      "answer_agreement": 1.0,
+      "pass": false
+    },
+    "no_image": {
+      "n_expected": 20,
+      "n_pairs": 20,
+      "n_missing": 0,
+      "n_nonfinite_p_yes": 0,
+      "max_abs_p_yes_diff": 0.003284084025381606,
+      "mean_abs_p_yes_diff": 0.0007392333269715529,
+      "n_within_tol": 16,
+      "n_answer_agree": 20,
+      "answer_agreement": 1.0,
+      "pass": false
+    }
+  },
+  "missing_pairs": [],
+  "failing_pairs": [
+    {
+      "split": "adversarial",
+      "question_id": "2428",
+      "condition": "no_image",
+      "p_yes_reference": 0.690186438,
+      "p_yes_run": 0.6934705220253816,
+      "abs_diff": 0.003284084025381606,
+      "pred_answer_reference": "yes",
+      "pred_answer_run": "yes",
+      "reasons": [
+        "p_yes diff > tol"
+      ]
+    },
+    {
+      "split": "adversarial",
+      "question_id": "1006",
+      "condition": "no_image",
+      "p_yes_reference": 0.690186438,
+      "p_yes_run": 0.6934705220253816,
+      "abs_diff": 0.003284084025381606,
+      "pred_answer_reference": "yes",
+      "pred_answer_run": "yes",
+      "reasons": [
+        "p_yes diff > tol"
+      ]
+    },
+    {
+      "split": "adversarial",
+      "question_id": "350",
+      "condition": "no_image",
+      "p_yes_reference": 0.690186438,
+      "p_yes_run": 0.6934705220253816,
+      "abs_diff": 0.003284084025381606,
+      "pred_answer_reference": "yes",
+      "pred_answer_run": "yes",
+      "reasons": [
+        "p_yes diff > tol"
+      ]
+    },
+    {
+      "split": "adversarial",
+      "question_id": "880",
+      "condition": "no_image",
+      "p_yes_reference": 0.690186438,
+      "p_yes_run": 0.6934705220253816,
+      "abs_diff": 0.003284084025381606,
+      "pred_answer_reference": "yes",
+      "pred_answer_run": "yes",
+      "reasons": [
+        "p_yes diff > tol"
+      ]
+    },
+    {
+      "split": "adversarial",
+      "question_id": "932",
+      "condition": "original",
+      "p_yes_reference": 0.477008832,
+      "p_yes_run": 0.4734513340877191,
+      "abs_diff": 0.0035574979122808825,
+      "pred_answer_reference": "no",
+      "pred_answer_run": "no",
+      "reasons": [
+        "p_yes diff > tol"
+      ]
+    }
+  ],
+  "run_meta": {
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "device": "cuda",
+    "image_forward_mean_s": 0.11881299999999999,
+    "text_forward_mean_s": 0.026033,
+    "missing_keys": []
+  },
+  "h10": {
+    "image_forward_mean_s": 0.11881299999999999,
+    "max_s": 0.5,
+    "pass": true
+  },
+  "n_run_rows": 40,
+  "inputs": {
+    "run": {
+      "path": "results/qwen/regression20/rows.csv",
+      "sha256": "3c6d9a71a38e2199cc84dbe3b8a9175fbdbc23c79bdbe467ee98496fd6b95d2d"
+    },
+    "reference": {
+      "path": "smoke_test/results/smoke_qwen25vl3b.csv",
+      "sha256": "89e7318ed634152eae5cbcb28503d5764671238a21f8a9ab77947a4a06575037"
+    },
+    "run_meta": {
+      "path": "results/qwen/regression20/rows.meta.json",
+      "sha256": "dbd25fabd1f892c6030188e19770f18b867e2de72b151236987dc1cc84024742"
+    }
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/check_regression.py --run results/qwen/regression20/rows.csv --limit 20 --out results/qwen/regression20/regression.json",
+  "argv": [
+    "scripts/check_regression.py",
+    "--run",
+    "results/qwen/regression20/rows.csv",
+    "--limit",
+    "20",
+    "--out",
+    "results/qwen/regression20/regression.json"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": null,
+  "started_at_utc": "2026-10-18T00:35:02+00:00",
+  "written_at_utc": "2026-10-18T00:35:02+00:00"
+}

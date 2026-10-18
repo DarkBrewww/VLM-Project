@@ -1,0 +1,68 @@
+
+[notice] A new release of pip is available: 26.0.1 -> 26.2.1
+[notice] To update, run: pip install --upgrade pip
+...................                                                      [100%]
+=============================== warnings summary ===============================
+tests/test_harness.py::test_end_to_end[qwen2_5_vl]
+tests/test_harness.py::test_end_to_end[qwen2_5_vl]
+tests/test_harness.py::test_end_to_end[qwen2_5_vl]
+tests/test_harness.py::test_end_to_end[qwen2_5_vl]
+  /Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/numpy/lib/_nanfunctions_impl.py:1396: RuntimeWarning: All-NaN slice encountered
+    return _nanquantile_unchecked(
+
+tests/test_harness.py: 270 warnings
+  /Users/vignesh/Desktop/MSCS/Sem 3/VLMs/Assignments/Project/lws_harness/.venv/lib/python3.12/site-packages/numpy/_core/fromnumeric.py:45: DeprecationWarning: __array_wrap__ must accept context and return_scalar arguments (positionally) in the future. (Deprecated NumPy 2.0)
+    return conv.wrap(result, to_scalar=False)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+19 passed, 274 warnings in 10.65s
+2026-10-15 16:04:57 INFO env: {'python': '3.12.13', 'platform': 'macOS-27.0.1-arm64-arm-64bit', 'torch': '2.14.1', 'transformers': '5.17.0', 'datasets': '5.0.1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-15 16:04:57 INFO model Qwen/Qwen2.5-VL-3B-Instruct | splits ['adversarial'] | n=500 seed=0 | conditions ['with_image', 'no_image'] | shard 1/1 -> results/check/qwen2.5-vl-3b.csv
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-10-15 16:04:58 INFO lmms-lab/POPE [test]: 9000 rows, columns ['id', 'question_id', 'question', 'answer', 'image_source', 'image', 'category']
+2026-10-15 16:04:58 INFO sample row: {'question_id': '1', 'question': 'Is there a snowboard in the image?', 'answer': 'yes', 'image_source': 'COCO_val2014_000000310196', 'category': 'adversarial'}
+2026-10-15 16:04:58 INFO POPE adversarial: 500 questions (seed 0, balanced sample): 250 yes / 250 no, 330 distinct images
+2026-10-15 16:04:58 INFO random_image pool: 500 distinct POPE images
+2026-10-15 16:04:58 INFO 50 of 50 questions need scoring
+Loading weights:   0%|          | 0/824 [00:00<?, ?it/s]Loading weights:   8%|▊         | 65/824 [00:00<00:01, 642.12it/s]Loading weights:  16%|█▌        | 130/824 [00:00<00:01, 544.61it/s]Loading weights:  28%|██▊       | 232/824 [00:00<00:00, 719.91it/s]Loading weights:  37%|███▋      | 306/824 [00:00<00:01, 369.77it/s]Loading weights:  44%|████▎     | 359/824 [00:01<00:02, 173.74it/s]Loading weights:  48%|████▊     | 396/824 [00:01<00:02, 157.43it/s]Loading weights:  51%|█████▏    | 424/824 [00:01<00:02, 147.99it/s]Loading weights:  59%|█████▉    | 486/824 [00:02<00:01, 206.23it/s]Loading weights:  66%|██████▋   | 546/824 [00:02<00:01, 261.73it/s]Loading weights:  71%|███████   | 587/824 [00:02<00:00, 282.82it/s]Loading weights:  76%|███████▌  | 627/824 [00:02<00:00, 305.33it/s]Loading weights:  81%|████████  | 667/824 [00:02<00:00, 310.24it/s]Loading weights:  88%|████████▊ | 726/824 [00:02<00:00, 363.05it/s]Loading weights:  97%|█████████▋| 798/824 [00:02<00:00, 445.25it/s]Loading weights: 100%|██████████| 824/824 [00:02<00:00, 291.22it/s]
+2026-10-15 16:05:07 INFO loaded Qwen/Qwen2.5-VL-3B-Instruct (qwen2_5_vl): 3.75B params, float16 on mps, attention=sdpa, image processor=Qwen2VLImageProcessor, canvas 448 px
+2026-10-15 16:05:07 INFO with_image: 256 visual tokens, 293 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 16:05:07 INFO no_image: 0 visual tokens, 35 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a car in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-15 16:05:07 INFO yes variants -> token ids {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}; single-token ids used: [7414, 9454, 9693]
+2026-10-15 16:05:07 INFO no variants -> token ids {'No': [2753], 'no': [2152], ' No': [2308]}; single-token ids used: [2152, 2308, 2753]
+2026-10-15 16:05:11 INFO dtype float16 gives finite logits on 2 probe question(s) x 2 condition(s)
+2026-10-15 16:05:32 INFO [25/50] 0.87 s per question, ETA 0.4 min
+2026-10-15 16:05:45 INFO [50/50] 0.69 s per question, ETA 0.0 min
+2026-10-15 16:05:45 INFO done: results/check/qwen2.5-vl-3b.csv. Next: python analyze.py
+# POPE baseline and RQ1 report
+
+## 1. POPE baseline (with_image)
+
+| model | split | n | accuracy [95% CI] | precision | recall | F1 | yes-ratio |
+|---|---|---|---|---|---|---|---|
+| qwen2.5-vl-3b | adversarial | 50 | 0.900 [0.820, 0.980] | 1.000 | 0.762 | 0.865 | 0.320 |
+| qwen2.5-vl-3b | all | 50 | 0.900 [0.820, 0.980] | 1.000 | 0.762 | 0.865 | 0.320 |
+
+## 2. All conditions (all splits pooled)
+
+| model | condition | accuracy | F1 | yes-ratio | flip rate vs with_image | mean KL | McNemar p |
+|---|---|---|---|---|---|---|---|
+| qwen2.5-vl-3b | with_image | 0.900 | 0.865 | 0.320 | n/a | n/a |  |
+| qwen2.5-vl-3b | no_image | 0.400 | 0.500 | 0.780 | 0.660 | 0.684 | 1.1e-05 |
+
+## 4. Checks
+
+- **qwen2.5-vl-3b**: greedy check 20/20 agree; 0.42 s per image pass, 0.09 s per text-only pass; 0.01 h of forward passes; dtypes {'no_image/float16': 50, 'with_image/float16': 50}; devices {'mps': 100}
+
+## 5. Harness vs smoke test
+
+Harness vs smoke test on 100 shared (question, condition) rows (mps vs the smoke test's machine):
+
+| condition | n | answer agreement | max abs diff p_yes | corr p_yes | acc harness | acc smoke |
+|---|---|---|---|---|---|---|
+| no_image | 50 | 1.000 | 0.0038 | 1.000 | 0.400 | 0.400 |
+| with_image | 50 | 1.000 | 0.0045 | 1.000 | 0.900 | 0.900 |
+
+
+wrote results/check_analysis figures: ['results/check_analysis/fig_conditions_accuracy.png', 'results/check_analysis/fig_conditions_yes_ratio.png']
+Done: check
