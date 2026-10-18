@@ -4,3 +4,5 @@
 manifests/** -text
 results/** -text
 smoke_test/results/** -text
+# Shell scripts run on Linux (Kaggle): always LF in the working copy, whatever core.autocrlf says.
+*.sh text eol=lf

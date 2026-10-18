@@ -48,5 +48,5 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Command (Kaggle notebook cell): `!bash <bundle dir>/kaggle/run_llava_rq1.sh` (exact steps in kaggle/README.md, built by P1-4)
 - Machine: Kaggle GPU T4 x2 (HUMAN: upload dist/kaggle_llava_rq1.zip as a dataset, run, download the results zip)
 - Output: results/llava/rq1/ (10,500 rows) · Est. time: ≈ 1.5–2.5 h
-- Depends on: P1-4
-- Status: QUEUED
+- Depends on: P1-4 (DONE), P1-9 (the memory-leak fix also applies to llava), then a bundle rebuild from a clean commit
+- Status: QUEUED (bundle rebuild pending)

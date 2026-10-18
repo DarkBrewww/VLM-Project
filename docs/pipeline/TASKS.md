@@ -80,7 +80,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Quick check (no GPU needed; ≤ 10 min): load llava on CPU (bf16) or with `--device-map auto` and CPU offload, score 2 questions × original,no_image into checks/llava_2/; build the bundle; unzip it into checks/kaggle_unzip/ and run `python scripts/run_rq1.py --help` from there.
 - Acceptance: (1) offline tests; (2) 576 visual tokens and finite p_yes on the 2 questions; (3) the bundle has only the listed files and is < 50 MB; (4) pytest + ruff pass.
 - Dependencies: P1-3 (models.py), R3
-- Status: BLOCKED on R4 finishing (2026-10-18). Built: --device-map {none,auto} in run_pope (VRAM guard per GPU), llava stub tests, make_kaggle_bundle.py + tests, kaggle/ files; 353 tests pass; bundle 26 files 0.273 MB; 576 tokens confirmed with the real processor (weightless). Left: real llava CPU check (MemoryError: needs ~14 GB commit, 11.6 GB free while R4 runs) and rebuilding the bundle from a commit. Not committed yet on purpose (R4 meta reads HEAD at write time).
+- Status: DONE (2026-10-18; llava bf16 CPU: 576 tokens, finite p_yes, greedy 4/4, 7.38 s/image forward on CPU; lead cross-check vs lws Linux CUDA run: 4/4 answers agree, p_yes close; bundle 26 files 274 KB, .sh LF-only; 360 tests; REQS H1 llava, H5, I6). Bundle must be rebuilt after P1-9 is committed.
 
 ---
 ## P1-5: RQ1 analysis (unpaired bootstrap, analyze_rq1.py, analyze_resolution.py)
@@ -160,6 +160,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 
 ## Incident log
 (task | cause | action)
+- P1-4 | core.autocrlf would turn kaggle/run_llava_rq1.sh into CRLF, which breaks bash on Kaggle | .gitattributes eol=lf for *.sh; bundle writes .sh with LF; test added
 - R4 | GPU memory of the run_pope process grew ~3 GB over ~600 questions, VRAM filled, Windows spilled to RAM (1.7 s/forward, 170 warnings) | R4 stopped at 1,690 questions (rows valid); fix task P1-9; resume after it
 - P1-4 | llava CPU load hit MemoryError (needs ~14 GB commit; 11.6 GB free while R4 runs) | not a code bug; quick check deferred until R4 finishes
 - P1-8 | write_meta reads git HEAD when meta is written (end of run), so a commit made during a run would be recorded as the run's commit (H4 provenance) | fix task P1-8; for R4 the lead holds commits until it ends and records segment commits in RUNS.md

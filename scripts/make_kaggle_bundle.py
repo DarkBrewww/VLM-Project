@@ -5,10 +5,12 @@ Contents (paths relative to the zip root, nothing else):
 - manifests/pope_analysis_1500.csv + .meta.json, manifests/pope_full_9000.csv + .meta.json (the random_image pool)
 - kaggle/README.md, kaggle/run_llava_rq1.sh, kaggle/requirements-kaggle.txt
 
-Files are stored byte for byte (the manifests keep their sha256), except that *.sh line endings are normalized to
-LF (a CRLF bash script fails on Linux). The archive is deterministic: sorted entries, fixed timestamps and modes,
-so the same sources give the same zip sha256. The zip comment records the source git commit. The build fails if
-a required file is missing or the zip is not smaller than --max-mb (default 50 MB).
+Files are stored byte for byte (the manifests keep their sha256), except that *.sh files are always stored with LF
+line endings (CRLF and lone CR -> LF), whatever the working copy has (git's core.autocrlf may check them out as
+CRLF, and a CRLF bash script fails on Linux); check_bundle rejects a .sh entry that still contains a CR. The
+archive is deterministic: sorted entries, fixed timestamps and modes, so the same sources give the same zip sha256.
+The zip comment records the source git commit. The build fails if a required file is missing or the zip is not
+smaller than --max-mb (default 50 MB).
 
 Outputs: the zip (--out, default dist/kaggle_llava_rq1.zip), <stem>.meta.json next to it (command, environment,
 git state, every file's size and sha256, the zip's sha256 and size) and <stem>.log.
@@ -91,11 +93,16 @@ def select_files(root: Path) -> list[Entry]:
 
 
 def file_bytes(entry: Entry) -> bytes:
-    """The bytes stored for an entry: the file as is, with CRLF -> LF for shell scripts."""
+    """The bytes stored for an entry: the file as is; shell scripts with LF line endings (CRLF / CR -> LF)."""
     data = entry.path.read_bytes()
     if entry.arcname.endswith(LF_SUFFIXES):
-        data = data.replace(b"\r\n", b"\n")
+        data = to_lf(data)
     return data
+
+
+def to_lf(data: bytes) -> bytes:
+    """CRLF and lone CR line endings -> LF."""
+    return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def write_bundle(entries: Sequence[Entry], out: Path, comment: str = "") -> list[dict[str, Any]]:
@@ -121,13 +128,17 @@ def write_bundle(entries: Sequence[Entry], out: Path, comment: str = "") -> list
 
 
 def check_bundle(zip_path: Path, max_bytes: float, expected: Sequence[str] | None = None) -> dict[str, Any]:
-    """Re-open the zip: only bundle paths (exactly `expected` if given), a clean CRC check, and the size limit."""
+    """Re-open the zip: only bundle paths (exactly `expected` if given), a clean CRC check, LF-only shell scripts,
+    and the size limit."""
     zip_path = Path(zip_path)
     size = zip_path.stat().st_size
     with zipfile.ZipFile(zip_path) as z:
         names = z.namelist()
         bad_crc = z.testzip()
+        with_cr = [n for n in names if n.endswith(LF_SUFFIXES) and b"\r" in z.read(n)]
     problems = []
+    if with_cr:
+        problems.append(f"shell scripts with CR characters (must be LF only): {with_cr}")
     if bad_crc is not None:
         problems.append(f"bad CRC in {bad_crc}")
     stray = [n for n in names if not is_bundled(n)]

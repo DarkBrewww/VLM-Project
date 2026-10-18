@@ -130,6 +130,46 @@ def test_write_bundle_is_deterministic_lf_for_shell_and_byte_exact_otherwise(mk:
     assert info["n_files"] == len(EXPECTED) and info["zip_bytes"] == a.stat().st_size
 
 
+def test_to_lf() -> None:
+    mk = load_script(BUILDER, "make_kaggle_bundle_lf")
+    try:
+        assert mk.to_lf(b"a\r\nb\rc\nd") == b"a\nb\nc\nd"
+        assert mk.to_lf(b"no newline") == b"no newline"
+    finally:
+        sys.modules.pop("make_kaggle_bundle_lf", None)
+
+
+def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, tree: Path, tmp_path: Path) -> None:
+    """core.autocrlf=true can check run_llava_rq1.sh out with CRLF; the zip must still hold the LF script."""
+    lf = RUN_SH.read_bytes().replace(b"\r\n", b"\n")
+    assert b"\r" not in lf
+    write(tree, "kaggle/run_llava_rq1.sh", lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
+    assert b"\r\n" in (tree / "kaggle" / "run_llava_rq1.sh").read_bytes()
+    out = tmp_path / "dist" / "kaggle_llava_rq1.zip"
+    assert mk.main(["--out", str(out)], root=tree) == 0
+    with zipfile.ZipFile(out) as z:
+        stored = z.read("kaggle/run_llava_rq1.sh")
+    assert stored == lf and b"\r" not in stored
+    meta = json.loads(out.with_name("kaggle_llava_rq1.meta.json").read_text(encoding="utf-8"))
+    rec = next(r for r in meta["files"] if r["arcname"] == "kaggle/run_llava_rq1.sh")
+    assert rec["bytes"] == len(lf)  # the meta describes the stored (LF) bytes
+
+
+def test_check_bundle_rejects_a_shell_script_with_cr(mk: ModuleType, tmp_path: Path) -> None:
+    bad = tmp_path / "cr.zip"
+    with zipfile.ZipFile(bad, "w") as z:
+        z.writestr("kaggle/run_llava_rq1.sh", b"#!/usr/bin/env bash\r\necho hi\r\n")
+        z.writestr("vlmhall/models.py", b"x = 1\r\n")  # CRLF in Python files is fine
+    with pytest.raises(ValueError, match="CR characters"):
+        mk.check_bundle(bad, 50e6)
+
+
+def test_gitattributes_keeps_shell_scripts_lf() -> None:
+    rules = [ln.split() for ln in (PROJECT_ROOT / ".gitattributes").read_text(encoding="utf-8").splitlines()
+             if ln.strip() and not ln.lstrip().startswith("#")]
+    assert ["*.sh", "text", "eol=lf"] in rules
+
+
 def test_write_bundle_refuses_paths_outside_the_list(mk: ModuleType, tree: Path, tmp_path: Path) -> None:
     bad = [mk.Entry("tests/test_x.py", tree / "tests" / "test_x.py")]
     with pytest.raises(ValueError, match="not a bundle path"):
