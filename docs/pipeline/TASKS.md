@@ -4,6 +4,19 @@ Order: {P1-1, P1-2} → R4 (qwen full RQ1, GPU ≈ 2 h) while {P1-5, P1-3 (CPU c
 Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks use CPU.
 User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its quick check on the GPU before R4 starts.
 
+## PAUSED 2026-10-17 ~22:00 local (user asked to stop for the day). Resume with /lead.
+- DONE: P1-1, P1-2, P1-3, P1-5, P1-6 (script; final table needs runs), P1-7; runs R3, R5.
+- PARTIAL: P1-4 (llava loader done; Kaggle bundle + CPU check left; see its Status).
+- PAUSED run: R4 (qwen RQ1, 894 of 9,000 questions done; resume the same command; see RUNS.md R4).
+- Verification at pause: pytest 333 passed, 1 skipped; ruff clean. Everything committed (see git log).
+- Resume order:
+  1. R4: vlmhall/models.py changed since 8b759a8 (llava branch added). First rescore 10 questions with run_rq1 into checks/ and confirm bit-exact equality with the first 10 questions in results/qwen/rq1/rows.csv; then commit and rerun the R4 command in the background (about 2 h at 0.88 s/question).
+  2. While R4 runs: finish P1-4 (CPU only; needs about 14 GB RAM; add scripts/run_pope.py + tests/test_run_pope_cli.py to its Files for --device-map).
+  3. After R4: check 63,000 rows / no NaN; analyze_rq1 for pope_full_9000 and pope_analysis_1500; analyze_resolution with R5; record numbers in RESULTS.md.
+  4. R6 (internvl RQ1, about 15 min at 0.049 s/image forward), then analyze_rq1 for internvl.
+  5. R7 (llava on Kaggle, HUMAN) once the P1-4 bundle exists; then the final P1-6 baseline table and the H9 gap notes.
+  6. Phase 1 ends Thu Oct 22; Phase 2 (RQ2 + midterm) overlaps from Oct 20; midterm due Tue Oct 27.
+
 ---
 ## P1-1: Git repository + run provenance
 - Type: BUILD
@@ -54,7 +67,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Quick check (CPU, because R4 may hold the GPU): `.venv/Scripts/python scripts/run_pope.py --model internvl --manifest pope_analysis_1500 --conditions original,no_image --limit 10 --device cpu --out checks/internvl_cpu10/rows.csv` (≤ 10 min; lower --limit if slow and say so).
 - Acceptance: (1) offline tests with fake classes; (2) 256 visual tokens; (3) finite p_yes, mean yes_no_mass reported; (4) greedy ≥ 9/10 (or agree count on the items scored); pytest + ruff pass.
 - Dependencies: P1-2 (models.py), R3
-- Status: IN PROGRESS, reassignment 1 (2026-10-17): loader works (256 tokens, greedy 20/20 + 21/21, fp16, 0.049 s/image forward, peak 4.11 GiB; lead cross-check vs lws Mac run: 40/40 answers agree, max dp 0.0077); fixing a stale test
+- Status: DONE (2026-10-17; reassignment 1 fixed the stale test; 293 passed; 256 tokens, greedy 20/20 + 21/21, fp16, 0.049 s/image forward, peak 4.11 GiB; lead cross-check vs lws Mac: 40/40 answers agree; REQS H1 internvl, H5, H6, I6, S4)
 
 ---
 ## P1-4: llava branch in models.py + Kaggle bundle
@@ -67,7 +80,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Quick check (no GPU needed; ≤ 10 min): load llava on CPU (bf16) or with `--device-map auto` and CPU offload, score 2 questions × original,no_image into checks/llava_2/; build the bundle; unzip it into checks/kaggle_unzip/ and run `python scripts/run_rq1.py --help` from there.
 - Acceptance: (1) offline tests; (2) 576 visual tokens and finite p_yes on the 2 questions; (3) the bundle has only the listed files and is < 50 MB; (4) pytest + ruff pass.
 - Dependencies: P1-3 (models.py), R3
-- Status: TODO
+- Status: PAUSED, PARTIAL (2026-10-17 21:5x). Done: llava registered in vlmhall/models.py (336 canvas, 576 tokens, llava_layout check, LLaVA pad fill (122,116,104)), device_map="auto" option (CUDA only), offline tests (tests/test_models_offline.py 28 pass). Left: llava stub-loader test; scripts/make_kaggle_bundle.py + tests/test_kaggle_bundle.py; kaggle/README.md, kaggle/run_llava_rq1.sh, kaggle/requirements-kaggle.txt; CPU quick check. On resume ADD to Files: scripts/run_pope.py + tests/test_run_pope_cli.py (run_pope has no --device-map yet; run_llava_rq1.sh needs it). Resume quick check: `CUDA_VISIBLE_DEVICES="" .venv/Scripts/python scripts/run_pope.py --model llava --manifest pope_analysis_1500 --conditions original,no_image --limit 2 --device cpu --out checks/llava_2/rows.csv` (~14 GB RAM; do not run while R4 is running).
 
 ---
 ## P1-5: RQ1 analysis (unpaired bootstrap, analyze_rq1.py, analyze_resolution.py)
@@ -100,7 +113,20 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Quick check: tests on fixtures; then `.venv/Scripts/python scripts/baseline_table.py --out results/baselines/` on whatever summaries exist.
 - Acceptance: table produced from files only; every gap > 3 points has a protocol note; pytest + ruff pass.
 - Dependencies: P1-5; final table after R4, R6, R7
-- Status: step 1 DONE (external/published_pope.csv: 23 found, 20 not found; lead spot-checked); step 2 IN PROGRESS (dispatched 2026-10-17)
+- Status: step 1 DONE; step 2 code DONE (2026-10-17; 29 tests, 322 total; all models pending). Final table after R4, R6, R7. Note: mean-of-splits CI is approximated by the mean of per-split bounds (labelled, conservative); a joint bootstrap would be better for the midterm.
+
+---
+## P1-7: Joint bootstrap CI for mean-of-splits POPE metrics (fix task)
+- Type: ANALYZE
+- Goal: give the mean of the three per-split F1/accuracy values a proper bootstrap CI, so H9 rows with the 'mean_of_splits' definition get a real interval instead of the mean of per-split bounds.
+- Files: vlmhall/rq1.py, scripts/analyze_rq1.py, tests/test_rq1.py, tests/test_analyze_rq1.py, scripts/baseline_table.py, tests/test_baseline_table.py
+- Refs: docs/SPEC.md H7, H9; docs/pipeline/CONTEXT.md; P1-6 note
+- Approved deps: none
+- Details: in analyze_rq1's POPE baseline, add a 'mean_of_splits' row per metric (accuracy, F1, precision, recall): each bootstrap replicate resamples each split independently (same seed scheme, n_boot = 1000), computes the metric per split and averages the three; report point estimate, 95% CI, n per split. baseline_table.py uses this CI for mean_of_splits rows and labels our_ci_method accordingly; keep the fallback for older summaries but label it. No change to existing outputs' other fields.
+- Quick check: tests on fixtures; `.venv/Scripts/python scripts/analyze_rq1.py --rows checks/qwen_rq1_10/rows.csv --manifest pope_analysis_1500 --out checks/rq1_10b/ --allow-partial`; `.venv/Scripts/python scripts/baseline_table.py --out checks/baselines_b/`
+- Acceptance: (1) a test where the joint CI is narrower than the mean-of-bounds interval on a fixture and contains the point estimate; deterministic under seed; (2) pytest + ruff pass; no GPU.
+- Dependencies: P1-5 (DONE), P1-6 step 2 (DONE)
+- Status: DONE (2026-10-17; reassignment 1: joint cluster bootstrap by item_key across splits, NaN + reason for empty splits; 333 passed)
 
 ---
 ## Carry-over to Phase 2
@@ -108,4 +134,5 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 
 ## Incident log
 (task | cause | action)
+- P1-7 | lead's spec resampled each split independently, ignoring that 242/250 yes items repeat across splits (CI too narrow); builder flagged it | reassignment 1: joint cluster bootstrap over item_keys across splits (CONTEXT rule)
 - P1-3 | Phase 0 test tests/test_run_pope_cli.py (~l.365) still expected internvl to raise NotImplementedError; with the loader implemented it fails (outside P1-3's file list) | reassignment 1: same builder, file added, assert on an unregistered model name instead of llava (P1-4 would break it again)

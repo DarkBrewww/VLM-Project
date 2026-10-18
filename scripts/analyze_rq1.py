@@ -11,8 +11,11 @@ Outputs in --out (default: the rows' directory), all suffixed by the manifest na
   group, diff = mean_a - mean_b, unpaired bootstrap 95% CI, n_a, n_b, n_fp.
 - pope_baseline_<m>.csv: original-condition accuracy, precision, recall, F1, yes ratio with bootstrap CIs and
   TP / FP / TN / FN per split and pooled.
-- summary_<m>.json: coverage, NaN rows, outcome counts, the tables' key rows, definitions, command, environment,
-  manifest name + sha256, input sha256.
+- pope_mean_of_splits_<m>.csv: one 'mean_of_splits' row per metric (accuracy, precision, recall, F1): the mean of
+  the 3 per-split values with a joint item_key cluster bootstrap 95% CI across splits (cluster_item_key_joint),
+  n per split, n_item_keys and a reason when NaN (H9 'mean_of_splits').
+- summary_<m>.json: coverage, NaN rows, outcome counts, the tables' key rows (incl. pope_mean_of_splits),
+  definitions, command, environment, manifest name + sha256, input sha256.
 - analyze_rq1_<m>.log.
 Per split, questions are resampled iid; pooled over splits, whole item_key clusters are resampled.
 
@@ -59,6 +62,12 @@ DEFINITIONS = {
     "resampling": "per split: iid questions; pooled: whole item_key clusters (yes questions repeat across splits); "
                   "contrasts resample group_a and group_b independently",
     "n_fp": "number of FP questions (original condition) in the row's split x counterfactual",
+    "mean_of_splits": "POPE accuracy / precision / recall / F1 averaged over the 3 splits (adversarial, popular, "
+                      "random); 95% CI by cluster_item_key_joint: one default_rng(seed) draws n_boot resamples of "
+                      "the union of item_keys with replacement; every drawn key brings all its rows in every split "
+                      "(with multiplicity); each replicate computes the metric per split and averages the 3; "
+                      "replicates where a split's metric is undefined are left out (n_boot_undefined); a split "
+                      "with 0 rows gives NaN with the reason",
 }
 
 
@@ -96,6 +105,7 @@ def output_paths(out_dir: Path, manifest_name: str) -> dict[str, Path]:
     return {
         "summary": out_dir / f"summary_{manifest_name}.json",
         "pope_baseline": out_dir / f"pope_baseline_{manifest_name}.csv",
+        "pope_mean_of_splits": out_dir / f"pope_mean_of_splits_{manifest_name}.csv",
         "condition_metrics": out_dir / f"rq1_condition_metrics_{manifest_name}.csv",
         "contrasts": out_dir / f"rq1_contrasts_{manifest_name}.csv",
         "log": out_dir / f"analyze_rq1_{manifest_name}.log",
@@ -159,10 +169,12 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
         cm = rq1.condition_metrics(data.long, n_boot=args.n_boot, seed=args.seed)
         ct = rq1.contrasts(data.long, n_boot=args.n_boot, seed=args.seed)
         pb = rq1.pope_baseline(data.base, n_boot=args.n_boot, seed=args.seed)
-        cm, ct, pb = (_tag(df, data.model, name, data.partial) for df in (cm, ct, pb))
+        pm = rq1.pope_mean_of_splits(data.base, n_boot=args.n_boot, seed=args.seed)
+        cm, ct, pb, pm = (_tag(df, data.model, name, data.partial) for df in (cm, ct, pb, pm))
         write_csv_atomic(cm, paths["condition_metrics"])
         write_csv_atomic(ct, paths["contrasts"])
         write_csv_atomic(pb, paths["pope_baseline"])
+        write_csv_atomic(pm, paths["pope_mean_of_splits"])
 
         counts = rq1.outcome_counts(data.base)
         primary = ct[ct["primary"]].drop(columns=["caveat"])
@@ -186,6 +198,7 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "outcome_counts": counts,
             "fp_counts": {k: v["FP"] for k, v in counts.items()},
             "pope_baseline": pb.to_dict(orient="records"),
+            "pope_mean_of_splits": pm.to_dict(orient="records"),
             "primary_contrast_fp_vs_tp": primary.to_dict(orient="records"),
             "outputs": {k: _display(v) for k, v in paths.items()},
         }
@@ -196,6 +209,10 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
         for r in pb.itertuples(index=False):
             log.info("POPE %s: n=%d acc=%.4f F1=%.4f recall=%.4f yes_ratio=%.4f fp=%d", r.split, r.n, r.accuracy,
                      r.f1, r.recall, r.yes_ratio, r.fp)
+        for r in pm.itertuples(index=False):
+            log.info("POPE mean_of_splits %s: %s [%s, %s] (n per split %s; %d undefined replicates)", r.metric,
+                     r.estimate, r.ci_lo, r.ci_hi, {s: getattr(r, f"n_{s}") for s in M.POPE_SPLITS},
+                     r.n_boot_undefined)
         log.info("wrote %s", ", ".join(_display(p) for k, p in paths.items() if k != "log"))
         return 0
     finally:

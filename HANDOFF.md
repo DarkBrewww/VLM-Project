@@ -105,3 +105,13 @@ Verification: `.venv/Scripts/python -m pytest -q` → 217 passed, 1 skipped (218
 - Add the internvl and llava loaders and the five counterfactual conditions, and resolve the six-vs-seven condition count.
 - Add the unpaired bootstrap.
 - Queue the RQ1 runs: qwen on pope_full_9000 here (about 2 h estimated from the measured forward times for 7 conditions); internvl on pope_analysis_1500 here; llava on Kaggle.
+
+---
+
+## 2026-10-17 (late): Phase 1 in progress, paused (lead, /lead session)
+Phase 1 started on Manush's "go" on Oct 17 and was paused at about 22:00 local at his request. **The resume point is `docs/pipeline/TASKS.md` (section "PAUSED") and `docs/pipeline/RUNS.md`.** Type `/lead`; it resumes from those files.
+- Done: git repo (local only), all seven RQ1 conditions, run_rq1.py, qwen native-resolution mode, the internvl loader, RQ1 analysis scripts, the H9 comparison script plus published POPE numbers with citations (`external/`), and the R5 native-resolution rows.
+- Partial: llava loader done; Kaggle bundle still to build.
+- Paused: R4 (qwen RQ1 on all 9,000 questions), 894 questions done. It is resumable with the same command.
+- Verification at pause: 333 tests passed, ruff clean; all work committed.
+- No new results are reported yet. Phase 1 numbers will go into `docs/pipeline/RESULTS.md` after the analysis runs.

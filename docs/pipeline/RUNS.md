@@ -19,7 +19,11 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Manifest: pope_full_9000 (its pope_analysis_1500 subset is used for the 3-model comparison)
 - Output: results/qwen/rq1/ (63,000 rows) · Est. time: ≈ 2 h (9,000 × (6 × 0.119 s + 0.026 s) plus image prep)
 - Depends on: P1-1, P1-2
-- Status: QUEUED
+- Started: 2026-10-18T01:40:50Z (lead, background, commit 8b759a8; GPU 2.1 GiB used by apps at start)
+- Progress 21:41 local: 1.22 s per question over the first 25 (ETA 182 min incl. warm-up/greedy check; CPU shared with P1-4 llava CPU check). Greedy check logged 1 disagreement (adversarial q1 shuffle4, p_yes 0.525, borderline).
+- Paused 2026-10-17 21:54:28 local by the lead (user asked to stop for the day): 6,258 rows = 894 of 9,000 questions x 7 conditions, all complete, 0 NaN, 0 duplicate keys. No rows.meta.json yet (meta is written at the end of a run); these rows were produced by commit 8b759a8.
+- Resume: rerun the same command (done keys are skipped). Before resuming, if vlmhall/models.py or scripts/run_pope.py changed since 8b759a8, rescore 10 questions into checks/ and confirm they equal the first 10 in results/qwen/rq1/rows.csv bit-exactly.
+- Status: PAUSED
 
 ## R5: qwen R1.5 native resolution, 300 questions
 - Command: `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv > docs/pipeline/logs/R5.log 2>&1`

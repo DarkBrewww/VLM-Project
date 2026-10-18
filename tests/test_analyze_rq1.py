@@ -15,7 +15,7 @@ from vlmhall import rq1
 from vlmhall.io import sha256_file
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT_KINDS = ("summary", "pope_baseline", "condition_metrics", "contrasts", "log")
+OUTPUT_KINDS = ("summary", "pope_baseline", "pope_mean_of_splits", "condition_metrics", "contrasts", "log")
 
 
 def _load(name: str) -> ModuleType:
@@ -79,13 +79,29 @@ def test_analyze_rq1_writes_all_outputs(analyze: ModuleType, files: dict[str, Pa
     assert set(ct["contrast"]) == {c[0] for c in rq1.CONTRASTS}
     pb = pd.read_csv(paths["pope_baseline"])
     assert int(pb.loc[pb["split"] == rq1.POOLED, "fp"].iloc[0]) == summary["fp_counts"][rq1.POOLED]
+    assert rq1.MEAN_OF_SPLITS not in set(pb["split"])  # the per-split / pooled table is unchanged
+    pm = pd.read_csv(paths["pope_mean_of_splits"])
+    assert list(pm.columns) == ["model", "manifest", *rq1.MEAN_OF_SPLITS_COLUMNS, "partial"]
+    assert pm["metric"].tolist() == list(rq1.MEAN_OF_SPLITS_METRICS)
+    assert (pm["model"] == "Fake/VLM-1B").all() and not pm["partial"].any()
+    assert all((pm[f"n_{s}"] == 12).all() for s in SPLITS) and (pm["n"] == 36).all()
+    by_split = pb.set_index("split")
+    block = {r["metric"]: r for r in summary["pope_mean_of_splits"]}
+    for r in pm.to_dict(orient="records"):
+        assert r["estimate"] == pytest.approx(sum(by_split.loc[s, r["metric"]] for s in SPLITS) / 3, abs=1e-12)
+        assert r["ci_lo"] <= r["estimate"] <= r["ci_hi"]
+        rec = block[r["metric"]]
+        assert [rec["estimate"], rec["ci_lo"], rec["ci_hi"]] == pytest.approx(
+            [r["estimate"], r["ci_lo"], r["ci_hi"]], abs=1e-12)
+        assert rec["n_random"] == r["n_random"] == 12 and rec["n_boot"] == 1000
+    assert "mean_of_splits" in summary["definitions"]
 
 
 def test_analyze_rq1_is_deterministic(analyze: ModuleType, files: dict[str, Path], tmp_path: Path) -> None:
     for d in ("a", "b"):
         assert analyze.main(["--rows", str(files["rows"]), "--manifest", str(files["manifest"]), "--out",
                              str(tmp_path / d), "--seed", "7"]) == 0
-    for kind in ("pope_baseline", "condition_metrics", "contrasts"):
+    for kind in ("pope_baseline", "pope_mean_of_splits", "condition_metrics", "contrasts"):
         a = analyze.output_paths(tmp_path / "a", "fake_manifest_36")[kind].read_bytes()
         b = analyze.output_paths(tmp_path / "b", "fake_manifest_36")[kind].read_bytes()
         assert a == b
@@ -122,6 +138,9 @@ def test_analyze_rq1_limit(analyze: ModuleType, files: dict[str, Path], tmp_path
     summary = json.loads(analyze.output_paths(out, "fake_manifest_36")["summary"].read_text(encoding="utf-8"))
     assert summary["coverage"]["n_expected_keys"] == 12 and summary["limit"] == 12 and not summary["partial"]
     assert summary["outcome_counts"][rq1.POOLED]["n"] == 12
+    # the first 12 manifest keys are all adversarial: no mean of the 3 splits (null in JSON, '' in the CSV)
+    assert all(r["estimate"] is None and r["ci_lo"] is None and r["n_adversarial"] == 12 and r["n_popular"] == 0
+               for r in summary["pope_mean_of_splits"])
 
 
 def test_analyze_rq1_rejects_small_n_boot(analyze: ModuleType, files: dict[str, Path], tmp_path: Path) -> None:

@@ -11,6 +11,8 @@ a frozen manifest, joined on (split, question_id); the manifest supplies item_ke
 - Per split, questions are resampled iid; pooled over splits, whole item_key clusters are resampled (POPE
   asks each image's "yes" questions in every split).
 - Every table carries n per group and the FP count of its (split, counterfactual) (S3).
+- POPE baseline (H9): per split and pooled (pope_baseline), plus the mean of the 3 per-split values with a joint
+  item_key cluster bootstrap CI across the splits (pope_mean_of_splits, method cluster_item_key_joint).
 - Missing conditions or keys raise MissingDataError naming them, unless allow_partial (then they are excluded
   and listed in the coverage report). Rows with a non-finite yes_logit / no_logit / p_yes or a pred_answer
   other than yes/no are "NaN rows": listed in the coverage report and excluded, never silently dropped.
@@ -391,6 +393,122 @@ def pope_baseline(base: pd.DataFrame, n_boot: int = stats.N_BOOT, seed: int = 0,
         rec.update(n_groups=res["n_groups"], resampling=resampling, n_boot=n_boot, seed=seed)
         recs.append(rec)
     return _int_columns(pd.DataFrame(recs, columns=POPE_BASELINE_COLUMNS), ["n_groups"])
+
+
+# --------------------------------------------------------------------------- POPE mean of splits (H9)
+
+MEAN_OF_SPLITS = "mean_of_splits"
+MEAN_OF_SPLITS_METRICS: tuple[str, ...] = ("accuracy", "precision", "recall", "f1")
+CLUSTER_JOINT = "cluster_item_key_joint"
+MEAN_OF_SPLITS_COLUMNS = ["split", "metric", "estimate", "ci_lo", "ci_hi", "n", *[f"n_{s}" for s in POPE_SPLITS],
+                          "n_item_keys", "n_boot_undefined", "resampling", "reason", "n_boot", "seed"]
+
+
+def metrics_from_counts(tp: ArrayLike, fp: ArrayLike, fn: ArrayLike, tn: ArrayLike) -> dict[str, np.ndarray]:
+    """Vectorised accuracy / precision / recall / F1 from confusion counts (one entry per replicate).
+
+    Same formulas as stats.pope_metrics; NaN where a ratio is undefined (no rows, no predicted yes, no gt yes,
+    P + R = 0).
+    """
+    tp, fp, fn, tn = (np.asarray(v, dtype=float) for v in (tp, fp, fn, tn))
+    n = tp + fp + fn + tn
+    with np.errstate(divide="ignore", invalid="ignore"):
+        acc = np.where(n > 0, (tp + tn) / n, np.nan)
+        prec = np.where(tp + fp > 0, tp / (tp + fp), np.nan)
+        rec = np.where(tp + fn > 0, tp / (tp + fn), np.nan)
+        f1 = np.where(prec + rec > 0, 2 * prec * rec / (prec + rec), np.nan)
+    return {"accuracy": acc, "precision": prec, "recall": rec, "f1": f1}
+
+
+def mean_of_splits_ci(split: ArrayLike, gt: ArrayLike, pred: ArrayLike, groups: ArrayLike,
+                      splits: Sequence[str] = POPE_SPLITS, n_boot: int = stats.N_BOOT, seed: int = 0,
+                      allow_small: bool = False) -> dict[str, Any]:
+    """Mean over `splits` of accuracy / precision / recall / F1 with a joint item_key cluster bootstrap CI.
+
+    One row per question: its split, gt, pred and cluster label (item_key). Rows whose split is not in
+    `splits` are ignored. Method cluster_item_key_joint: take the union of the item_keys of the rows; in each
+    of n_boot replicates draw that many item_keys with replacement (one default_rng(seed); the draws of
+    stats.bootstrap_ci with groups=item_key). Every drawn key brings all of its rows in every split, with
+    multiplicity, so questions shared across splits (POPE's yes questions) move together. The metric is
+    computed per split on those rows and the splits are averaged. Point estimate = the mean of the per-split
+    metrics on the original rows; CI = 2.5 / 97.5 percentiles of the replicates. Replicates where a split's
+    metric is undefined are left out of that metric's CI and counted in ``n_boot_undefined``.
+    A split with 0 rows (or an undefined per-split point value) gives NaN with the reason stated.
+    Returns {"n_per_split", "n", "n_item_keys", "metrics": {metric: {estimate, ci95, n_boot_undefined, reason}},
+    "resampling", "n_boot", "seed"}.
+    """
+    n_boot = stats._check_n_boot(n_boot, allow_small)
+    seed = stats._check_seed(seed)
+    splits = list(splits)
+    if not splits:
+        raise ValueError("splits is empty")
+    sp = stats._as_1d(split, "split").astype(str)
+    y, p = stats._as_binary(gt, "gt"), stats._as_binary(pred, "pred")
+    g = stats._as_1d(groups, "groups").astype(str)
+    for name, arr in (("gt", y), ("pred", p), ("groups", g)):
+        if len(arr) != len(sp):
+            raise ValueError(f"{name} has length {len(arr)}, split {len(sp)}")
+    keep = np.isin(sp, splits)
+    sp, y, p, g = sp[keep], y[keep], p[keep], g[keep]
+    n_per_split = {s: int((sp == s).sum()) for s in splits}
+    out: dict[str, Any] = {"n_per_split": n_per_split, "n": int(len(sp)),
+                           "n_item_keys": int(len(np.unique(g))), "metrics": {},
+                           "resampling": CLUSTER_JOINT, "n_boot": n_boot, "seed": seed}
+    empty = [f"split {s} has 0 rows" for s in splits if n_per_split[s] == 0]
+    if empty:
+        out["metrics"] = {m: {"estimate": math.nan, "ci95": [math.nan, math.nan], "n_boot_undefined": n_boot,
+                              "reason": "; ".join(empty)} for m in MEAN_OF_SPLITS_METRICS}
+        return out
+    gidx = stats._group_index(g, len(g))
+    codes, k = gidx[0], len(gidx[1])
+    draws = stats._draws(len(g), n_boot, seed, gidx)  # (n_boot, k) item_key codes
+    mult = np.bincount((draws + (np.arange(n_boot) * k)[:, None]).ravel(), minlength=n_boot * k).reshape(n_boot, k)
+    reps = {m: np.zeros(n_boot) for m in MEAN_OF_SPLITS_METRICS}
+    points: dict[str, list[float]] = {m: [] for m in MEAN_OF_SPLITS_METRICS}
+    undefined_points: dict[str, list[str]] = {m: [] for m in MEAN_OF_SPLITS_METRICS}
+    for s in splits:
+        in_s = sp == s
+        cells = [in_s & y & p, in_s & ~y & p, in_s & y & ~p, in_s & ~y & ~p]  # tp, fp, fn, tn rows
+        counts = [mult @ np.bincount(codes[c], minlength=k) for c in cells]  # per replicate, with multiplicity
+        split_reps = metrics_from_counts(*counts)
+        point = stats.pope_metrics(y[in_s], p[in_s])
+        for m in MEAN_OF_SPLITS_METRICS:
+            reps[m] += split_reps[m]
+            points[m].append(float(point[m]))
+            if not math.isfinite(point[m]):
+                undefined_points[m].append(f"{m} undefined in split {s}")
+    for m in MEAN_OF_SPLITS_METRICS:
+        col = reps[m] / len(splits)
+        col = col[np.isfinite(col)]
+        defined = not undefined_points[m]
+        out["metrics"][m] = {
+            "estimate": math.fsum(points[m]) / len(splits) if defined else math.nan,
+            "ci95": [float(v) for v in np.percentile(col, stats.CI_PERCENTILES)] if len(col) else [math.nan, math.nan],
+            "n_boot_undefined": int(n_boot - len(col)),
+            "reason": "; ".join(undefined_points[m])}
+    return out
+
+
+def pope_mean_of_splits(base: pd.DataFrame, n_boot: int = stats.N_BOOT, seed: int = 0,
+                        allow_small: bool = False) -> pd.DataFrame:
+    """One 'mean_of_splits' row per metric (accuracy, precision, recall, F1) of the original condition.
+
+    estimate = mean of the 3 per-split POPE values (adversarial, popular, random); 95% CI from
+    mean_of_splits_ci (cluster_item_key_joint over the union of the analysed rows' item_keys); n per split
+    and n_item_keys. A split with no analysed rows gives NaN with reason "split X has 0 rows".
+    """
+    res = mean_of_splits_ci(base["split"].to_numpy(dtype=str), base["answer"].map(normalize_answer).to_numpy(dtype=str),
+                            base["pred_answer"].to_numpy(dtype=str), base["item_key"].to_numpy(dtype=str),
+                            n_boot=n_boot, seed=seed, allow_small=allow_small)
+    recs = []
+    for m in MEAN_OF_SPLITS_METRICS:
+        r = res["metrics"][m]
+        recs.append({"split": MEAN_OF_SPLITS, "metric": m, "estimate": r["estimate"], "ci_lo": r["ci95"][0],
+                     "ci_hi": r["ci95"][1], "n": res["n"],
+                     **{f"n_{s}": res["n_per_split"][s] for s in POPE_SPLITS},
+                     "n_item_keys": res["n_item_keys"], "n_boot_undefined": r["n_boot_undefined"],
+                     "resampling": res["resampling"], "reason": r["reason"], "n_boot": n_boot, "seed": seed})
+    return pd.DataFrame(recs, columns=MEAN_OF_SPLITS_COLUMNS)
 
 
 # --------------------------------------------------------------------------- R1.5 resolution

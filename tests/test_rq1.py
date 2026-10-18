@@ -340,6 +340,81 @@ def test_pope_metrics_ci_accuracy_uses_bootstrap_draws() -> None:
     assert math.isnan(tiny["precision"]) and tiny["precision_n_boot_undefined"] == 1000
 
 
+# --------------------------------------------------------------------------- POPE mean of splits (H9)
+
+
+@pytest.fixture(scope="module")
+def big_base() -> pd.DataFrame:
+    """Original-condition base of 60 questions per split (30 yes shared across splits by item_key, 30 no each)."""
+    m = make_manifest(n_yes=30, n_no=30)
+    rows = as_csv_strings(make_rows(m, conditions=(rq1.ORIGINAL,)))
+    return rq1.prepare(rows, m, conditions=(rq1.ORIGINAL,)).base
+
+
+def _independent_split_ci(base: pd.DataFrame, metric: str, seed: int = 0) -> list[float]:
+    """Reference: each split resampled iid and independently, metric per split, averaged (the wrong method)."""
+    rng = np.random.default_rng(seed)
+    total = np.zeros(stats.N_BOOT)
+    for s in SPLITS:
+        d = base[base["split"] == s]
+        y, p = (d["answer"] == "yes").to_numpy(), (d["pred_answer"] == "yes").to_numpy()
+        draws = rng.integers(0, len(y), size=(stats.N_BOOT, len(y)))
+        yi, pi = y[draws], p[draws]
+        total += rq1.metrics_from_counts((yi & pi).sum(1), (~yi & pi).sum(1), (yi & ~pi).sum(1),
+                                         (~yi & ~pi).sum(1))[metric]
+    return [float(v) for v in np.percentile(total / len(SPLITS), stats.CI_PERCENTILES)]
+
+
+def test_mean_of_splits_cluster_ci_wider_than_independent_and_contains_estimate(big_base: pd.DataFrame) -> None:
+    pm = rq1.pope_mean_of_splits(big_base, seed=0)
+    pb = rq1.pope_baseline(big_base, seed=0).set_index("split")
+    assert pm["metric"].tolist() == list(rq1.MEAN_OF_SPLITS_METRICS)
+    assert (pm["split"] == rq1.MEAN_OF_SPLITS).all() and (pm["resampling"] == rq1.CLUSTER_JOINT).all()
+    assert (pm["n_boot"] == 1000).all() and (pm["reason"] == "").all()
+    for r in pm.to_dict(orient="records"):
+        assert r["n"] == 180 and all(r[f"n_{s}"] == 60 for s in SPLITS)
+        assert r["n_item_keys"] == big_base["item_key"].nunique() == 30 + 3 * 30
+        assert r["estimate"] == math.fsum(pb.loc[s, r["metric"]] for s in SPLITS) / 3
+        assert r["ci_lo"] <= r["estimate"] <= r["ci_hi"], r
+        lo, hi = _independent_split_ci(big_base, r["metric"])
+        assert r["ci_hi"] - r["ci_lo"] > hi - lo, (r, lo, hi)
+
+
+def test_mean_of_splits_deterministic_under_seed(big_base: pd.DataFrame) -> None:
+    a = rq1.pope_mean_of_splits(big_base, seed=3)
+    pd.testing.assert_frame_equal(a, rq1.pope_mean_of_splits(big_base, seed=3))
+    b = rq1.pope_mean_of_splits(big_base, seed=4)
+    assert (a["estimate"] == b["estimate"]).all()
+    assert not np.allclose(a[["ci_lo", "ci_hi"]].to_numpy(float), b[["ci_lo", "ci_hi"]].to_numpy(float))
+
+
+def test_mean_of_splits_one_split_matches_pope_metrics_ci_with_groups() -> None:
+    """Same draws as stats.bootstrap_ci(groups=item_key): one split equals pope_metrics_ci with those groups."""
+    rng = np.random.default_rng(11)
+    gt = rng.integers(0, 2, size=90).astype(bool)
+    pred = np.where(rng.random(90) < 0.75, gt, ~gt)
+    groups = (np.arange(90) // 3).astype(str)
+    joint = rq1.mean_of_splits_ci(np.full(90, "random"), gt, pred, groups, splits=("random",), seed=6)
+    ref = rq1.pope_metrics_ci(gt, pred, seed=6, groups=groups)
+    assert joint["n_item_keys"] == 30
+    for m in rq1.MEAN_OF_SPLITS_METRICS:
+        assert joint["metrics"][m]["estimate"] == ref[m]
+        np.testing.assert_allclose(joint["metrics"][m]["ci95"], ref[f"{m}_ci95"], rtol=0, atol=1e-12)
+
+
+def test_mean_of_splits_empty_split_is_nan_with_reason() -> None:
+    base = pd.DataFrame({"split": ["adversarial"] * 4 + ["random"] * 4, "answer": ["yes", "no"] * 4,
+                         "pred_answer": ["yes", "no", "no", "no"] * 2, "item_key": [f"k{i}" for i in range(8)]})
+    pm = rq1.pope_mean_of_splits(base)
+    assert pm["estimate"].isna().all() and pm["ci_lo"].isna().all() and (pm["n_boot_undefined"] == 1000).all()
+    assert (pm["reason"] == "split popular has 0 rows").all()
+    assert (pm["n_popular"] == 0).all() and (pm["n_random"] == 4).all()
+    with pytest.raises(ValueError, match="length"):
+        rq1.mean_of_splits_ci(["random"], ["yes"], ["yes", "no"], ["k"])
+    with pytest.raises(ValueError, match="n_boot"):
+        rq1.mean_of_splits_ci(["random"], ["yes"], ["yes"], ["k"], n_boot=10)
+
+
 # --------------------------------------------------------------------------- R1.5 resolution
 
 

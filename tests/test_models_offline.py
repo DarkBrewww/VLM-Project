@@ -37,6 +37,9 @@ QWEN_MEAN = (0.48145466, 0.4578275, 0.40821073)
 IVL_IMG = 151667  # InternVL3-2B-hf <IMG_CONTEXT> id (config.image_token_id)
 IVL_START, IVL_END = 151665, 151666  # <img>, </img> (only their presence matters here)
 IMAGENET_MEAN = (0.485, 0.456, 0.406)
+LLAVA_IMG = 32000  # llava-hf/llava-1.5-7b-hf <image> id (config.image_token_id)
+CLIP_MEAN = (0.48145466, 0.4578275, 0.40821073)  # CLIPImageProcessor image_mean (llava)
+LLAVA_FILL = (122, 116, 104)  # int(255 * m): LLaVA's expand2square pad colour
 
 
 # --------------------------------------------------------------------------- fakes
@@ -165,6 +168,63 @@ class InternVLFakeModel(FakeModel):
             downsample_ratio=ratio, image_token_id=IVL_IMG, _attn_implementation="sdpa")
 
 
+class LlavaFakeProcessor:
+    """Like LlavaProcessor + CLIPImageProcessor: the LLaVA-1.5 chat template, and <image> expanded to
+    (crop / patch)^2 + num_additional_image_tokens - 1 ("default" strategy) = 576 <image> tokens after BOS."""
+
+    def __init__(self, patch: int = 14, extra: int = 1, strategy: str = "default", shortest: int = 336,
+                 crop: int = 336, token_id: int = LLAVA_IMG) -> None:
+        self.tokenizer = FakeTokenizer()
+        self.image_processor = SimpleNamespace(image_mean=list(CLIP_MEAN), size={"shortest_edge": shortest},
+                                               crop_size={"height": crop, "width": crop}, do_center_crop=True)
+        self.patch_size = patch
+        self.num_additional_image_tokens = extra
+        self.vision_feature_select_strategy = strategy
+        self.image_token_id = token_id
+        self.calls: list[dict[str, Any]] = []
+
+    def apply_chat_template(self, messages: list[dict], tokenize: bool, add_generation_prompt: bool) -> str:
+        assert tokenize is False and add_generation_prompt is True
+        content = messages[0]["content"]
+        images = "".join("<image>\n" for c in content if c["type"] == "image")
+        texts = "".join(c["text"] + " " for c in content if c["type"] == "text")
+        return f"{messages[0]['role'].upper()}: {images}{texts}ASSISTANT:"
+
+    def __call__(self, text: list[str], images: list[Image.Image] | None, return_tensors: str, **kw: Any) -> dict:
+        assert return_tensors == "pt" and len(text) == 1
+        self.calls.append({"images": images, "kw": kw})
+        crop = self.image_processor.crop_size["height"]
+        n = 0
+        if images:
+            n = (crop // self.patch_size) ** 2 + self.num_additional_image_tokens
+            n -= int(self.vision_feature_select_strategy == "default")
+        ids = [1, 3148, 1001, 29901] + [LLAVA_IMG] * n + [29871, 13, 319, 1799]
+        enc: dict[str, Any] = {"input_ids": torch.tensor([ids]),
+                               "attention_mask": torch.ones(1, len(ids), dtype=torch.long)}
+        if images:
+            enc["pixel_values"] = torch.zeros(1, 3, crop, crop, dtype=torch.float32)
+        return enc
+
+
+class LlavaFakeModel(FakeModel):
+    def __init__(self, side: int = 336, strategy: str = "default", token_attr: str = "image_token_id") -> None:
+        super().__init__()
+        self.config = SimpleNamespace(
+            text_config=SimpleNamespace(num_hidden_layers=32),
+            vision_config=SimpleNamespace(image_size=side, patch_size=14, num_hidden_layers=24,
+                                          _attn_implementation="sdpa"),
+            vision_feature_select_strategy=strategy, vision_feature_layer=-2, _attn_implementation="sdpa",
+            **{token_attr: LLAVA_IMG})
+
+
+def make_llava_bundle(processor: LlavaFakeProcessor | None = None,
+                      model: torch.nn.Module | None = None) -> ModelBundle:
+    return ModelBundle(name="llava", model_id=models.MODEL_IDS["llava"], model=model,
+                       processor=processor or LlavaFakeProcessor(), device=torch.device("cpu"), dtype="float16",
+                       image_side=336, pad_fill=models.pad_fill_from_mean(CLIP_MEAN, rounding="floor"), n_layers=32,
+                       yes_ids=[1, 2], no_ids=[5, 6], token_report={}, image_token_id=LLAVA_IMG)
+
+
 def make_internvl_bundle(processor: InternVLFakeProcessor | None = None,
                          model: torch.nn.Module | None = None) -> ModelBundle:
     return ModelBundle(name="internvl", model_id=models.MODEL_IDS["internvl"], model=model,
@@ -190,22 +250,31 @@ def random_canvas(side: int = 448, seed: int = 0) -> Image.Image:
 
 # --------------------------------------------------------------------------- registry and pure helpers
 
-def test_registry_knows_qwen_and_internvl_and_defers_llava() -> None:
+def test_registry_knows_all_three_models() -> None:
     assert models.model_id("qwen") == "Qwen/Qwen2.5-VL-3B-Instruct"
     assert models.model_id("internvl") == "OpenGVLab/InternVL3-2B-hf"
+    assert models.model_id("llava") == "llava-hf/llava-1.5-7b-hf"
     assert models.KNOWN_MODELS == ("qwen", "internvl", "llava")
-    with pytest.raises(NotImplementedError, match="Phase 1"):
-        models.model_id("llava")
-    with pytest.raises(NotImplementedError, match="Phase 1"):
-        models.load_model("llava", "cpu", "float16")
+    assert [models.default_image_side(m) for m in models.KNOWN_MODELS] == [448, 448, 336]
+    with pytest.raises(NotImplementedError, match="unknown model"):
+        models.model_id("gpt-4v")
     with pytest.raises(NotImplementedError, match="unknown model"):
         models.load_model("gpt-4v", "cpu")
+    # Every argument is checked before any download (no transformers stub here).
     with pytest.raises(ValueError, match="multiple of 28"):
-        models.load_model("qwen", "cpu", image_side=450)  # checked before any download
+        models.load_model("qwen", "cpu", image_side=450)
     with pytest.raises(ValueError, match="fixed 448"):
-        models.load_model("internvl", "cpu", image_side=336)  # checked before any download
+        models.load_model("internvl", "cpu", image_side=336)
+    with pytest.raises(ValueError, match="fixed 336"):
+        models.load_model("llava", "cpu", image_side=448)
     with pytest.raises(ValueError, match="qwen"):
         models.load_model("internvl", "cpu", image_mode="native")
+    with pytest.raises(ValueError, match="qwen"):
+        models.load_model("llava", "cpu", image_mode="native")
+    with pytest.raises(ValueError, match="needs device 'cuda'"):
+        models.load_model("llava", "cpu", "bfloat16", device_map="auto")
+    with pytest.raises(ValueError, match="unknown device_map"):
+        models.load_model("llava", "cpu", device_map="balanced")
 
 
 @pytest.mark.parametrize(("ids", "want"), [
@@ -353,8 +422,8 @@ def test_internvl_visual_tokens_and_canvas_rules() -> None:
         models.check_model_image_side("internvl", 476)  # a multiple of 28 is not enough for internvl
     assert models.check_model_image_side("qwen", 476) == 476
     assert models.canvas_visual_tokens("internvl", 448) == models.canvas_visual_tokens("qwen", 448) == 256
-    with pytest.raises(ValueError, match="llava"):
-        models.canvas_visual_tokens("llava", 336)
+    with pytest.raises(ValueError, match="no visual-token rule"):
+        models.canvas_visual_tokens("gpt-4v", 448)
     assert models.pad_fill_from_mean(IMAGENET_MEAN) == (124, 116, 104)
 
 
@@ -432,6 +501,142 @@ def test_internvl_all_rq1_conditions_use_the_bundle_side_and_fill() -> None:
         assert torch.isfinite(bundle.next_token_logits(inputs)).all(), cond
     gray = get_condition("gray")(letterbox(record["image"], 448, ctx.fill), record, ctx)
     assert gray.getpixel((100, 300)) == (124, 116, 104)  # gray = the InternVL normalization mean
+
+
+# --------------------------------------------------------------------------- llava helpers and bundle
+
+def test_llava_visual_tokens_canvas_rules_and_pad_fill() -> None:
+    assert models.llava_visual_tokens() == 576 == models.llava_visual_tokens(336, 14, "default")
+    assert models.llava_visual_tokens(336, 14, "full") == 577  # the CLS feature kept
+    assert models.llava_visual_tokens(224, 14) == 256
+    with pytest.raises(ValueError, match="multiple"):
+        models.llava_visual_tokens(340, 14)
+    with pytest.raises(ValueError, match="select_strategy"):
+        models.llava_visual_tokens(336, 14, "cls_only")
+    assert models.check_model_image_side("llava", 336) == 336
+    for bad in (448, 476, 224):
+        with pytest.raises(ValueError, match="fixed 336"):
+            models.check_model_image_side("llava", bad)
+    assert models.canvas_visual_tokens("llava", 336) == 576
+    with pytest.raises(ValueError, match="fixed 336"):
+        models.canvas_visual_tokens("llava", 448)
+    # LLaVA's own pad colour truncates (int(255 * m)); the shared default rounds.
+    assert models.pad_fill_from_mean(CLIP_MEAN, rounding="floor") == LLAVA_FILL
+    assert models.pad_fill_from_mean(CLIP_MEAN) == (123, 117, 104)
+    assert models.pad_fill_from_mean(IMAGENET_MEAN, rounding="floor") == (123, 116, 103)
+    with pytest.raises(ValueError, match="unknown rounding"):
+        models.pad_fill_from_mean(CLIP_MEAN, rounding="ceil")
+
+
+def llava_layout_inputs(side: int = 336, strategy: str = "default", **proc_kw: Any
+                        ) -> tuple[SimpleNamespace, LlavaFakeProcessor]:
+    return LlavaFakeModel(side=side, strategy=strategy).config, LlavaFakeProcessor(**proc_kw)
+
+
+def test_llava_layout_checks_tower_resize_crop_tokens_and_ids() -> None:
+    cfg, proc = llava_layout_inputs()
+    assert models.llava_layout(cfg, proc, 336) == {"image_px": 336, "patch_px": 14, "select_strategy": "default",
+                                                   "vision_feature_layer": -2, "visual_tokens": 576,
+                                                   "image_token_id": LLAVA_IMG}
+    # SizeDict-like attributes, as transformers 5 returns them
+    proc.image_processor.size = SimpleNamespace(shortest_edge=336, height=None, width=None)
+    proc.image_processor.crop_size = SimpleNamespace(height=336, width=336)
+    assert models.llava_layout(cfg, proc, 336)["visual_tokens"] == 576
+    cfg_old = LlavaFakeModel(token_attr="image_token_index").config  # older configs: image_token_index
+    assert models.llava_layout(cfg_old, LlavaFakeProcessor(), 336)["image_token_id"] == LLAVA_IMG
+    cases: list[tuple[dict[str, Any], str]] = [
+        ({"side": 224}, "vision tower input 224"),
+        ({"shortest": 448}, "shortest edge to 448"),
+        ({"crop": 224}, "centre-crops to"),
+        ({"extra": 0}, "expands <image> to 575 tokens"),
+        ({"strategy": "full"}, "select strategy"),
+        ({"token_id": 7}, "image_token_id 7"),
+    ]
+    for kw, msg in cases:
+        cfg, proc = llava_layout_inputs(**kw)
+        with pytest.raises(ValueError, match=msg):
+            models.llava_layout(cfg, proc, 336)
+    cfg, proc = llava_layout_inputs()
+    proc.image_processor.size = {"height": 336, "width": 336}  # a fixed-size resize is fine too
+    assert models.llava_layout(cfg, proc, 336)["visual_tokens"] == 576
+    proc.image_processor.size = {"height": 448, "width": 448}
+    with pytest.raises(ValueError, match="resizes to"):
+        models.llava_layout(cfg, proc, 336)
+
+
+def test_llava_build_inputs_576_tokens_chat_template_and_letterbox() -> None:
+    proc = LlavaFakeProcessor()
+    bundle = make_llava_bundle(proc)
+    assert bundle.expected_visual_tokens == 576 and bundle.pad_fill == LLAVA_FILL
+    canvas = random_canvas(336)
+    inputs = bundle.build_inputs("Is there a cat in the image?", canvas)
+    assert inputs.n_visual_tokens == 576 and inputs.image_token_positions == list(range(4, 580))
+    assert inputs.prompt == ("USER: <image>\nIs there a cat in the image?\n"
+                             "Answer the question using a single word. ASSISTANT:")
+    assert proc.calls[-1]["kw"] == {}  # no extra processor kwargs for llava
+    np.testing.assert_array_equal(np.asarray(proc.calls[-1]["images"][0]), np.asarray(canvas))  # passes through
+    assert inputs.tensors["pixel_values"].dtype == torch.float16
+    wide = bundle.build_inputs("Is there a cat?", Image.new("RGB", (640, 480), (255, 0, 0)))
+    shown = proc.calls[-1]["images"][0]
+    assert wide.n_visual_tokens == 576 and shown.size == (336, 336)
+    assert shown.getpixel((0, 0)) == LLAVA_FILL and shown.getpixel((168, 168)) == (255, 0, 0)
+    text = bundle.build_inputs("Is there a cat in the image?", None)
+    assert proc.calls[-1] == {"images": None, "kw": {}}
+    assert text.prompt == "USER: Is there a cat in the image?\nAnswer the question using a single word. ASSISTANT:"
+    assert text.n_visual_tokens == 0 and text.image_token_positions == [] and "pixel_values" not in text.tensors
+    info = bundle.info()
+    assert (info["image_side"], info["expected_visual_tokens"], info["pad_fill"]) == (336, 576, list(LLAVA_FILL))
+    assert info["device_map"] is None and info["placement"] == {}
+
+
+def test_llava_build_inputs_rejects_a_wrong_visual_token_count() -> None:
+    bundle = make_llava_bundle(LlavaFakeProcessor(extra=2))  # 577 <image> tokens
+    with pytest.raises(RuntimeError, match="577 image tokens in input_ids, expected 576"):
+        bundle.build_inputs("Is there a cat?", random_canvas(336))
+
+
+def test_llava_all_rq1_conditions_use_the_336_canvas() -> None:
+    proc = LlavaFakeProcessor()
+    bundle = make_llava_bundle(proc, model=LlavaFakeModel())
+    pool_df = pd.DataFrame({"image_id": ["a", "b", "c"], "answer": ["yes", "no", "yes"],
+                            "question": ["Is there a cat in the image?", "Is there a dog in the image?",
+                                         "Is there a car in the image?"]})
+    images = {k: random_canvas(320, seed=i) for i, k in enumerate(("a", "b", "c"))}
+    ctx = ConditionContext(side=bundle.image_side, fill=bundle.pad_fill, seed=0,
+                           image_provider=images.__getitem__, pool=RandomImagePool.from_manifest(pool_df))
+    record = {"split": "popular", "question_id": "11", "image_id": "a", "question": "Is there a cat in the image?",
+              "image": Image.new("RGB", (480, 640), (10, 200, 30))}
+    for cond in parse_conditions("rq1"):
+        shown = get_condition(cond)(letterbox(record["image"], ctx.side, ctx.fill), record, ctx)
+        inputs = bundle.build_inputs(record["question"], shown)
+        want = 0 if cond in TEXT_CONDITIONS else 576
+        assert inputs.n_visual_tokens == want == len(inputs.image_token_positions), cond
+        if shown is not None:
+            assert shown.size == (336, 336), cond
+        assert torch.isfinite(bundle.next_token_logits(inputs)).all(), cond
+    gray = get_condition("gray")(letterbox(record["image"], 336, ctx.fill), record, ctx)
+    assert gray.getpixel((300, 100)) == LLAVA_FILL
+
+
+# --------------------------------------------------------------------------- device_map helpers
+
+def test_device_map_helpers() -> None:
+    assert models.check_device_map(None) is None and models.check_device_map("auto") == "auto"
+    with pytest.raises(ValueError, match="unknown device_map"):
+        models.check_device_map("sequential")
+    assert models.hf_device_map("cpu", None) == "cpu" and models.hf_device_map("cuda", None) == "cuda"
+    assert models.hf_device_map("cuda", "auto") == "auto"
+    for dev in ("cpu", "mps"):
+        with pytest.raises(ValueError, match="needs device 'cuda'"):
+            models.hf_device_map(dev, "auto")
+    hf_map = {"model.vision_tower": 0, "model.multi_modal_projector": 0, "model.language_model.layers.0": 0,
+              "model.language_model.layers.1": 1, "lm_head": 1}
+    assert models.placement_summary(hf_map) == {"cuda:0": 3, "cuda:1": 2}
+    assert models.placement_summary(None) == {} == models.placement_summary({})
+    models.check_placement({"cuda:0": 3, "cuda:1": 2})
+    for off in ({"cuda:0": 3, "cpu": 1}, {"cuda:0": 1, "disk": 2}):
+        with pytest.raises(RuntimeError, match="off the GPUs"):
+            models.check_placement(off)
 
 
 # --------------------------------------------------------------------------- loader with stub transformers

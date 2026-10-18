@@ -1,0 +1,55 @@
+2026-10-17 21:41:07 INFO vlmhall.run_pope: command: scripts/run_rq1.py --model qwen --manifest pope_full_9000 --out results/qwen/rq1/rows.csv
+2026-10-17 21:41:07 INFO vlmhall.run_pope: manifest C:/Users/Manush/Desktop/VLM Project/manifests/pope_full_9000.csv: 9000 question(s) selected (splits ['adversarial', 'popular', 'random'], limit per split None, limit None), conditions ['original', 'gray', 'blur_low', 'blur_high', 'shuffle4', 'random_image', 'no_image'], image mode letterbox
+2026-10-17 21:41:07 INFO vlmhall.run_pope: random_image pool: 500 images from C:/Users/Manush/Desktop/VLM Project/manifests/pope_full_9000.csv; exclusion over the selection: {'n_records': 9000, 'removed_mean': 78.824, 'removed_min': 1, 'removed_max': 346, 'n_object_exclusion_fallback': 0}
+2026-10-17 21:41:07 INFO vlmhall.run_pope: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-10-17 21:41:07 INFO vlmhall.run_pope: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-10-17 21:41:07 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\rq1\rows.csv
+2026-10-17 21:41:07 INFO vlmhall.run_pope: 9000 of 9000 questions need scoring
+2026-10-17 21:41:07 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+2026-10-17 21:41:20 INFO vlmhall.models: loaded Qwen/Qwen2.5-VL-3B-Instruct: 3.75B params, float16 on cuda, attention=sdpa, image processor=Qwen2VLImageProcessor, 36 LLM layers, image mode letterbox
+2026-10-17 21:41:20 INFO vlmhall.run_pope: loaded qwen in float16 in 10.9 s
+2026-10-17 21:41:22 INFO vlmhall.device: dtype float16 gives finite logits on the probe
+2026-10-17 21:41:22 INFO vlmhall.run_pope: token ids: {'yes': {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}, 'no': {'No': [2753], 'no': [2152], ' No': [2308]}, 'yes_ids_used': [7414, 9454, 9693], 'no_ids_used': [2152, 2308, 2753]}; 36 LLM layers
+2026-10-17 21:41:22 INFO vlmhall.run_pope: original: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:22 INFO vlmhall.run_pope: gray: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:22 INFO vlmhall.run_pope: blur_low: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:22 INFO vlmhall.run_pope: blur_high: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:22 INFO vlmhall.run_pope: shuffle4: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:22 INFO vlmhall.run_pope: random_image: 256 visual tokens, image tokens at 15..270, image_grid_thw [1, 32, 32], 294 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\n<|vision_start|><|image_pad|><|vision_end|>Is there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:22 INFO vlmhall.run_pope: no_image: 0 visual tokens, 36 input tokens; prompt_template='<|im_start|>system\nYou are a helpful assistant.<|im_end|>\n<|im_start|>user\nIs there a snowboard in the image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-10-17 21:41:23 WARNING vlmhall.run_pope: greedy check DISAGREES adversarial q1 shuffle4: generated 'no', logit answer yes (p_yes=0.525, top token 'no')
+2026-10-17 21:41:52 INFO vlmhall.run_pope: [25/9000] 1.22 s per question, ETA 182.1 min
+2026-10-17 21:42:13 INFO vlmhall.run_pope: [50/9000] 1.03 s per question, ETA 153.3 min
+2026-10-17 21:42:35 INFO vlmhall.run_pope: [75/9000] 0.97 s per question, ETA 144.1 min
+2026-10-17 21:42:56 INFO vlmhall.run_pope: [100/9000] 0.94 s per question, ETA 139.6 min
+2026-10-17 21:43:17 INFO vlmhall.run_pope: [125/9000] 0.92 s per question, ETA 136.4 min
+2026-10-17 21:43:38 INFO vlmhall.run_pope: [150/9000] 0.91 s per question, ETA 134.0 min
+2026-10-17 21:43:59 INFO vlmhall.run_pope: [175/9000] 0.90 s per question, ETA 132.3 min
+2026-10-17 21:44:21 INFO vlmhall.run_pope: [200/9000] 0.89 s per question, ETA 131.0 min
+2026-10-17 21:44:42 INFO vlmhall.run_pope: [225/9000] 0.89 s per question, ETA 129.7 min
+2026-10-17 21:45:03 INFO vlmhall.run_pope: [250/9000] 0.88 s per question, ETA 128.8 min
+2026-10-17 21:45:24 INFO vlmhall.run_pope: [275/9000] 0.88 s per question, ETA 128.0 min
+2026-10-17 21:45:45 INFO vlmhall.run_pope: [300/9000] 0.88 s per question, ETA 127.2 min
+2026-10-17 21:46:07 INFO vlmhall.run_pope: [325/9000] 0.88 s per question, ETA 126.7 min
+2026-10-17 21:46:28 INFO vlmhall.run_pope: [350/9000] 0.87 s per question, ETA 126.1 min
+2026-10-17 21:46:49 INFO vlmhall.run_pope: [375/9000] 0.87 s per question, ETA 125.6 min
+2026-10-17 21:47:11 INFO vlmhall.run_pope: [400/9000] 0.87 s per question, ETA 125.1 min
+2026-10-17 21:47:32 INFO vlmhall.run_pope: [425/9000] 0.87 s per question, ETA 124.5 min
+2026-10-17 21:47:53 INFO vlmhall.run_pope: [450/9000] 0.87 s per question, ETA 124.0 min
+2026-10-17 21:48:15 INFO vlmhall.run_pope: [475/9000] 0.87 s per question, ETA 123.5 min
+2026-10-17 21:48:36 INFO vlmhall.run_pope: [500/9000] 0.87 s per question, ETA 123.1 min
+2026-10-17 21:48:58 INFO vlmhall.run_pope: [525/9000] 0.87 s per question, ETA 122.6 min
+2026-10-17 21:49:19 INFO vlmhall.run_pope: [550/9000] 0.87 s per question, ETA 122.2 min
+2026-10-17 21:49:41 INFO vlmhall.run_pope: [575/9000] 0.87 s per question, ETA 121.8 min
+2026-10-17 21:50:02 INFO vlmhall.run_pope: [600/9000] 0.87 s per question, ETA 121.4 min
+2026-10-17 21:50:24 INFO vlmhall.run_pope: [625/9000] 0.87 s per question, ETA 121.1 min
+2026-10-17 21:50:46 INFO vlmhall.run_pope: [650/9000] 0.87 s per question, ETA 120.8 min
+2026-10-17 21:51:09 INFO vlmhall.run_pope: [675/9000] 0.87 s per question, ETA 120.7 min
+2026-10-17 21:51:32 INFO vlmhall.run_pope: [700/9000] 0.87 s per question, ETA 120.5 min
+2026-10-17 21:51:54 INFO vlmhall.run_pope: [725/9000] 0.87 s per question, ETA 120.2 min
+2026-10-17 21:52:17 INFO vlmhall.run_pope: [750/9000] 0.87 s per question, ETA 120.0 min
+2026-10-17 21:52:39 INFO vlmhall.run_pope: [775/9000] 0.87 s per question, ETA 119.7 min
+2026-10-17 21:53:02 INFO vlmhall.run_pope: [800/9000] 0.88 s per question, ETA 119.6 min
+2026-10-17 21:53:25 INFO vlmhall.run_pope: [825/9000] 0.88 s per question, ETA 119.4 min
+2026-10-17 21:53:48 INFO vlmhall.run_pope: [850/9000] 0.88 s per question, ETA 119.2 min
+2026-10-17 21:54:10 INFO vlmhall.run_pope: [875/9000] 0.88 s per question, ETA 118.9 min
