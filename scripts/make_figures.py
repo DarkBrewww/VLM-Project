@@ -1,0 +1,1447 @@
+"""Figures from results/ only (SPEC D4): the RQ1 figures (P2-5a) and the RQ2 figures (P2-5b).
+
+RQ1 inputs (read only): scripts/analyze_rq1.py outputs in <results>/<model>/rq1/, i.e. summary_<m>.json plus the
+table a figure needs (rq1_condition_metrics_<m>.csv, rq1_contrasts_<m>.csv or pope_baseline_<m>.csv), for
+m = pope_analysis_1500 (qwen, internvl, llava: the 3-model figures) and m = pope_full_9000 (qwen only, R1.4).
+RQ2 inputs (read only): scripts/analyze_rq2.py outputs in <results>/<model>/rq2/ (summary.json, rq2_band.csv,
+rq2_knockout_by_layer.csv, rq2_attention_by_layer.csv, rq2_contrasts_by_layer.csv) and <results>/rq2_cross_model.json,
+for qwen, internvl and llava on pope_rq2_300 (SPEC R2.1; outputs for another manifest render, flagged not reportable).
+A model whose files are missing is skipped with a logged note, never faked; a figure with no model left is skipped.
+
+Registry FIGURES (in this order; --limit K takes the first K entries); one render function per figure kind:
+  1. rq1_reliance_<m>        flip rate, KL(original || cf), yes-no gap shift per counterfactual, all questions (R1.2)
+  2. rq1_fp_vs_tp_<m>        primary R1.3 contrast mean(FP) - mean(TP) per counterfactual; n_FP / n_TP (S3)
+  3. rq1_fp_vs_tn_<m>        secondary contrast mean(FP) - mean(TN); S2 caveat in the footnote and the caption
+  4. pope_baseline_<m>       POPE accuracy and F1 of the original condition per split and pooled (H9)
+  5. rq2_knockout            per model: knockout drop -mean delta log p(gt) per layer, all questions, 95% CI band, the
+                             R2.3 image-access band shaded and its 10%-of-max threshold drawn (R2.2, R2.3)
+  6. rq2_knockout_fp_vs_tp   per model: the drop per layer for FP vs TP (primary, R2.4) with CI bands and n per group
+                             (S3), and the FP - TP difference with its unpaired CI
+  7. rq2_attention_fp_vs_tp  per model: attention mass answer position -> image tokens per layer, FP vs TP, and
+                             FP - TP; descriptive (R2.5: attention is descriptive, the knockout is causal)
+  8. rq2_cross_family        drop curves of all models on relative depth l/L, each model's band and the cross-family
+                             consistency verdict of rq2_cross_model.json (R2.3)
+RQ1 figures have one column per split plus pooled (R1.3 per split) and counterfactuals in R1.1 order. Every point
+is a value analyze_rq1 wrote, with its 95% bootstrap CI as error bar (per split: questions iid; pooled: item_key
+clusters). Each model has one fixed Okabe-Ito colour, marker and x offset in every figure.
+RQ2 curves are values analyze_rq2 wrote (95% percentile bootstrap CIs over item_key clusters as shaded bands), at the
+0-based LLM layer (figures 5-7) or the centre of the layer's relative-depth interval [l/L, (l+1)/L) (figure 8).
+Degenerate or partial RQ2 inputs (partial or --limit analyze_rq2 output, fewer than 2 item_key clusters, an empty
+FP or TP group) render with a visible "DEGENERATE / PARTIAL INPUT" note in the model's panels.
+
+Outputs in --out (default figures/): <figure>.png (300 dpi) and <figure>.pdf (vector) per rendered figure;
+manifest.json (vlmhall.io.write_meta: command, environment, git state at start): per figure its file names and
+sha256, the input files and sha256, caption, notes, command and git state at start; skipped figures and models
+with the reason; registry files in --out that this run did not write ("stale_files"); make_figures.log.
+Figures are reportable only when made from the project's results/ with complete, non --limit analyze_rq1 /
+analyze_rq2 outputs (RQ2: on pope_rq2_300, consistent with rq2_cross_model.json) (manifest.json:
+reportable_inputs, per figure not_reportable).
+
+Exit codes: 0 done (also when nothing could be rendered); 1 malformed analyze_rq1 / analyze_rq2 output.
+
+    .venv/Scripts/python scripts/make_figures.py --out figures/
+    .venv/Scripts/python scripts/make_figures.py --results-root checks/rq2_analysis_1 --out checks/figures_rq2/
+"""
+
+from __future__ import annotations
+
+import argparse
+import functools
+import json
+import logging
+import os
+import shlex
+import sys
+import textwrap
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+import matplotlib  # noqa: E402
+
+matplotlib.use("Agg")  # no display; set before anything imports pyplot
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+from matplotlib.axes import Axes  # noqa: E402
+from matplotlib.figure import Figure  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
+from matplotlib.ticker import MaxNLocator  # noqa: E402
+
+from vlmhall import rq1, rq2  # noqa: E402
+from vlmhall.device import env_info  # noqa: E402
+from vlmhall.io import git_state, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
+from vlmhall.manifests import POPE_SPLITS, RQ2_NAME  # noqa: E402
+
+log = logging.getLogger("vlmhall.make_figures")
+
+SCRIPT = "scripts/make_figures.py"
+MANIFEST_NAME = "manifest.json"
+LOG_NAME = "make_figures.log"
+MODELS: tuple[str, ...] = ("qwen", "internvl", "llava")
+OUR_CHECKPOINTS: dict[str, str] = {"qwen": "Qwen/Qwen2.5-VL-3B-Instruct", "internvl": "OpenGVLab/InternVL3-2B-hf",
+                                   "llava": "llava-hf/llava-1.5-7b-hf"}
+# Okabe-Ito (colour-blind safe): blue, orange, bluish green; marker shape and x offset repeat the model identity.
+MODEL_COLORS: dict[str, str] = {"qwen": "#0072B2", "internvl": "#E69F00", "llava": "#009E73"}
+MODEL_MARKERS: dict[str, str] = {"qwen": "o", "internvl": "s", "llava": "^"}
+MODEL_OFFSETS: dict[str, float] = {"qwen": -0.22, "internvl": 0.0, "llava": 0.22}
+ANALYSIS_1500 = "pope_analysis_1500"
+FULL_9000 = "pope_full_9000"
+MANIFEST_MODELS: dict[str, tuple[str, ...]] = {ANALYSIS_1500: MODELS, FULL_9000: ("qwen",)}  # R1.4 coverage
+CONDITION_ORDER: tuple[str, ...] = rq1.COUNTERFACTUALS  # R1.1 order without 'original'
+SCOPE_ORDER: tuple[str, ...] = (*POPE_SPLITS, rq1.POOLED)
+METRICS: tuple[str, ...] = rq1.METRICS
+METRIC_LABELS: dict[str, str] = {"flip": "flip rate\n(fraction of questions)",
+                                 "kl": "KL(original ‖ counterfactual)\n(nats)",
+                                 "gap_shift": "yes−no logit-gap shift\n(logits, cf − original)"}
+METRIC_SHORT: dict[str, str] = {"flip": "flip rate (fraction)", "kl": "KL (nats)", "gap_shift": "gap shift (logits)"}
+POPE_FIG_METRICS: tuple[str, ...] = ("accuracy", "f1")
+POPE_LABELS: dict[str, str] = {"accuracy": "accuracy (fraction correct)", "f1": "F1 ('yes' = positive; 0–1)"}
+CONTRAST_SPECS: dict[str, tuple[str, str, bool, str]] = {name: (ga, gb, primary, caveat)
+                                                         for name, ga, gb, primary, caveat in rq1.CONTRASTS}
+DPI = 300
+FORMATS: tuple[str, ...] = ("png", "pdf")
+SAVE_METADATA: dict[str, dict[str, Any] | None] = {"png": None, "pdf": {"CreationDate": None}}  # reproducible PDF
+CAP_HALF_WIDTH = 0.05  # error-bar cap half width, x units
+STYLE: dict[str, Any] = {
+    "font.family": "DejaVu Sans", "font.size": 8, "axes.titlesize": 7, "axes.labelsize": 8,
+    "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 8, "figure.titlesize": 9,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.linewidth": 0.8,
+    "pdf.fonttype": 42, "ps.fonttype": 42, "savefig.dpi": DPI, "figure.dpi": 100,
+}
+FOOTNOTE_FONTSIZE = 6.5
+TITLE_FONTSIZE = 9
+
+# analyze_rq1 output schema (scripts/analyze_rq1.py, vlmhall/rq1.py)
+SUMMARY_PATTERN = "summary_{manifest}.json"
+TABLE_PATTERNS: dict[str, str] = {"condition_metrics": "rq1_condition_metrics_{manifest}.csv",
+                                  "contrasts": "rq1_contrasts_{manifest}.csv",
+                                  "pope_baseline": "pope_baseline_{manifest}.csv"}
+_COMMON = ("model", "manifest", "split", "resampling", "n_boot", "partial")
+# analyze_rq2 output schema (scripts/analyze_rq2.py: <model>/rq2/ tables are vlmhall.rq2 columns tagged with model,
+# manifest and partial; rq2_band.csv is analyze_rq2.band_table)
+RQ2_EXPERIMENT = "rq2"
+RQ2_SUMMARY = "summary.json"
+RQ2_CROSS = "rq2_cross_model.json"
+RQ2_FILES: dict[str, str] = {"rq2_band": "rq2_band.csv", "rq2_knockout": "rq2_knockout_by_layer.csv",
+                             "rq2_attention": "rq2_attention_by_layer.csv",
+                             "rq2_contrasts": "rq2_contrasts_by_layer.csv"}
+RQ2_BAND_COLUMNS: tuple[str, ...] = ("layer", "rel_depth_start", "rel_depth_end", rq2.DROP, "drop_ci_lo", "drop_ci_hi",
+                                     "n", "n_clusters", "n_fp", "ci_excludes_0", "at_least_fraction_of_max",
+                                     "in_band", "max_drop", "threshold", "fraction")
+RQ2_SUMMARY_KEYS: tuple[str, ...] = ("model", "model_id", "family", "manifest_name", "n_layers", "partial", "limit",
+                                     "band", "outcome_counts")
+RQ2_BAND_KEYS: tuple[str, ...] = ("runs", "relative_runs", "layers", "threshold", "max_drop", "reason",
+                                  "n_clusters_min", "warning")
+RQ2_COUNT_KEYS: tuple[str, ...] = ("n", "FP", "TP")
+RQ2_CROSS_KEYS: tuple[str, ...] = ("manifest_name", "models_analysed", "partial", "limit", "per_model",
+                                   "cross_family", "summary_text")
+RQ2_VERDICT_KEYS: tuple[str, ...] = ("consistent", "reason", "overlap_regions", "n_families_analysed")
+TABLE_COLUMNS: dict[str, tuple[str, ...]] = {
+    "condition_metrics": (*_COMMON, "counterfactual", "group", "metric", "estimate", "ci_lo", "ci_hi", "n", "n_fp"),
+    "contrasts": (*_COMMON, "counterfactual", "contrast", "group_a", "group_b", "metric", "diff", "ci_lo", "ci_hi",
+                  "n_a", "n_b", "n_fp"),
+    "pope_baseline": (*_COMMON, "n", "fp", *[f"{m}{s}" for m in POPE_FIG_METRICS for s in ("", "_ci_lo", "_ci_hi")]),
+    "rq2_band": ("model", "manifest", *RQ2_BAND_COLUMNS, "partial"),
+    "rq2_knockout": ("model", "manifest", *rq2.CURVE_COLUMNS, "partial"),
+    "rq2_attention": ("model", "manifest", *rq2.ATTENTION_COLUMNS, "partial"),
+    "rq2_contrasts": ("model", "manifest", *rq2.CONTRAST_COLUMNS, "partial"),
+}
+TEXT_COLUMNS: dict[str, tuple[str, ...]] = {
+    "condition_metrics": ("model", "manifest", "split", "resampling", "counterfactual", "group", "metric"),
+    "contrasts": ("model", "manifest", "split", "resampling", "counterfactual", "contrast", "group_a", "group_b",
+                  "metric"),
+    "pope_baseline": ("model", "manifest", "split", "resampling"),
+    "rq2_band": ("model", "manifest"),
+    "rq2_knockout": ("model", "manifest", "group", "resampling"),
+    "rq2_attention": ("model", "manifest", "group", "metric", "resampling"),
+    "rq2_contrasts": ("model", "manifest", "metric", "contrast", "group_a", "group_b", "resampling"),
+}
+BOOL_COLUMNS: dict[str, tuple[str, ...]] = {  # True/False columns; every other table: ("partial",)
+    "rq2_band": ("ci_excludes_0", "at_least_fraction_of_max", "in_band", "partial"),
+    "rq2_contrasts": ("primary", "partial"),
+}
+
+
+class FigureInputError(ValueError):
+    """An analyze_rq1 / analyze_rq2 output is malformed (the message names the file)."""
+
+
+# --------------------------------------------------------------------------- paths
+
+
+def _resolve(path: str | Path) -> Path:
+    p = Path(path)
+    return p if p.is_absolute() else PROJECT_ROOT / p
+
+
+def _display(p: Path) -> str:
+    try:
+        return p.resolve().relative_to(PROJECT_ROOT).as_posix()
+    except ValueError:
+        return p.as_posix()
+
+
+@functools.lru_cache(maxsize=8)
+def _frozen_manifest_sha256(path: Path) -> str | None:
+    return sha256_file(path) if path.exists() else None
+
+
+# --------------------------------------------------------------------------- inputs
+
+
+@dataclass(frozen=True)
+class InputFile:
+    model: str
+    manifest: str
+    kind: str
+    path: Path
+    sha256: str
+
+    def record(self) -> dict[str, str]:
+        return {"model": self.model, "manifest": self.manifest, "kind": self.kind, "path": _display(self.path),
+                "sha256": self.sha256}
+
+
+@dataclass
+class ModelTable:
+    """One model's analyze_rq1 table for one figure, restricted to the figure's rows (FigureSpec.select)."""
+    model: str
+    manifest: str
+    kind: str
+    table: pd.DataFrame
+    checkpoint: str
+    not_reportable: bool
+    files: list[InputFile]
+    manifest_sha256: str | None = None
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass
+class RQ2Model(ModelTable):
+    """One model's analyze_rq2 outputs for one figure: summary.json and the figure's tables (frames by kind; `table`
+    is the primary one). flags: why its curves are degenerate or partial, drawn as a note in its panels."""
+    family: str = ""
+    n_layers: int = 0
+    summary: dict[str, Any] = field(default_factory=dict)
+    frames: dict[str, pd.DataFrame] = field(default_factory=dict)
+    flags: list[str] = field(default_factory=list)
+
+
+@dataclass
+class FigureInputs:
+    tables: dict[str, ModelTable] = field(default_factory=dict)  # present models, registry order
+    skipped: dict[str, str] = field(default_factory=dict)  # model -> reason
+    notes: list[str] = field(default_factory=list)  # figure-level notes (e.g. rq2_cross_model.json checks)
+    extra_files: list[InputFile] = field(default_factory=list)  # figure-level inputs (rq2_cross_model.json)
+    flagged: bool = False  # a figure-level input makes the figure not reportable
+    cross: dict[str, Any] | None = None  # rq2_cross_model.json (figure rq2_cross_family)
+
+    @property
+    def not_reportable(self) -> bool:
+        return self.flagged or any(t.not_reportable for t in self.tables.values())
+
+    @property
+    def files(self) -> list[InputFile]:
+        return [f for t in self.tables.values() for f in t.files] + self.extra_files
+
+
+@dataclass
+class Rendered:
+    fig: Figure
+    caption: str
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class FigureSpec:
+    """One registry entry. load(results_root, models, spec) -> FigureInputs; render(inputs, spec) -> Rendered.
+    manifest: the manifest the figure is for (RQ2: the expected one, pope_rq2_300); source: the script whose outputs
+    it reads; extra_tables: further per-model tables (RQ2 figures read more than one)."""
+    fig_id: str
+    kind: str
+    description: str
+    manifest: str
+    models: tuple[str, ...]
+    table: str
+    load: Callable[[Path, Sequence[str], FigureSpec], FigureInputs]
+    render: Callable[[FigureInputs, FigureSpec], Rendered]
+    select: Mapping[str, str] = field(default_factory=dict)
+    source: str = "analyze_rq1"
+    extra_tables: tuple[str, ...] = ()
+
+
+def parse_bool_column(values: pd.Series, where: str, column: str = "partial") -> np.ndarray:
+    """'True'/'False' (any case, or bools) -> bool array; anything else raises FigureInputError."""
+    s = values.astype(str).str.strip().str.lower()
+    bad = ~s.isin(("true", "false"))
+    if bad.any():
+        raise FigureInputError(f"{where}: column {column!r} holds {sorted(set(s[bad]))[:3]}, expected True/False")
+    return s.eq("true").to_numpy()
+
+
+def read_summary(path: Path) -> dict[str, Any]:
+    try:
+        summary = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        raise FigureInputError(f"{_display(path)} is not valid JSON: {e}") from e
+    if not isinstance(summary, dict):
+        raise FigureInputError(f"{_display(path)} is not a JSON object")
+    return summary
+
+
+def read_table(path: Path, kind: str) -> pd.DataFrame:
+    """An analyze_rq1 / analyze_rq2 CSV with its columns checked; numbers as float (empty cell = NaN, undefined)."""
+    where = _display(path)
+    try:
+        df = pd.read_csv(path)
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
+        raise FigureInputError(f"{where} is not a readable CSV: {e}") from e
+    missing = [c for c in TABLE_COLUMNS[kind] if c not in df.columns]
+    if missing:
+        source = "analyze_rq2" if kind in RQ2_FILES else "analyze_rq1"
+        raise FigureInputError(f"{where} lacks column(s) {missing} (expected {source} {kind} output)")
+    bools = BOOL_COLUMNS.get(kind, ("partial",))
+    numeric = [c for c in TABLE_COLUMNS[kind] if c not in TEXT_COLUMNS[kind] and c not in bools]
+    for c in numeric:
+        try:
+            df[c] = pd.to_numeric(df[c], errors="raise").astype(float)
+        except (ValueError, TypeError) as e:
+            raise FigureInputError(f"{where}: column {c!r} is not numeric ({e})") from e
+    for c in TEXT_COLUMNS[kind]:
+        if df[c].isna().any():
+            raise FigureInputError(f"{where}: column {c!r} has empty cells")
+        df[c] = df[c].astype(str)
+    for c in bools:
+        df[c] = parse_bool_column(df[c], where, c)
+    return df
+
+
+def rq1_paths(results_root: Path, model: str, manifest: str, kind: str) -> dict[str, Path]:
+    d = results_root / model / "rq1"
+    return {"summary": d / SUMMARY_PATTERN.format(manifest=manifest),
+            kind: d / TABLE_PATTERNS[kind].format(manifest=manifest)}
+
+
+def load_rq1_model(results_root: Path, model: str, spec: FigureSpec) -> ModelTable | str:
+    """The model's table for `spec`, or the reason it is skipped (files missing, no matching rows)."""
+    paths = rq1_paths(results_root, model, spec.manifest, spec.table)
+    missing = [_display(p) for p in paths.values() if not p.exists()]
+    if missing:
+        return "no analyze_rq1 output (" + ", ".join(missing) + " not found)"
+    summary = read_summary(paths["summary"])
+    table = read_table(paths[spec.table], spec.table)
+    where = _display(paths[spec.table])
+    manifests = sorted(set(table["manifest"]))
+    if summary.get("manifest_name") != spec.manifest or manifests not in ([], [spec.manifest]):
+        raise FigureInputError(f"{where} / summary are for manifest(s) {manifests} / "
+                               f"{summary.get('manifest_name')!r}, expected {spec.manifest!r}")
+    checkpoints = sorted(set(table["model"]))
+    if len(checkpoints) > 1 or (checkpoints and summary.get("model") != checkpoints[0]):
+        raise FigureInputError(f"{where} model(s) {checkpoints} do not match the summary's {summary.get('model')!r}")
+    sel = table
+    for col, value in spec.select.items():
+        sel = sel[sel[col] == value]
+    if sel.empty:
+        return f"{where} has no rows" + (f" with {dict(spec.select)}" if spec.select else "")
+    checkpoint = checkpoints[0] if checkpoints else str(summary.get("model", ""))
+    notes: list[str] = []
+    not_reportable = False
+    if bool(table["partial"].any()) or bool(summary.get("partial")):
+        notes.append(f"{model}: analyze_rq1 output flagged partial (not reportable)")
+        not_reportable = True
+    if summary.get("limit") is not None:
+        notes.append(f"{model}: analyze_rq1 ran with --limit {summary.get('limit')} (not reportable)")
+        not_reportable = True
+    if checkpoint != OUR_CHECKPOINTS.get(model):
+        notes.append(f"{model}: rows are for checkpoint {checkpoint!r}, expected {OUR_CHECKPOINTS.get(model)!r}")
+    man = summary.get("manifest") if isinstance(summary.get("manifest"), dict) else {}
+    manifest_sha = man.get("sha256")
+    frozen = PROJECT_ROOT / "manifests" / f"{spec.manifest}.csv"
+    frozen_sha = _frozen_manifest_sha256(frozen)
+    if frozen_sha is not None and manifest_sha != frozen_sha:
+        notes.append(f"{model}: summary manifest sha256 differs from {_display(frozen)}")
+    files = [InputFile(model, spec.manifest, k, p, sha256_file(p)) for k, p in paths.items()]
+    return ModelTable(model=model, manifest=spec.manifest, kind=spec.table, table=sel.reset_index(drop=True),
+                      checkpoint=checkpoint, not_reportable=not_reportable, files=files,
+                      manifest_sha256=manifest_sha, notes=notes)
+
+
+def load_rq1_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    out = FigureInputs()
+    for m in models:
+        res = load_rq1_model(results_root, m, spec)
+        if isinstance(res, str):
+            out.skipped[m] = res
+        else:
+            out.tables[m] = res
+    return out
+
+
+# --------------------------------------------------------------------------- pure helpers
+
+
+def ordered(values: Iterable[Any], order: Sequence[str]) -> list[str]:
+    """Distinct values in `order` first (fixed order), then any others sorted."""
+    present = list(dict.fromkeys(str(v) for v in values))
+    return [v for v in order if v in present] + sorted(v for v in present if v not in order)
+
+
+def aligned(df: pd.DataFrame, key_col: str, keys: Sequence[str], cols: Sequence[str]) -> dict[str, np.ndarray]:
+    """Columns `cols` of `df` as float arrays aligned to `keys` on `key_col`; NaN where a key has no row."""
+    dup = df[key_col].duplicated(keep=False)
+    if dup.any():
+        raise FigureInputError(f"rows repeat {key_col} {sorted(set(df.loc[dup, key_col]))[:5]} within one panel")
+    idx = df.set_index(key_col)
+    return {c: idx[c].reindex(list(keys)).to_numpy(dtype=float) for c in cols}
+
+
+def n_range(values: Iterable[Any]) -> str:
+    """'16' if every finite count is 16, '15–16' if they vary, 'n/a' if none."""
+    v = [int(x) for x in pd.to_numeric(pd.Series(list(values), dtype=object), errors="coerce") if np.isfinite(x)]
+    if not v:
+        return "n/a"
+    lo, hi = min(v), max(v)
+    return str(lo) if lo == hi else f"{lo}–{hi}"
+
+
+def ci_masks(est: Sequence[float], lo: Sequence[float], hi: Sequence[float]) -> tuple[np.ndarray, np.ndarray]:
+    """(point drawn, CI bar drawn): a point needs a finite estimate, a bar also finite bounds."""
+    e, a, b = (np.asarray(x, dtype=float) for x in (est, lo, hi))
+    point = np.isfinite(e)
+    return point, point & np.isfinite(a) & np.isfinite(b)
+
+
+def resampling_text(tables: Iterable[pd.DataFrame]) -> str:
+    """'adversarial, popular, random: iid; pooled: cluster:item_key' from the tables' split / resampling columns."""
+    by_method: dict[str, list[str]] = {}
+    pairs = pd.concat([t[["split", "resampling"]] for t in tables]).drop_duplicates()
+    for s in ordered(pairs["split"], SCOPE_ORDER):
+        for r in sorted(set(pairs.loc[pairs["split"] == s, "resampling"])):
+            by_method.setdefault(r, []).append(s)
+    return "; ".join(f"{', '.join(v)}: {k}" for k, v in by_method.items())
+
+
+def n_boot_text(tables: Iterable[pd.DataFrame]) -> str:
+    return n_range(pd.concat([t["n_boot"] for t in tables]))
+
+
+def count_listing(tables: Mapping[str, pd.DataFrame], scopes: Sequence[str],
+                  fn: Callable[[pd.DataFrame], str]) -> str:
+    """'qwen: adversarial 16/230, ..., pooled 48/690; internvl: ...' with fn(rows of one model and scope)."""
+    parts = []
+    for m, t in tables.items():
+        cells = [f"{s} {fn(t[t['split'] == s])}" for s in scopes if (t["split"] == s).any()]
+        parts.append(f"{m}: " + ", ".join(cells))
+    return "; ".join(parts)
+
+
+def wrap_footnote(lines: Sequence[str], width_in: float) -> list[str]:
+    chars = max(40, int(width_in * 72 / (FOOTNOTE_FONTSIZE * 0.52)))
+    return [w for line in lines for w in textwrap.wrap(line, chars)]
+
+
+# --------------------------------------------------------------------------- drawing
+
+
+def model_label(t: ModelTable) -> str:
+    return f"{t.model} ({t.checkpoint})" + (" [not reportable]" if t.not_reportable else "")
+
+
+def draw_points(ax: Axes, x: np.ndarray, est: np.ndarray, lo: np.ndarray, hi: np.ndarray,
+                model: str) -> tuple[int, int]:
+    """Markers at the estimates and vertical 95% CI bars; returns (points not drawn, points without a CI bar)."""
+    xs = np.asarray(x, dtype=float) + MODEL_OFFSETS[model]
+    point, bar = ci_masks(est, lo, hi)
+    color = MODEL_COLORS[model]
+    if bar.any():
+        ax.vlines(xs[bar], lo[bar], hi[bar], colors=color, linewidth=1.1, zorder=2)
+        for y in (lo[bar], hi[bar]):
+            ax.hlines(y, xs[bar] - CAP_HALF_WIDTH, xs[bar] + CAP_HALF_WIDTH, colors=color, linewidth=1.1, zorder=2)
+    if point.any():
+        ax.plot(xs[point], est[point], linestyle="none", marker=MODEL_MARKERS[model], markersize=4.5, color=color,
+                markeredgecolor="white", markeredgewidth=0.5, zorder=3)
+    return int((~point).sum()), int((point & ~bar).sum())
+
+
+def figure_title(title: str, inputs: FigureInputs) -> str:
+    return title + ("\n[NOT REPORTABLE: partial or --limit analyze_rq1 input]" if inputs.not_reportable else "")
+
+
+def new_figure(width: float, axes_height: float, title: str, inputs: FigureInputs, footnote: Sequence[str]) -> Figure:
+    """Figure with three fixed bands around the constrained-layout axes area: title + model legend on top,
+    footnote at the bottom (so they never overlap the panels or each other)."""
+    title_in = (title.count("\n") + 1) * TITLE_FONTSIZE * 1.3 / 72 + 0.1
+    legend_in = STYLE["legend.fontsize"] * 1.3 / 72 + 0.16
+    foot_in = len(footnote) * FOOTNOTE_FONTSIZE * 1.35 / 72 + 0.1 if footnote else 0.0
+    total = axes_height + title_in + legend_in + foot_in
+    fig = Figure(figsize=(width, total), layout="constrained")
+    fig.get_layout_engine().set(rect=(0, foot_in / total, 1, axes_height / total))
+    fig.text(0.5, 1 - 0.06 / total, title, ha="center", va="top", fontsize=TITLE_FONTSIZE)
+    handles = [Line2D([], [], linestyle="none", marker=MODEL_MARKERS[m], color=MODEL_COLORS[m], markersize=5,
+                      markeredgecolor="white", markeredgewidth=0.5, label=model_label(t))
+               for m, t in inputs.tables.items()]
+    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.5, 1 - title_in / total),
+               ncols=len(handles), frameon=False, borderaxespad=0.0)
+    if footnote:
+        fig.text(0.005, 0.04 / total, "\n".join(footnote), ha="left", va="bottom", fontsize=FOOTNOTE_FONTSIZE,
+                 color="0.25")
+    return fig
+
+
+def skipped_footnote(inputs: FigureInputs) -> list[str]:
+    return [f"Not shown: {m} (no analyze_rq1 output for this manifest)." for m in inputs.skipped]
+
+
+def _missing_notes(m: str, n_missing: int, n_no_ci: int, where: str) -> list[str]:
+    notes = []
+    if n_missing:
+        notes.append(f"{m}: {n_missing} point(s) without an estimate in {where} (undefined or absent) are not drawn")
+    if n_no_ci:
+        notes.append(f"{m}: {n_no_ci} point(s) have an undefined CI in {where} and are drawn without a bar")
+    return notes
+
+
+def _input_name(t: ModelTable) -> str:
+    return next(_display(f.path) for f in t.files if f.kind == t.kind)
+
+
+def _scope_grid(inputs: FigureInputs, value_col: str, header: Callable[[pd.DataFrame], str],
+                ylabel: Callable[[str], str], zero_line: Callable[[str], bool], footnote: list[str],
+                title: str) -> tuple[Figure, list[str], list[str]]:
+    """Rows = METRICS, columns = splits + pooled, x = counterfactuals; one series per model."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    conds = ordered(pd.concat([t["counterfactual"] for t in tables.values()]), CONDITION_ORDER)
+    scopes = ordered(pd.concat([t["split"] for t in tables.values()]), SCOPE_ORDER)
+    metrics = ordered(pd.concat([t["metric"] for t in tables.values()]), METRICS)
+    x = np.arange(len(conds), dtype=float)
+    width = max(4.0, 1.9 + 2.3 * len(scopes))
+    fig = new_figure(width, 1.2 + 2.1 * len(metrics) + 0.12 * len(tables), figure_title(title, inputs), inputs,
+                     wrap_footnote(footnote, width))
+    axes = fig.subplots(len(metrics), len(scopes), sharex=True, sharey="row", squeeze=False)
+    counts: dict[str, list[int]] = {m: [0, 0] for m in tables}
+    for i, metric in enumerate(metrics):
+        for j, scope in enumerate(scopes):
+            ax = axes[i][j]
+            if zero_line(metric):
+                ax.axhline(0.0, color="0.6", linewidth=0.6, zorder=1)
+            for m, t in tables.items():
+                d = t[(t["metric"] == metric) & (t["split"] == scope)]
+                if d.empty:
+                    counts[m][0] += len(conds)
+                    continue
+                v = aligned(d, "counterfactual", conds, (value_col, "ci_lo", "ci_hi"))
+                n_missing, n_no_ci = draw_points(ax, x, v[value_col], v["ci_lo"], v["ci_hi"], m)
+                counts[m][0] += n_missing
+                counts[m][1] += n_no_ci
+            if i == 0:
+                lines = [scope] + [f"{m}: {header(t[t['split'] == scope])}" for m, t in tables.items()
+                                   if (t["split"] == scope).any()]
+                ax.set_title("\n".join(lines), loc="center")
+            if j == 0:
+                ax.set_ylabel(ylabel(metric))
+            if i == len(metrics) - 1:
+                ax.set_xlabel("counterfactual condition")
+            ax.set_xlim(-0.6, len(conds) - 0.4)
+            ax.set_xticks(x, conds, rotation=40, ha="right", rotation_mode="anchor")
+    notes =[n for m, (a, b) in counts.items() for n in _missing_notes(m, a, b, _input_name(inputs.tables[m]))]
+    return fig, scopes, notes
+
+
+# --------------------------------------------------------------------------- figure kinds
+
+
+def render_reliance(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 1: flip rate, KL and gap shift per counterfactual for all questions (R1.2), per split and pooled."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    resampling = resampling_text(tables.values())
+    footnote = [f"Points: means over all questions; bars: 95% percentile bootstrap CIs ({resampling}; "
+                f"n_boot={n_boot_text(tables.values())}). Column headers: n questions per model.",
+                *skipped_footnote(inputs)]
+    fig, scopes, notes = _scope_grid(
+        inputs, "estimate", header=lambda d: f"n={n_range(d['n'])}", ylabel=lambda metric: METRIC_LABELS[metric],
+        zero_line=lambda metric: metric == "gap_shift", footnote=footnote,
+        title=f"RQ1 reliance on the image by counterfactual condition, all questions ({spec.manifest})")
+    caption = (
+        f"RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest {spec.manifest}. "
+        "Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); "
+        "KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap "
+        "(counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error "
+        f"bars: 95% percentile bootstrap CIs written by analyze_rq1 ({resampling}; n_boot="
+        f"{n_boot_text(tables.values())}). Counterfactuals in SPEC R1.1 order. n questions per model and column: "
+        f"{count_listing(tables, scopes, lambda d: n_range(d['n']))}. FP counts (S3): "
+        f"{count_listing(tables, scopes, lambda d: n_range(d['n_fp']))}.")
+    return Rendered(fig, _caption_tail(caption, inputs), notes)
+
+
+def render_contrast(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figures 2 and 3: diff = mean(group_a) - mean(group_b) per counterfactual with its CI (R1.3; S2, S3)."""
+    name = spec.select["contrast"]
+    ga, gb, primary, caveat = CONTRAST_SPECS[name]
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    for m, t in tables.items():
+        got = sorted(set(zip(t["group_a"], t["group_b"], strict=True)))
+        if got != [(ga, gb)]:
+            raise FigureInputError(f"{_input_name(inputs.tables[m])}: contrast {name} has groups {got}, "
+                                   f"expected [({ga!r}, {gb!r})]")
+    resampling = resampling_text(tables.values())
+    n_boot = n_boot_text(tables.values())
+    footnote = [f"Points: diff = mean({ga}) − mean({gb}) of the per-question metric; bars: unpaired bootstrap "
+                f"95% CIs ({resampling}; n_boot={n_boot}). Outcomes from the original condition. Column headers: "
+                f"n_{ga} / n_{gb} per model (S3)."]
+    if caveat:
+        footnote.append(f"Caveat {caveat}.")
+    footnote += skipped_footnote(inputs)
+    kind = "primary contrast (SPEC R1.3)" if primary else "secondary contrast"
+    fig, scopes, notes = _scope_grid(
+        inputs, "diff", header=lambda d: f"n_{ga}={n_range(d['n_a'])}, n_{gb}={n_range(d['n_b'])}",
+        ylabel=lambda metric: f"{ga} − {gb} difference\n{METRIC_SHORT[metric]}", zero_line=lambda metric: True,
+        footnote=footnote, title=f"RQ1 {kind}: {ga} vs {gb} by counterfactual condition ({spec.manifest})")
+    listing = count_listing(tables, scopes, lambda d: f"{n_range(d['n_a'])}/{n_range(d['n_b'])}")
+    caption = (
+        f"RQ1 {kind}: {ga} vs {gb}, manifest {spec.manifest}. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come "
+        f"from the original condition. Each point is diff = mean over {ga} questions minus mean over {gb} questions "
+        "of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap "
+        "shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired "
+        f"bootstrap 95% percentile CIs written by analyze_rq1 ({resampling}; n_boot={n_boot}). "
+        f"n_{ga} / n_{gb} per model and column (S3): {listing}.")
+    if name == "FP_vs_TP":
+        caption += " FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2)."
+    if caveat:
+        caption += f" {rq1.S2_CAVEAT}"
+    return Rendered(fig, _caption_tail(caption, inputs), notes)
+
+
+def render_pope_baseline(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 4: POPE accuracy and F1 of the original condition per split and pooled, with CIs (H9)."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    scopes = ordered(pd.concat([t["split"] for t in tables.values()]), SCOPE_ORDER)
+    resampling = resampling_text(tables.values())
+    n_boot = n_boot_text(tables.values())
+    x = np.arange(len(scopes), dtype=float)
+    footnote = wrap_footnote([f"Points: POPE metric of the original condition; bars: 95% percentile bootstrap CIs "
+                              f"({resampling}; n_boot={n_boot}); undefined replicates left out by analyze_rq1.",
+                              *skipped_footnote(inputs)], 7.5)
+    title = figure_title(f"POPE baseline, original condition ({spec.manifest})", inputs)
+    fig = new_figure(7.5, 3.0, title, inputs, footnote)
+    axes = fig.subplots(1, len(POPE_FIG_METRICS), squeeze=False)[0]
+    counts: dict[str, list[int]] = {m: [0, 0] for m in tables}
+    for ax, metric in zip(axes, POPE_FIG_METRICS, strict=True):
+        for m, t in tables.items():
+            v = aligned(t, "split", scopes, (metric, f"{metric}_ci_lo", f"{metric}_ci_hi"))
+            a, b = draw_points(ax, x, v[metric], v[f"{metric}_ci_lo"], v[f"{metric}_ci_hi"], m)
+            counts[m][0] += a
+            counts[m][1] += b
+        if rq1.POOLED in scopes and len(scopes) > 1:
+            ax.axvline(scopes.index(rq1.POOLED) - 0.5, color="0.8", linewidth=0.6, linestyle=":", zorder=1)
+        ax.set_xlim(-0.6, len(scopes) - 0.4)
+        ax.set_xticks(x, scopes)
+        ax.set_xlabel("POPE split")
+        ax.set_ylabel(POPE_LABELS[metric])
+    notes =[n for m, (a, b) in counts.items() for n in _missing_notes(m, a, b, _input_name(inputs.tables[m]))]
+    caption = (
+        f"POPE baseline of the original condition (H9), manifest {spec.manifest}: accuracy and F1 ('yes' = positive) "
+        "per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs "
+        f"written by analyze_rq1 ({resampling}; n_boot={n_boot}; replicates with an undefined metric left out). "
+        f"n questions per model and split: {count_listing(tables, scopes, lambda d: n_range(d['n']))}. "
+        f"FP counts: {count_listing(tables, scopes, lambda d: n_range(d['fp']))}.")
+    return Rendered(fig, _caption_tail(caption, inputs), notes)
+
+
+def _caption_tail(caption: str, inputs: FigureInputs) -> str:
+    parts = [caption, "Models: " + ", ".join(f"{m} = {t.checkpoint}" for m, t in inputs.tables.items()) + "."]
+    if inputs.skipped:
+        parts.append("Not shown (no analyze_rq1 output): " + ", ".join(inputs.skipped) + ".")
+    if inputs.not_reportable:
+        parts.append("NOT REPORTABLE: " + "; ".join(n for t in inputs.tables.values() for n in t.notes
+                                                    if "not reportable" in n) + ".")
+    return " ".join(parts)
+
+
+# --------------------------------------------------------------------------- RQ2 inputs
+
+
+def rq2_paths(results_root: Path, model: str, kinds: Sequence[str]) -> dict[str, Path]:
+    d = results_root / model / RQ2_EXPERIMENT
+    return {"summary": d / RQ2_SUMMARY, **{k: d / RQ2_FILES[k] for k in kinds}}
+
+
+def require_keys(obj: Any, keys: Sequence[str], where: str) -> None:
+    """FigureInputError unless `obj` is a mapping holding every key (the message names the file)."""
+    if not isinstance(obj, Mapping):
+        raise FigureInputError(f"{where} is not a JSON object")
+    missing = [k for k in keys if k not in obj]
+    if missing:
+        raise FigureInputError(f"{where} lacks key(s) {missing} (expected analyze_rq2 output)")
+
+
+def int_layers(df: pd.DataFrame, n_layers: int, where: str) -> pd.DataFrame:
+    """`df` with an int layer column; FigureInputError unless every layer is an integer in [0, n_layers)."""
+    layer = df["layer"].to_numpy(dtype=float)
+    ok = np.isfinite(layer) & (layer == np.floor(layer)) & (layer >= 0) & (layer < n_layers)
+    if not ok.all():
+        raise FigureInputError(f"{where}: layer values {sorted(set(layer[~ok].tolist()))[:5]} are not integers in "
+                               f"[0, {n_layers}) (summary n_layers)")
+    out = df.copy()
+    out["layer"] = layer.astype(int)
+    return out
+
+
+def rq2_flags(partial: bool, limit: Any, n_clusters_min: Any) -> list[str]:
+    """Why a model's RQ2 curves are degenerate or incomplete (drawn as a visible note in its panels)."""
+    flags = []
+    if partial:
+        flags.append("partial analyze_rq2 output")
+    if limit is not None:
+        flags.append(f"analyze_rq2 --limit {limit}")
+    try:
+        few = int(n_clusters_min) < rq2.MIN_CLUSTERS
+    except (TypeError, ValueError):
+        few = True
+    if few:
+        flags.append(f"fewer than {rq2.MIN_CLUSTERS} item_key clusters at some layer: CIs are points")
+    return flags
+
+
+def load_rq2_model(results_root: Path, model: str, spec: FigureSpec) -> RQ2Model | str:
+    """The model's analyze_rq2 outputs for `spec`, or the reason it is skipped (files missing)."""
+    kinds = (spec.table, *spec.extra_tables)
+    paths = rq2_paths(results_root, model, kinds)
+    missing = [_display(p) for p in paths.values() if not p.exists()]
+    if missing:
+        return "no analyze_rq2 output (" + ", ".join(missing) + " not found)"
+    where = _display(paths["summary"])
+    summary = read_summary(paths["summary"])
+    require_keys(summary, RQ2_SUMMARY_KEYS, where)
+    require_keys(summary["band"], RQ2_BAND_KEYS, f"{where} (band)")
+    require_keys(summary["outcome_counts"], RQ2_COUNT_KEYS, f"{where} (outcome_counts)")
+    if summary["model"] != model:
+        raise FigureInputError(f"{where} is for model {summary['model']!r}, expected {model!r}")
+    n_layers = summary["n_layers"]
+    if isinstance(n_layers, bool) or not isinstance(n_layers, int) or n_layers < 1:
+        raise FigureInputError(f"{where}: n_layers {n_layers!r} is not a positive integer")
+    mname = str(summary["manifest_name"])
+    frames: dict[str, pd.DataFrame] = {}
+    for kind in kinds:
+        fw = _display(paths[kind])
+        df = read_table(paths[kind], kind)
+        for col, want in (("model", model), ("manifest", mname)):
+            got = sorted(set(df[col]))
+            if got not in ([], [want]):
+                raise FigureInputError(f"{fw} holds {col}(s) {got}, but {where} is for {want!r}")
+        frames[kind] = int_layers(df, n_layers, fw)
+    band = summary["band"]
+    if "rq2_band" in frames:
+        b = frames["rq2_band"]
+        got = sorted(int(x) for x in b.loc[b["in_band"], "layer"])
+        if got != sorted(int(x) for x in band["layers"]):
+            raise FigureInputError(f"{_display(paths['rq2_band'])} in_band layers {got[:10]} differ from the band "
+                                   f"layers {list(band['layers'])[:10]} of {where}")
+    notes: list[str] = []
+    not_reportable = False
+    partial = bool(summary["partial"]) or any(bool(f["partial"].any()) for f in frames.values())
+    if partial:
+        notes.append(f"{model}: analyze_rq2 output flagged partial (not reportable)")
+        not_reportable = True
+    if summary["limit"] is not None:
+        notes.append(f"{model}: analyze_rq2 ran with --limit {summary['limit']} (not reportable)")
+        not_reportable = True
+    if mname != RQ2_NAME:
+        notes.append(f"{model}: analyze_rq2 ran on manifest {mname!r}, not {RQ2_NAME!r} (SPEC R2.1; not reportable)")
+        not_reportable = True
+    flags = rq2_flags(partial, summary["limit"], band["n_clusters_min"])
+    if band["warning"]:
+        notes.append(f"{model}: degenerate band input: {band['warning']}")
+    checkpoint = str(summary["model_id"])
+    if checkpoint != OUR_CHECKPOINTS.get(model):
+        notes.append(f"{model}: rows are for checkpoint {checkpoint!r}, expected {OUR_CHECKPOINTS.get(model)!r}")
+    man = summary.get("manifest") if isinstance(summary.get("manifest"), dict) else {}
+    manifest_sha = man.get("sha256")
+    frozen = PROJECT_ROOT / "manifests" / f"{mname}.csv"
+    frozen_sha = _frozen_manifest_sha256(frozen)
+    if frozen_sha is not None and manifest_sha != frozen_sha:
+        notes.append(f"{model}: summary manifest sha256 differs from {_display(frozen)}")
+    files = [InputFile(model, mname, k, p, sha256_file(p)) for k, p in paths.items()]
+    return RQ2Model(model=model, manifest=mname, kind=spec.table, table=frames[spec.table], checkpoint=checkpoint,
+                    not_reportable=not_reportable, files=files, manifest_sha256=manifest_sha, notes=notes,
+                    family=str(summary["family"]), n_layers=n_layers, summary=summary, frames=frames, flags=flags)
+
+
+def load_rq2_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    out = FigureInputs()
+    for m in models:
+        res = load_rq2_model(results_root, m, spec)
+        if isinstance(res, str):
+            out.skipped[m] = res
+        else:
+            out.tables[m] = res
+    found = sorted({t.manifest for t in out.tables.values()})
+    if len(found) > 1:
+        out.notes.append(f"models come from different manifests {found}: their questions and FP / TP sets differ")
+    return out
+
+
+def cross_model_checks(cross: Mapping[str, Any], tables: Mapping[str, RQ2Model]) -> list[str]:
+    """Ways rq2_cross_model.json does not describe the drawn models' bands (each makes the figure not reportable)."""
+    issues = []
+    if cross["partial"]:
+        issues.append(f"{RQ2_CROSS} flagged partial (not reportable)")
+    if cross["limit"] is not None:
+        issues.append(f"{RQ2_CROSS} made with --limit {cross['limit']} (not reportable)")
+    analysed = [str(m) for m in cross["models_analysed"]]
+    extra = [m for m in tables if m not in analysed]
+    if extra:
+        issues.append(f"{', '.join(extra)} drawn but not analysed in {RQ2_CROSS}: the verdict does not cover "
+                      f"{'it' if len(extra) == 1 else 'them'} (not reportable)")
+    absent = [m for m in analysed if m not in tables]
+    if absent:
+        issues.append(f"the {RQ2_CROSS} verdict includes {', '.join(absent)}, not drawn here (not reportable)")
+    per_model = cross["per_model"] if isinstance(cross["per_model"], Mapping) else {}
+    for m, t in tables.items():
+        if m not in analysed:
+            continue
+        pm = per_model.get(m)
+        band, counts = t.summary["band"], t.summary["outcome_counts"]
+        # one analyze_rq2 run writes the summaries and the cross-model file (same started_at_utc, same band entry)
+        same = (isinstance(pm, Mapping) and pm.get("runs") == band["runs"] and pm.get("n_layers") == t.n_layers
+                and pm.get("max_drop") == band["max_drop"] and pm.get("peak_layer") == band.get("peak_layer")
+                and pm.get("n_questions") == counts["n"] and pm.get("n_fp") == counts[RQ2_FP]
+                and str(cross["manifest_name"]) == t.manifest
+                and cross.get("started_at_utc") == t.summary.get("started_at_utc"))
+        if not same:
+            issues.append(f"{m}: {m}'s {RQ2_SUMMARY} and {RQ2_CROSS} are not from the same analyze_rq2 run (band, "
+                          "counts, manifest or started_at_utc differ; not reportable)")
+    return issues
+
+
+def load_rq2_cross_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    """Per-model inputs plus rq2_cross_model.json (its verdict, checked against the drawn models' bands)."""
+    out = load_rq2_inputs(results_root, models, spec)
+    if not out.tables:
+        return out
+    path = results_root / RQ2_CROSS
+    if not path.exists():
+        out.notes.append(f"{_display(path)} not found: no cross-family verdict (not reportable)")
+        out.flagged = True
+        return out
+    where = _display(path)
+    cross = read_summary(path)
+    require_keys(cross, RQ2_CROSS_KEYS, where)
+    require_keys(cross["cross_family"], RQ2_VERDICT_KEYS, f"{where} (cross_family)")
+    issues = cross_model_checks(cross, {m: t for m, t in out.tables.items() if isinstance(t, RQ2Model)})
+    out.notes += issues
+    out.flagged = bool(issues)
+    out.cross = cross
+    out.extra_files.append(InputFile("cross-model", str(cross["manifest_name"]), "cross_model", path,
+                                     sha256_file(path)))
+    return out
+
+
+# --------------------------------------------------------------------------- RQ2 pure helpers and drawing
+
+RQ2_FP, RQ2_TP = rq2.CONTRASTS[0][1], rq2.CONTRASTS[0][2]  # the primary contrast FP_vs_TP (R2.4)
+RQ2_PRIMARY = rq2.CONTRASTS[0][0]
+TP_COLOR = "#595959"  # neutral grey: TP next to the model-coloured FP curve
+FLAG_COLOR = "#D55E00"  # Okabe-Ito vermillion: degenerate / partial notes
+FLAG_HEAD = "DEGENERATE / PARTIAL INPUT"
+RQ2_GROUP_STYLES: dict[str, dict[str, Any]] = {
+    RQ2_FP: {"linestyle": "-", "marker": "o", "open_marker": False, "alpha": 0.25},
+    RQ2_TP: {"linestyle": "--", "marker": "s", "open_marker": True, "alpha": 0.18},
+}
+DROP_LABEL = "knockout drop (nats)\n−mean Δ log p(gt)"
+LAYER_LABEL = "LLM layer ℓ with image-token keys masked (0-based)"
+DEPTH_LABEL = "relative depth l/L (layer l covers [l/L, (l+1)/L))"
+# metric -> (table, value, ci_lo, ci_hi, y label, FP - TP y label, name)
+RQ2_METRICS: dict[str, tuple[str, str, str, str, str, str, str]] = {
+    rq2.DROP: ("rq2_knockout", rq2.DROP, "drop_ci_lo", "drop_ci_hi", DROP_LABEL,
+               f"{RQ2_FP} − {RQ2_TP} drop (nats)", "knockout drop"),
+    rq2.ATTN_IMAGE: ("rq2_attention", "estimate", "ci_lo", "ci_hi",
+                     "attention mass on image tokens\n(answer position, mean over heads)",
+                     f"{RQ2_FP} − {RQ2_TP} attention mass", "attention mass to image tokens"),
+}
+
+
+def runs_text(runs: Sequence[Sequence[int]]) -> str:
+    """[[0, 0], [2, 3]] -> '0, 2–3' (inclusive runs of 0-based layers)."""
+    return ", ".join(str(a) if a == b else f"{a}–{b}" for a, b in runs)
+
+
+def band_label(band: Mapping[str, Any]) -> str:
+    """The analyze_rq2 band in words: 'R2.3 band: layers 2–3' or 'no R2.3 band (reason)'."""
+    if band["runs"]:
+        return f"R2.3 band: layer{'s' if len(band['layers']) > 1 else ''} {runs_text(band['runs'])}"
+    return f"no R2.3 band ({band['reason']})"
+
+
+def verdict_text(cross: Mapping[str, Any] | None) -> str:
+    """The rq2_cross_model.json verdict in words (consistent / not consistent / undetermined, with its reason)."""
+    if cross is None:
+        return f"verdict n/a (no {RQ2_CROSS})"
+    c = cross["cross_family"]
+    word = "undetermined" if c["consistent"] is None else "consistent" if c["consistent"] else "not consistent"
+    return word + (f" ({c['reason']})" if c["reason"] else "")
+
+
+def flag_text(model: str, n_questions: Any, flags: Sequence[str]) -> str:
+    return f"{FLAG_HEAD}, {model} (n = {n_questions} questions): " + "; ".join(flags)
+
+
+def headroom_factor(n_lines: int, axes_height_in: float) -> float:
+    """y-range multiplier that keeps the data below a top note of n_lines text lines (capped at 3)."""
+    box_in = n_lines * FOOTNOTE_FONTSIZE * 1.25 / 72 + 0.1
+    return min(3.0, axes_height_in / max(axes_height_in - box_in, axes_height_in / 3))
+
+
+def flag_box(ax: Axes, text: str, width_in: float, axes_height_in: float) -> None:
+    """The visible degenerate / partial note at the top left of the panel; the y range grows so that the note sits
+    above the data (call after drawing)."""
+    chars = max(30, int(width_in * 72 / (FOOTNOTE_FONTSIZE * 0.6)))
+    lines = textwrap.wrap(text, chars)
+    lo, hi = ax.get_ylim()
+    ax.set_ylim(lo, lo + (hi - lo) * headroom_factor(len(lines), axes_height_in))
+    ax.text(0.005, 0.98, "\n".join(lines), transform=ax.transAxes, ha="left", va="top",
+            fontsize=FOOTNOTE_FONTSIZE, color=FLAG_COLOR, zorder=6,
+            bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": FLAG_COLOR, "linewidth": 0.6,
+                  "alpha": 0.92})
+
+
+def rq2_footnote(lines: Sequence[str], width_in: float) -> list[str]:
+    """wrap_footnote with a margin for the wider glyphs of the RQ2 footnotes (Δ, −, ≥)."""
+    return wrap_footnote(lines, width_in * 0.86)
+
+
+def draw_curve(ax: Axes, x: np.ndarray, est: np.ndarray, lo: np.ndarray, hi: np.ndarray, color: str, *,
+               linestyle: str = "-", marker: str = "o", open_marker: bool = False,
+               alpha: float = 0.22) -> tuple[int, int]:
+    """Line + markers at the finite estimates and a shaded 95% CI where both bounds are finite; returns (points not
+    drawn, points without a CI). A degenerate (point) CI shades nothing."""
+    xs = np.asarray(x, dtype=float)
+    e, a, b = (np.asarray(v, dtype=float) for v in (est, lo, hi))
+    point, bar = ci_masks(e, a, b)
+    if bar.any():
+        ax.fill_between(xs, np.where(bar, a, 0.0), np.where(bar, b, 0.0), where=bar, color=color, alpha=alpha,
+                        linewidth=0, zorder=1)
+    if point.any():
+        ax.plot(xs, np.where(point, e, np.nan), color=color, linestyle=linestyle, linewidth=1.0, marker=marker,
+                markersize=2.8, markerfacecolor="white" if open_marker else color, markeredgecolor=color,
+                markeredgewidth=0.6, zorder=3)
+    return int((~point).sum()), int((point & ~bar).sum())
+
+
+def shade_runs(ax: Axes, runs: Sequence[Sequence[int]], color: str, alpha: float = 0.14) -> None:
+    for a, b in runs:
+        ax.axvspan(a - 0.5, b + 0.5, color=color, alpha=alpha, linewidth=0, zorder=0)
+
+
+def layer_axis(ax: Axes, n_layers: int) -> None:
+    ax.set_xlim(-0.6, n_layers - 0.4)
+    ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+
+
+def layer_values(df: pd.DataFrame, n_layers: int, cols: Sequence[str]) -> dict[str, np.ndarray]:
+    """`cols` per layer 0..n_layers-1 (NaN where a layer has no row; FigureInputError if a layer repeats)."""
+    return aligned(df, "layer", list(range(n_layers)), cols)
+
+
+def group_n(df: pd.DataFrame, group: str) -> str:
+    return n_range(df.loc[df["group"] == group, "n"])
+
+
+def _rq2_tables(inputs: FigureInputs) -> dict[str, RQ2Model]:
+    return {m: t for m, t in inputs.tables.items() if isinstance(t, RQ2Model)}
+
+
+def _rq2_title(title: str, inputs: FigureInputs) -> str:
+    return title + ("\n[NOT REPORTABLE: partial, --limit, off-manifest or inconsistent analyze_rq2 input; see caption]"
+                    if inputs.not_reportable else "")
+
+
+def _rq2_boot_text(tables: Mapping[str, RQ2Model]) -> tuple[str, str]:
+    """(resampling, n_boot) as analyze_rq2 recorded them in the summaries."""
+    resampling = ", ".join(sorted({str(t.summary.get("resampling")) for t in tables.values()}))
+    return resampling, n_range([t.summary.get("n_boot") for t in tables.values()])
+
+
+def _rq2_header(t: RQ2Model, sep: str = ", ") -> str:
+    c = t.summary["outcome_counts"]
+    return (f"{t.model} ({t.family}; {t.checkpoint}){sep}L = {t.n_layers} layers, n = {c['n']} questions "
+            f"({RQ2_FP} {c[RQ2_FP]}, {RQ2_TP} {c[RQ2_TP]})")
+
+
+def _rq2_counts(tables: Mapping[str, RQ2Model]) -> str:
+    return "; ".join(f"{m}: L = {t.n_layers}, n = {t.summary['outcome_counts']['n']}, {RQ2_FP} = "
+                     f"{t.summary['outcome_counts'][RQ2_FP]}, {RQ2_TP} = {t.summary['outcome_counts'][RQ2_TP]}"
+                     for m, t in tables.items())
+
+
+def _rq2_skipped(inputs: FigureInputs) -> list[str]:
+    return [f"Not shown: {m} (no analyze_rq2 output)." for m in inputs.skipped]
+
+
+def _rq2_curve_notes(m: str, n_missing: int, n_no_ci: int, where: str) -> list[str]:
+    notes = []
+    if n_missing:
+        notes.append(f"{m}: {n_missing} layer value(s) without an estimate in {where} (undefined or absent) are "
+                     "not drawn")
+    if n_no_ci:
+        notes.append(f"{m}: {n_no_ci} layer value(s) have an undefined CI in {where} and are drawn without a band")
+    return notes
+
+
+def _rq2_input(t: RQ2Model, kind: str) -> str:
+    return next(_display(f.path) for f in t.files if f.kind == kind)
+
+
+def _rq2_caption_tail(caption: str, inputs: FigureInputs) -> str:
+    tables = _rq2_tables(inputs)
+    parts = [caption, rq2.R2_5_STATEMENT,
+             "Models: " + ", ".join(f"{m} = {t.checkpoint}" for m, t in tables.items()) + "."]
+    flagged = [f"{m}: {'; '.join(t.flags)}" for m, t in tables.items() if t.flags]
+    if flagged:
+        parts.append("Degenerate / partial inputs: " + " | ".join(flagged) + ".")
+    if inputs.skipped:
+        parts.append("Not shown (no analyze_rq2 output): " + ", ".join(inputs.skipped) + ".")
+    if inputs.not_reportable:
+        reasons = [n for t in tables.values() for n in t.notes if "not reportable" in n]
+        reasons += [n for n in inputs.notes if "not reportable" in n]
+        parts.append("NOT REPORTABLE: " + "; ".join(reasons) + ".")
+    return " ".join(parts)
+
+
+# --------------------------------------------------------------------------- RQ2 figure kinds
+
+
+def render_rq2_knockout(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 5: per model, the all-question knockout drop per layer with its 95% CI band, the R2.3 band shaded and
+    the 10%-of-max threshold drawn (R2.2, R2.3)."""
+    tables = _rq2_tables(inputs)
+    resampling, n_boot = _rq2_boot_text(tables)
+    width = 7.5
+    footnote = rq2_footnote([
+        "Line: drop = −mean Δ log p(gt) over all analysed questions when the image-token keys are masked at one layer "
+        f"(positive = masking hurts the gt answer); shaded: 95% percentile bootstrap CI ({resampling}; "
+        f"n_boot={n_boot}). Tinted columns: R2.3 image-access band (CI excludes 0 and drop ≥ 10% of the maximum "
+        "mean drop); dashed line: that 10%-of-max threshold. Both as written by analyze_rq2.",
+        *_rq2_skipped(inputs)], width)
+    fig = new_figure(width, 0.35 + 1.75 * len(tables),
+                     _rq2_title("RQ2 attention knockout: drop in log p(gt) per layer, all questions (R2.2, R2.3)",
+                                inputs), inputs, footnote)
+    axes = fig.subplots(len(tables), 1, squeeze=False)[:, 0]
+    notes: list[str] = []
+    for ax, (m, t) in zip(axes, tables.items(), strict=True):
+        band, color = t.summary["band"], MODEL_COLORS[m]
+        layers = np.arange(t.n_layers)
+        v = layer_values(t.frames["rq2_band"], t.n_layers, (rq2.DROP, "drop_ci_lo", "drop_ci_hi"))
+        shade_runs(ax, band["runs"], color)
+        ax.axhline(0.0, color="0.6", linewidth=0.6, zorder=1)
+        handles = [Line2D([], [], color=color, marker=MODEL_MARKERS[m], markersize=3, linewidth=1.0,
+                          label="mean drop"),
+                   Patch(facecolor=color, alpha=0.25, linewidth=0, label="95% CI"),
+                   Patch(facecolor=color, alpha=0.14, linewidth=0, label="R2.3 band")]
+        if band["threshold"] is not None:
+            ax.axhline(float(band["threshold"]), color="0.25", linewidth=0.8, linestyle=(0, (4, 2)), zorder=2)
+            handles.append(Line2D([], [], color="0.25", linewidth=0.8, linestyle=(0, (4, 2)),
+                                  label="10% of max drop"))
+        else:
+            notes.append(f"{m}: no 10%-of-max threshold drawn (analyze_rq2 wrote none: {band['reason']})")
+        a, b = draw_curve(ax, layers, v[rq2.DROP], v["drop_ci_lo"], v["drop_ci_hi"], color, marker=MODEL_MARKERS[m],
+                          alpha=0.25)
+        notes += _rq2_curve_notes(m, a, b, _rq2_input(t, "rq2_band"))
+        ax.legend(handles=handles, loc="best", fontsize=6, frameon=False, ncols=2)
+        ax.set_title(f"{_rq2_header(t)}\n{band_label(band)}", loc="left")
+        layer_axis(ax, t.n_layers)
+        ax.set_ylabel(DROP_LABEL)
+        if t.flags:
+            flag_box(ax, flag_text(m, t.summary["outcome_counts"]["n"], t.flags), width * 0.6, 1.2)
+    axes[-1].set_xlabel(LAYER_LABEL)
+    manifests = ", ".join(sorted({t.manifest for t in tables.values()}))
+    caption = (
+        "RQ2 attention knockout (SPEC R2.2, R2.3): per model, the drop in log p(gt) when the image-token keys are "
+        "masked at one LLM layer (all heads, the answer and later positions), drop = −mean Δ log p(gt) over all "
+        f"analysed questions, Δ against the unmasked run; manifest(s) {manifests}. "
+        f"Shaded: 95% percentile bootstrap CIs written by analyze_rq2 ({resampling}; n_boot={n_boot}). Tinted "
+        "columns: the image-access band (R2.3: layers whose drop CI excludes 0 and whose mean drop is at least 10% "
+        "of the maximum mean drop); dashed line: that threshold. Bands per model: "
+        + "; ".join(f"{m}: {band_label(t.summary['band'])}" for m, t in tables.items())
+        + f". n per model (S3): {_rq2_counts(tables)}.")
+    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes)
+
+
+def render_rq2_groups(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figures 6 and 7: per model, a per-layer RQ2 metric for FP vs TP with CI bands and n per group (R2.4, S3), and
+    the FP - TP difference with its unpaired CI (rq2_contrasts_by_layer.csv)."""
+    metric = spec.select["metric"]
+    kind, value, lo_col, hi_col, ylabel, diff_label, name = RQ2_METRICS[metric]
+    tables = _rq2_tables(inputs)
+    resampling, n_boot = _rq2_boot_text(tables)
+    knockout = metric == rq2.DROP
+    width = 7.5
+    lines = [f"Left: mean {name} per layer for {RQ2_FP} (model colour, solid) and {RQ2_TP} (grey, dashed) questions; "
+             f"shaded: 95% percentile bootstrap CIs ({resampling}; n_boot={n_boot}). Right: {RQ2_FP} − {RQ2_TP} "
+             "difference of the means with an unpaired bootstrap 95% CI (clusters resampled within each group). "
+             f"Groups from the model's own unmasked prediction ('yes' = positive); n per group in the legends (S3)."]
+    if knockout:
+        lines.append("Tinted columns: the all-question R2.3 image-access band.")
+    else:
+        lines.append("Descriptive only: " + rq2.R2_5_STATEMENT)
+    footnote = rq2_footnote([*lines, *_rq2_skipped(inputs)], width)
+    title = (f"RQ2 knockout drop per layer, {RQ2_FP} vs {RQ2_TP} (primary, R2.2, R2.4)" if knockout else
+             f"RQ2 attention mass to image tokens per layer, {RQ2_FP} vs {RQ2_TP} (descriptive, R2.1, R2.5)")
+    fig = new_figure(width, 0.35 + 1.8 * len(tables), _rq2_title(title, inputs), inputs, footnote)
+    axes = fig.subplots(len(tables), 2, squeeze=False, gridspec_kw={"width_ratios": (1.55, 1.0)})
+    notes: list[str] = []
+    listing = []
+    for (left, right), (m, t) in zip(axes, tables.items(), strict=True):
+        color = MODEL_COLORS[m]
+        layers = np.arange(t.n_layers)
+        d = t.frames[kind]
+        if "metric" in d.columns:
+            d = d[d["metric"] == metric]
+        ct = t.frames["rq2_contrasts"]
+        ct = ct[(ct["metric"] == metric) & (ct["contrast"] == RQ2_PRIMARY)]
+        where_ct = _rq2_input(t, "rq2_contrasts")
+        if ct.empty:
+            raise FigureInputError(f"{where_ct} has no {RQ2_PRIMARY} rows for metric {metric!r}")
+        got = sorted(set(zip(ct["group_a"], ct["group_b"], strict=True)))
+        if got != [(RQ2_FP, RQ2_TP)]:
+            raise FigureInputError(f"{where_ct}: {RQ2_PRIMARY} has groups {got}, expected [({RQ2_FP!r}, {RQ2_TP!r})]")
+        if knockout:
+            for ax in (left, right):
+                shade_runs(ax, t.summary["band"]["runs"], color, alpha=0.10)
+        flags = list(t.flags)
+        handles = []
+        ns = {}
+        for g in (RQ2_FP, RQ2_TP):
+            st = RQ2_GROUP_STYLES[g]
+            gc = color if g == RQ2_FP else TP_COLOR
+            dg = d[d["group"] == g]
+            v = layer_values(dg, t.n_layers, (value, lo_col, hi_col))
+            a, b = draw_curve(left, layers, v[value], v[lo_col], v[hi_col], gc, linestyle=st["linestyle"],
+                              marker=st["marker"], open_marker=st["open_marker"], alpha=st["alpha"])
+            ns[g] = group_n(d, g)
+            empty = not np.isfinite(v[value]).any()
+            if empty:
+                flags.append(f"no {g} questions with a value ({g} n = {ns[g]}): {g} curve not drawn")
+            else:
+                notes += _rq2_curve_notes(f"{m} {g}", a, b, _rq2_input(t, kind))
+            handles.append(Line2D([], [], color=gc, linestyle=st["linestyle"], marker=st["marker"], markersize=3,
+                                  markerfacecolor="white" if st["open_marker"] else gc, markeredgecolor=gc,
+                                  linewidth=1.0, label=f"{g}, n = {ns[g]}" + (" (not drawn)" if empty else "")))
+        listing.append(f"{m}: n_{RQ2_FP} = {ns[RQ2_FP]}, n_{RQ2_TP} = {ns[RQ2_TP]}")
+        left.legend(handles=handles, loc="best", fontsize=6, frameon=False)
+        left.set_title(_rq2_header(t, "\n"), loc="left")
+        left.set_ylabel(ylabel)
+        right.axhline(0.0, color="0.6", linewidth=0.6, zorder=1)
+        v = layer_values(ct, t.n_layers, ("diff", "ci_lo", "ci_hi"))
+        a, b = draw_curve(right, layers, v["diff"], v["ci_lo"], v["ci_hi"], color, marker="D", alpha=0.25)
+        if np.isfinite(v["diff"]).any():
+            notes += _rq2_curve_notes(f"{m} {RQ2_FP} - {RQ2_TP}", a, b, where_ct)
+        else:
+            notes.append(f"{m}: {RQ2_FP} - {RQ2_TP} undefined at every layer in {where_ct} (not drawn)")
+            right.text(0.5, 0.5, f"{RQ2_FP} − {RQ2_TP} undefined at every layer\n(needs {RQ2_FP} and {RQ2_TP} "
+                       "questions)", transform=right.transAxes, ha="center", va="center",
+                       fontsize=FOOTNOTE_FONTSIZE, color="0.35")
+        right.set_title(f"{RQ2_FP} − {RQ2_TP}, unpaired 95% CI\n(n_{RQ2_FP} = {n_range(ct['n_a'])}, n_{RQ2_TP} = "
+                        f"{n_range(ct['n_b'])})", loc="left")
+        right.set_ylabel(diff_label)
+        for ax in (left, right):
+            layer_axis(ax, t.n_layers)
+        if flags:
+            flag_box(left, flag_text(m, t.summary["outcome_counts"]["n"], flags), width * 0.55, 1.3)
+            t_flags = [f for f in flags if f not in t.flags]
+            if t_flags:
+                notes.append(f"{m}: {'; '.join(t_flags)}")
+    axes[-1][0].set_xlabel(LAYER_LABEL if knockout else "LLM layer ℓ (0-based)")
+    axes[-1][1].set_xlabel("LLM layer ℓ (0-based)")
+    what = ("the knockout drop (−mean Δ log p(gt) when the image-token keys are masked at one layer)" if knockout
+            else "the attention mass from the answer position to the image tokens (mean over heads, eager attention)")
+    caption = (
+        f"RQ2 {RQ2_FP} vs {RQ2_TP} (primary contrast, SPEC R2.4): per model and LLM layer, {what} for {RQ2_FP} "
+        f"(hallucinated 'yes') and {RQ2_TP} questions, groups from the model's own unmasked prediction; manifest(s) "
+        f"{', '.join(sorted({t.manifest for t in tables.values()}))}. Shaded: 95% percentile bootstrap CIs written by "
+        f"analyze_rq2 ({resampling}; n_boot={n_boot}). Right panels: diff = mean({RQ2_FP}) − mean({RQ2_TP}) per layer "
+        "with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). "
+        + ("Tinted columns: the all-question image-access band (R2.3). " if knockout else
+           "This figure is descriptive (R2.5): attention mass shows where the answer position attends, not whether "
+           "the answer uses it; the knockout carries the causal claim. ")
+        + f"n per group and model (S3): {'; '.join(listing)}.")
+    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes)
+
+
+def render_rq2_cross(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 8: every model's all-question drop curve on relative depth l/L, its R2.3 band, the regions where >= 2
+    families' bands overlap and the consistency verdict, all from analyze_rq2 (R2.3)."""
+    tables = _rq2_tables(inputs)
+    cross = inputs.cross
+    resampling, n_boot = _rq2_boot_text(tables)
+    width = 7.5
+    verdict = verdict_text(cross)
+    footnote = rq2_footnote([
+        "Top: drop = −mean Δ log p(gt) over all analysed questions per knocked-out layer, plotted at the centre of "
+        f"the layer's relative-depth interval; shaded: 95% percentile bootstrap CIs ({resampling}; n_boot={n_boot}). "
+        "Bottom: each model's R2.3 image-access band and the regions where the bands of ≥ 2 families overlap, "
+        f"with the verdict, as written by analyze_rq2 ({RQ2_CROSS}).",
+        *_rq2_skipped(inputs)], width)
+    rows = [*tables, "overlap"]
+    strip_h = 0.3 + 0.24 * len(rows)
+    verdict_line = "\n".join(textwrap.wrap(f"cross-family verdict ({RQ2_CROSS}): {verdict}", 95))
+    title = _rq2_title(f"RQ2 image-access band across model families on relative depth (R2.3)\n{verdict_line}",
+                       inputs)
+    fig = new_figure(width, 2.6 + strip_h, title, inputs, footnote)
+    ax, strip = fig.subplots(2, 1, sharex=True, gridspec_kw={"height_ratios": (2.6, strip_h)})
+    regions = cross["cross_family"]["overlap_regions"] if cross is not None else []
+    for r in regions:
+        a, b = r["relative_depth"]
+        ax.axvspan(a, b, color="0.9", linewidth=0, zorder=0)
+    ax.axhline(0.0, color="0.6", linewidth=0.6, zorder=1)
+    notes: list[str] = []
+    flagged = []
+    for m, t in tables.items():
+        v = layer_values(t.frames["rq2_band"], t.n_layers,
+                         ("rel_depth_start", "rel_depth_end", rq2.DROP, "drop_ci_lo", "drop_ci_hi"))
+        x = (v["rel_depth_start"] + v["rel_depth_end"]) / 2
+        a, b = draw_curve(ax, x, v[rq2.DROP], v["drop_ci_lo"], v["drop_ci_hi"], MODEL_COLORS[m],
+                          marker=MODEL_MARKERS[m], alpha=0.2)
+        notes += _rq2_curve_notes(m, a, b, _rq2_input(t, "rq2_band"))
+        if t.flags:
+            flagged.append(f"{m} (n = {t.summary['outcome_counts']['n']} questions): {'; '.join(t.flags)}")
+    if flagged:
+        flag_box(ax, f"{FLAG_HEAD}: " + " | ".join(flagged), width * 0.7, 2.2)
+    ax.set_ylabel(DROP_LABEL)
+    for i, (m, t) in enumerate(tables.items()):
+        y = len(rows) - 1 - i
+        rr = t.summary["band"]["relative_runs"]
+        if rr:
+            strip.broken_barh([(a, b - a) for a, b in rr], (y - 0.32, 0.64), facecolors=MODEL_COLORS[m],
+                              edgecolor="none")
+        else:
+            strip.text(0.005, y, band_label(t.summary["band"]), va="center", ha="left",
+                       fontsize=FOOTNOTE_FONTSIZE, color="0.35")
+    if regions:
+        strip.broken_barh([(r["relative_depth"][0], r["relative_depth"][1] - r["relative_depth"][0])
+                           for r in regions], (-0.32, 0.64), facecolors="0.35", edgecolor="none")
+    else:
+        strip.text(0.005, 0, "none" if cross is not None else f"n/a (no {RQ2_CROSS})", va="center", ha="left",
+                   fontsize=FOOTNOTE_FONTSIZE, color="0.35")
+    strip.set_yticks(range(len(rows)), ["≥ 2 families overlap", *(f"{m} band" for m in reversed(list(tables)))])
+    strip.set_ylim(-0.6, len(rows) - 0.4)
+    strip.tick_params(axis="y", length=0)
+    strip.spines["left"].set_visible(False)
+    strip.set_xlim(0.0, 1.0)
+    strip.set_xlabel(DEPTH_LABEL)
+    caption = (
+        "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop "
+        "(−mean Δ log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at "
+        "the centre of the layer's interval [l/L, (l+1)/L); manifest(s) "
+        f"{', '.join(sorted({t.manifest for t in tables.values()}))}. Shaded: 95% percentile bootstrap CIs written by "
+        f"analyze_rq2 ({resampling}; n_boot={n_boot}). Bottom strip: each model's band (relative_runs in its "
+        f"summary.json) and the overlap regions of ≥ 2 families ({RQ2_CROSS}); grey columns in the top panel mark the "
+        f"same regions. Verdict: {verdict}. "
+        + (f"analyze_rq2 summary: {cross['summary_text']} " if cross is not None else f"No {RQ2_CROSS}: no verdict. ")
+        + f"n per model (S3): {_rq2_counts(tables)}.")
+    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes)
+
+
+# --------------------------------------------------------------------------- registry
+
+
+def rq1_specs() -> tuple[FigureSpec, ...]:
+    kinds: tuple[tuple[str, str, str, Callable[[FigureInputs, FigureSpec], Rendered], dict[str, str]], ...] = (
+        ("rq1_reliance", "flip rate, KL and gap shift by counterfactual, all questions, per split and pooled (R1.2)",
+         "condition_metrics", render_reliance, {"group": "all"}),
+        ("rq1_fp_vs_tp", "primary R1.3 contrast FP vs TP by counterfactual with CIs; n_FP / n_TP per column (S3)",
+         "contrasts", render_contrast, {"contrast": "FP_vs_TP"}),
+        ("rq1_fp_vs_tn", "secondary contrast FP vs TN by counterfactual with CIs and the S2 caveat",
+         "contrasts", render_contrast, {"contrast": "FP_vs_TN"}),
+        ("pope_baseline", "POPE accuracy and F1 per split and pooled with CIs (H9)",
+         "pope_baseline", render_pope_baseline, {}),
+    )
+    return tuple(FigureSpec(fig_id=f"{kind}_{m}", kind=kind, description=desc, manifest=m, models=MANIFEST_MODELS[m],
+                            table=table, load=load_rq1_inputs, render=render, select=select)
+                 for kind, desc, table, render, select in kinds for m in (ANALYSIS_1500, FULL_9000))
+
+
+def rq2_specs() -> tuple[FigureSpec, ...]:
+    kinds: tuple[tuple[str, str, str, tuple[str, ...], Callable[[Path, Sequence[str], FigureSpec], FigureInputs],
+                       Callable[[FigureInputs, FigureSpec], Rendered], dict[str, str]], ...] = (
+        ("rq2_knockout", "per model: knockout drop per layer, all questions, 95% CI band, R2.3 band shaded and the "
+         "10%-of-max threshold (R2.2, R2.3)", "rq2_band", (), load_rq2_inputs, render_rq2_knockout, {}),
+        ("rq2_knockout_fp_vs_tp", "per model: knockout drop per layer for FP vs TP (primary) with CI bands and n per "
+         "group, and FP - TP with its unpaired CI (R2.4, S3)", "rq2_knockout", ("rq2_contrasts", "rq2_band"),
+         load_rq2_inputs, render_rq2_groups, {"metric": rq2.DROP}),
+        ("rq2_attention_fp_vs_tp", "per model: attention mass to image tokens per layer for FP vs TP and FP - TP; "
+         "descriptive (R2.1, R2.5)", "rq2_attention", ("rq2_contrasts",), load_rq2_inputs, render_rq2_groups,
+         {"metric": rq2.ATTN_IMAGE}),
+        ("rq2_cross_family", "all models: knockout drop on relative depth l/L, each model's band and the "
+         "cross-family consistency verdict of rq2_cross_model.json (R2.3)", "rq2_band", (), load_rq2_cross_inputs,
+         render_rq2_cross, {}),
+    )
+    return tuple(FigureSpec(fig_id=kind, kind=kind, description=desc, manifest=RQ2_NAME, models=MODELS, table=table,
+                            load=load, render=render, select=select, source="analyze_rq2", extra_tables=extra)
+                 for kind, desc, table, extra, load, render, select in kinds)
+
+
+FIGURES: tuple[FigureSpec, ...] = (*rq1_specs(), *rq2_specs())
+if len({s.fig_id for s in FIGURES}) != len(FIGURES):
+    raise RuntimeError("figure ids in FIGURES must be unique")
+
+
+# --------------------------------------------------------------------------- output
+
+
+def save_figure(fig: Figure, out_dir: Path, fig_id: str) -> dict[str, dict[str, str]]:
+    """<fig_id>.png (DPI) and <fig_id>.pdf, each written atomically (tmp + fsync + replace)."""
+    files = {}
+    for fmt in FORMATS:
+        path = out_dir / f"{fig_id}.{fmt}"
+        tmp = path.with_name(path.name + ".tmp")
+        with tmp.open("wb") as f:
+            fig.savefig(f, format=fmt, dpi=DPI, metadata=SAVE_METADATA[fmt])
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+        files[fmt] = {"name": path.name, "sha256": sha256_file(path)}
+    return files
+
+
+def stale_files(out_dir: Path, rendered: Iterable[str]) -> list[str]:
+    """Registry figure files in out_dir that this run did not write (left from an earlier run)."""
+    done = set(rendered)
+    return sorted(p.name for s in FIGURES if s.fig_id not in done
+                  for p in (out_dir / f"{s.fig_id}.{fmt}" for fmt in FORMATS) if p.exists())
+
+
+# --------------------------------------------------------------------------- CLI
+
+
+def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--out", default="figures", help="output folder (default figures/)")
+    p.add_argument("--limit", type=int, default=None, help="render only the first K registry figures")
+    p.add_argument("--models", nargs="+", choices=MODELS, default=list(MODELS), help="models to include")
+    p.add_argument("--results", "--results-root", dest="results", default="results",
+                   help="results root holding <model>/rq1/ (analyze_rq1), <model>/rq2/ and rq2_cross_model.json "
+                        "(analyze_rq2) outputs (default results/)")
+    args = p.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        p.error(f"--limit must be >= 1, got {args.limit}")
+    args.models = [m for m in MODELS if m in set(args.models)]
+    return args
+
+
+def run(args: argparse.Namespace, cmd: list[str]) -> int:
+    started = utc_now()
+    git = git_state()  # at start, not when the manifest is written
+    out_dir = _resolve(args.out)
+    results_root = _resolve(args.results)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    logger = setup_logging(out_dir / LOG_NAME)
+    try:
+        command = shlex.join(cmd)
+        log.info("command: %s", command)
+        reportable_root = results_root.resolve() == (PROJECT_ROOT / "results").resolve()
+        if not reportable_root:
+            log.warning("inputs from %s, not the project's results/: these figures are not reportable (SPEC D4)",
+                        _display(results_root))
+        if not results_root.exists():
+            log.warning("results root %s does not exist", _display(results_root))
+        specs = FIGURES[: args.limit] if args.limit is not None else FIGURES
+        log.info("registry: %d figure(s); rendering %d (limit %s); models %s", len(FIGURES), len(specs), args.limit,
+                 args.models)
+        records: list[dict[str, Any]] = []
+        pope_manifests: dict[str, str | None] = {}
+        for spec in specs:
+            models = [m for m in spec.models if m in args.models]
+            rec: dict[str, Any] = {"id": spec.fig_id, "kind": spec.kind, "description": spec.description,
+                                   "manifest": spec.manifest, "models_expected": list(spec.models),
+                                   "models_not_selected": [m for m in spec.models if m not in args.models]}
+            try:
+                inputs = spec.load(results_root, models, spec)
+            except FigureInputError as e:
+                log.error("%s: %s", spec.fig_id, e)
+                return 1
+            for m, why in inputs.skipped.items():
+                log.info("%s: %s skipped: %s", spec.fig_id, m, why)
+            rec["models_skipped"] = dict(inputs.skipped)
+            if not inputs.tables:
+                reason = ("no selected model is expected for this figure" if not models else
+                          f"no {spec.source} output for any selected model")
+                rec.update(status="skipped", reason=reason)
+                log.info("%s: skipped (%s)", spec.fig_id, reason)
+                records.append(rec)
+                continue
+            with matplotlib.rc_context(STYLE):
+                try:
+                    rendered = spec.render(inputs, spec)
+                except FigureInputError as e:
+                    log.error("%s: %s", spec.fig_id, e)
+                    return 1
+                files = save_figure(rendered.fig, out_dir, spec.fig_id)
+            notes = [n for t in inputs.tables.values() for n in t.notes] + inputs.notes + rendered.notes
+            for t in inputs.tables.values():
+                pope_manifests[f"{t.model}/{t.manifest}"] = t.manifest_sha256
+            rec.update(status="rendered", models=list(inputs.tables),
+                       manifests_found=sorted({t.manifest for t in inputs.tables.values()}), files=files,
+                       inputs=[f.record() for f in inputs.files],
+                       not_reportable=bool(inputs.not_reportable or not reportable_root),
+                       caption=rendered.caption, notes=notes, command=command, git=dict(git))
+            records.append(rec)
+            log.info("%s: rendered %s (models %s)", spec.fig_id, ", ".join(f["name"] for f in files.values()),
+                     list(inputs.tables))
+            for n in notes:
+                log.warning("%s: %s", spec.fig_id, n)
+        done = [r["id"] for r in records if r["status"] == "rendered"]
+        stale = stale_files(out_dir, done)
+        if stale:
+            log.warning("files in %s not written by this run (stale, not described by %s): %s", _display(out_dir),
+                        MANIFEST_NAME, stale)
+        meta = {
+            "script": SCRIPT,
+            "device": "cpu (figures only; no model loaded)",
+            "dtype": None,
+            "results_root": _display(results_root),
+            "reportable_inputs": reportable_root,
+            "out": _display(out_dir),
+            "limit": args.limit,
+            "models_selected": list(args.models),
+            "registry": [s.fig_id for s in FIGURES],
+            "n_rendered": len(done),
+            "n_skipped": len(records) - len(done),
+            "figures": records,
+            "stale_files": stale,
+            "pope_manifests_sha256": pope_manifests,
+            "style": {"palette": "Okabe-Ito", "model_colors": MODEL_COLORS, "model_markers": MODEL_MARKERS,
+                      "dpi": DPI, "formats": list(FORMATS), "condition_order": list(CONDITION_ORDER),
+                      "scope_order": list(SCOPE_ORDER),
+                      "rq2_groups": {RQ2_FP: "model colour, solid line, filled markers",
+                                     RQ2_TP: f"{TP_COLOR}, dashed line, open markers"},
+                      "flag_color": FLAG_COLOR},
+            "versions": {"matplotlib": matplotlib.__version__, "pandas": pd.__version__, "numpy": np.__version__},
+        }
+        write_meta(out_dir / MANIFEST_NAME, meta, device="cpu", env=env_info("cpu"), argv=cmd, started_at=started,
+                   git=git)
+        if not done:
+            log.warning("no figure rendered: no analyze_rq1 / analyze_rq2 outputs under %s for models %s (nothing to "
+                        "plot)", _display(results_root), args.models)
+        log.info("rendered %d of %d figure(s); wrote %s", len(done), len(records), _display(out_dir / MANIFEST_NAME))
+        return 0
+    finally:
+        for h in list(logger.handlers):
+            logger.removeHandler(h)
+            h.close()
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    cmd = [sys.argv[0], *sys.argv[1:]] if argv is None else [SCRIPT, *argv]
+    return run(args, cmd)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

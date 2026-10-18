@@ -176,14 +176,14 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 ## P2-2: scripts/run_rq2.py (RQ2 runner)
 - Type: BUILD
 - Goal: for each question in pope_rq2_300: one unmasked eager forward with attention capture, then one knockout forward per layer; resume-safe rows.
-- Files: scripts/run_rq2.py, tests/test_run_rq2.py
+- Files: scripts/run_rq2.py, tests/test_run_rq2.py, vlmhall/attention.py + tests/test_attention.py (added 2026-10-18, reassignment 1)
 - Refs: docs/SPEC.md R2.1, R2.2, R2.4, H4, H6, I3, I6; scripts/run_pope.py (reuse its loading, manifest, writer, meta, VRAM guard, memory logging)
 - Approved deps: none
 - Details: rows keyed (benchmark, split, question_id, condition) with condition = "rq2_unmasked" or "knockout_L{l:02d}"; columns include layer, yes/no logits, p_yes, log p_2way(gt) and its delta vs unmasked, attention mass to image/text per layer (for unmasked rows: one row per layer or a JSON column; pick one and document it), n_visual_tokens, attn_implementation. Output results/<model>/rq2/rows.csv + meta. --device-map auto supported (llava on Kaggle). For the unmasked pass also record |p_yes(eager) - p_yes(RQ1 sdpa original)| for the same key when results/<model>/rq1/rows.csv exists.
 - Quick check: tests on a fake bundle; GPU check `--model qwen --manifest pope_analysis_1500 --limit 2 --out checks/qwen_rq2_2/rows.csv` only when the GPU is free (not during R4/R6), else CPU with internvl --limit 1.
 - Acceptance: (1) 1 + n_layers rows per question; (2) resume adds 0 rows; (3) unmasked p_yes within 1e-2 of RQ1 sdpa for the same keys (eager vs sdpa); (4) pytest + ruff pass.
 - Dependencies: P2-1, P1-9 (run_pope changes)
-- Status: IN PROGRESS (dispatched 2026-10-18; CPU quick check while R4 runs)
+- Status: CODE DONE (2026-10-18, reassignment 1: layer_values() moves per-layer values to CPU fp32 before stacking; public API in run_rq2; bf16 refused, fp32 default on CPU; 474 passed; fp32 CPU eager vs sdpa |dp_yes| 6.75e-08). Acceptance (3) in fp16 on the GPU pending: lead runs it after R4.
 
 ---
 ## P2-3a: pope_rq2_300 builder (shared union of FPs), code only
@@ -221,10 +221,10 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: fixture tests; run on checks/qwen_rq2_2 output with --allow-partial.
 - Acceptance: tests (band rule, CI, groups, cross-family rule); pytest + ruff pass.
 - Dependencies: P2-2
-- Status: TODO
+- Status: DONE (2026-10-18; vlmhall/rq2.py + analyze_rq2.py, 41 tests, 515 passed; drop = -mean delta log p(gt); band + cross-family rule + R2.5 text; lead recomputed max drop 0.002820 at L00 on the 1-question CPU fp32 check; REQS R2.1-R2.5 analysis side, S3, H7)
 
 ---
-## P2-5: scripts/make_figures.py (RQ1 + RQ2 figures, D4)
+## P2-5: scripts/make_figures.py (RQ1 + RQ2 figures, D4); split 2026-10-18: P2-5a = RQ1 figures now, P2-5b = RQ2 figures after P2-4
 - Type: ANALYZE
 - Goal: every figure generated from results/ only.
 - Files: scripts/make_figures.py, tests/test_make_figures.py (outputs figures/*.png and figures/*.pdf, script-written)
@@ -234,7 +234,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: fixture tests (figures render from synthetic summaries); run on whatever real summaries exist.
 - Acceptance: figures render; manifest.json lists inputs; pytest + ruff pass.
 - Dependencies: P1-5 (DONE), P2-4
-- Status: TODO
+- Status: DONE (2026-10-18). P2-5a: 8 RQ1 specs. P2-5b: 4 RQ2 figures (knockout drop with CI + band + 10% line, FP vs TP, attention mass by group captioned descriptive, cross-family relative depth), --results-root, degenerate/partial notes, runs on manifests other than pope_rq2_300 flagged not reportable; RQ1 outputs byte-identical (16/16); 539 passed; REQS D4, R2.1-R2.5, S3.
 
 ---
 ## P2-6: Midterm report + slides (D1)
@@ -247,11 +247,27 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Status: TODO (writing starts Sat Oct 24)
 
 ---
+## P2-7: Kaggle bundle for llava RQ2 (R10)
+- Type: BUILD
+- Goal: extend the Kaggle bundle tooling so the llava RQ2 run (R10) can be shipped the moment pope_rq2_300 is frozen.
+- Files: scripts/make_kaggle_bundle.py, tests/test_kaggle_bundle.py, kaggle/run_llava_rq2.sh, kaggle/README.md (add an RQ2 section)
+- Refs: docs/SPEC.md R2.1, R2.2, I6; docs/pipeline/RUNS.md R10; kaggle/README.md (R7 flow); CONTEXT.md (RQ2 never bf16)
+- Approved deps: none
+- Details: make_kaggle_bundle.py --job rq1|rq2 (default rq1, unchanged output for rq1). rq2 bundle = vlmhall/, scripts/, manifests/pope_rq2_300.csv + meta (and pope_full_9000 + pope_analysis_1500 if needed by loaders), kaggle/run_llava_rq2.sh, kaggle/requirements-kaggle.txt, kaggle/README.md; refuses to build if manifests/pope_rq2_300.csv is missing (clear message). run_llava_rq2.sh mirrors run_llava_rq1.sh (install pins, env + sm_75 check, resume from /kaggle/input, MAX_HOURS stop, zip results) and runs `python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --dtype float16 --out /kaggle/working/results/llava/rq2/rows.csv`. LF-only .sh (existing check). README: RQ2 section (upload as a new dataset or new version, expected time about 1.6 h, copy-back to results/llava/rq2/).
+- Quick check: tests with a fixture pope_rq2_300 in tmp_path; `bash -n kaggle/run_llava_rq2.sh`; a build with --job rq2 into checks/ must refuse now (no frozen manifest) with the clear message; --job rq1 output must match the current dist/kaggle_llava_rq1.zip contents when built from the same sources (compare file lists + sha256 per file).
+- Acceptance: tests pass; rq1 bundle unchanged; pytest + ruff pass.
+- Dependencies: P2-2 (code DONE)
+- Status: DONE (2026-10-18; --job rq1|rq2, rq2 refuses until pope_rq2_300 is frozen; run_llava_rq2.sh LF, fp16; README section 5; rq1 rebuilt from dca44da is byte-identical (zip sha 36bc375a...); 530 passed). Note: the llava eager-vs-sdpa comparison is done locally after R7 + R10 return.
+
+---
 ## Carry-over to Phase 2
 - pope_rq2_300: per-model vs shared manifest (I3) decision; build_rq2_manifest fills non-FP rows TP/TN (confirm against R2.4).
 
 ## Incident log
 (task | cause | action)
+- lead | twice (11:3x) the lead put backticks inside a double-quoted inline python -c; bash ran them as commands. 1st: python/bash not found, nothing ran. 2nd: make_kaggle_bundle --job rq2 refused (nothing written) and kaggle/run_llava_rq2.sh ran locally but exited at its first check (manifests/pope_rq2_300.csv missing) before copying or pip; /tmp/vlmhall_kaggle_rq2 absent, system Python unchanged | lead now writes every edit script to the scratchpad and runs it with py -3.12 <file>
+- P2-2/P2-1 | AttentionCapture.image_mass stacks per-layer tensors that live on different GPUs under --device-map auto (llava on Kaggle); runner read a private field instead | reassignment 1 of P2-2 with attention.py added: move to CPU before stacking, public API only, test
+- P2-2 | eager attention in bf16 shifts p_yes by ~0.019 vs sdpa (fp32: 7e-08) | not a code bug; rule: RQ2 never in bf16 (fp16 on CUDA, fp32 on CPU); fp16 GPU check after R4
 - P1-4 | core.autocrlf would turn kaggle/run_llava_rq1.sh into CRLF, which breaks bash on Kaggle | .gitattributes eol=lf for *.sh; bundle writes .sh with LF; test added
 - R4 | VRAM filled and Windows spilled to RAM (1.7 s/forward, 170 warnings); P1-9 found the cause: a sticky fp16->fp32 fallback after one NaN question (q1658), not a leak | R4 stopped at 1,690 questions (rows valid); fixed by P1-9 (per-question fallback); the 33 questions q1658-1690 were scored in fp32 (231 rows, labelled in the dtype column) and are kept as is: fp32 is the more precise reference, and rescoring would mean overwriting results rows
 - P1-4 | llava CPU load hit MemoryError (needs ~14 GB commit; 11.6 GB free while R4 runs) | not a code bug; quick check deferred until R4 finishes

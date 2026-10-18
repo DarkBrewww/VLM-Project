@@ -23,6 +23,8 @@ Mechanism (transformers 5.17; checked in models/{llama,qwen2,qwen2_5_vl}/modelin
   (the last position by default), averages over heads in float32 and sums over the image-token key positions
   (image mass) and, separately, over all other key positions (text mass). Under eager the two add to 1 (one
   softmax row, up to the model dtype's rounding). sdpa returns no weights, so capture raises if they are missing.
+  Each layer's value stays on that layer's device until it is read; ``image_mass`` / ``text_mass`` move every value
+  to CPU float32 before stacking (``layer_values``), so a model spread over GPUs (device_map="auto") works too.
 - knockout (R2.2): a forward pre-hook (``with_kwargs=True``) on layer l's ``self_attn`` replaces its
   ``attention_mask`` kwarg by mask + A, where A is -inf at [query rows at or after the answer position, image-token
   key columns] and 0 elsewhere. So at layer l only, all heads, the answer query (and any later positions) cannot
@@ -253,6 +255,16 @@ def knockout_mask(base: torch.Tensor | None, image_positions: Sequence[int], q_l
 
 # --------------------------------------------------------------------------- capture (R2.1)
 
+def layer_values(values: Sequence[torch.Tensor]) -> list[float]:
+    """Per-layer 0-d tensors as Python floats, in layer order.
+
+    Each value is moved to CPU float32 before stacking: with device_map="auto" the decoder layers (and so their
+    captured values) sit on different GPUs, and torch.stack needs one device. The move is an exact copy (the values
+    are float32 already), so on a single device the result is bit-identical to stacking in place.
+    """
+    return torch.stack([v.to(device="cpu", dtype=torch.float32) for v in values]).tolist()
+
+
 @dataclass
 class AttentionCapture:
     """Per-layer answer-row attention mass of one forward (filled by the hooks of capture_attention)."""
@@ -286,13 +298,13 @@ class AttentionCapture:
     def image_mass(self) -> list[float]:
         """Attention mass on the image keys, per layer (mean over heads)."""
         self._require()
-        return torch.stack(self._image).cpu().tolist()  # type: ignore[arg-type]
+        return layer_values(self._image)  # type: ignore[arg-type]
 
     @property
     def text_mass(self) -> list[float]:
         """Attention mass on every non-image key, per layer (mean over heads); image + text = 1 under eager."""
         self._require()
-        return torch.stack(self._text).cpu().tolist()  # type: ignore[arg-type]
+        return layer_values(self._text)  # type: ignore[arg-type]
 
     def _hook(self, layer: int) -> Callable[..., None]:
         def hook(module: nn.Module, args: tuple[Any, ...], output: Any) -> None:

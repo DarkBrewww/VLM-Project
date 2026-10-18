@@ -1,6 +1,9 @@
-# kaggle/: llava RQ1 on Kaggle (run R7)
+# kaggle/: llava RQ1 (run R7) and RQ2 (run R10) on Kaggle
 
-This bundle scores `llava-hf/llava-1.5-7b-hf` on `pope_analysis_1500` (1,500 questions) in all seven RQ1 conditions.
+Sections 1–4 and the exit-status table below are the RQ1 run. The RQ2 run (R10) has its own bundle and script; see
+section 5.
+
+The RQ1 bundle scores `llava-hf/llava-1.5-7b-hf` on `pope_analysis_1500` (1,500 questions) in all seven RQ1 conditions.
 That is 10,500 forwards (9,000 with an image, 1,500 text-only), written as 10,500 rows. The run uses a Kaggle
 notebook with two T4 GPUs:
 - fp16, no quantization (SPEC I6)
@@ -21,13 +24,14 @@ python scripts/run_rq1.py --model llava --manifest pope_analysis_1500 --device c
 | File | What it is |
 |---|---|
 | `run_llava_rq1.sh` | The whole Kaggle job. It installs the pins, prints the environment and GPUs, resumes, runs, and zips `/kaggle/working/results` into `results.zip`. |
+| `run_llava_rq2.sh` | The same steps for the RQ2 run (section 5). It is only in the RQ2 bundle. |
 | `requirements-kaggle.txt` | The pinned libraries (`transformers==5.17.0`, `accelerate==1.15.0`, `datasets==5.0.1`, `huggingface-hub==1.33.0`, `hf-xet==1.6.0`, `tokenizers==0.23.2`, `safetensors==0.8.0`). Kaggle's own torch, numpy, pandas and Pillow are kept. |
 | `README.md` | This file. |
 
 The bundle `dist/kaggle_llava_rq1.zip` holds:
 - `vlmhall/` and `scripts/` (`.py` files only)
 - `manifests/pope_analysis_1500.csv` and `manifests/pope_full_9000.csv`, each with its `.meta.json` (`pope_full_9000` is the `random_image` pool)
-- these three files
+- `README.md`, `requirements-kaggle.txt` and `run_llava_rq1.sh`
 
 ## 1. Build the bundle (on the laptop)
 
@@ -138,6 +142,110 @@ already done, and drops a torn last row. On a rerun, `rows.meta.json` keeps a li
 | 1 | Error before scoring. Causes include bad arguments, too little free VRAM, or no GPU. |
 | 2 | Finished, but the greedy agreement is below 9/10 (H5). Report it. |
 | 124 | Stopped at `MAX_HOURS`. Resume as in section 3. |
+| other | A crash. See `rows.log`. |
+
+In every case, `results.zip` is written.
+
+## 5. RQ2: llava on `pope_rq2_300` (run R10)
+
+The RQ2 run measures per-layer attention from the answer position to the image tokens (SPEC R2.1). It also knocks
+out the image-token keys at one layer at a time (R2.2). It runs on the shared `pope_rq2_300` manifest (300 questions)
+with the RQ1 `original` condition (the 336×336 letterbox canvas). Each question gets one unmasked forward with
+attention capture, then one knockout forward per LLM decoder layer. RUNS.md R10 expects 300 × 33 rows. The LLM
+decoder uses eager attention, with no quantization (SPEC I6). The dtype is **fp16, never bf16**: the script passes
+`--dtype float16` explicitly. The run command is:
+
+```bash
+python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --dtype float16 \
+    --out /kaggle/working/results/llava/rq2/rows.csv --min-free-gb 9
+```
+
+`kaggle/run_llava_rq2.sh` runs it with the same steps as `run_llava_rq1.sh`:
+- it installs the pins;
+- it prints the environment and checks the GPUs (sm_75 and an fp16 matmul);
+- it resumes from `/kaggle/input`;
+- it stops at `MAX_HOURS`;
+- it zips the results.
+
+Its code copy goes to `/tmp/vlmhall_kaggle_rq2`, so it does not clash with an RQ1 copy in the same session.
+
+### 5.1 Build the RQ2 bundle (laptop, after P2-3b)
+
+```bash
+.venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2
+```
+
+- This writes `dist/kaggle_llava_rq2.zip`, plus `dist/kaggle_llava_rq2.meta.json` and `.log`. It never touches
+  `dist/kaggle_llava_rq1.zip`. An `--out` named `kaggle_llava_rq1.zip` is refused for `--job rq2`.
+- It holds:
+  - `vlmhall/` and `scripts/` (`.py` files only);
+  - `manifests/pope_rq2_300.csv` with its `.meta.json`;
+  - `kaggle/README.md`, `kaggle/requirements-kaggle.txt` and `kaggle/run_llava_rq2.sh`.
+- The RQ1 manifests are not needed: RQ2 shows only the `original` condition, so there is no `random_image` pool.
+- **The build refuses to run until `manifests/pope_rq2_300.csv` exists.** P2-3b freezes it after the RQ1 runs of all
+  three models (R4, R6, R7). Until then it exits with status 1 and writes nothing.
+- As for RQ1, the lead commits before building. Note the zip sha256 in docs/pipeline/RUNS.md (R10).
+
+### 5.2 Upload and run
+
+1. Upload `dist/kaggle_llava_rq2.zip` as a **New Dataset** (e.g. `vlmhall-kaggle-llava-rq2`, **Private**), or as a
+   **New Version** of the RQ1 dataset. Prefer a new dataset while R7 may still need to resume from the RQ1 bundle.
+   If the dataset shows the `.zip` itself, unzip it first, as in section 2:
+   `!unzip -oq /kaggle/input/<dataset>/kaggle_llava_rq2.zip -d /kaggle/working/bundle_rq2`, then
+   `!bash /kaggle/working/bundle_rq2/kaggle/run_llava_rq2.sh`.
+2. Use the notebook settings from section 2: **GPU T4 x2**, **Internet: On**, and **Add Input** → the RQ2 dataset.
+3. Optional check run. It scores 1 question (all its forwards) and writes only to `/kaggle/working/results_check/`:
+   ```
+   !LIMIT=1 bash "$(find /kaggle/input -path '*kaggle/run_llava_rq2.sh' | head -1)"
+   ```
+   The log shows the unmasked p_yes, the image attention mass by layer, and the knockout deltas.
+4. Full run, in one cell. For an unattended run, use **Save & Run All (Commit)**:
+   ```
+   !bash "$(find /kaggle/input -path '*kaggle/run_llava_rq2.sh' | head -1)"
+   ```
+
+**Expected time: about 1.6 h.** This is the planning estimate in docs/PLAN.md and docs/pipeline/RUNS.md (R10), not a
+measurement. The log prints the seconds per question and an ETA every 10 questions. `rows.meta.json` records the
+measured seconds per unmasked and per knockout forward.
+
+Notes:
+- **fp32 fallback.** A question whose fp16 forwards give NaN/inf is re-scored in fp32. llava-7b in fp32 does not fit
+  on two T4s (see the GPU notes in section 2), so such a question stops the run with an error. Report it.
+- **No RQ1 comparison on Kaggle.** `run_rq2.py` compares the unmasked (eager) p_yes with RQ1's sdpa p_yes only when
+  `results/llava/rq1/rows.csv` is present. The bundle has no `results/`, so on Kaggle `rq1_p_yes` stays empty and
+  `rq1_comparison.n_matched` is 0.
+
+### 5.3 Resume
+
+Resuming works as in section 3, with `results/llava/rq2/rows.csv` in place of the RQ1 path. A rerun scores only the
+missing keys. It uses the `rq2_unmasked` row that is already in the file as the reference for the knockout deltas.
+`RESUME_FROM=<dir>` accepts a directory that holds `rows.csv` or `results/llava/rq2/rows.csv`.
+
+### 5.4 Copy the results back (laptop)
+
+1. Download `results.zip` from the notebook's **Output** tab. Unzip it to a scratch place, e.g.
+   `checks/kaggle_out_rq2/`. It holds `results/llava/rq2/{rows.csv,rows.meta.json,rows.log}` and `kaggle_env.txt`.
+2. Check `rows.meta.json`:
+   - `counts.complete` is `true`, with `n_rows_done` equal to `n_expected_rows`;
+   - `dtype` is `"float16"`, and `fallbacks` is empty or lists every fp32 question;
+   - `attention.llm_attn_implementation` is `"eager"`;
+   - `device_map` is `"auto"`.
+3. The lead copies the three files into the project's `results/llava/rq2/`. This is run output, so it is not edited
+   by hand. The lead also records the bundle sha256, the Kaggle GPU and the time in docs/pipeline/RUNS.md (R10):
+   ```bash
+   mkdir -p results/llava/rq2
+   cp checks/kaggle_out_rq2/results/llava/rq2/rows.csv checks/kaggle_out_rq2/results/llava/rq2/rows.meta.json \
+      checks/kaggle_out_rq2/results/llava/rq2/rows.log results/llava/rq2/
+   ```
+
+### 5.5 Exit status of `run_llava_rq2.sh`
+
+| Status | Meaning |
+|---|---|
+| 0 | Done. |
+| 1 | Error. Causes include bad arguments, too little free VRAM, no GPU, or a crash. See `rows.log`. |
+| 3 | Stopped by the memory guard between questions. The rows are kept; rerun the same cell to resume. |
+| 124 | Stopped at `MAX_HOURS`. Resume as in section 5.3. |
 | other | A crash. See `rows.log`. |
 
 In every case, `results.zip` is written.

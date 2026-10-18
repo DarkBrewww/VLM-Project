@@ -282,6 +282,96 @@ def test_bfloat16_knockout_and_capture() -> None:
     assert all(abs(i + t - 1.0) <= 2e-2 for i, t in zip(cap.image_mass, cap.text_mass, strict=True))
 
 
+def test_capture_values_bit_identical_on_one_device(case: Case) -> None:
+    """layer_values (each value to CPU float32, then stack) equals stacking in place on a single device."""
+    with att.capture_attention(case.model, case.image_positions) as cap:
+        _logits(case.model, case.inputs)
+    assert cap.image_mass == torch.stack(cap._image).cpu().tolist()
+    assert cap.text_mass == torch.stack(cap._text).cpu().tolist()
+
+
+class FakeDeviceTensor(torch.Tensor):
+    """A CPU tensor tagged with a pretend device (e.g. "cuda:1"), to emulate LLM layers spread over GPUs by
+    device_map="auto" on a machine without GPUs.
+
+    torch.stack / torch.cat over tensors with different tags raise like real cross-device ops; the results of other
+    ops keep their input's tag; .cpu() and .to(device="cpu" ...) return a plain CPU tensor. The real .device is
+    always cpu, so this emulates only what the capture code does with per-layer values (compute, move, stack); it
+    is not a GPU test (that needs --run-gpu hardware with two GPUs).
+    """
+
+    fake_device: str = "cpu"
+
+    @classmethod
+    def tag(cls, t: torch.Tensor, device: str) -> FakeDeviceTensor:
+        with torch._C.DisableTorchFunctionSubclass():
+            out = t.as_subclass(cls)
+        out.fake_device = device
+        return out
+
+    @classmethod
+    def __torch_function__(cls, func: Any, types: Any, args: tuple[Any, ...] = (),
+                           kwargs: dict[str, Any] | None = None) -> Any:
+        kwargs = kwargs or {}
+        flat = [x for a in (*args, *kwargs.values()) for x in (a if isinstance(a, list | tuple) else (a,))]
+        tags = sorted({x.fake_device for x in flat if isinstance(x, FakeDeviceTensor)})
+        if func in (torch.stack, torch.cat) and len(tags) > 1:
+            raise RuntimeError(f"Expected all tensors to be on the same device, but found at least two devices, {tags}")
+        with torch._C.DisableTorchFunctionSubclass():
+            out = func(*args, **kwargs)
+        to_cpu = func is torch.Tensor.cpu or (func is torch.Tensor.to and cls._cpu_target(args[1:], kwargs))
+        return cls._retag(out, None if to_cpu or not tags else tags[0])
+
+    @staticmethod
+    def _cpu_target(args: tuple[Any, ...], kwargs: dict[str, Any]) -> bool:
+        dev = kwargs.get("device", next((a for a in args if isinstance(a, str | torch.device)), None))
+        return dev is not None and torch.device(dev).type == "cpu"
+
+    @classmethod
+    def _retag(cls, out: Any, device: str | None) -> Any:
+        if isinstance(out, list | tuple):
+            return type(out)(cls._retag(o, device) for o in out)
+        if not isinstance(out, torch.Tensor):
+            return out
+        if device is None:
+            with torch._C.DisableTorchFunctionSubclass():
+                return out.as_subclass(torch.Tensor)
+        return cls.tag(out, device)
+
+
+def test_fake_device_tensor_emulates_cross_device_stack() -> None:
+    a = FakeDeviceTensor.tag(torch.tensor(0.25), "cuda:0")
+    b = FakeDeviceTensor.tag(torch.tensor(0.5), "cuda:1")
+    with pytest.raises(RuntimeError, match="same device"):
+        torch.stack([a, b])  # what AttentionCapture did before: stack the per-layer values where they are
+    assert isinstance(a * 2, FakeDeviceTensor) and (a * 2).fake_device == "cuda:0"
+    moved = [a.to(device="cpu", dtype=torch.float32), b.cpu()]
+    assert all(type(m) is torch.Tensor for m in moved)
+    assert torch.stack(moved).tolist() == [0.25, 0.5]
+
+
+def test_capture_with_layers_on_different_devices() -> None:
+    """The capture hooks receive each layer's weights on that layer's (pretend) GPU, as under device_map="auto";
+    image_mass / text_mass still stack them, with the same values as on one device."""
+    gen = torch.Generator().manual_seed(SEED)
+    devices = ["cuda:0", "cuda:0", "cuda:1"]
+    weights = [torch.softmax(torch.randn(1, 4, 3, 6, generator=gen), dim=-1) for _ in devices]
+    positions = [1, 2, 4]
+    on_one = att.AttentionCapture(positions, -1, len(devices), "eager", "sdpa")
+    spread = att.AttentionCapture(positions, -1, len(devices), "eager", "sdpa")
+    module = SimpleNamespace(config=SimpleNamespace(_attn_implementation="eager"))
+    for i, (w, dev) in enumerate(zip(weights, devices, strict=True)):
+        on_one._hook(i)(module, (), (torch.zeros(1), w))
+        spread._hook(i)(module, (), (torch.zeros(1), FakeDeviceTensor.tag(w, dev)))
+    assert {v.fake_device for v in spread._image} == {"cuda:0", "cuda:1"}
+    with pytest.raises(RuntimeError, match="same device"):
+        torch.stack(spread._image)
+    assert spread.image_mass == on_one.image_mass and spread.text_mass == on_one.text_mass
+    want = [float(w[0, :, -1, positions].float().mean(0).sum()) for w in weights]
+    assert spread.image_mass == pytest.approx(want, abs=1e-6)
+    assert all(abs(i + t - 1.0) <= 1e-5 for i, t in zip(spread.image_mass, spread.text_mass, strict=True))
+
+
 def test_capture_needs_one_forward() -> None:
     model = _build("llama").model
     ids = {"input_ids": _ids(_text_tokens(6, torch.Generator().manual_seed(SEED)))}

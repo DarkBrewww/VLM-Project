@@ -1,8 +1,9 @@
 """scripts/make_kaggle_bundle.py and the kaggle/ files: file selection, a deterministic zip with only the listed
-files, LF shell scripts, the size limit, the pins, and that the run command parses with the bundled CLI.
+files, LF shell scripts, the size limit, the pins, and that the run commands parse with the bundled CLIs.
 
-Synthetic trees in tmp_path for the builder logic; the real project tree (read only, built into tmp_path) for the
-contents check. No download, no network, no GPU.
+Two jobs: rq1 (R7, the original bundle, unchanged) and rq2 (R10: pope_rq2_300 + run_llava_rq2.sh; refused while the
+manifest is not frozen). Synthetic trees in tmp_path for the builder logic, with a fixture pope_rq2_300; the real
+project tree (read only, built into tmp_path) for the contents checks. No download, no network, no GPU.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ import importlib.util
 import json
 import re
 import shlex
+import shutil
 import sys
 import zipfile
 from collections.abc import Iterator
@@ -19,13 +21,18 @@ from types import ModuleType
 
 import pytest
 
+from vlmhall import manifests as M
+
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BUILDER = PROJECT_ROOT / "scripts" / "make_kaggle_bundle.py"
 RUN_SH = PROJECT_ROOT / "kaggle" / "run_llava_rq1.sh"
+RUN_SH_RQ2 = PROJECT_ROOT / "kaggle" / "run_llava_rq2.sh"
 REQS = PROJECT_ROOT / "kaggle" / "requirements-kaggle.txt"
 PINS = {"transformers": "5.17.0", "accelerate": "1.15.0", "datasets": "5.0.1", "huggingface-hub": "1.33.0",
         "hf-xet": "1.6.0", "tokenizers": "0.23.2", "safetensors": "0.8.0"}
 FULL_OUT = "/kaggle/working/results/llava/rq1/rows.csv"
+FULL_OUT_RQ2 = "/kaggle/working/results/llava/rq2/rows.csv"
+RQ2_CSV = b"benchmark,split,question_id,image_id,item_key\r\npope,adversarial,7,img_7,k7\r\n"  # fixture manifest
 
 
 def load_script(path: Path, name: str) -> ModuleType:
@@ -78,6 +85,26 @@ EXPECTED = sorted([
     "manifests/pope_full_9000.csv", "manifests/pope_full_9000.meta.json",
     "scripts/make_kaggle_bundle.py", "scripts/run_pope.py", "scripts/run_rq1.py",
     "vlmhall/__init__.py", "vlmhall/data/__init__.py", "vlmhall/data/pope.py", "vlmhall/models.py",
+])
+
+
+@pytest.fixture()
+def rq2_tree(tree: Path) -> Path:
+    """`tree` plus the RQ2 code, run script and a fixture pope_rq2_300 (the rq1 files are there and must stay out)."""
+    for rel in ("vlmhall/attention.py", "scripts/run_rq2.py"):
+        write(tree, rel, f"# {rel}\n")
+    write(tree, "kaggle/run_llava_rq2.sh", b"#!/usr/bin/env bash\r\nset -e\r\necho rq2\r\n")  # CRLF on purpose
+    write(tree, "manifests/pope_rq2_300.csv", RQ2_CSV)
+    write(tree, "manifests/pope_rq2_300.meta.json", '{"name": "pope_rq2_300"}\n')
+    return tree
+
+
+EXPECTED_RQ2 = sorted([
+    "kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_rq2.sh",
+    "manifests/pope_rq2_300.csv", "manifests/pope_rq2_300.meta.json",
+    "scripts/make_kaggle_bundle.py", "scripts/run_pope.py", "scripts/run_rq1.py", "scripts/run_rq2.py",
+    "vlmhall/__init__.py", "vlmhall/attention.py", "vlmhall/data/__init__.py", "vlmhall/data/pope.py",
+    "vlmhall/models.py",
 ])
 
 
@@ -139,19 +166,22 @@ def test_to_lf() -> None:
         sys.modules.pop("make_kaggle_bundle_lf", None)
 
 
-def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, tree: Path, tmp_path: Path) -> None:
-    """core.autocrlf=true can check run_llava_rq1.sh out with CRLF; the zip must still hold the LF script."""
-    lf = RUN_SH.read_bytes().replace(b"\r\n", b"\n")
+@pytest.mark.parametrize("job", ["rq1", "rq2"])
+def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, rq2_tree: Path, tmp_path: Path,
+                                                         job: str) -> None:
+    """core.autocrlf=true can check run_llava_<job>.sh out with CRLF; the zip must still hold the LF script."""
+    rel = f"kaggle/run_llava_{job}.sh"
+    lf = (PROJECT_ROOT / rel).read_bytes().replace(b"\r\n", b"\n")
     assert b"\r" not in lf
-    write(tree, "kaggle/run_llava_rq1.sh", lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
-    assert b"\r\n" in (tree / "kaggle" / "run_llava_rq1.sh").read_bytes()
-    out = tmp_path / "dist" / "kaggle_llava_rq1.zip"
-    assert mk.main(["--out", str(out)], root=tree) == 0
+    write(rq2_tree, rel, lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
+    assert b"\r\n" in (rq2_tree / rel).read_bytes()
+    out = tmp_path / "dist" / f"kaggle_llava_{job}.zip"
+    assert mk.main(["--job", job, "--out", str(out)], root=rq2_tree) == 0
     with zipfile.ZipFile(out) as z:
-        stored = z.read("kaggle/run_llava_rq1.sh")
+        stored = z.read(rel)
     assert stored == lf and b"\r" not in stored
-    meta = json.loads(out.with_name("kaggle_llava_rq1.meta.json").read_text(encoding="utf-8"))
-    rec = next(r for r in meta["files"] if r["arcname"] == "kaggle/run_llava_rq1.sh")
+    meta = json.loads(out.with_name(f"kaggle_llava_{job}.meta.json").read_text(encoding="utf-8"))
+    rec = next(r for r in meta["files"] if r["arcname"] == rel)
     assert rec["bytes"] == len(lf)  # the meta describes the stored (LF) bytes
 
 
@@ -217,6 +247,103 @@ def test_main_writes_zip_meta_and_log(mk: ModuleType, tree: Path, tmp_path: Path
             mk.parse_args(bad)
 
 
+# --------------------------------------------------------------------------- jobs: rq1 unchanged, rq2
+
+def test_jobs_rq1_is_the_original_bundle_and_rq2_runs_pope_rq2_300(mk: ModuleType) -> None:
+    assert set(mk.JOBS) == {"rq1", "rq2"} and mk.DEFAULT_JOB == "rq1"
+    rq1, rq2 = mk.JOBS["rq1"], mk.JOBS["rq2"]
+    assert (rq1.default_out, rq1.manifest_files, rq1.kaggle_files, rq1.required_code, rq1.not_frozen_hint) == (
+        "dist/kaggle_llava_rq1.zip", mk.MANIFEST_FILES, mk.KAGGLE_FILES, mk.REQUIRED_CODE, None)
+    assert mk.MANIFEST_FILES == ("manifests/pope_analysis_1500.csv", "manifests/pope_analysis_1500.meta.json",
+                                 "manifests/pope_full_9000.csv", "manifests/pope_full_9000.meta.json")
+    assert rq2.manifest_names == (M.RQ2_NAME,) and rq2.run_manifest == "manifests/pope_rq2_300.csv"
+    assert rq2.manifest_files == ("manifests/pope_rq2_300.csv", "manifests/pope_rq2_300.meta.json")
+    assert rq2.kaggle_files == ("kaggle/README.md", "kaggle/run_llava_rq2.sh", "kaggle/requirements-kaggle.txt")
+    assert {"scripts/run_rq2.py", "vlmhall/attention.py", "scripts/run_pope.py"} <= set(rq2.required_code)
+    assert rq2.default_out == "dist/kaggle_llava_rq2.zip" and rq2.not_frozen_hint
+    assert mk.parse_args([]).job == "rq1" and mk.parse_args([]).out == "dist/kaggle_llava_rq1.zip"
+    assert mk.parse_args(["--job", "rq2"]).out == "dist/kaggle_llava_rq2.zip"
+    assert mk.parse_args(["--job", "rq2", "--out", "checks/x.zip"]).out == "checks/x.zip"
+    with pytest.raises(SystemExit):
+        mk.parse_args(["--job", "rq3"])
+
+
+def test_is_bundled_per_job(mk: ModuleType) -> None:
+    rq1, rq2 = mk.JOBS["rq1"], mk.JOBS["rq2"]
+    for ok in ("manifests/pope_rq2_300.csv", "manifests/pope_rq2_300.meta.json", "kaggle/run_llava_rq2.sh",
+               "kaggle/README.md", "scripts/run_rq2.py", "vlmhall/attention.py"):
+        assert mk.is_bundled(ok, rq2), ok
+    for bad in ("manifests/pope_analysis_1500.csv", "manifests/pope_full_9000.meta.json", "kaggle/run_llava_rq1.sh",
+                "results/llava/rq1/rows.csv", "tests/test_x.py"):
+        assert not mk.is_bundled(bad, rq2), bad
+    for bad in ("manifests/pope_rq2_300.csv", "kaggle/run_llava_rq2.sh"):
+        assert not mk.is_bundled(bad, rq1) and not mk.is_bundled(bad), bad  # rq1 (the default) is unchanged
+
+
+def test_select_files_rq2_keeps_only_its_files(mk: ModuleType, rq2_tree: Path) -> None:
+    entries = mk.select_files(rq2_tree, mk.JOBS["rq2"])
+    assert [e.arcname for e in entries] == EXPECTED_RQ2
+    assert all(e.path == rq2_tree / e.arcname for e in entries)
+    # the same tree still gives exactly the rq1 bundle for rq1 (the RQ2 code is .py under scripts/ and vlmhall/)
+    rq1_names = [e.arcname for e in mk.select_files(rq2_tree)]
+    assert rq1_names == sorted([*EXPECTED, "scripts/run_rq2.py", "vlmhall/attention.py"])
+
+
+@pytest.mark.parametrize("missing", ["kaggle/run_llava_rq2.sh", "manifests/pope_rq2_300.meta.json",
+                                     "scripts/run_rq2.py", "vlmhall/attention.py"])
+def test_select_files_rq2_requires_every_listed_file(mk: ModuleType, rq2_tree: Path, missing: str) -> None:
+    (rq2_tree / missing).unlink()
+    with pytest.raises(FileNotFoundError, match=re.escape(missing)) as exc:
+        mk.select_files(rq2_tree, mk.JOBS["rq2"])
+    assert not isinstance(exc.value, mk.ManifestNotFrozen)
+
+
+def test_rq2_refuses_to_build_until_pope_rq2_300_is_frozen(mk: ModuleType, rq2_tree: Path, tmp_path: Path,
+                                                           capsys: pytest.CaptureFixture[str]) -> None:
+    (rq2_tree / "manifests" / "pope_rq2_300.csv").unlink()
+    with pytest.raises(mk.ManifestNotFrozen, match=r"manifests/pope_rq2_300\.csv not found.*not frozen yet"):
+        mk.select_files(rq2_tree, mk.JOBS["rq2"])
+    mk.check_frozen(rq2_tree, mk.JOBS["rq1"])  # rq1 has no frozen-manifest gate
+    out_dir = tmp_path / "checks" / "rq2_bundle"
+    capsys.readouterr()
+    assert mk.main(["--job", "rq2", "--out", str(out_dir / "kaggle_llava_rq2.zip")], root=rq2_tree) == 1
+    err = capsys.readouterr().err
+    assert "refusing to build the rq2 bundle" in err and "pope_rq2_300" in err and "P2-3b" in err
+    assert not out_dir.exists()  # nothing written: no zip, meta or log
+    # the rq1 bundle of the same tree does not need pope_rq2_300
+    assert mk.main(["--out", str(tmp_path / "rq1" / "kaggle_llava_rq1.zip")], root=rq2_tree) == 0
+
+
+def test_main_rq2_writes_the_rq2_bundle(mk: ModuleType, rq2_tree: Path, tmp_path: Path) -> None:
+    out = tmp_path / "dist" / "kaggle_llava_rq2.zip"
+    assert mk.main(["--job", "rq2", "--out", str(out)], root=rq2_tree) == 0
+    with zipfile.ZipFile(out) as z:
+        assert z.namelist() == EXPECTED_RQ2
+        assert z.read("kaggle/run_llava_rq2.sh") == b"#!/usr/bin/env bash\nset -e\necho rq2\n"
+        assert z.read("manifests/pope_rq2_300.csv") == RQ2_CSV  # byte exact (the manifest sha256 holds)
+        assert {i.filename: i.external_attr >> 16 for i in z.infolist()}["kaggle/run_llava_rq2.sh"] == 0o755
+    meta = json.loads(out.with_name("kaggle_llava_rq2.meta.json").read_text(encoding="utf-8"))
+    assert meta["job"] == "rq2" and meta["complete"] is True and meta["n_files"] == len(EXPECTED_RQ2)
+    assert meta["files_by_dir"] == {"kaggle": 3, "manifests": 2, "scripts": 4, "vlmhall": 5}
+    assert meta["manifest"]["name"] == "pope_rq2_300" and meta["zip_sha256"] == mk.sha256_path(out)
+    mk.check_bundle(out, 50e6, EXPECTED_RQ2, mk.JOBS["rq2"])
+    with pytest.raises(ValueError, match="outside the bundle list"):  # an rq2 zip is not an rq1 bundle
+        mk.check_bundle(out, 50e6)
+    # deterministic: a second build of the same sources is byte identical
+    again = tmp_path / "again" / "kaggle_llava_rq2.zip"
+    assert mk.main(["--job", "rq2", "--out", str(again)], root=rq2_tree) == 0
+    assert again.read_bytes() == out.read_bytes()
+
+
+def test_out_named_like_the_other_jobs_bundle_is_refused(mk: ModuleType, rq2_tree: Path, tmp_path: Path) -> None:
+    rq1_zip = tmp_path / "dist" / "kaggle_llava_rq1.zip"
+    assert mk.main(["--job", "rq2", "--out", str(rq1_zip)], root=rq2_tree) == 1
+    assert not rq1_zip.parent.exists()
+    assert mk.main(["--out", str(tmp_path / "d2" / "kaggle_llava_rq2.zip")], root=rq2_tree) == 1
+    assert mk.foreign_bundle_name(Path("x/KAGGLE_LLAVA_RQ1.zip"), mk.JOBS["rq2"]) == "rq1"
+    assert mk.foreign_bundle_name(Path("x/kaggle_llava_rq2.zip"), mk.JOBS["rq2"]) is None
+
+
 # --------------------------------------------------------------------------- the real bundle
 
 def test_real_bundle_has_only_the_listed_files_and_is_small(mk: ModuleType, tmp_path: Path) -> None:
@@ -240,6 +367,37 @@ def test_real_bundle_has_only_the_listed_files_and_is_small(mk: ModuleType, tmp_
     assert not [n for n in names if "__pycache__" in n or n.startswith(("tests/", "results/", "checks/"))]
 
 
+def test_real_rq2_bundle_with_a_fixture_manifest(mk: ModuleType, tmp_path: Path) -> None:
+    """The project's code and kaggle/ files (copied, read only) plus a fixture pope_rq2_300: whether or not the real
+    manifest is frozen yet, the rq2 bundle holds exactly these files, the LF run script and the manifest's bytes."""
+    root = tmp_path / "proj"
+    for d in ("vlmhall", "scripts"):
+        for p in (PROJECT_ROOT / d).rglob("*.py"):
+            if "__pycache__" not in p.parts:
+                dst = root / p.relative_to(PROJECT_ROOT)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(p, dst)
+    for rel in mk.JOBS["rq2"].kaggle_files:
+        write(root, rel, (PROJECT_ROOT / rel).read_bytes())
+    write(root, "manifests/pope_rq2_300.csv", RQ2_CSV)
+    write(root, "manifests/pope_rq2_300.meta.json", "{}\n")
+    out = tmp_path / "checks" / "kaggle_llava_rq2.zip"
+    assert mk.main(["--job", "rq2", "--out", str(out)], root=root) == 0
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        stored_sh = z.read("kaggle/run_llava_rq2.sh")
+        stored_csv = z.read("manifests/pope_rq2_300.csv")
+    assert {n for n in names if not n.endswith(".py")} == {
+        "kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_rq2.sh",
+        "manifests/pope_rq2_300.csv", "manifests/pope_rq2_300.meta.json"}
+    assert {n.split("/", 1)[0] for n in names} == {"vlmhall", "scripts", "manifests", "kaggle"}
+    for need in ("vlmhall/attention.py", "vlmhall/models.py", "vlmhall/conditions.py", "vlmhall/data/pope.py",
+                 "scripts/run_pope.py", "scripts/run_rq2.py"):
+        assert need in names, need
+    assert stored_sh == RUN_SH_RQ2.read_bytes().replace(b"\r\n", b"\n") and b"\r" not in stored_sh
+    assert stored_csv == RQ2_CSV and out.stat().st_size < 50e6
+
+
 # --------------------------------------------------------------------------- kaggle/ files
 
 def test_requirements_pin_exactly_the_harness_libraries() -> None:
@@ -252,16 +410,18 @@ def test_requirements_pin_exactly_the_harness_libraries() -> None:
         assert f"{name}=={version}" in root_reqs, name
 
 
-def run_command() -> list[str]:
-    """The run_rq1.py command of run_llava_rq1.sh, with the full run's $OUT and the default $MIN_FREE_GB."""
-    text = RUN_SH.read_text(encoding="utf-8")
-    assert "\r\n" not in text
-    assert 'OUT="$WORK/results/llava/rq1/rows.csv"' in text and 'WORK="${WORK:-/kaggle/working}"' in text
+def run_command(script: Path = RUN_SH, experiment: str = "rq1", full_out: str = FULL_OUT) -> list[str]:
+    """The run command of a kaggle/run_llava_<experiment>.sh, with the full run's $OUT and the default
+    $MIN_FREE_GB."""
+    raw = script.read_bytes()
+    assert b"\r" not in raw  # LF only in the working copy too (.gitattributes *.sh eol=lf)
+    text = raw.decode("utf-8")
+    assert f'OUT="$WORK/results/llava/{experiment}/rows.csv"' in text and 'WORK="${WORK:-/kaggle/working}"' in text
     assert 'MIN_FREE_GB="${MIN_FREE_GB:-9}"' in text
     run = re.search(r"^RUN=\((.*)\)$", text, re.MULTILINE)
     extra = re.search(r"^RUN\+=\((.*)\)$", text, re.MULTILINE)
     assert run and extra
-    cmd = shlex.split(run.group(1).replace('"$OUT"', FULL_OUT)) + shlex.split(
+    cmd = shlex.split(run.group(1).replace('"$OUT"', full_out)) + shlex.split(
         extra.group(1).replace('"$MIN_FREE_GB"', "9"))
     return cmd
 
@@ -290,3 +450,52 @@ def test_run_command_parses_with_the_bundled_cli() -> None:
     assert (args.conditions, args.out, args.min_free_gb, args.limit) == ("rq1", FULL_OUT, 9.0, None)
     if sys.platform != "win32":  # /kaggle/... is only absolute on POSIX (Kaggle is Linux)
         assert rp.output_paths(args.out, "llava", "rq1").rows.as_posix() == FULL_OUT
+
+
+def rq2_command() -> list[str]:
+    return run_command(RUN_SH_RQ2, "rq2", FULL_OUT_RQ2)
+
+
+def heredocs(text: str) -> list[str]:
+    """The bodies of the <<'EOF' heredocs of a bash script, in order."""
+    return re.findall(r"<<'EOF'[^\n]*\n(.*?)\nEOF\n", text, re.DOTALL)
+
+
+def test_rq2_run_script_runs_the_rq2_command_in_fp16_with_device_map_auto() -> None:
+    cmd = rq2_command()
+    assert cmd[:2] == ["python", "scripts/run_rq2.py"]
+    assert " ".join(cmd[2:]) == ("--model llava --manifest pope_rq2_300 --device cuda --device-map auto "
+                                 f"--dtype float16 --out {FULL_OUT_RQ2} --min-free-gb 9")
+    text = RUN_SH_RQ2.read_text(encoding="utf-8")
+    for needle in ("pip install -q -r kaggle/requirements-kaggle.txt", "timeout --signal=INT", "results.zip",
+                   "get_arch_list", "/kaggle/input", "RESUME_FROM", "'*results/llava/rq2/rows.csv'",
+                   '"$RESUME_FROM/results/llava/rq2"', 'OUT="$WORK/$RESULTS_NAME/llava/rq2_limit${LIMIT}/rows.csv"',
+                   "vlmhall_kaggle_rq2", '"$CODE/kaggle/run_llava_rq2.sh"', "manifests/pope_rq2_300.csv",
+                   'MAX_HOURS="${MAX_HOURS:-11}"'):
+        assert needle in text.replace("{name}.zip", "results.zip"), needle
+    assert "run_rq1.py" not in text and "rq1/rows.csv" not in text
+    banned = re.compile(r"bitsandbytes|load_in_4bit|load_in_8bit|quantization_config|gptq|awq", re.IGNORECASE)
+    assert not banned.search(text)
+    assert not re.search(r"bfloat16|\bbf16\b", " ".join(cmd))  # RQ2 never bf16 (CONTEXT.md)
+
+
+def test_rq2_run_script_mirrors_the_rq1_environment_check_and_zip_step() -> None:
+    rq1, rq2 = heredocs(RUN_SH.read_text(encoding="utf-8")), heredocs(RUN_SH_RQ2.read_text(encoding="utf-8"))
+    assert len(rq1) == len(rq2) == 2
+    assert rq2[0] == rq1[0].replace("run_rq1.py", "run_rq2.py")  # same pins printout, sm_75 / fp16 / VRAM checks
+    assert rq2[1].split("meta = out.with_name")[0] == rq1[1].split("meta = out.with_name")[0]  # same results.zip
+
+
+def test_rq2_run_command_parses_with_the_bundled_cli() -> None:
+    rq2 = load_script(PROJECT_ROOT / "scripts" / "run_rq2.py", "run_rq2_bundle_check")
+    try:
+        args = rq2.parse_args(rq2_command()[2:])
+        assert rq2.rq2_dtype(args.dtype, "cuda") == "float16"
+        rp = rq2.rp
+    finally:
+        sys.modules.pop("run_rq2_bundle_check", None)
+    assert (args.model, args.manifest, args.device, args.device_map) == ("llava", "pope_rq2_300", "cuda", "auto")
+    assert (args.dtype, args.out, args.min_free_gb, args.limit) == ("float16", FULL_OUT_RQ2, 9.0, None)
+    assert args.manifest == M.RQ2_NAME
+    if sys.platform != "win32":  # /kaggle/... is only absolute on POSIX (Kaggle is Linux)
+        assert rp.output_paths(args.out, "llava", "rq2").rows.as_posix() == FULL_OUT_RQ2

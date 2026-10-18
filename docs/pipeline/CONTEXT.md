@@ -16,7 +16,7 @@ results/<model>/<experiment>/ (rows.csv, rows.meta.json, rows.log, summary.json;
 - Writers: vlmhall.io.ResumableCSV (append, fsync, torn-row drop). Key = (benchmark, split, question_id, condition).
 - Every script: --limit and --out; logs its command; root on sys.path. Tests: tiny fixtures, no downloads/network/GPU, < 60 s.
 - Conditions (SPEC R1.1): original, gray, blur_low, blur_high, shuffle4, random_image, no_image (`rq1` preset = all seven). Canvas 448 (qwen, internvl), 336 (llava).
-- No quantization anywhere (I6). fp16 default on CUDA; bf16 on CPU.
+- No quantization anywhere (I6). fp16 default on CUDA; bf16 on CPU, except RQ2 (eager attention): fp16 on CUDA or fp32 on CPU, never bf16.
 - Git (from P1-1): the lead commits before every full run, so run meta records the commit. Builders do not run git commands that write.
 - Never write results/ by hand; never edit smoke_test/, reference/, manifests/, docs/PLAN.md, docs/SPEC.md.
 ## Shared modules (DONE in Phase 0 unless marked)

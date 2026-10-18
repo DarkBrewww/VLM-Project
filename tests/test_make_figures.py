@@ -1,0 +1,489 @@
+"""scripts/make_figures.py on synthetic analyze_rq1 / analyze_rq2 outputs in a tmp dir (llava missing; one degenerate
+RQ2 model); no GPU or network."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import shutil
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import numpy as np
+import pandas as pd
+import pytest
+from matplotlib.figure import Figure
+from matplotlib.text import Text
+from PIL import Image
+
+from tests.test_analyze_rq2 import INTERNVL_OVERLAP, QWEN_PROFILE
+from tests.test_rq1 import make_manifest, make_rows
+from tests.test_rq2 import make_manifest as make_rq2_manifest
+from tests.test_rq2 import make_rows as make_rq2_rows
+from vlmhall import models, rq1, rq2
+from vlmhall.io import GIT_FIELDS, sha256_file
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKPOINTS = {"qwen": "Qwen/Qwen2.5-VL-3B-Instruct", "internvl": "OpenGVLab/InternVL3-2B-hf"}
+INTERNVL_SHIFT = {"TP": -0.3, "FP": -2.0, "TN": 0.3, "FN": 0.8}
+KINDS = ("rq1_reliance", "rq1_fp_vs_tp", "rq1_fp_vs_tn", "pope_baseline")
+MANIFESTS = ("pope_analysis_1500", "pope_full_9000")
+TABLE_OF_KIND = {"rq1_reliance": "condition_metrics", "rq1_fp_vs_tp": "contrasts", "rq1_fp_vs_tn": "contrasts",
+                 "pope_baseline": "pope_baseline"}
+RQ1_IDS = [f"{k}_{m}" for k in KINDS for m in MANIFESTS]
+RQ2_IDS = ["rq2_knockout", "rq2_knockout_fp_vs_tp", "rq2_attention_fp_vs_tp", "rq2_cross_family"]
+RQ2_KINDS_OF = {"rq2_knockout": ["rq2_band"], "rq2_knockout_fp_vs_tp": ["rq2_knockout", "rq2_contrasts", "rq2_band"],
+                "rq2_attention_fp_vs_tp": ["rq2_attention", "rq2_contrasts"], "rq2_cross_family": ["rq2_band"]}
+
+
+def _load(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(f"scripts_{name}", ROOT / "scripts" / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclasses resolve their module through sys.modules
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture(scope="module")
+def mf() -> ModuleType:
+    return _load("make_figures")
+
+
+@pytest.fixture(scope="module")
+def results(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """analyze_rq1 outputs of synthetic rows: qwen (pope_analysis_1500, pope_full_9000), internvl (1500); no llava."""
+    analyze = _load("analyze_rq1")
+    tmp = tmp_path_factory.mktemp("make_figures_inputs")
+    manifest = make_manifest(n_yes=6, n_no=6)
+    mdir = tmp / "manifests"
+    mdir.mkdir()
+    for name in MANIFESTS:
+        manifest.to_csv(mdir / f"{name}.csv", index=False, lineterminator="\n")
+    root = tmp / "results"
+    for model, name, seed, shift in (("qwen", "pope_analysis_1500", 0, None),
+                                     ("internvl", "pope_analysis_1500", 1, INTERNVL_SHIFT),
+                                     ("qwen", "pope_full_9000", 0, None)):
+        rows = make_rows(manifest, seed=seed, shift=shift)
+        rows["model"] = CHECKPOINTS[model]
+        rpath = tmp / f"rows_{model}.csv"
+        rows.to_csv(rpath, index=False, lineterminator="\n")
+        assert analyze.main(["--rows", str(rpath), "--manifest", str(mdir / f"{name}.csv"),
+                             "--out", str(root / model / "rq1")]) == 0
+    return root
+
+
+@pytest.fixture(scope="module")
+def full_run(mf: ModuleType, results: Path, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    out = tmp_path_factory.mktemp("make_figures_out") / "figures"
+    assert mf.main(["--results", str(results), "--out", str(out)]) == 0
+    manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+    return {"out": out, "manifest": manifest, "figures": {f["id"]: f for f in manifest["figures"]}}
+
+
+def _manifest(out: Path) -> dict[str, Any]:
+    return json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+
+
+# --------------------------------------------------------------------------- registry and pure helpers
+
+
+def test_registry_order_ids_and_style(mf: ModuleType) -> None:
+    assert [s.fig_id for s in mf.FIGURES] == RQ1_IDS + RQ2_IDS  # RQ1 first and unchanged; RQ2 appended
+    for s in mf.FIGURES[:len(RQ1_IDS)]:
+        assert s.models == (("qwen", "internvl", "llava") if s.manifest == "pope_analysis_1500" else ("qwen",))
+        assert s.table == TABLE_OF_KIND[s.kind] and callable(s.load) and callable(s.render)
+        assert s.source == "analyze_rq1" and s.extra_tables == ()
+    for s in mf.FIGURES[len(RQ1_IDS):]:
+        assert s.models == ("qwen", "internvl", "llava") and s.manifest == "pope_rq2_300"
+        assert s.source == "analyze_rq2" and [s.table, *s.extra_tables] == RQ2_KINDS_OF[s.fig_id]
+    assert mf.MODEL_COLORS == {"qwen": "#0072B2", "internvl": "#E69F00", "llava": "#009E73"}  # Okabe-Ito
+    assert len(set(mf.MODEL_MARKERS.values())) == len(set(mf.MODEL_OFFSETS.values())) == 3
+    assert list(mf.CONDITION_ORDER) == ["gray", "blur_low", "blur_high", "shuffle4", "random_image", "no_image"]
+
+
+def test_ordered_keeps_fixed_order_then_sorts_others(mf: ModuleType) -> None:
+    assert mf.ordered(["pooled", "random", "adversarial", "random"], mf.SCOPE_ORDER) == ["adversarial", "random",
+                                                                                        "pooled"]
+    assert mf.ordered(["no_image", "zzz", "gray", "aaa"], mf.CONDITION_ORDER) == ["gray", "no_image", "aaa", "zzz"]
+
+
+def test_aligned_fills_nan_and_rejects_duplicates(mf: ModuleType) -> None:
+    df = pd.DataFrame({"counterfactual": ["no_image", "gray"], "diff": [2.0, 1.0], "ci_lo": [1.5, np.nan]})
+    v = mf.aligned(df, "counterfactual", ["gray", "blur_low", "no_image"], ["diff", "ci_lo"])
+    np.testing.assert_array_equal(v["diff"], [1.0, np.nan, 2.0])
+    np.testing.assert_array_equal(v["ci_lo"], [np.nan, np.nan, 1.5])
+    with pytest.raises(mf.FigureInputError, match="repeat"):
+        mf.aligned(pd.concat([df, df]), "counterfactual", ["gray"], ["diff"])
+
+
+def test_n_range(mf: ModuleType) -> None:
+    assert mf.n_range([16.0, 16, "16"]) == "16"
+    assert mf.n_range([15, 16, np.nan]) == "15–16"
+    assert mf.n_range([np.nan, ""]) == "n/a"
+    assert mf.n_range([]) == "n/a"
+
+
+def test_ci_masks_and_draw_points_handle_undefined_values(mf: ModuleType) -> None:
+    est, lo, hi = np.array([1.0, np.nan, 2.0, 0.5]), np.array([0.0, 0.0, np.nan, 0.7]), np.array([2.0, 1.0, 3.0, 0.9])
+    point, bar = mf.ci_masks(est, lo, hi)
+    assert point.tolist() == [True, False, True, True] and bar.tolist() == [True, False, False, True]
+    ax = Figure().subplots()
+    # the last CI does not bracket its estimate (possible for percentile CIs): drawn as is, no error
+    assert mf.draw_points(ax, np.arange(4.0), est, lo, hi, "llava") == (1, 1)
+
+
+def test_resampling_text_groups_scopes_by_method(mf: ModuleType) -> None:
+    t = pd.DataFrame({"split": ["pooled", "random", "adversarial", "random"],
+                      "resampling": ["cluster:item_key", "iid", "iid", "iid"]})
+    assert mf.resampling_text([t]) == "adversarial, random: iid; pooled: cluster:item_key"
+
+
+def test_parse_bool_column(mf: ModuleType) -> None:
+    assert mf.parse_bool_column(pd.Series([True, "False", " true "]), "x").tolist() == [True, False, True]
+    with pytest.raises(mf.FigureInputError, match="partial"):
+        mf.parse_bool_column(pd.Series(["True", "maybe"]), "x")
+
+
+# --------------------------------------------------------------------------- end to end
+
+
+def test_renders_every_figure_with_one_model_missing(full_run: dict[str, Any]) -> None:
+    out, man, figs = full_run["out"], full_run["manifest"], full_run["figures"]
+    assert man["n_rendered"] == 8 and man["n_skipped"] == 4 and man["stale_files"] == []
+    assert man["registry"] == list(figs)
+    for fid in RQ2_IDS:  # no analyze_rq2 outputs in this results root
+        assert figs[fid]["status"] == "skipped"
+        assert figs[fid]["reason"] == "no analyze_rq2 output for any selected model"
+    for fid in RQ1_IDS:
+        rec = figs[fid]
+        assert rec["status"] == "rendered"
+        png, pdf = out / rec["files"]["png"]["name"], out / rec["files"]["pdf"]["name"]
+        assert png.name == f"{fid}.png" and pdf.name == f"{fid}.pdf"
+        assert png.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n" and pdf.read_bytes()[:5] == b"%PDF-"
+        assert rec["files"]["png"]["sha256"] == sha256_file(png) and rec["files"]["pdf"]["sha256"] == sha256_file(pdf)
+        with Image.open(png) as im:
+            assert im.info["dpi"] == pytest.approx((300, 300), abs=0.01)
+        if rec["manifest"] == "pope_analysis_1500":
+            assert rec["models"] == ["qwen", "internvl"]
+            assert list(rec["models_skipped"]) == ["llava"] and "not found" in rec["models_skipped"]["llava"]
+            assert "Not shown (no analyze_rq1 output): llava." in rec["caption"]
+        else:
+            assert rec["models"] == ["qwen"] and rec["models_skipped"] == {}
+    log = (out / "make_figures.log").read_text(encoding="utf-8")
+    assert "llava skipped: no analyze_rq1 output" in log
+
+
+def test_manifest_lists_inputs_with_sha256_command_and_git(full_run: dict[str, Any]) -> None:
+    man = full_run["manifest"]
+    assert set(GIT_FIELDS) <= set(man) and "make_figures.py" in man["command"]
+    assert man["reportable_inputs"] is False  # tmp results root, not the project's results/
+    for rec in (full_run["figures"][fid] for fid in RQ1_IDS):
+        table = TABLE_OF_KIND[rec["kind"]]
+        assert sorted((i["model"], i["kind"]) for i in rec["inputs"]) == sorted(
+            (m, k) for m in rec["models"] for k in ("summary", table))
+        for i in rec["inputs"]:
+            path = Path(i["path"])
+            assert path.exists() and i["sha256"] == sha256_file(path) and i["manifest"] == rec["manifest"]
+            assert path.name.endswith(f"_{rec['manifest']}.json" if i["kind"] == "summary" else
+                                      f"_{rec['manifest']}.csv")
+        assert rec["command"] == man["command"]
+        assert set(rec["git"]) == set(GIT_FIELDS) and all(rec["git"][k] == man[k] for k in GIT_FIELDS)
+        assert rec["not_reportable"] is True
+    assert set(man["pope_manifests_sha256"]) == {"qwen/pope_analysis_1500", "internvl/pope_analysis_1500",
+                                                 "qwen/pope_full_9000"}
+
+
+def test_captions_report_n_fp_per_column_and_the_s2_caveat(full_run: dict[str, Any], results: Path) -> None:
+    figs = full_run["figures"]
+    ct = pd.read_csv(results / "qwen" / "rq1" / "rq1_contrasts_pope_analysis_1500.csv")
+    for name, fid in (("FP_vs_TP", "rq1_fp_vs_tp_pope_analysis_1500"), ("FP_vs_TN", "rq1_fp_vs_tn_pope_analysis_1500")):
+        d = ct[ct["contrast"] == name]
+        cells = [f"{s} {int(d.loc[d['split'] == s, 'n_a'].iloc[0])}/{int(d.loc[d['split'] == s, 'n_b'].iloc[0])}"
+                 for s in ("adversarial", "popular", "random", "pooled")]
+        group_b = name.split("_")[-1]
+        assert f"n_FP / n_{group_b} per model and column (S3): qwen: " + ", ".join(cells) in figs[fid]["caption"]
+    assert rq1.S2_CAVEAT in figs["rq1_fp_vs_tn_pope_analysis_1500"]["caption"]
+    assert rq1.S2_CAVEAT not in figs["rq1_fp_vs_tp_pope_analysis_1500"]["caption"]
+    assert "primary contrast" in figs["rq1_fp_vs_tp_pope_analysis_1500"]["caption"]
+    assert "FP counts (S3): qwen: adversarial" in figs["rq1_reliance_pope_full_9000"]["caption"]
+
+
+def test_limit_renders_first_k_and_output_is_deterministic(mf: ModuleType, results: Path, full_run: dict[str, Any],
+                                                          tmp_path: Path) -> None:
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(results), "--out", str(out), "--limit", "1"]) == 0
+    man = _manifest(out)
+    first = mf.FIGURES[0].fig_id
+    assert [f["id"] for f in man["figures"]] == [first] and man["n_rendered"] == 1 and man["limit"] == 1
+    assert sorted(p.name for p in out.glob("*.p*")) == [f"{first}.pdf", f"{first}.png"]
+    assert man["figures"][0]["files"] == full_run["figures"][first]["files"]  # same bytes as the full run
+
+
+def test_models_selection_skips_and_lists_stale_files(mf: ModuleType, results: Path, tmp_path: Path) -> None:
+    out = tmp_path / "figs"
+    out.mkdir()
+    (out / "pope_baseline_pope_full_9000.png").write_bytes(b"old")  # left from an earlier run
+    assert mf.main(["--results", str(results), "--out", str(out), "--limit", "2", "--models", "internvl"]) == 0
+    man = _manifest(out)
+    a, b = man["figures"]
+    assert a["status"] == "rendered" and a["models"] == ["internvl"]
+    assert a["models_not_selected"] == ["qwen", "llava"] and a["models_skipped"] == {}
+    assert [i["model"] for i in a["inputs"]] == ["internvl", "internvl"]
+    assert b["status"] == "skipped" and b["reason"] == "no selected model is expected for this figure"
+    assert man["models_selected"] == ["internvl"]
+    assert man["stale_files"] == ["pope_baseline_pope_full_9000.png"]
+
+
+def test_no_results_renders_nothing_and_exits_0(mf: ModuleType, tmp_path: Path) -> None:
+    (tmp_path / "results").mkdir()
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(tmp_path / "results"), "--out", str(out)]) == 0
+    man = _manifest(out)
+    assert man["n_rendered"] == 0 and len(man["figures"]) == len(mf.FIGURES)
+    assert all(f["status"] == "skipped" and f["reason"] == "no analyze_rq1 output for any selected model"
+               for f in man["figures"][:len(RQ1_IDS)])
+    assert all(f["status"] == "skipped" and f["reason"] == "no analyze_rq2 output for any selected model"
+               for f in man["figures"][len(RQ1_IDS):])
+    assert not list(out.glob("*.png")) and not list(out.glob("*.pdf"))
+    assert "no figure rendered" in (out / "make_figures.log").read_text(encoding="utf-8")
+
+
+def test_malformed_input_exits_1(mf: ModuleType, results: Path, tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(results, root)
+    p = root / "internvl" / "rq1" / "rq1_condition_metrics_pope_analysis_1500.csv"
+    pd.read_csv(p, dtype=str, keep_default_na=False).drop(columns=["ci_hi"]).to_csv(p, index=False)
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(root), "--out", str(out), "--limit", "1"]) == 1
+    assert "lacks column(s) ['ci_hi']" in (out / "make_figures.log").read_text(encoding="utf-8")
+
+
+def test_partial_input_is_flagged_not_reportable(mf: ModuleType, results: Path, tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(results, root)
+    p = root / "internvl" / "rq1" / "rq1_condition_metrics_pope_analysis_1500.csv"
+    df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    df["partial"] = "True"
+    df.to_csv(p, index=False)
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(root), "--out", str(out), "--limit", "1"]) == 0
+    rec = _manifest(out)["figures"][0]
+    assert "internvl: analyze_rq1 output flagged partial (not reportable)" in rec["notes"]
+    assert "NOT REPORTABLE: internvl: analyze_rq1 output flagged partial" in rec["caption"]
+    assert not any(n.startswith("qwen: analyze_rq1") for n in rec["notes"])
+
+
+def test_undefined_estimates_are_not_drawn_and_noted(mf: ModuleType, results: Path, tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(results, root)
+    p = root / "qwen" / "rq1" / "rq1_contrasts_pope_analysis_1500.csv"
+    df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    hit = (df["contrast"] == "FP_vs_TP") & (df["split"] == "random") & (df["counterfactual"] == "gray")
+    assert hit.sum() == len(rq1.METRICS)
+    df.loc[hit, ["diff", "ci_lo", "ci_hi"]] = ""  # as analyze_rq1 writes an undefined value (e.g. no FP)
+    df.to_csv(p, index=False)
+    spec = next(s for s in mf.FIGURES if s.fig_id == "rq1_fp_vs_tp_pope_analysis_1500")
+    inputs = spec.load(root, ["qwen", "llava"], spec)
+    assert list(inputs.tables) == ["qwen"] and list(inputs.skipped) == ["llava"]
+    rendered = spec.render(inputs, spec)
+    assert any(n.startswith(f"qwen: {len(rq1.METRICS)} point(s) without an estimate") for n in rendered.notes)
+    assert isinstance(rendered.fig, Figure) and rendered.caption.startswith("RQ1 primary contrast")
+
+
+# --------------------------------------------------------------------------- RQ2 figures (P2-5b)
+
+
+@pytest.fixture(scope="module")
+def rq2_results(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
+    """analyze_rq2 outputs of synthetic RQ2 rows on a manifest named pope_rq2_300. 'full': qwen and internvl complete
+    (bands 2-3 of 8 and 2 of 6 layers overlap: consistent), llava missing. 'degenerate': internvl alone with --limit 1
+    (one question, no FP or TP; like the 1-question check)."""
+    analyze = _load("analyze_rq2")
+    tmp = tmp_path_factory.mktemp("make_figures_rq2_inputs")
+    manifest = make_rq2_manifest()
+    mpath = tmp / "manifests" / "pope_rq2_300.csv"
+    mpath.parent.mkdir()
+    manifest.to_csv(mpath, index=False, lineterminator="\n")
+    rows: dict[str, Path] = {}
+    for m, profile, seed in (("qwen", QWEN_PROFILE, 0), ("internvl", INTERNVL_OVERLAP, 1)):
+        rows[m] = tmp / "rows" / m / "rows.csv"
+        rows[m].parent.mkdir(parents=True)
+        make_rq2_rows(manifest, profile, models.model_id(m), seed=seed).to_csv(rows[m], index=False,
+                                                                               lineterminator="\n")
+    none = tmp / "rows" / "missing.csv"  # no RQ1 rows: analyze_rq2 skips the outcome cross-check
+    assert analyze.main(["--models", "qwen,internvl", "--manifest", str(mpath), "--rows", f"qwen={rows['qwen']}",
+                         "--rows", f"internvl={rows['internvl']}", "--rq1-rows", f"qwen={none}", "--rq1-rows",
+                         f"internvl={none}", "--out", str(tmp / "full")]) == 0
+    assert analyze.main(["--models", "internvl", "--manifest", str(mpath), "--rows", f"internvl={rows['internvl']}",
+                         "--rq1-rows", f"internvl={none}", "--limit", "1", "--out", str(tmp / "degenerate")]) == 0
+    return {"full": tmp / "full", "degenerate": tmp / "degenerate"}
+
+
+@pytest.fixture(scope="module")
+def rq2_run(mf: ModuleType, rq2_results: dict[str, Path], tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    out = tmp_path_factory.mktemp("make_figures_rq2_out") / "figures"
+    assert mf.main(["--results-root", str(rq2_results["full"]), "--out", str(out)]) == 0
+    manifest = _manifest(out)
+    return {"out": out, "manifest": manifest, "figures": {f["id"]: f for f in manifest["figures"]}}
+
+
+def _spec(mf: ModuleType, fid: str) -> Any:
+    return next(s for s in mf.FIGURES if s.fig_id == fid)
+
+
+def _texts(fig: Figure) -> list[str]:
+    return [t.get_text() for t in fig.findobj(match=Text)]
+
+
+def _cross(consistent: bool | None, reason: str | None) -> dict[str, Any]:
+    return {"cross_family": {"consistent": consistent, "reason": reason}}
+
+
+def test_rq2_pure_helpers(mf: ModuleType) -> None:
+    assert mf.runs_text([[0, 0], [2, 3], [10, 12]]) == "0, 2–3, 10–12" and mf.runs_text([]) == ""
+    assert mf.band_label({"runs": [[2, 3]], "layers": [2, 3], "reason": None}) == "R2.3 band: layers 2–3"
+    assert mf.band_label({"runs": [[5, 5]], "layers": [5], "reason": None}) == "R2.3 band: layer 5"
+    assert mf.band_label({"runs": [], "layers": [], "reason": "no layer meets both conditions"}) == (
+        "no R2.3 band (no layer meets both conditions)")
+    assert mf.verdict_text(_cross(True, None)) == "consistent"
+    assert mf.verdict_text(_cross(False, "no two families' bands overlap")) == (
+        "not consistent (no two families' bands overlap)")
+    assert mf.verdict_text(_cross(None, "fewer than 2 families analysed (1)")) == (
+        "undetermined (fewer than 2 families analysed (1))")
+    assert mf.verdict_text(None) == "verdict n/a (no rq2_cross_model.json)"
+    assert mf.rq2_flags(False, None, 5) == []
+    flags = mf.rq2_flags(True, 1, 1)
+    assert flags[:2] == ["partial analyze_rq2 output", "analyze_rq2 --limit 1"] and "CIs are points" in flags[2]
+    assert len(mf.rq2_flags(False, None, None)) == 1  # an unknown cluster count counts as degenerate
+    assert 1.0 < mf.headroom_factor(1, 1.2) < mf.headroom_factor(2, 1.2) and mf.headroom_factor(50, 1.2) == 3.0
+
+
+def test_int_layers_rejects_non_integer_or_out_of_range(mf: ModuleType) -> None:
+    assert mf.int_layers(pd.DataFrame({"layer": [0.0, 1.0, 2.0]}), 3, "x")["layer"].tolist() == [0, 1, 2]
+    for bad in ([0.0, 3.0], [0.5], [np.nan], [-1.0]):
+        with pytest.raises(mf.FigureInputError, match="not integers"):
+            mf.int_layers(pd.DataFrame({"layer": bad}), 3, "x")
+
+
+def test_rq2_figures_render_with_one_model_missing(rq2_run: dict[str, Any], rq2_results: dict[str, Path]) -> None:
+    out, man, figs = rq2_run["out"], rq2_run["manifest"], rq2_run["figures"]
+    assert man["n_rendered"] == len(RQ2_IDS) and man["stale_files"] == []
+    assert all(figs[f]["reason"] == "no analyze_rq1 output for any selected model" for f in RQ1_IDS)
+    cross = json.loads((rq2_results["full"] / "rq2_cross_model.json").read_text(encoding="utf-8"))
+    for fid in RQ2_IDS:
+        rec = figs[fid]
+        assert rec["status"] == "rendered" and rec["models"] == ["qwen", "internvl"]
+        assert list(rec["models_skipped"]) == ["llava"] and "no analyze_rq2 output" in rec["models_skipped"]["llava"]
+        assert rec["manifest"] == "pope_rq2_300" and rec["manifests_found"] == ["pope_rq2_300"]
+        png, pdf = out / rec["files"]["png"]["name"], out / rec["files"]["pdf"]["name"]
+        assert png.name == f"{fid}.png" and pdf.read_bytes()[:5] == b"%PDF-"
+        assert rec["files"]["png"]["sha256"] == sha256_file(png) and rec["files"]["pdf"]["sha256"] == sha256_file(pdf)
+        with Image.open(png) as im:
+            assert im.info["dpi"] == pytest.approx((300, 300), abs=0.01)
+        expected = [(m, k) for m in ("qwen", "internvl") for k in ("summary", *RQ2_KINDS_OF[fid])]
+        expected += [("cross-model", "cross_model")] if fid == "rq2_cross_family" else []
+        assert sorted((i["model"], i["kind"]) for i in rec["inputs"]) == sorted(expected)
+        for i in rec["inputs"]:
+            path = Path(i["path"])
+            assert path.exists() and i["sha256"] == sha256_file(path) and i["manifest"] == "pope_rq2_300"
+        assert rec["command"] == man["command"] and all(rec["git"][k] == man[k] for k in GIT_FIELDS)
+        assert rec["not_reportable"] is True  # tmp results root; the inputs themselves are complete
+        assert not any("not reportable" in n or "degenerate" in n for n in rec["notes"])
+        assert rq2.R2_5_STATEMENT in rec["caption"] and "Not shown (no analyze_rq2 output): llava." in rec["caption"]
+        assert "NOT REPORTABLE" not in rec["caption"]
+    counts = "qwen: L = 8, n = 36, FP = 6, TP = 12; internvl: L = 6, n = 36, FP = 6, TP = 12"
+    assert counts in figs["rq2_knockout"]["caption"] and counts in figs["rq2_cross_family"]["caption"]
+    assert "qwen: R2.3 band: layers 2–3; internvl: R2.3 band: layer 2" in figs["rq2_knockout"]["caption"]
+    for fid in ("rq2_knockout_fp_vs_tp", "rq2_attention_fp_vs_tp"):
+        assert "(S3): qwen: n_FP = 6, n_TP = 12; internvl: n_FP = 6, n_TP = 12" in figs[fid]["caption"]
+    assert "descriptive (R2.5)" in figs["rq2_attention_fp_vs_tp"]["caption"]
+    assert "Verdict: consistent." in figs["rq2_cross_family"]["caption"]
+    assert cross["summary_text"] in figs["rq2_cross_family"]["caption"]
+
+
+def test_rq2_degenerate_input_renders_with_visible_note(mf: ModuleType, rq2_results: dict[str, Path],
+                                                        tmp_path: Path) -> None:
+    root, out = rq2_results["degenerate"], tmp_path / "figs"
+    assert mf.main(["--results-root", str(root), "--out", str(out)]) == 0
+    figs = {f["id"]: f for f in _manifest(out)["figures"]}
+    for fid in RQ2_IDS:
+        rec = figs[fid]
+        assert rec["status"] == "rendered" and rec["models"] == ["internvl"]
+        assert sorted(rec["models_skipped"]) == ["llava", "qwen"]
+        assert "internvl: analyze_rq2 ran with --limit 1 (not reportable)" in rec["notes"]
+        assert any(n.startswith("internvl: degenerate band input") for n in rec["notes"])
+        assert "NOT REPORTABLE: internvl: analyze_rq2 ran with --limit 1" in rec["caption"]
+        assert "Degenerate / partial inputs: internvl: analyze_rq2 --limit 1; fewer than 2" in rec["caption"]
+        spec = _spec(mf, fid)
+        rendered = spec.render(spec.load(root, list(mf.MODELS), spec), spec)
+        texts = _texts(rendered.fig)
+        assert any(t.startswith(mf.FLAG_HEAD) for t in texts)  # the visible note in the panel
+        assert any("[NOT REPORTABLE" in t for t in texts)  # and in the title
+    assert any("no FP questions with a value" in n for n in figs["rq2_knockout_fp_vs_tp"]["notes"])
+    assert "undetermined (fewer than 2 families analysed (1))" in figs["rq2_cross_family"]["caption"]
+    assert "rq2_cross_model.json made with --limit 1 (not reportable)" in figs["rq2_cross_family"]["notes"]
+
+
+def test_rq2_cross_model_json_from_another_run_or_missing(mf: ModuleType, rq2_results: dict[str, Path],
+                                                          tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(rq2_results["full"], root)
+    shutil.rmtree(root / "internvl")
+    shutil.copytree(rq2_results["degenerate"] / "internvl", root / "internvl")  # from another analyze_rq2 run
+    spec = _spec(mf, "rq2_cross_family")
+    inputs = spec.load(root, list(mf.MODELS), spec)
+    assert inputs.cross is not None and inputs.not_reportable
+    assert any(n.startswith("internvl: internvl's summary.json and rq2_cross_model.json are not from the same")
+               for n in inputs.notes)
+    assert not any(n.startswith("qwen:") for n in inputs.notes)
+    assert "NOT REPORTABLE" in spec.render(inputs, spec).caption
+    (root / "rq2_cross_model.json").unlink()
+    inputs = spec.load(root, ["qwen"], spec)
+    assert inputs.cross is None and inputs.flagged and "not found" in inputs.notes[0]
+    assert [f.kind for f in inputs.files] == ["summary", "rq2_band"]
+    rendered = spec.render(inputs, spec)
+    assert "No rq2_cross_model.json: no verdict." in rendered.caption
+    assert any("verdict n/a" in t for t in _texts(rendered.fig))
+
+
+@pytest.mark.parametrize(("change", "message"), [
+    ("drop_column", "lacks column(s) ['in_band']"),
+    ("band_flags", "differ from the band layers"),
+    ("summary_model", "is for model 'internvl', expected 'qwen'"),
+])
+def test_rq2_malformed_input_exits_1(mf: ModuleType, rq2_results: dict[str, Path], tmp_path: Path, change: str,
+                                     message: str) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(rq2_results["full"], root)
+    band = root / "qwen" / "rq2" / "rq2_band.csv"
+    if change == "summary_model":
+        sp = root / "qwen" / "rq2" / "summary.json"
+        summary = json.loads(sp.read_text(encoding="utf-8"))
+        summary["model"] = "internvl"
+        sp.write_text(json.dumps(summary), encoding="utf-8")
+    else:
+        df = pd.read_csv(band, dtype=str, keep_default_na=False)
+        df = df.drop(columns=["in_band"]) if change == "drop_column" else df.assign(in_band="True")
+        df.to_csv(band, index=False)
+    out = tmp_path / "figs"
+    assert mf.main(["--results-root", str(root), "--out", str(out)]) == 1
+    assert message in (out / "make_figures.log").read_text(encoding="utf-8")
+
+
+def test_rq1_figures_unchanged_when_rq2_outputs_are_present(mf: ModuleType, results: Path,
+                                                            rq2_results: dict[str, Path], full_run: dict[str, Any],
+                                                            tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(results, root)
+    for m in ("qwen", "internvl"):
+        shutil.copytree(rq2_results["full"] / m / "rq2", root / m / "rq2")
+    shutil.copy2(rq2_results["full"] / "rq2_cross_model.json", root / "rq2_cross_model.json")
+    out = tmp_path / "figs"
+    assert mf.main(["--results-root", str(root), "--out", str(out)]) == 0
+    figs = {f["id"]: f for f in _manifest(out)["figures"]}
+    assert [f for f in RQ1_IDS + RQ2_IDS if figs[f]["status"] == "rendered"] == RQ1_IDS + RQ2_IDS
+    for fid in RQ1_IDS:
+        assert figs[fid]["files"] == full_run["figures"][fid]["files"]  # byte-identical RQ1 outputs

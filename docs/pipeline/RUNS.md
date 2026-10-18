@@ -52,7 +52,8 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Machine: Kaggle GPU T4 x2 (HUMAN: upload dist/kaggle_llava_rq1.zip as a dataset, run, download the results zip)
 - Output: results/llava/rq1/ (10,500 rows) · Est. time: ≈ 1.5–2.5 h
 - Depends on: P1-4 (DONE), P1-9 (the memory-leak fix also applies to llava), then a bundle rebuild from a clean commit
-- Status: QUEUED (bundle rebuild pending)
+- Bundle: dist/kaggle_llava_rq1.zip, 28 files, 291,858 B, sha256 36bc375aa48c671a39d390f69791c49b9bc47f286e1a7c0f1008b4a9844b09e9, built 2026-10-18 11:06 from a git archive of commit dca44da (zip comment shows git None because the export dir is not a repo). Includes P1-9 (per-question fallback) and P1-8.
+- Status: READY (HUMAN: upload + run, see kaggle/README.md sections 2-4)
 
 ---
 # PHASE 2 runs (after the Phase 1 runs; one GPU job at a time)
@@ -69,7 +70,7 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Status: QUEUED
 
 ## R10: llava RQ2 on pope_rq2_300 (Kaggle T4, HUMAN)
-- Command: Kaggle bundle (rebuilt with run_rq2.py and pope_rq2_300) running `python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --out /kaggle/working/results/llava/rq2/rows.csv`
+- Command: after P2-3b, build with `.venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2` (P2-7); on Kaggle run kaggle/run_llava_rq2.sh, which runs `python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --out /kaggle/working/results/llava/rq2/rows.csv`
 - Machine: Kaggle GPU T4 x2 (HUMAN) · Output: results/llava/rq2/ (300 x 33 rows) · Est. time: about 1.6 h (PLAN)
 - Depends on: P2-2, P2-3b
 - Status: QUEUED
