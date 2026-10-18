@@ -5,7 +5,9 @@ setup_logging). SPEC H4: append with flush + fsync per write, drop torn rows on 
 keys; rows are keyed by (benchmark, split, question_id, condition), since POPE question IDs repeat
 across splits (SPEC §0 harness rules). Every run writes a *.meta.json with the environment, the
 command, the manifest hash, the git commit and the dirty state of tracked code (all git fields are
-None when the project is not a git repo).
+None when the project is not a git repo). Scripts take that git state with git_state() when they
+start and pass it to write_meta(git=...), so a commit made while a long run is going does not end up
+in its meta.
 """
 
 from __future__ import annotations
@@ -36,6 +38,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 KEY_COLS: tuple[str, ...] = ("benchmark", "split", "question_id", "condition")
 META_RESERVED = ("env", "command", "argv", "python_executable", "manifest", "git_commit", "git_dirty",
                  "git_dirty_paths", "started_at_utc", "written_at_utc")
+GIT_FIELDS: tuple[str, ...] = ("git_commit", "git_dirty", "git_dirty_paths")  # the keys of git_state()
 # Paths a run itself writes (results, run logs, run queue); changes there do not make the code dirty.
 GIT_DIRTY_IGNORED_PREFIXES: tuple[str, ...] = ("results/", "docs/pipeline/")
 _GIT_TIMEOUT_S = 30
@@ -326,6 +329,28 @@ def git_dirty(root: str | Path | None = None) -> tuple[bool | None, int | None]:
     return n > 0, n
 
 
+def git_state(root: str | Path | None = None) -> dict[str, Any]:
+    """Snapshot of the code's git state: {"git_commit", "git_dirty", "git_dirty_paths"}.
+
+    git_commit is HEAD (see git_commit); git_dirty and git_dirty_paths count changed tracked files
+    outside results/ and docs/pipeline/ (see git_dirty). All None when `root` (default: the project
+    root) is not the top level of a git repo. Take it when a run starts and pass it to
+    write_meta(git=...): the meta then records the code that ran, not HEAD at the time of writing.
+    """
+    root = Path(root) if root is not None else PROJECT_ROOT
+    commit = git_commit(root)
+    dirty, n_dirty = git_dirty(root)
+    return {"git_commit": commit, "git_dirty": dirty, "git_dirty_paths": n_dirty}
+
+
+def _checked_git_state(git: Mapping[str, Any]) -> dict[str, Any]:
+    """A git_state() snapshot passed to write_meta, as a dict in GIT_FIELDS order; ValueError if malformed."""
+    if not isinstance(git, Mapping) or set(git) != set(GIT_FIELDS):
+        got = sorted(git) if isinstance(git, Mapping) else type(git).__name__
+        raise ValueError(f"git must be a git_state() snapshot with keys {list(GIT_FIELDS)}, got {got}")
+    return {k: git[k] for k in GIT_FIELDS}
+
+
 def _jsonable(x: Any) -> Any:
     if isinstance(x, Path):
         return x.as_posix()
@@ -338,18 +363,21 @@ def _jsonable(x: Any) -> Any:
 
 def write_meta(path: str | Path, meta: Mapping[str, Any], *, manifest: str | Path | None = None,
                device: str | None = None, env: Mapping[str, Any] | None = None,
-               argv: Sequence[str] | None = None, started_at: str | None = None) -> dict[str, Any]:
+               argv: Sequence[str] | None = None, started_at: str | None = None,
+               git: Mapping[str, Any] | None = None) -> dict[str, Any]:
     """Write `meta` plus env, command line, manifest name + sha256, git state and UTC timestamps.
 
-    Git state: git_commit (HEAD), git_dirty and git_dirty_paths (see git_dirty); all None when the
-    project is not a git repo. The file is written atomically (temporary file + fsync + os.replace).
-    Returns the written dict.
+    Git state: git_commit (HEAD), git_dirty and git_dirty_paths (see git_state); all None when the
+    project is not a git repo. `git` is a git_state() snapshot taken when the run started; without
+    it the state is taken now, when the meta is written. The file is written atomically (temporary
+    file + fsync + os.replace). Returns the written dict.
     `env` defaults to vlmhall.device.env_info(device); pass one captured at the start of the run to
     record the free VRAM before the model was loaded.
     """
     clash = [k for k in META_RESERVED if k in meta]
     if clash:
         raise ValueError(f"write_meta sets {clash} itself; rename these keys")
+    git_fields = _checked_git_state(git) if git is not None else None
     argv = list(sys.argv if argv is None else argv)
     out: dict[str, Any] = dict(meta)
     out["env"] = dict(env) if env is not None else env_info(device)
@@ -361,8 +389,7 @@ def write_meta(path: str | Path, meta: Mapping[str, Any], *, manifest: str | Pat
         out["manifest"] = {"name": mpath.stem, "path": mpath.as_posix(), "sha256": sha256_file(mpath)}
     else:
         out["manifest"] = None
-    out["git_commit"] = git_commit()
-    out["git_dirty"], out["git_dirty_paths"] = git_dirty()
+    out.update(git_fields if git_fields is not None else git_state())
     out["started_at_utc"] = started_at or _IMPORTED_AT_UTC
     out["written_at_utc"] = utc_now()
     path = Path(path)

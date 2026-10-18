@@ -1,0 +1,9 @@
+# Kaggle (GPU T4 x2) for the llava RQ1 run (R7). Keep Kaggle's own torch, numpy, pandas and Pillow;
+# pin only the libraries the harness's behaviour depends on (same versions as the project's requirements.txt).
+transformers==5.17.0
+accelerate==1.15.0
+datasets==5.0.1
+huggingface-hub==1.33.0
+hf-xet==1.6.0
+tokenizers==0.23.2
+safetensors==0.8.0

@@ -726,6 +726,85 @@ def test_load_model_internvl_uses_the_native_hf_class(monkeypatch: pytest.Monkey
         models.load_model("internvl", "cpu")
 
 
+def stub_llava_transformers(monkeypatch: pytest.MonkeyPatch, calls: dict[str, Any],
+                            make_model: Any = LlavaFakeModel) -> types.ModuleType:
+    class StubAutoProcessor:
+        @staticmethod
+        def from_pretrained(mid: str, **kw: Any) -> LlavaFakeProcessor:
+            calls["processor"] = (mid, kw)
+            return LlavaFakeProcessor()
+
+    class StubLlava:
+        @staticmethod
+        def from_pretrained(mid: str, **kw: Any) -> torch.nn.Module:
+            calls["model"] = (mid, kw)
+            return make_model()
+
+    stub = types.ModuleType("transformers")
+    stub.AutoProcessor = StubAutoProcessor  # type: ignore[attr-defined]
+    stub.LlavaForConditionalGeneration = StubLlava  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "transformers", stub)
+    return stub
+
+
+def test_load_model_llava_uses_the_hf_class_and_its_336_canvas(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: dict[str, Any] = {}
+    stub_llava_transformers(monkeypatch, calls)
+    bundle = models.load_model("llava", "cpu")
+    mid = "llava-hf/llava-1.5-7b-hf"
+    assert calls["processor"] == (mid, {})  # the processor's own chat template and CLIP image processor
+    assert calls["model"] == (mid, {"dtype": torch.float16, "attn_implementation": "sdpa", "device_map": "cpu"})
+    assert (bundle.name, bundle.model_id, bundle.dtype, bundle.image_side) == ("llava", mid, "float16", 336)
+    assert bundle.device == torch.device("cpu") and bundle.device_map is None and bundle.placement == {}
+    assert bundle.n_layers == 32 and bundle.image_token_id == LLAVA_IMG  # LLM layers, not the 24 CLIP layers
+    assert bundle.yes_ids == [1, 2] and bundle.no_ids == [5, 6, 7]
+    assert bundle.pad_fill == LLAVA_FILL and bundle.image_kwargs == {}
+    assert bundle.image_mode == "letterbox" and bundle.expected_visual_tokens == 576
+    assert bundle.build_inputs("Is there a cat?", Image.new("RGB", (640, 427), (9, 9, 9))).n_visual_tokens == 576
+    assert models.load_model("llava", "cpu", "bfloat16").dtype == "bfloat16"
+    assert calls["model"][1]["dtype"] == torch.bfloat16
+    assert models.load_model("llava", "cpu", image_side=336).image_side == 336
+
+    stub_llava_transformers(monkeypatch, calls, make_model=lambda: LlavaFakeModel(strategy="full"))  # 577 tokens
+    with pytest.raises(ValueError, match="LLaVA layout mismatch"):
+        models.load_model("llava", "cpu")
+
+
+class SpreadFakeModel(LlavaFakeModel):
+    """A model accelerate spread over two GPUs: hf_device_map and an input-embedding weight on cuda:0."""
+
+    def __init__(self, hf_map: dict[str, Any]) -> None:
+        super().__init__()
+        self.hf_device_map = hf_map
+        self._embed = SimpleNamespace(weight=SimpleNamespace(device=torch.device("cuda", 0)))
+
+    def get_input_embeddings(self) -> Any:
+        return self._embed
+
+
+def test_load_model_device_map_auto_spreads_over_gpus(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: dict[str, Any] = {}
+    freed: list[str] = []
+    monkeypatch.setattr(models, "resolve_device", lambda name: "cuda")  # no GPU is touched below
+    monkeypatch.setattr(models, "free_memory", lambda device: freed.append(str(device)))
+    two_gpus = {"model.vision_tower": 0, "model.multi_modal_projector": 0, "model.language_model.embed_tokens": 0,
+                "model.language_model.layers.0": 0, "model.language_model.layers.1": 1, "lm_head": 1}
+    stub_llava_transformers(monkeypatch, calls, make_model=lambda: SpreadFakeModel(two_gpus))
+    bundle = models.load_model("llava", "cuda", "float16", device_map="auto")
+    assert calls["model"][1] == {"dtype": torch.float16, "attn_implementation": "sdpa", "device_map": "auto"}
+    assert bundle.device == torch.device("cuda", 0)  # inputs go to the input embeddings' GPU
+    assert bundle.device_map == "auto" and bundle.placement == {"cuda:0": 4, "cuda:1": 2}
+    info = bundle.info()
+    assert info["device_map"] == "auto" and info["placement"] == {"cuda:0": 4, "cuda:1": 2}
+    assert info["device"] == "cuda:0"
+
+    offload = {**two_gpus, "model.language_model.layers.1": "cpu", "lm_head": "disk"}
+    stub_llava_transformers(monkeypatch, calls, make_model=lambda: SpreadFakeModel(offload))
+    with pytest.raises(RuntimeError, match="off the GPUs"):
+        models.load_model("llava", "cuda", "float16", device_map="auto")
+    assert freed == ["cuda"]  # the partly loaded model is released before raising
+
+
 def test_no_quantization_code_path() -> None:
     banned = re.compile(r"bitsandbytes|BitsAndBytes|load_in_4bit|load_in_8bit|quantization_config|gptq|awq|quanto",
                         re.IGNORECASE)

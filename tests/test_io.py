@@ -204,6 +204,27 @@ def test_write_meta_records_env_command_manifest_and_git(tmp_path: Path, monkeyp
 def test_git_commit_is_none_outside_a_repo(tmp_path: Path) -> None:
     assert vio.git_commit(tmp_path) is None
     assert vio.git_dirty(tmp_path) == (None, None)
+    assert vio.git_state(tmp_path) == {"git_commit": None, "git_dirty": None, "git_dirty_paths": None}
+    assert tuple(vio.git_state(tmp_path)) == vio.GIT_FIELDS
+    assert set(vio.GIT_FIELDS) <= set(vio.META_RESERVED)
+
+
+def test_write_meta_git_snapshot_is_validated(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(vio, "PROJECT_ROOT", tmp_path)  # not a git repo: capturing now would give None
+    meta_path = tmp_path / "rows.meta.json"
+    snap = {"git_dirty_paths": 3, "git_commit": "a" * 40, "git_dirty": True}  # key order does not matter
+    out = vio.write_meta(meta_path, {"x": 1}, device="cpu", argv=["s.py"], git=snap)
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert (meta["git_commit"], meta["git_dirty"], meta["git_dirty_paths"]) == ("a" * 40, True, 3)
+    assert [k for k in meta if k in vio.GIT_FIELDS] == list(vio.GIT_FIELDS)  # same place and order as before
+    assert out["git_commit"] == "a" * 40 and meta["x"] == 1
+    for bad in ({"git_commit": "a" * 40}, {**snap, "extra": 1}, ["git_commit", "git_dirty", "git_dirty_paths"]):
+        with pytest.raises(ValueError, match="git_state"):
+            vio.write_meta(meta_path, {}, device="cpu", argv=["s.py"], git=bad)  # type: ignore[arg-type]
+    assert json.loads(meta_path.read_text(encoding="utf-8"))["git_commit"] == "a" * 40  # not overwritten
+    with pytest.raises(ValueError, match="git_commit"):  # META_RESERVED: meta cannot set git fields itself
+        vio.write_meta(meta_path, {"git_commit": "b" * 40}, device="cpu", argv=["s.py"], git=snap)
 
 
 def test_count_dirty_paths_parses_porcelain_z() -> None:
@@ -275,6 +296,42 @@ def test_write_meta_records_commit_and_dirty_state_in_a_git_repo(tmp_path: Path,
     monkeypatch.setattr(vio, "PROJECT_ROOT", repo / "vlmhall")
     meta = meta_now()
     assert meta["git_commit"] is None and meta["git_dirty"] is None and meta["git_dirty_paths"] is None
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_write_meta_records_the_git_state_at_run_start(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A commit (and an uncommitted edit) between the start of a run and its meta write is not recorded (H4)."""
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    repo = tmp_path / "proj"
+    code = repo / "vlmhall" / "mod.py"
+    code.parent.mkdir(parents=True)
+    code.write_text("v = 1\n", encoding="utf-8")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "start")
+    start_head = _git(repo, "rev-parse", "HEAD").strip()
+    monkeypatch.setattr(vio, "PROJECT_ROOT", repo)
+
+    at_start = vio.git_state()  # what a script takes when it starts
+    assert at_start == {"git_commit": start_head, "git_dirty": False, "git_dirty_paths": 0}
+    assert vio.git_state(repo) == at_start
+
+    # While the run is going: a new commit, then an uncommitted edit of tracked code.
+    code.write_text("v = 2\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "during the run")
+    new_head = _git(repo, "rev-parse", "HEAD").strip()
+    code.write_text("v = 3\n", encoding="utf-8")
+    assert new_head != start_head
+
+    meta_path = tmp_path / "out" / "rows.meta.json"
+    vio.write_meta(meta_path, {}, device="cpu", argv=["scripts/x.py"], git=at_start)
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert (meta["git_commit"], meta["git_dirty"], meta["git_dirty_paths"]) == (start_head, False, 0)
+
+    # Without a snapshot the state is taken at write time (the old behaviour): the newer commit, dirty.
+    vio.write_meta(meta_path, {}, device="cpu", argv=["scripts/x.py"])
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    assert (meta["git_commit"], meta["git_dirty"], meta["git_dirty_paths"]) == (new_head, True, 1)
 
 
 def test_sha256_file_matches_hashlib(tmp_path: Path) -> None:

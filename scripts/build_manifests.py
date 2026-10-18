@@ -30,7 +30,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from vlmhall import manifests as M  # noqa: E402
 from vlmhall.data import pope  # noqa: E402
-from vlmhall.io import setup_logging, write_meta  # noqa: E402
+from vlmhall.io import git_state, setup_logging, write_meta  # noqa: E402
 
 log = logging.getLogger("vlmhall.build_manifests")
 
@@ -88,6 +88,7 @@ def load_source(args: argparse.Namespace) -> tuple[Any, dict[str, Any]]:
 
 
 def run(args: argparse.Namespace, cmd: list[str], out: Path, dry: bool) -> int:
+    git = git_state()  # at start, before any manifest is written
     log.info("command: %s", shlex.join(cmd))
     ds, source = load_source(args)
     log.info("source: %s", source)
@@ -161,7 +162,7 @@ def run(args: argparse.Namespace, cmd: list[str], out: Path, dry: bool) -> int:
             cols = M.PARTITION_COLUMNS if name == M.PARTITION_NAME else M.MANIFEST_COLUMNS
             meta = {"name": name, **metas[name], "rule": M.RULES[name], "sha256": sha[name], "columns": list(cols),
                     **common}
-            write_meta(meta_path, meta, manifest=csv_path, device="cpu", argv=cmd)
+            write_meta(meta_path, meta, manifest=csv_path, device="cpu", argv=cmd, git=git)
         n_rows = len(partition) if name == M.PARTITION_NAME else metas[name]["counts"]["n_rows"]
         print(f"{name}: {n_rows} rows, sha256 {sha[name]} ({'written' if status == 'new' else 'unchanged'})")
 

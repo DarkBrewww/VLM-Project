@@ -54,7 +54,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from vlmhall.device import env_info  # noqa: E402
-from vlmhall.io import setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
+from vlmhall.io import git_state, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
 from vlmhall.manifests import POPE_SPLITS  # noqa: E402
 
 log = logging.getLogger("vlmhall.baseline_table")
@@ -728,6 +728,7 @@ def rows_to_csv(rows: Sequence[Mapping[str, Any]]) -> str:
 
 def run(args: argparse.Namespace, cmd: list[str]) -> int:
     started = utc_now()
+    git = git_state()  # at start, not when the meta is written
     out_dir = _resolve(args.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = output_paths(out_dir)
@@ -795,7 +796,7 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "counts": counts,
             "outputs": {k: _display(p) for k, p in paths.items()},
         }
-        write_meta(paths["meta"], meta, device="cpu", env=env_info("cpu"), argv=cmd, started_at=started)
+        write_meta(paths["meta"], meta, device="cpu", env=env_info("cpu"), argv=cmd, started_at=started, git=git)
         log.info("counts: %s", counts)
         log.info("wrote %s", ", ".join(_display(p) for k, p in paths.items() if k != "log"))
         return 0

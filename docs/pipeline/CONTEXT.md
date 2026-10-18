@@ -43,5 +43,5 @@ results/<model>/<experiment>/ (rows.csv, rows.meta.json, rows.log, summary.json;
 - Pooled-over-splits statistics resample by item_key (yes questions repeat across splits).
 ## Machines
 - Manush laptop, RTX 5070 Ti Laptop 12 GB: qwen (0.119 s/image forward) and internvl runs; abort if < 9 GiB free. One GPU job at a time.
-- While a full run uses the GPU, builder quick checks run on CPU (bf16).
+- While a full run uses the GPU, builder quick checks run on CPU (bf16). Hide the GPU with CUDA_VISIBLE_DEVICES=-1 (an empty value does not work on Windows).
 - Kaggle T4 16 GB (HUMAN, Vignesh/Manush): llava RQ1. Adwait laptop: R2 deferred (optional).

@@ -23,7 +23,11 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Progress 21:41 local: 1.22 s per question over the first 25 (ETA 182 min incl. warm-up/greedy check; CPU shared with P1-4 llava CPU check). Greedy check logged 1 disagreement (adversarial q1 shuffle4, p_yes 0.525, borderline).
 - Paused 2026-10-17 21:54:28 local by the lead (user asked to stop for the day): 6,258 rows = 894 of 9,000 questions x 7 conditions, all complete, 0 NaN, 0 duplicate keys. No rows.meta.json yet (meta is written at the end of a run); these rows were produced by commit 8b759a8.
 - Resume: rerun the same command (done keys are skipped). Before resuming, if vlmhall/models.py or scripts/run_pope.py changed since 8b759a8, rescore 10 questions into checks/ and confirm they equal the first 10 in results/qwen/rq1/rows.csv bit-exactly.
-- Status: PAUSED
+- Resume check 2026-10-18: models.py changed 8b759a8 -> 741a527 (llava branch); lead rescored the first 10 questions of pope_full_9000 into checks/qwen_resume10/: 70/70 rows bit-identical to R4 (p_yes, yes/no logits, answers, n_visual_tokens).
+- Resumed: 2026-10-18T14:07:15Z (lead, background, commit 741a527, log docs/pipeline/logs/R4_resume.log)
+- Stopped by the lead 2026-10-18 10:26 local: from ~10:21 every image forward took ~1.7 s (170 SLOW CUDA warnings) with VRAM at 11.7/12.2 GB. After the stop VRAM fell to 1.4 GB, so the R4 process itself had grown from ~7.4 GB (~200 questions into the segment) to ~10.3 GB (~800): a GPU memory leak in the runner, then Windows sysmem spill (S1). Rows at stop: 11,830 = 1,690 questions x 7, all complete, 0 NaN, 0 dup keys. Rows are deterministic (resume check), so the slow rows are valid.
+- Resume after P1-9 (leak fix) with the same command, then re-check that the first 10 questions stay bit-identical.
+- Status: PAUSED (blocked on P1-9)
 
 ## R5: qwen R1.5 native resolution, 300 questions
 - Command: `.venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original --image-mode native --limit-per-split 100 --out results/qwen/rq1_native300/rows.csv > docs/pipeline/logs/R5.log 2>&1`

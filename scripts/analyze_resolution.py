@@ -29,7 +29,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from vlmhall import rq1  # noqa: E402
 from vlmhall.device import env_info  # noqa: E402
-from vlmhall.io import read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
+from vlmhall.io import git_state, read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
 from vlmhall.stats import MIN_N_BOOT, N_BOOT  # noqa: E402
 
 log = logging.getLogger("vlmhall.analyze_resolution")
@@ -76,6 +76,7 @@ def output_path(out: str | Path | None, native: Path) -> Path:
 
 def run(args: argparse.Namespace, cmd: list[str]) -> int:
     started = utc_now()
+    git = git_state()  # at start, not when the summary is written
     native_path, canvas_path = _resolve(args.native), _resolve(args.canvas)
     out_path = output_path(args.out, native_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +112,8 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
                             "ci": "95% paired percentile bootstrap over item_key clusters"},
             **res,
         }
-        write_meta(out_path, rq1.json_clean(summary), device="cpu", env=env_info("cpu"), argv=cmd, started_at=started)
+        write_meta(out_path, rq1.json_clean(summary), device="cpu", env=env_info("cpu"), argv=cmd, started_at=started,
+                   git=git)
         rec, acc, mc = res["recall"], res["accuracy"], res["mcnemar_yes"]
         log.info("n=%d (yes %d): recall native %.4f canvas %.4f diff %.4f CI %s; accuracy diff %.4f CI %s; "
                  "McNemar yes b=%d c=%d p_exact=%.4g", res["n"], res["n_yes"], rec["native"], rec["canvas"],

@@ -46,7 +46,7 @@ import pandas as pd  # noqa: E402
 from vlmhall import manifests as M  # noqa: E402
 from vlmhall import rq1  # noqa: E402
 from vlmhall.device import env_info  # noqa: E402
-from vlmhall.io import read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
+from vlmhall.io import git_state, read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
 from vlmhall.stats import MIN_N_BOOT, N_BOOT  # noqa: E402
 
 log = logging.getLogger("vlmhall.analyze_rq1")
@@ -131,6 +131,7 @@ def _tag(df: pd.DataFrame, model: str, manifest_name: str, partial: bool) -> pd.
 
 def run(args: argparse.Namespace, cmd: list[str]) -> int:
     started = utc_now()
+    git = git_state()  # at start, not when the summary is written
     rows_path = _resolve(args.rows)
     manifest_file = M.manifest_path(args.manifest)
     if not manifest_file.is_absolute():
@@ -203,7 +204,7 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "outputs": {k: _display(v) for k, v in paths.items()},
         }
         write_meta(paths["summary"], rq1.json_clean(summary), manifest=manifest_file, device="cpu",
-                   env=env_info("cpu"), argv=cmd, started_at=started)
+                   env=env_info("cpu"), argv=cmd, started_at=started, git=git)
         log.info("model %s, %d keys analysed (%s), FP counts %s", data.model, cov["n_keys_analysed"],
                  "PARTIAL" if data.partial else "complete", summary["fp_counts"])
         for r in pb.itertuples(index=False):

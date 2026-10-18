@@ -11,6 +11,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import math
+import shutil
 import subprocess
 import sys
 import zlib
@@ -28,6 +29,7 @@ import torch
 from PIL import Image
 
 from tests.fixtures.fake_pope import FEATURES, fake_pope_columns, image_color, image_id, make_fake_pope
+from vlmhall import io as vio
 from vlmhall import manifests as M
 from vlmhall import models
 from vlmhall.io import sha256_file
@@ -608,3 +610,137 @@ def test_native_mode_rows_meta_and_guard(rp: ModuleType, tmp_path: Path, manifes
     with pytest.raises(ValueError, match="image mode"):
         run_cli(rp, manifest_file, lb, FakeState(), fake_ds, "--conditions", "original", "--image-mode", "native",
                 limit=2)
+
+
+# --------------------------------------------------------------------------- --device-map
+
+def test_parse_args_device_map(rp: ModuleType) -> None:
+    assert rp.parse_args(["--model", "llava", "--manifest", "m"]).device_map == "none"
+    assert rp.parse_args(["--model", "llava", "--manifest", "m", "--device-map", "auto"]).device_map == "auto"
+    with pytest.raises(SystemExit):
+        rp.parse_args(["--model", "llava", "--manifest", "m", "--device-map", "balanced"])
+    assert rp.device_map_value("none") is None and rp.device_map_value("auto") == "auto"
+    assert rp.loader_kwargs("letterbox", None) == {"image_mode": "letterbox"}  # injected loaders need no kwarg
+    assert rp.loader_kwargs("letterbox", "auto") == {"image_mode": "letterbox", "device_map": "auto"}
+
+
+def test_vram_guard_checks_every_gpu_under_a_device_map(rp: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    free = {0: 14.5, 1: 14.5}
+    checked: list[tuple[float, int]] = []
+
+    def fake_check(min_gb: float, device_index: int = 0) -> float:
+        checked.append((min_gb, device_index))
+        if free[device_index] < min_gb:
+            raise RuntimeError(f"only {free[device_index]} GiB free on GPU {device_index}")
+        return free[device_index]
+
+    monkeypatch.setattr(rp, "check_free_vram", fake_check)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
+    assert rp.guarded_gpus(None) == [0] and rp.guarded_gpus("auto") == [0, 1]
+    assert rp.vram_guard(9.0, None) == [14.5] and checked == [(9.0, 0)]
+    assert rp.vram_guard(9.0, "auto") == [14.5, 14.5] and checked[-2:] == [(9.0, 0), (9.0, 1)]
+    free[1] = 4.0  # the second T4 busy: the spread model would not fit
+    with pytest.raises(RuntimeError, match="GPU 1"):
+        rp.vram_guard(9.0, "auto")
+    assert rp.vram_guard(9.0, None) == [14.5]  # the single-device guard only looks at GPU 0
+
+
+def test_device_map_auto_is_passed_to_the_loader_and_recorded(rp: ModuleType, tmp_path: Path, manifest_file: Path,
+                                                              fake_ds: datasets.Dataset,
+                                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    # Pretend to be on CUDA with two GPUs, without touching a GPU (is_available False: no CUDA queries).
+    monkeypatch.setattr(rp, "resolve_device", lambda name: "cuda")
+    monkeypatch.setattr(torch.cuda, "is_available", lambda: False)
+    monkeypatch.setattr(torch.cuda, "device_count", lambda: 2)
+    monkeypatch.setattr(torch.cuda, "synchronize", lambda *a, **k: None)
+    monkeypatch.setattr(torch.cuda, "reset_peak_memory_stats", lambda *a, **k: None)
+    checked: list[int] = []
+    monkeypatch.setattr(rp, "check_free_vram", lambda min_gb, device_index=0: checked.append(device_index) or 14.5)
+    state, maps = FakeState(), []
+    base = make_loader(state)
+
+    def loader(name: str, device: str, dtype: str, image_mode: str = "letterbox",
+               device_map: str | None = None) -> FakeBundle:
+        maps.append(device_map)
+        return base(name, device, dtype, image_mode)
+
+    out = tmp_path / "auto" / "rows.csv"
+    argv = ["--model", "qwen", "--manifest", str(manifest_file), "--out", str(out), "--device", "cuda",
+            "--dtype", "float16", "--device-map", "auto", "--limit", "3"]
+    assert rp.main(argv, loader=loader, dataset=fake_ds) == 0
+    assert maps == ["auto"] and state.loads == [("qwen", "cuda", "float16")] and checked == [0, 1]
+    meta = read_meta(out.with_name("rows.meta.json"))
+    assert meta["device_map"] == "auto" and meta["runs"][-1]["device_map"] == "auto"
+    assert meta["gpu"]["min_free_gb_required"] == 9.0 and meta["gpu"]["min_free_gb_checked_on"] == [0, 1]
+    assert len(read_rows(out)) == 6
+    # --device-map none (default): the loader gets no device_map kwarg and only GPU 0 is guarded
+    state2, checked[:] = FakeState(), []
+    out2 = tmp_path / "single" / "rows.csv"
+    argv2 = ["--model", "qwen", "--manifest", str(manifest_file), "--out", str(out2), "--device", "cuda",
+             "--dtype", "float16", "--limit", "3"]
+    assert rp.main(argv2, loader=make_loader(state2), dataset=fake_ds) == 0
+    assert checked == [0] and read_meta(out2.with_name("rows.meta.json"))["device_map"] is None
+
+
+def test_device_map_auto_needs_cuda(rp: ModuleType, tmp_path: Path, manifest_file: Path,
+                                    fake_ds: datasets.Dataset) -> None:
+    state = FakeState()
+    out = tmp_path / "cpu_auto" / "rows.csv"
+    assert run_cli(rp, manifest_file, out, state, fake_ds, "--device-map", "auto", limit=2) == 1
+    assert state.loads == [] and not out.exists()
+
+
+# --------------------------------------------------------------------------- git state at run start (H4)
+
+def _git(repo: Path, *args: str) -> str:
+    # Identity and signing set per command, so the user's git config is neither needed nor changed.
+    cmd = ["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false",
+           "-c", "init.defaultBranch=main", "-c", "core.autocrlf=false", *args]
+    return subprocess.run(cmd, cwd=repo, capture_output=True, text=True, check=True, timeout=60).stdout
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="git is not installed")
+def test_meta_records_the_git_state_of_each_run_start(rp: ModuleType, tmp_path: Path, manifest_file: Path,
+                                                      fake_ds: datasets.Dataset,
+                                                      monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = tmp_path / "proj"  # stands in for the project repo; outputs and the manifest live outside it
+    code = repo / "vlmhall" / "mod.py"
+    code.parent.mkdir(parents=True)
+    code.write_text("v = 1\n", encoding="utf-8")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "start")
+    start_head = _git(repo, "rev-parse", "HEAD").strip()
+    monkeypatch.setattr(vio, "PROJECT_ROOT", repo)
+    state = FakeState()
+    base = make_loader(state)
+
+    def loader_that_commits(name: str, device: str, dtype: str, image_mode: str = "letterbox") -> FakeBundle:
+        # Mid-run (after the start, before the meta is written): a new commit, then an uncommitted edit.
+        code.write_text("v = 2\n", encoding="utf-8")
+        _git(repo, "commit", "-q", "-am", "during the run")
+        code.write_text("v = 3\n", encoding="utf-8")
+        return base(name, device, dtype, image_mode)
+
+    out = tmp_path / "git" / "rows.csv"
+    argv = ["--model", "qwen", "--manifest", str(manifest_file), "--out", str(out), "--device", "cpu",
+            "--dtype", "float16"]
+    assert rp.main([*argv, "--limit", "2"], loader=loader_that_commits, dataset=fake_ds) == 0
+    mid_head = _git(repo, "rev-parse", "HEAD").strip()
+    assert mid_head != start_head and len(state.loads) == 1
+    later = {"git_commit": mid_head, "git_dirty": True, "git_dirty_paths": 1}
+    assert vio.git_state() == later  # what capturing at write time would have recorded
+
+    meta = read_meta(out.with_name("rows.meta.json"))
+    first = {"git_commit": start_head, "git_dirty": False, "git_dirty_paths": 0}
+    assert {k: meta[k] for k in vio.GIT_FIELDS} == first
+    assert len(meta["runs"]) == 1 and {k: meta["runs"][0][k] for k in vio.GIT_FIELDS} == first
+
+    # Resume with a larger --limit from the newer (dirty) code: top level and the new runs[] entry record it,
+    # the first segment keeps its own commit.
+    assert rp.main([*argv, "--limit", "3"], loader=make_loader(state), dataset=fake_ds) == 0
+    meta2 = read_meta(out.with_name("rows.meta.json"))
+    assert {k: meta2[k] for k in vio.GIT_FIELDS} == later
+    assert [{k: r[k] for k in vio.GIT_FIELDS} for r in meta2["runs"]] == [first, later]
+    assert meta2["counts"]["n_rows_written_this_run"] == 2 and len(read_rows(out)) == 6
+    assert "git at start: " in out.with_name("rows.log").read_text(encoding="utf-8")

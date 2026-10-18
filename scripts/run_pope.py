@@ -19,12 +19,19 @@ rows.csv path or a directory):
   forward and the greedy agreement (both computed from the rows of this selection in rows.csv, so a resumed
   run reports them too), the image mode, every condition's fixed parameters (condition_params: blur radii,
   shuffle tile size, gray fill, the random_image pool and exclusion counts) and the visual-token counts per
-  condition, plus a list of runs (each with its own load times and peak memory).
+  condition, plus a list of runs (each with its own load times and peak memory). The git state (commit,
+  dirty tracked code) is taken when the run starts: at the top level for this run, and in each runs[] entry
+  for that segment, so a resumed run keeps the commit every segment ran.
 - rows.log: the run log (appended).
 
-Before scoring: a VRAM guard on CUDA (--min-free-gb, default 9 GiB), and the fp16 finiteness probe on the
-first questions to score, falling back to --fallback-dtype on NaN/inf logits (also checked per question).
-The first 10 selected questions get a greedy-decoding check (H5) in every condition.
+Before scoring: a VRAM guard on CUDA (--min-free-gb, default 9 GiB, on GPU 0; with --device-map auto on every
+visible GPU), and the fp16 finiteness probe on the first questions to score, falling back to --fallback-dtype on
+NaN/inf logits (also checked per question). The first 10 selected questions get a greedy-decoding check (H5) in
+every condition.
+
+--device-map auto (CUDA only, needs accelerate) spreads the model over all visible GPUs (llava-1.5-7b on
+Kaggle's T4 x2); the default `none` puts the whole model on --device. The meta records the device_map, the
+model's placement (modules per GPU), and free VRAM at start and peak allocation at end for every visible GPU.
 
 Exit codes: 0 done; 1 error before scoring (bad arguments, too little free VRAM); 2 greedy agreement below
 9/10.
@@ -84,7 +91,15 @@ from vlmhall.device import (  # noqa: E402
     resolve_device,
     resolve_dtype,
 )
-from vlmhall.io import ResumableCSV, read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
+from vlmhall.io import (  # noqa: E402
+    ResumableCSV,
+    git_state,
+    read_results,
+    setup_logging,
+    sha256_file,
+    utc_now,
+    write_meta,
+)
 from vlmhall.scoring import (  # noqa: E402
     GREEDY_MIN_AGREE,
     GREEDY_OF,
@@ -119,8 +134,9 @@ N_PROBE = 2  # questions used for warm-up and the dtype finiteness probe (smoke 
 PROGRESS_EVERY = 25
 GiB = float(2**30)
 ITEM_SEED_RULE = SEED_RULE  # per (split, question_id, condition); see vlmhall.conditions.condition_rng
+NO_DEVICE_MAP = "none"  # --device-map value for "the whole model on --device" (load_model device_map=None)
 
-Loader = Callable[..., Any]  # loader(name, device, dtype, image_mode=...) -> bundle
+Loader = Callable[..., Any]  # loader(name, device, dtype, image_mode=..[, device_map=..]) -> bundle
 
 
 # --------------------------------------------------------------------------- CLI and pure helpers
@@ -129,8 +145,7 @@ def parse_args(argv: Sequence[str] | None = None, *, default_conditions: str = D
                default_out: str = "results/<model>/<manifest name>/rows.csv",
                prog: str | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog=prog, description=__doc__.split("\n\n")[0])
-    p.add_argument("--model", required=True, help=f"registry name ({', '.join(models.KNOWN_MODELS)}; "
-                                                   "Phase 0 implements qwen)")
+    p.add_argument("--model", required=True, help=f"registry name ({', '.join(models.KNOWN_MODELS)})")
     p.add_argument("--manifest", required=True, help="manifest name in manifests/ (e.g. pope_analysis_1500) or a "
                                                       "CSV path")
     p.add_argument("--conditions", default=default_conditions,
@@ -145,6 +160,9 @@ def parse_args(argv: Sequence[str] | None = None, *, default_conditions: str = D
     p.add_argument("--out", default=None, help=f"rows CSV path, or a directory for rows.csv (default {default_out}; "
                                                f"{NATIVE_SUFFIX} is appended to the directory in native mode)")
     p.add_argument("--device", default="auto", choices=list(DEVICES))
+    p.add_argument("--device-map", default=NO_DEVICE_MAP, choices=[NO_DEVICE_MAP, *models.DEVICE_MAPS],
+                   help="none: the whole model on --device (default); auto: spread it over all visible GPUs "
+                        "(CUDA only; e.g. llava on Kaggle's T4 x2). --min-free-gb then applies to every GPU")
     p.add_argument("--dtype", default="auto", choices=["auto", *DTYPES],
                    help="auto = float16 on cuda/mps, bfloat16 on cpu")
     p.add_argument("--fallback-dtype", default="float32", choices=list(DTYPES),
@@ -358,6 +376,49 @@ def peak_alloc_gib(device: str, model_loaded: bool) -> float | None:
     return torch.cuda.max_memory_allocated() / GiB
 
 
+def device_map_value(arg: str) -> str | None:
+    """--device-map value -> load_model's device_map (None for "none")."""
+    return None if arg == NO_DEVICE_MAP else models.check_device_map(arg)
+
+
+def loader_kwargs(image_mode: str, device_map: str | None) -> dict[str, Any]:
+    """Keyword arguments for loader(name, device, dtype, **kw); device_map only when one is set."""
+    kw: dict[str, Any] = {"image_mode": image_mode}
+    if device_map is not None:
+        kw["device_map"] = device_map
+    return kw
+
+
+def guarded_gpus(device_map: str | None) -> list[int]:
+    """GPU indices the VRAM guard checks: GPU 0, or every visible GPU when the model is spread (device_map)."""
+    n = torch.cuda.device_count() if device_map is not None else 1
+    return list(range(max(int(n), 1)))
+
+
+def vram_guard(min_free_gb: float, device_map: str | None) -> list[float]:
+    """check_free_vram(min_free_gb) on each guarded GPU (RuntimeError if one has less free); the free GiB each."""
+    return [check_free_vram(min_free_gb, i) for i in guarded_gpus(device_map)]
+
+
+def gpu_devices() -> list[dict[str, Any]]:
+    """Name, free and total VRAM (GiB) of every visible GPU ([] without CUDA)."""
+    if not torch.cuda.is_available():
+        return []
+    out = []
+    for i in range(torch.cuda.device_count()):
+        free, total = torch.cuda.mem_get_info(i)
+        out.append({"index": i, "name": torch.cuda.get_device_name(i), "vram_free_gib": free / GiB,
+                    "vram_total_gib": total / GiB})
+    return out
+
+
+def peak_alloc_per_device(device: str, model_loaded: bool) -> list[float] | None:
+    """torch.cuda.max_memory_allocated(i) in GiB for every visible GPU; None as for peak_alloc_gib."""
+    if device != "cuda" or not model_loaded or not torch.cuda.is_available():
+        return None
+    return [torch.cuda.max_memory_allocated(i) / GiB for i in range(torch.cuda.device_count())]
+
+
 def read_previous_meta(path: Path) -> dict[str, Any]:
     if not path.exists():
         return {}
@@ -463,8 +524,10 @@ def log_first_inputs(bundle: Any, record: Mapping[str, Any], conditions: Sequenc
 def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions: list[str], splits: list[str],
         loader: Loader, dataset: Any | None, pool_manifest: Path | None = None, script: str = SCRIPT) -> int:
     started = utc_now()
+    git = git_state()  # the code that runs: the meta must not pick up a commit made during the run
     t_run = time.perf_counter()
     log.info("command: %s", shlex.join(cmd))
+    log.info("git at start: %s", git)
     expected_model_id = models.model_id(args.model)
     manifest_file = M.manifest_path(args.manifest)
     selected = select_rows(M.load_manifest(manifest_file), splits, args.limit, args.limit_per_split)
@@ -491,10 +554,19 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     device = resolve_device(args.device)
     dtype = resolve_dtype(args.dtype, device)
     fallback = resolve_dtype(args.fallback_dtype, device)
+    device_map = device_map_value(args.device_map)
+    try:
+        models.hf_device_map(device, device_map)  # --device-map auto needs CUDA
+    except ValueError as e:
+        log.error("%s", e)
+        return 1
     env_start = env_info(device)
+    gpus_start = gpu_devices() if device == "cuda" else []
     if env_start["gpu_name"] is not None:
         log.info("GPU %s: %.2f GiB free of %.2f GiB at start", env_start["gpu_name"], env_start["vram_free_gib"],
                  env_start["vram_total_gib"])
+    if len(gpus_start) > 1:
+        log.info("visible GPUs: %s", [(g["index"], g["name"], round(g["vram_free_gib"], 2)) for g in gpus_start])
     log.info("env: %s", env_start)
     previous = read_previous_meta(paths.meta)
     previous_mode = previous.get("image_mode", "letterbox") if previous else None
@@ -524,21 +596,22 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
 
     def load(dt: str) -> Any:
         t0 = time.perf_counter()
-        b = loader(args.model, device, dt, image_mode=args.image_mode)
+        b = loader(args.model, device, dt, **loader_kwargs(args.image_mode, device_map))
         loads.append({"dtype": dt, "load_s": time.perf_counter() - t0})
-        log.info("loaded %s in %s in %.1f s", args.model, dt, loads[-1]["load_s"])
+        log.info("loaded %s in %s in %.1f s (device_map %s)", args.model, dt, loads[-1]["load_s"], device_map)
         return b
 
     try:
         if todo:
             if device == "cuda" and min_free > 0:
                 try:
-                    check_free_vram(min_free)
+                    vram_guard(min_free, device_map)
                 except RuntimeError as e:
                     log.error("%s", e)
                     return 1
             if device == "cuda":
-                torch.cuda.reset_peak_memory_stats()
+                for i in guarded_gpus(device_map):
+                    torch.cuda.reset_peak_memory_stats(i)
             if dataset is None:
                 ds = pope.load_pope_split()
                 dataset_info = {"dataset_id": pope.DATASET_ID, "hf_split": pope.DATASET_SPLIT,
@@ -613,6 +686,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     gate.log_summary()
 
     max_alloc = peak_alloc_gib(device, bool(loads))
+    max_alloc_devices = peak_alloc_per_device(device, bool(loads))
     df = rows_for_selection(read_results(paths.rows, ROW_COLUMNS, row_ok=finite_p_yes), selected, conditions)
     greedy = greedy_summary(df)
     speed = forward_time_summary(df)
@@ -628,11 +702,13 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     params = run_condition_params(conditions, args.image_mode, side, fill, pool_info)
     if params is None and isinstance(previous.get("condition_params"), dict):
         params = previous["condition_params"]
-    this_run = {"started_at_utc": started, "command": shlex.join(cmd), "device": device, "dtype": run_dtype,
-                "gpu_name": env_start["gpu_name"], "n_questions_scored": len(todo), "n_rows_written": n_written,
+    this_run = {"started_at_utc": started, **git, "command": shlex.join(cmd), "device": device,
+                "device_map": device_map, "dtype": run_dtype, "gpu_name": env_start["gpu_name"],
+                "n_gpus_visible": len(gpus_start), "n_questions_scored": len(todo), "n_rows_written": n_written,
                 "mean_s_image_forward": timing_run.get("image", {}).get("mean_s"),
                 "mean_s_text_forward": timing_run.get("text", {}).get("mean_s"), "model_loads": loads,
-                "max_memory_allocated_gib": max_alloc, "fallbacks": fallbacks}
+                "max_memory_allocated_gib": max_alloc, "max_memory_allocated_gib_per_gpu": max_alloc_devices,
+                "fallbacks": fallbacks}
     runs = previous.get("runs") if isinstance(previous.get("runs"), list) else []
     n_expected = len(selected) * len(conditions)
     meta = {
@@ -651,6 +727,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         "condition_params": params,
         "visual_tokens": visual_token_summary(df),
         "device": device,
+        "device_map": device_map,
         # The dtype that scored this run; on a resume that loaded no model, the rows' dtype if they share one.
         "dtype": run_dtype if run_dtype is not None else (rows_dtypes[0] if len(rows_dtypes) == 1 else None),
         "dtype_this_run": run_dtype,
@@ -665,7 +742,9 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         "token_ids": None if model_info is None else model_info.get("token_ids"),
         "gpu": {"name": env_start["gpu_name"], "vram_total_gib": env_start["vram_total_gib"],
                 "vram_free_gib_start": env_start["vram_free_gib"], "max_memory_allocated_gib_end": max_alloc,
-                "min_free_gb_required": min_free if device == "cuda" else None},
+                "min_free_gb_required": min_free if device == "cuda" else None,
+                "min_free_gb_checked_on": guarded_gpus(device_map) if device == "cuda" and min_free > 0 else [],
+                "devices_start": gpus_start, "max_memory_allocated_gib_end_per_gpu": max_alloc_devices},
         "s_per_forward": {"image": speed["image"]["mean_s"], "text": speed["text"]["mean_s"],
                           "source": "mean runtime_s of this selection's rows in rows.csv", "detail": speed},
         "timing_this_run": timing_run,
@@ -678,7 +757,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
         "wall_s_this_run": time.perf_counter() - t_run,
         "runs": [*runs, this_run],
     }
-    write_meta(paths.meta, meta, manifest=manifest_file, env=env_start, argv=cmd, started_at=started)
+    write_meta(paths.meta, meta, manifest=manifest_file, env=env_start, argv=cmd, started_at=started, git=git)
     log.info("rows: %d of %d done (%d written this run) in %s", len(df), n_expected, n_written, _display(paths.rows))
     log.info("s per forward (rows): image %s, text %s; by condition %s", speed["image"]["mean_s"],
              speed["text"]["mean_s"], {c: v["mean_s"] for c, v in speed["by_condition"].items()})

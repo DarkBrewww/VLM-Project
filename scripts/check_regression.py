@@ -36,7 +36,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from vlmhall.conditions import ALIASES  # noqa: E402
-from vlmhall.io import read_results, setup_logging, sha256_file, write_meta  # noqa: E402
+from vlmhall.io import git_state, read_results, setup_logging, sha256_file, write_meta  # noqa: E402
 from vlmhall.manifests import BENCHMARK  # noqa: E402
 
 log = logging.getLogger("vlmhall.check_regression")
@@ -351,6 +351,7 @@ def _print_summary(report: dict[str, Any], out: Path) -> None:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
+    git = git_state()  # at start, not when the report is written
     cmd = [sys.argv[0], *sys.argv[1:]] if argv is None else ["scripts/check_regression.py", *argv]
     run_path, ref_path = _resolve(args.run), _resolve(args.reference)
     out = _resolve(args.out) if args.out else run_path.parent / "regression.json"
@@ -365,7 +366,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         except ValueError as e:  # unusable reference CSV
             print(f"ERROR: {e}")
             return 1
-        write_meta(out, report, device="cpu", argv=cmd)
+        write_meta(out, report, device="cpu", argv=cmd, git=git)
         _print_summary(report, out)
         log.info("pass=%s; wrote %s", report["pass"], _display(out))
         return 0 if report["pass"] else 1
