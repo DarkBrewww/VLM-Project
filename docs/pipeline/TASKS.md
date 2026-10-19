@@ -313,7 +313,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Acceptance: checker exit 0, 0 unmatched, 0 placeholders; R2.5 wording, S2 caveat, margin caveat and fp16-resolution caveat present; PDF and PPTX built with all images found; every figure referenced exists.
 - Approved deps: none
 - Dependencies: P2-6d, R10
-- Status: IN PROGRESS (dispatched 2026-10-19 ~17:40 local)
+- Status: DONE (2026-10-19; 0 placeholders; checker 2142 tokens, 0 unmatched; lead spot-checks: llava layer-14 TP drop 0.0348 and layer-31 FP 0.0195 / TN -0.0033 match rq2_knockout_by_layer; lead committed the sources and rebuilt so the footers show a clean commit (6b38ffe): report.pdf 27 pages, 9 images; slides.pptx 13 slides, 7 images)
 
 ---
 ## P2-7: Kaggle bundle for llava RQ2 (R10)

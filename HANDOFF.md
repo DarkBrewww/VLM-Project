@@ -178,3 +178,65 @@ Verification: `.venv/Scripts/python -m pytest -q` → 642 passed, 1 skipped; ruf
 1. R8 (qwen RQ2, running), R9 (internvl RQ2, local) and R10 (llava RQ2, Kaggle, set up).
 2. analyze_rq2, figures and RESULTS rows.
 3. Fill the midterm placeholders, verify the citations, then build the PDF and PPTX; due Tue Oct 27.
+
+## 2026-10-19: Phase 2 complete (RQ2 + midterm)
+
+**Phase completed:** Phase 2, RQ2 and the midterm report. All tasks are DONE: P2-1 to P2-5, P2-6a to P2-6e, P2-7 and P2-8. All runs are DONE: R8 (qwen, local), R9 (internvl, local) and R10 (llava, Kaggle T4 x2). Phase 2 finished 8 days before its planned end (Oct 27).
+
+**Requirements:**
+- Met: R2.1 to R2.5, D1, D3 and D4.
+  - D1: `reports/midterm/report.md`, `report.pdf` (27 pages) and `slides.pptx` (13 slides). The footers show commit 6b38ffe.
+  - D3: `check_report_numbers.py` finds 2,142 numbers with 0 unmatched and 0 placeholders.
+  - D4: 12 figures, made from results/ only.
+- Open, decisions for the user: the course page limit (is a 27-page report acceptable?); the author list; and one citation not in the proposal, Geva et al. 2023, the source of attention knockout.
+- Submission on Tue Oct 27 is done by the user.
+
+**Verification:** pytest passed 642, with 1 skipped. ruff is clean.
+
+**Key results** (RESULTS.md line numbers):
+- pope_rq2_300: 70 FP-union questions plus 230 fill questions, 264 item_keys (lines 1222-1223).
+- Image-access bands (R2.3, from the all-question knockout drop).
+  - qwen: layers 8, 12, 14, 17, 20-21 and 26 of 36. The largest drop is 0.0113 nats (lines 1231-1232).
+  - internvl: layers 1-4, 11, 17 and 19 of 28. The largest drop is 0.0040 (lines 1813-1814).
+  - llava: layers 2, 13, 15, 25, 27 and 29-30 of 32. The largest drop is 0.0043 (lines 2268-2269).
+- Cross-family verdict (R2.3): "consistent" under the rule, but weak.
+  - All three bands overlap only at relative depth 0.406-0.417, and other overlaps involve only pairs of models (line 2787).
+  - The all-question drops are a few thousandths of a nat.
+- FP vs TP (R2.4). For hallucinated answers, the knockout effect is much larger and changes sign with depth. At these layers, masking the image raises log p("no"):
+  - internvl layer 16: -0.414 [-0.504, -0.330] (line 1914).
+  - llava layer 14: -0.209 [-0.251, -0.168] (line 2357).
+  - qwen layer 25: -0.076 (line 1386).
+  - At some earlier layers the drop is positive, e.g. qwen layer 8: 0.088 (line 1284).
+- The sign pattern is a yes/no direction effect of the layer, not something specific to hallucinations.
+  - TN drops share the FP sign, and TP drops have the opposite sign. The one exception is llava layer 31.
+  - FPs move the most because they sit nearer p = 0.5.
+- RQ1 key results are unchanged from the Phase 1 section (lines 20, 37, 30, 61, 71, 92, 914, 928, 935).
+
+**Incidents** (details in TASKS.md and RUNS.md):
+- R9: internvl's fp16 probe gave NaN under eager attention, so the run fell back to fp32. The rows are valid, and the max difference from RQ1 p_yes is 0.0097.
+- R10: Kaggle Version 1 sat in Queued for about 95 min. Quota was not the cause (1:46 of 30 h used). On the user's request, the lead cancelled it and resubmitted. Version 2 started at once and ran in 6,159 s.
+- R10 ran without `--rq1-rows`, so the lead checked it against the llava RQ1 rows: max |dp_yes| 0.0039, and 0 answers changed (line 2784).
+- A lead bash heredoc failed to parse. Nothing ran. Lead edit scripts now go through the Write tool.
+- P2-6d: the builder corrected the lead's brief. The "pushes toward hallucinated yes" reading was a yes/no direction effect shared by TN, and the report says so.
+
+**Deviations from the plan:**
+- Mixed dtypes across models: internvl RQ2 ran in fp32, while qwen and llava ran in fp16.
+- RQ2 groups come from each model's own eager unmasked prediction. As a result, qwen has 24 FP instead of the manifest's 23 (popular/436).
+- The midterm has 13 slides, versus about 12 planned.
+- Slack: Phase 2 ended Oct 19 instead of Oct 27. 22 days remain before the Nov 10 freeze.
+
+**Known limitations:**
+1. Margin confound, in both RQ1 and RQ2: FPs sit nearer p = 0.5, so the same perturbation moves them more. Nothing yet controls for this; a margin-matched comparison would be a protocol change and needs the user.
+2. Precision limits in the knockout measurements:
+   - 30.5% of llava's knockout deltas are exactly 0 at fp16 logit resolution, so small effects are invisible (line 2785). For comparison, qwen has 0.025 and internvl 0 (lines 2788-2789).
+   - fp16 results differ slightly between machines (laptop vs Kaggle T4).
+3. Limits of the knockout design:
+   - Only single-layer knockout was run, and only of the image-token keys for the answer query.
+   - The 300 questions are enriched for FPs, so the "all" curves are not POPE-representative.
+   - Attention mass is descriptive only (R2.5).
+4. The report checker matches values anywhere in a registry of about 20,000 numbers, so claims still need in-context spot-checks. The lead spot-checked about 12 claims in this phase.
+
+**Recommended next step:**
+1. The user reviews the midterm PDF and slides and answers the three open questions above. The lead or a builder then condenses the report if the course sets a page limit.
+2. Submit on Oct 27.
+3. Phase 3 (benchmarks, detector v1, VCD/PAI reproduction; PLAN says it starts Oct 28) can start early, with the user's approval of a plan via `/lead`.

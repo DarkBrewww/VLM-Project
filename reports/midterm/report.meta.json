@@ -1,0 +1,148 @@
+{
+  "script": "scripts/build_report.py",
+  "device": "cpu (document build; no model)",
+  "dtype": null,
+  "source": {
+    "path": "reports/midterm/report.md",
+    "sha256": "c51c4a9eee68c34c2d84705a0b06be1b8c67400e11922e950404f9908f949641"
+  },
+  "out": {
+    "path": "reports/midterm/report.pdf",
+    "sha256": "db97c0c9d39b1f3aeba3584c057a46df22ff330d63a74ea4e9eabd03a3463297",
+    "pages": 27
+  },
+  "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
+  "footer": "commit 6b38ffef0684",
+  "limit": null,
+  "image_root": ".",
+  "images": [
+    {
+      "src": "figures/pope_baseline_pope_full_9000.png",
+      "line": 120,
+      "path": "figures/pope_baseline_pope_full_9000.png",
+      "sha256": "74dcf6903a173bfd87ce26e8ba05636e5c3cb4ef19f7e3dfe18391b83ff33858",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "pope_baseline_pope_full_9000",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq1_reliance_pope_analysis_1500.png",
+      "line": 150,
+      "path": "figures/rq1_reliance_pope_analysis_1500.png",
+      "sha256": "5fdf9fe7944951c23bcf9acf474dff637dbec73afb10d99af94231907ec286e7",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq1_reliance_pope_analysis_1500",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq1_fp_vs_tp_pope_full_9000.png",
+      "line": 217,
+      "path": "figures/rq1_fp_vs_tp_pope_full_9000.png",
+      "sha256": "08f89cda498cce3f28fa468ef51d6d7a3332b7dfb8cfa2ad3bc154503f5422cb",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq1_fp_vs_tp_pope_full_9000",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq1_fp_vs_tp_pope_analysis_1500.png",
+      "line": 253,
+      "path": "figures/rq1_fp_vs_tp_pope_analysis_1500.png",
+      "sha256": "46125304a11ab55cb17ac03fd92b9de90c5eee7828d221ad97a70e4158101a37",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq1_fp_vs_tp_pope_analysis_1500",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq1_fp_vs_tn_pope_full_9000.png",
+      "line": 259,
+      "path": "figures/rq1_fp_vs_tn_pope_full_9000.png",
+      "sha256": "688465e53b885c54700a1457acc10936ca63d204a794c97e54ffbc6fb6c83e97",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq1_fp_vs_tn_pope_full_9000",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq2_knockout.png",
+      "line": 361,
+      "path": "figures/rq2_knockout.png",
+      "sha256": "36efad6d7ff69b426f79273e623275681ec6d4a2fdc158902feacd11281b6100",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq2_knockout",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq2_cross_family.png",
+      "line": 369,
+      "path": "figures/rq2_cross_family.png",
+      "sha256": "c4361383ab184e48bee27858d381c2f418cd7aa019dad88d873f46963db8bac1",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq2_cross_family",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq2_knockout_fp_vs_tp.png",
+      "line": 405,
+      "path": "figures/rq2_knockout_fp_vs_tp.png",
+      "sha256": "d36520b681623aeac3f6c0e98aa1c49855c12fe5b39d2f03293cc734eb1cf63c",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq2_knockout_fp_vs_tp",
+        "status": "ok"
+      }
+    },
+    {
+      "src": "figures/rq2_attention_fp_vs_tp.png",
+      "line": 411,
+      "path": "figures/rq2_attention_fp_vs_tp.png",
+      "sha256": "a70014efeefc8e4c202770eb20e37a59ea47d16955cc70c018ffd08ae8cbb576",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq2_attention_fp_vs_tp",
+        "status": "ok"
+      }
+    }
+  ],
+  "d4_all_ok": true,
+  "paper": "A4",
+  "borders_pt": [
+    54,
+    54,
+    -54,
+    -64
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "markdown-pdf": "1.13.3",
+    "pymupdf": "2.0"
+  },
+  "command": "scripts/build_report.py --src reports/midterm/report.md --out reports/midterm/report.pdf",
+  "argv": [
+    "scripts/build_report.py",
+    "--src",
+    "reports/midterm/report.md",
+    "--out",
+    "reports/midterm/report.pdf"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "6b38ffef0684736f41761b360a635367f9237262",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-19T21:42:07+00:00",
+  "written_at_utc": "2026-10-19T21:42:09+00:00"
+}
