@@ -62,7 +62,8 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Interactive check (LIMIT=5, output /kaggle/working/results_check, not reportable): Kaggle torch 2.11.0+cu128 has sm_75; both T4 pass the fp16 matmul check (14.46 GiB free each); llava fp16 split over cuda:0/cuda:1 (about 6.5 GiB each), 576 visual tokens, 35/35 rows complete, greedy 35/35 PASS, 0.46 s per image forward, 0.077 s per text forward.
 - Started 2026-10-19 ~12:15 local: committed run 'Version 1' (Save & Run All, GPU T4 x2) of notebook manushpatel08/notebooka58d48ea84, cell: `!bash "$(find /kaggle/input -path '*kaggle/run_llava_rq1.sh' | head -1)"`. Bundle = dataset vlmhall-kaggle-llava-rq1 (zip sha256 36bc375a...). Expected about 75-85 min (1,500 x (6 x 0.46 + 0.077) s plus downloads). Interactive session stopped.
 - Progress 16:20 UTC (Kaggle log): llava fp16 on cuda:0/cuda:1 (18/20 layers), 576 tokens, finite probe, [50/1500] 4.20 s per question, ETA about 101 min; GPU memory flat (6.5/6.7 GiB alloc).
-- Status: RUNNING (Kaggle commit)
+- Finished 2026-10-19 17:48 UTC (Kaggle 'Successfully ran in 5675.7s'): 10,500/10,500 rows, greedy 70/70, 0.575 s per image forward, 0.080 s text. results.zip (406,646 B, sha256 1852cb85...) downloaded via Chrome, copied to checks/kaggle_out/r7_llava_rq1_results.zip, imported with scripts/import_kaggle_results.py (0 missing/extra/dup/non-finite/wrong-token rows; results/llava/rq1/import.json). Lead cross-check vs lws Linux run: gray/no_image identical up to fp16 (max dp 0.001/0.008), original 99.1% answer agreement (median dp 0.0024; pad fill 122 vs 123), random_image differs by design.
+- Status: DONE
 
 ---
 # PHASE 2 runs (after the Phase 1 runs; one GPU job at a time)
@@ -70,7 +71,7 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Command: `.venv/Scripts/python scripts/run_rq2.py --model qwen --manifest pope_rq2_300 --out results/qwen/rq2/rows.csv > docs/pipeline/logs/R8.log 2>&1`
 - Machine: Manush laptop · Output: results/qwen/rq2/ (300 x 37 rows) · Est. time: about 0.6-1 h (PLAN about 1 h; eager attention)
 - Depends on: P2-2, P2-3b
-- Status: QUEUED
+- Status: READY (pope_rq2_300 frozen 2026-10-19)
 
 ## R9: internvl RQ2 on pope_rq2_300
 - Command: `.venv/Scripts/python scripts/run_rq2.py --model internvl --manifest pope_rq2_300 --out results/internvl/rq2/rows.csv > docs/pipeline/logs/R9.log 2>&1`

@@ -1,0 +1,246 @@
+{
+  "name": "pope_rq2_300",
+  "benchmark": "pope",
+  "builder": "scripts/build_rq2_manifest.py",
+  "rule": "one manifest shared by qwen, internvl and llava (user decision 2026-10-18), built from each model's original-condition RQ1 rows on pope_analysis_1500; questions keyed by (split, question_id); outcome per model TP/FP/TN/FN with yes as the positive class. Candidates are ordered by split (adversarial, popular, random) then row_index; one rng = numpy.random.default_rng(seed). FP union = questions that are an FP for at least one model; priority = rng.permutation(size of the union), always drawn. If the union has at most max_fp (100) questions, all are kept. Otherwise max_fp are kept by greedy water-filling over models, so each model keeps as many of its own FPs as possible: repeat max_fp times: among the models that still have unkept FPs, the one with the fewest kept FPs (ties: model order qwen, internvl, llava) keeps its unkept FP that is an FP for the most models (ties: lowest priority). Fill: n_fill = n - n_fp questions correct for every model (TP for all = gt yes, TN for all = gt no), ceil(n_fill/2) TP and floor(n_fill/2) TN, stratified by split: split sizes n_fill//3 with the remainder to the first splits, floor(size/2) TP per split and the missing TP rows to the odd-sized splits in order; per split rng.choice(TP candidates, k_tp, replace=False), then rng.choice(TN candidates, k_tn, replace=False). A yes question may be drawn in more than one split (POPE repeats it; counted by (split, question_id)); the meta reports the distinct item_keys. Output: kept FP rows, then fill TP, then fill TN, each in (split, row_index) order; columns = the manifest columns + outcome_<model> + is_fp_any (1 = FP for at least one model). Dry runs only (--allow-missing-models): models without rows are left out (empty outcome column), candidates are the keys every remaining model covers, and the strata are the splits among them",
+  "seed": 0,
+  "n": 300,
+  "max_fp": 100,
+  "dry_run": false,
+  "limit_per_split": null,
+  "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab",
+  "columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "image_id",
+    "question",
+    "answer",
+    "item_key",
+    "row_index",
+    "outcome_qwen",
+    "outcome_internvl",
+    "outcome_llava",
+    "is_fp_any"
+  ],
+  "counts": {
+    "n_rows": 300,
+    "n_yes": 115,
+    "n_no": 185,
+    "by_split": {
+      "adversarial": {
+        "n": 112,
+        "yes": 39,
+        "no": 73
+      },
+      "popular": {
+        "n": 98,
+        "yes": 38,
+        "no": 60
+      },
+      "random": {
+        "n": 90,
+        "yes": 38,
+        "no": 52
+      }
+    },
+    "n_images": 187,
+    "n_item_keys": 264,
+    "n_item_keys_yes": 88
+  },
+  "inputs": {
+    "qwen": {
+      "path": "results/qwen/rq1/rows.csv",
+      "exists": true,
+      "sha256": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+      "n_rows": 63000
+    },
+    "internvl": {
+      "path": "results/internvl/rq1/rows.csv",
+      "exists": true,
+      "sha256": "0b99639aee0b63e3fd8856df2d629911f0bfe6de622efcf02efa579ffc672649",
+      "n_rows": 10500
+    },
+    "llava": {
+      "path": "results/llava/rq1/rows.csv",
+      "exists": true,
+      "sha256": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
+      "n_rows": 10500
+    }
+  },
+  "derived_from": {
+    "pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "models": [
+    "qwen",
+    "internvl",
+    "llava"
+  ],
+  "models_used": [
+    "qwen",
+    "internvl",
+    "llava"
+  ],
+  "models_missing": [],
+  "models_partial": [],
+  "allow_missing_models": false,
+  "condition": "original",
+  "coverage": {
+    "qwen": {
+      "status": "complete",
+      "n_expected": 1500,
+      "n_valid": 1500,
+      "n_invalid": 0,
+      "n_missing": 0,
+      "missing_examples": [],
+      "invalid_examples": [],
+      "n_rows_outside": 7500,
+      "model_ids": [
+        "Qwen/Qwen2.5-VL-3B-Instruct"
+      ]
+    },
+    "internvl": {
+      "status": "complete",
+      "n_expected": 1500,
+      "n_valid": 1500,
+      "n_invalid": 0,
+      "n_missing": 0,
+      "missing_examples": [],
+      "invalid_examples": [],
+      "n_rows_outside": 0,
+      "model_ids": [
+        "OpenGVLab/InternVL3-2B-hf"
+      ]
+    },
+    "llava": {
+      "status": "complete",
+      "n_expected": 1500,
+      "n_valid": 1500,
+      "n_invalid": 0,
+      "n_missing": 0,
+      "missing_examples": [],
+      "invalid_examples": [],
+      "n_rows_outside": 0,
+      "model_ids": [
+        "llava-hf/llava-1.5-7b-hf"
+      ]
+    }
+  },
+  "n_candidates": 1500,
+  "n_fp_union": 70,
+  "n_fp_included": 70,
+  "fp_truncated": false,
+  "fp_per_model": {
+    "qwen": {
+      "available": 23,
+      "included": 23
+    },
+    "internvl": {
+      "available": 47,
+      "included": 47
+    },
+    "llava": {
+      "available": 44,
+      "included": 44
+    }
+  },
+  "fp_multiplicity": {
+    "available": {
+      "1": 38,
+      "2": 20,
+      "3": 12
+    },
+    "included": {
+      "1": 38,
+      "2": 20,
+      "3": 12
+    }
+  },
+  "n_fill": 230,
+  "fill_strata": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "fill_quotas": {
+    "adversarial": {
+      "TP": 39,
+      "TN": 38
+    },
+    "popular": {
+      "TP": 38,
+      "TN": 39
+    },
+    "random": {
+      "TP": 38,
+      "TN": 38
+    }
+  },
+  "fill_available": {
+    "adversarial": {
+      "TP": 165,
+      "TN": 215
+    },
+    "popular": {
+      "TP": 165,
+      "TN": 229
+    },
+    "random": {
+      "TP": 165,
+      "TN": 236
+    }
+  },
+  "outcomes_in_manifest": {
+    "qwen": {
+      "FP": 23,
+      "TN": 162,
+      "TP": 115
+    },
+    "internvl": {
+      "FP": 47,
+      "TN": 138,
+      "TP": 115
+    },
+    "llava": {
+      "FP": 44,
+      "TN": 141,
+      "TP": 115
+    }
+  },
+  "n_rows": 300,
+  "n_item_keys": 264,
+  "n_item_keys_fp": 64,
+  "n_item_keys_fill": 200,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/build_rq2_manifest.py --out manifests",
+  "argv": [
+    "scripts/build_rq2_manifest.py",
+    "--out",
+    "manifests"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+  "git_dirty": true,
+  "git_dirty_paths": 10,
+  "started_at_utc": "2026-10-19T17:55:29+00:00",
+  "written_at_utc": "2026-10-19T17:55:30+00:00"
+}

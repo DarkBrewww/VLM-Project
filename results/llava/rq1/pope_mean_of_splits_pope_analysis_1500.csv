@@ -1,0 +1,5 @@
+model,manifest,split,metric,estimate,ci_lo,ci_hi,n,n_adversarial,n_popular,n_random,n_item_keys,n_boot_undefined,resampling,reason,n_boot,seed,partial
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,mean_of_splits,accuracy,0.8426666666666667,0.8138279862369222,0.8709903186321357,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,mean_of_splits,precision,0.9274012277695288,0.9035230787847323,0.9484328985648927,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,mean_of_splits,recall,0.7440000000000001,0.6888828594081474,0.7949199756393497,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,mean_of_splits,f1,0.8255309629855422,0.7886524614765233,0.8594180598005738,1500,500,500,500,916,0,cluster_item_key_joint,,1000,0,False

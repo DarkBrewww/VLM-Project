@@ -4,7 +4,7 @@ Order: {P1-1, P1-2} → R4 (qwen full RQ1, GPU ≈ 2 h) while {P1-5, P1-3 (CPU c
 Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks use CPU.
 User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its quick check on the GPU before R4 starts.
 
-## PAUSED 2026-10-18 ~13:20 local (user stopped for the day). Resume with /lead.
+## RESUMED 2026-10-19: R7 done via Chrome/Kaggle (user phone-verified the account); Phase 1 runs complete; P2-3b frozen; R8 starting. (Earlier pause notes below.)
 - Phase 1: every task DONE; runs R3, R4, R5, R6 DONE. Only R7 (llava RQ1 on Kaggle, HUMAN) is open, which blocks the llava part of P1-5/P1-6 and Phase 1 integration.
 - Phase 2: P2-1, P2-2, P2-3a, P2-4, P2-5, P2-7, P2-8 DONE. Open: P2-3b (needs R7), R8, R9, R10, P2-6 (from Oct 24).
 - Verification at pause: pytest 543 passed, 1 skipped; ruff clean. Committed and pushed to GitHub (ManushPatel08/VLM-Project, branch main).
@@ -220,7 +220,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Quick check: `.venv/Scripts/python scripts/build_rq2_manifest.py --out manifests`
 - Acceptance: 300 rows; per-model FP counts reported; README updated; pytest + ruff pass.
 - Dependencies: P2-3a, R4, R6, R7
-- Status: TODO
+- Status: DONE (2026-10-19; manifests/pope_rq2_300.csv sha256 b5648aaa...: 300 rows, FP union 70 (qwen 23/23, internvl 47/47, llava 44/44 included; multiplicity 1:38, 2:20, 3:12), fill 230 TP/TN correct for all models; outcomes qwen TP115/FP23/TN162, internvl TP115/FP47/TN138, llava TP115/FP44/TN141; 264 item_keys; lead re-verified llava FPs 44/44)
 
 ---
 ## P2-4: RQ2 analysis (vlmhall/rq2.py, scripts/analyze_rq2.py)

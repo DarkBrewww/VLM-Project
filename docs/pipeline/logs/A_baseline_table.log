@@ -1,26 +1,26 @@
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: command: scripts/baseline_table.py --out results/baselines/
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: qwen pope_analysis_1500: ok
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: qwen pope_full_9000: ok
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: internvl pope_analysis_1500: ok
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500: pending (pending: no analyze_rq1 output (results/llava/rq1/pope_baseline_pope_analysis_1500.csv, results/llava/rq1/summary_pope_analysis_1500.json not found))
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: qwen pope_analysis_1500 f1 average pooled: ours=82.78999241849886 published=85.9 gap=-3.11000758150114 |gap|<=3=False in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: qwen pope_analysis_1500 accuracy average pooled: ours=84.86666666666667 published=87.2 gap=-2.33333333333333 |gap|<=3=True in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: qwen pope_full_9000 f1 average pooled: ours=85.98517077914185 published=85.9 gap=0.08517077914185 |gap|<=3=True in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: qwen pope_full_9000 accuracy average pooled: ours=87.18888888888889 published=87.2 gap=-0.01111111111111 |gap|<=3=True in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average mean_of_splits: ours=87.12159321466268 published=89.6 gap=-2.47840678533732 |gap|<=3=True in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average mean_of_splits: ours=87.12159321466268 published=89.6 gap=-2.47840678533732 |gap|<=3=True in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average mean_of_splits: ours=87.12159321466268 published=89.6 gap=-2.47840678533732 |gap|<=3=True in_ci=True [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average pooled: ours=87.11048158640227 published=90.1 gap=-2.98951841359773 |gap|<=3=True in_ci=False [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: internvl pope_analysis_1500 accuracy average pooled: ours=87.86666666666667 published=90.3 gap=-2.43333333333333 |gap|<=3=True in_ci=False [ok]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 random per_split: ours=- published=87.3 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 popular per_split: ours=- published=86.1 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 adversarial per_split: ours=- published=84.2 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average mean_of_splits: ours=- published=85.9 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average mean_of_splits: ours=- published=85.9 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average pooled: ours=- published=85.9 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average mean_of_splits: ours=- published=85.90 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average pooled: ours=- published=85.87 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average pooled: ours=- published=86.1 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: llava pope_analysis_1500 accuracy average pooled: ours=- published=87.0 gap=- |gap|<=3=- in_ci=- [pending]
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: counts: {'rows': 19, 'compared': 9, 'compared_ok': 9, 'compared_partial': 0, 'abs_gap_le_3': 8, 'abs_gap_gt_3': 1, 'pending': 10, 'incomplete': 0, 'unmatched': 0}
-2026-10-18 13:02:29 INFO vlmhall.baseline_table: wrote results/baselines/pope_vs_published.csv, results/baselines/pope_vs_published.md, results/baselines/pope_vs_published.meta.json
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: command: scripts/baseline_table.py --out results/baselines/
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: qwen pope_analysis_1500: ok
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: qwen pope_full_9000: ok
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: internvl pope_analysis_1500: ok
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500: ok
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: qwen pope_analysis_1500 f1 average pooled: ours=82.78999241849886 published=85.9 gap=-3.11000758150114 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: qwen pope_analysis_1500 accuracy average pooled: ours=84.86666666666667 published=87.2 gap=-2.33333333333333 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: qwen pope_full_9000 f1 average pooled: ours=85.98517077914185 published=85.9 gap=0.08517077914185 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: qwen pope_full_9000 accuracy average pooled: ours=87.18888888888889 published=87.2 gap=-0.01111111111111 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average mean_of_splits: ours=87.12159321466268 published=89.6 gap=-2.47840678533732 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average mean_of_splits: ours=87.12159321466268 published=89.6 gap=-2.47840678533732 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average mean_of_splits: ours=87.12159321466268 published=89.6 gap=-2.47840678533732 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: internvl pope_analysis_1500 f1 average pooled: ours=87.11048158640227 published=90.1 gap=-2.98951841359773 |gap|<=3=True in_ci=False [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: internvl pope_analysis_1500 accuracy average pooled: ours=87.86666666666667 published=90.3 gap=-2.43333333333333 |gap|<=3=True in_ci=False [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 random per_split: ours=83.40807174887892 published=87.3 gap=-3.89192825112108 |gap|<=3=False in_ci=False [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 popular per_split: ours=82.85077951002227 published=86.1 gap=-3.24922048997773 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 adversarial per_split: ours=81.40043763676149 published=84.2 gap=-2.79956236323851 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average mean_of_splits: ours=82.55309629855422 published=85.9 gap=-3.34690370144578 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average mean_of_splits: ours=82.55309629855422 published=85.9 gap=-3.34690370144578 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average pooled: ours=82.54437869822485 published=85.9 gap=-3.35562130177515 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average mean_of_splits: ours=82.55309629855422 published=85.90 gap=-3.34690370144578 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average pooled: ours=82.54437869822485 published=85.87 gap=-3.32562130177515 |gap|<=3=False in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 f1 average pooled: ours=82.54437869822485 published=86.1 gap=-3.55562130177515 |gap|<=3=False in_ci=False [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: llava pope_analysis_1500 accuracy average pooled: ours=84.26666666666667 published=87.0 gap=-2.73333333333333 |gap|<=3=True in_ci=True [ok]
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: counts: {'rows': 19, 'compared': 19, 'compared_ok': 19, 'compared_partial': 0, 'abs_gap_le_3': 10, 'abs_gap_gt_3': 9, 'pending': 0, 'incomplete': 0, 'unmatched': 0}
+2026-10-19 13:54:42 INFO vlmhall.baseline_table: wrote results/baselines/pope_vs_published.csv, results/baselines/pope_vs_published.md, results/baselines/pope_vs_published.meta.json

@@ -1,0 +1,5 @@
+2026-10-19 13:55:29 INFO vlmhall.build_rq2_manifest: command: scripts/build_rq2_manifest.py --out manifests
+2026-10-19 13:55:29 INFO vlmhall.build_rq2_manifest: source manifest manifests/pope_analysis_1500.csv: 1500 rows (limit None), sha256 addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195
+2026-10-19 13:55:29 INFO vlmhall.build_rq2_manifest: qwen: {'path': 'results/qwen/rq1/rows.csv', 'exists': True, 'sha256': '3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c', 'n_rows': 63000}
+2026-10-19 13:55:29 INFO vlmhall.build_rq2_manifest: internvl: {'path': 'results/internvl/rq1/rows.csv', 'exists': True, 'sha256': '0b99639aee0b63e3fd8856df2d629911f0bfe6de622efcf02efa579ffc672649', 'n_rows': 10500}
+2026-10-19 13:55:30 INFO vlmhall.build_rq2_manifest: llava: {'path': 'results/llava/rq1/rows.csv', 'exists': True, 'sha256': '3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535', 'n_rows': 10500}

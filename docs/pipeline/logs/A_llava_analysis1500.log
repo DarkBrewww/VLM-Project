@@ -1,0 +1,12 @@
+2026-10-19 13:53:39 INFO vlmhall.analyze_rq1: command: scripts/analyze_rq1.py --rows results/llava/rq1/rows.csv --manifest pope_analysis_1500 --out results/llava/rq1/
+2026-10-19 13:53:39 INFO vlmhall.analyze_rq1: read 10500 rows from results/llava/rq1/rows.csv; manifest pope_analysis_1500 has 1500 keys (limit None)
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: model llava-hf/llava-1.5-7b-hf, 1500 keys analysed (complete), FP counts {'adversarial': 21, 'popular': 13, 'random': 10, 'pooled': 44}
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE adversarial: n=500 acc=0.8300 F1=0.8140 recall=0.7440 yes_ratio=0.4140 fp=21
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE popular: n=500 acc=0.8460 F1=0.8285 recall=0.7440 yes_ratio=0.3980 fp=13
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE random: n=500 acc=0.8520 F1=0.8341 recall=0.7440 yes_ratio=0.3920 fp=10
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE pooled: n=1500 acc=0.8427 F1=0.8254 recall=0.7440 yes_ratio=0.4013 fp=44
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE mean_of_splits accuracy: 0.8426666666666667 [0.8138279862369222, 0.8709903186321357] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE mean_of_splits precision: 0.9274012277695288 [0.9035230787847323, 0.9484328985648927] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE mean_of_splits recall: 0.7440000000000001 [0.6888828594081474, 0.7949199756393497] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: POPE mean_of_splits f1: 0.8255309629855422 [0.7886524614765233, 0.8594180598005738] (n per split {'adversarial': 500, 'popular': 500, 'random': 500}; 0 undefined replicates)
+2026-10-19 13:53:40 INFO vlmhall.analyze_rq1: wrote results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/pope_baseline_pope_analysis_1500.csv, results/llava/rq1/pope_mean_of_splits_pope_analysis_1500.csv, results/llava/rq1/rq1_condition_metrics_pope_analysis_1500.csv, results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv

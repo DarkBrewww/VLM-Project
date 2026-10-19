@@ -1,6 +1,6 @@
 # H9: our POPE accuracy and F1 vs published numbers
 
-Written by `scripts/baseline_table.py` at 2026-10-18T17:02:29+00:00 (UTC). Command: `scripts/baseline_table.py --out results/baselines/`.
+Written by `scripts/baseline_table.py` at 2026-10-19T17:54:42+00:00 (UTC). Command: `scripts/baseline_table.py --out results/baselines/`.
 Published values: `external/published_pope.csv` (sha256 af94f539ec36). They are external numbers copied from their sources, not project results; cite the source row (S<n> below) when quoting one.
 Protocol differences: `external/README.md`.
 
@@ -19,7 +19,7 @@ Protocol differences: `external/README.md`.
 - `incomplete`: analyze_rq1 output lacks the split or value this definition needs
 - `unmatched`: no matched definition for the published row
 
-**Counts.** 19 rows; 9 compared (9 ok, 0 partial); |gap| <= 3: 8; |gap| > 3: 1; pending: 10; incomplete: 0; unmatched: 0.
+**Counts.** 19 rows; 19 compared (19 ok, 0 partial); |gap| <= 3: 10; |gap| > 3: 9; pending: 0; incomplete: 0; unmatched: 0.
 
 ## qwen (ours: Qwen/Qwen2.5-VL-3B-Instruct)
 
@@ -79,27 +79,35 @@ Sources (external/published_pope.csv data row):
 
 ## llava (ours: llava-hf/llava-1.5-7b-hf)
 
-### pope_analysis_1500: pending
-
-- pending: no analyze_rq1 output (results/llava/rq1/pope_baseline_pope_analysis_1500.csv, results/llava/rq1/summary_pope_analysis_1500.json not found)
+### pope_analysis_1500: ok
 
 | # | metric | split | definition | ours, % [95% CI] | n | published [source] | gap, pts | abs gap <= 3 | published in our CI | protocol |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 1 | f1 | random | per_split | pending |  | 87.3 [S29] |  |  |  | P1 |
-| 2 | f1 | popular | per_split | pending |  | 86.1 [S30] |  |  |  | P1 |
-| 3 | f1 | adversarial | per_split | pending |  | 84.2 [S31] |  |  |  | P1 |
-| 4 | f1 | average | mean_of_splits | pending |  | 85.9 [S32] |  |  |  | P1 |
-| 5 | f1 | average | mean_of_splits | pending |  | 85.9 [S33] |  |  |  | P1 |
-| 6 | f1 | average | pooled | pending |  | 85.9 [S34] |  |  |  | P2 |
-| 7 | f1 | average | mean_of_splits | pending |  | 85.90 [S35] |  |  |  | P1 |
-| 8 | f1 | average | pooled | pending |  | 85.87 [S36] |  |  |  | P2 |
-| 9 | f1 | average | pooled | pending |  | 86.1 [S37] |  |  |  | P3 |
-| 10 | accuracy | average | pooled | pending |  | 87.0 [S38] |  |  |  | P3 |
+| 1 | f1 | random | per_split | 83.4 [79.6, 86.9] | 500 | 87.3 [S29] | -3.9 | False | False | P1 |
+| 2 | f1 | popular | per_split | 82.9 [78.8, 86.5] | 500 | 86.1 [S30] | -3.2 | False | True | P1 |
+| 3 | f1 | adversarial | per_split | 81.4 [77.3, 85.3] | 500 | 84.2 [S31] | -2.8 | True | True | P1 |
+| 4 | f1 | average | mean_of_splits | 82.6 [78.9, 85.9] | 1500 | 85.9 [S32] | -3.3 | False | True | P1 |
+| 5 | f1 | average | mean_of_splits | 82.6 [78.9, 85.9] | 1500 | 85.9 [S33] | -3.3 | False | True | P1 |
+| 6 | f1 | average | pooled | 82.5 [78.8, 85.9] | 1500 | 85.9 [S34] | -3.4 | False | True | P2 |
+| 7 | f1 | average | mean_of_splits | 82.6 [78.9, 85.9] | 1500 | 85.90 [S35] | -3.3 | False | True | P1 |
+| 8 | f1 | average | pooled | 82.5 [78.8, 85.9] | 1500 | 85.87 [S36] | -3.3 | False | True | P2 |
+| 9 | f1 | average | pooled | 82.5 [78.8, 85.9] | 1500 | 86.1 [S37] | -3.6 | False | False | P3 |
+| 10 | accuracy | average | pooled | 84.3 [81.4, 87.1] | 1500 | 87.0 [S38] | -2.7 | True | True | P3 |
+
+Gaps over 3 points (explain each in the results registry, docs/pipeline/RESULTS.md):
+- row 1 (f1, random, per_split): gap -3.9 pts; protocol differences P1 apply.
+- row 2 (f1, popular, per_split): gap -3.2 pts; protocol differences P1 apply.
+- row 4 (f1, average, mean_of_splits): gap -3.3 pts; protocol differences P1 apply.
+- row 5 (f1, average, mean_of_splits): gap -3.3 pts; protocol differences P1 apply.
+- row 6 (f1, average, pooled): gap -3.4 pts; protocol differences P2 apply.
+- row 7 (f1, average, mean_of_splits): gap -3.3 pts; protocol differences P1 apply.
+- row 8 (f1, average, pooled): gap -3.3 pts; protocol differences P2 apply.
+- row 9 (f1, average, pooled): gap -3.6 pts; protocol differences P3 apply.
 
 Protocol differences:
-- P1 (LLaVA official eval): image: theirs pad to a 336 square with the CLIP mean colour; ours a 336x336 letterbox (close; check the fill colour); prompt: theirs ends '\nAnswer the question using a single word or phrase.'; ours drops 'or phrase'; answer: ours = yes/no logits at the first answer position (logsumexp over Yes/yes/ Yes vs No/no/ No); theirs = LLaVA eval_pope.py on the generated text (first sentence; no 'No'/'not'/'no' counts as yes); questions: theirs the POPE GitHub files at e3e39262 (random 2,910, popular 3,000, adversarial 3,000); ours pope_analysis_1500 (pending); checkpoint: theirs liuhaotian/llava-v1.5-7b, ours llava-hf/llava-1.5-7b-hf (theirs in the original LLaVA code, conv-mode vicuna_v1; ours the HF conversion) (external/README.md, 'Protocol differences that matter for H9', items 2-6)
-- P2 (lmms-eval): image: lmms-eval preprocessing not documented in external/README.md; ours a 336x336 letterbox; prompt: theirs ends '\nAnswer the question using a single word or phrase.'; ours drops 'or phrase'; answer: ours = yes/no logits at the first answer position (logsumexp over Yes/yes/ Yes vs No/no/ No); theirs = exact match on the lower-cased, stripped generated text ('Yes.' counts as wrong); questions: theirs 9,000 (3,000 per split, lmms-lab/POPE); ours pope_analysis_1500 (pending); checkpoint: theirs liuhaotian/llava-v1.5-7b, ours llava-hf/llava-1.5-7b-hf (theirs in the original LLaVA code, conv-mode vicuna_v1; ours the HF conversion) (external/README.md, 'Protocol differences that matter for H9', items 2-6)
-- P3 (VLMEvalKit / OpenCompass): image: theirs pad to a 336 square with the CLIP mean colour; ours a 336x336 letterbox (close; check the fill colour); prompt: theirs is the raw question with no format suffix plus the LLaVA system prompt; ours appends '\nAnswer the question using a single word.'; answer: ours = yes/no logits at the first answer position (logsumexp over Yes/yes/ Yes vs No/no/ No); theirs = yes/no word matching on the generated text, optional LLM judge; questions: theirs about 8,910; ours pope_analysis_1500 (pending); checkpoint: theirs liuhaotian/llava-v1.5-7b, ours llava-hf/llava-1.5-7b-hf (theirs in the original LLaVA code, conv-mode vicuna_v1; ours the HF conversion) (external/README.md, 'Protocol differences that matter for H9', items 2-6)
+- P1 (LLaVA official eval): image: theirs pad to a 336 square with the CLIP mean colour; ours a 336x336 letterbox (close; check the fill colour); prompt: theirs ends '\nAnswer the question using a single word or phrase.'; ours drops 'or phrase'; answer: ours = yes/no logits at the first answer position (logsumexp over Yes/yes/ Yes vs No/no/ No); theirs = LLaVA eval_pope.py on the generated text (first sentence; no 'No'/'not'/'no' counts as yes); questions: theirs the POPE GitHub files at e3e39262 (random 2,910, popular 3,000, adversarial 3,000); ours pope_analysis_1500: adversarial 500, popular 500, random 500, pooled 1500; checkpoint: theirs liuhaotian/llava-v1.5-7b, ours llava-hf/llava-1.5-7b-hf (theirs in the original LLaVA code, conv-mode vicuna_v1; ours the HF conversion) (external/README.md, 'Protocol differences that matter for H9', items 2-6)
+- P2 (lmms-eval): image: lmms-eval preprocessing not documented in external/README.md; ours a 336x336 letterbox; prompt: theirs ends '\nAnswer the question using a single word or phrase.'; ours drops 'or phrase'; answer: ours = yes/no logits at the first answer position (logsumexp over Yes/yes/ Yes vs No/no/ No); theirs = exact match on the lower-cased, stripped generated text ('Yes.' counts as wrong); questions: theirs 9,000 (3,000 per split, lmms-lab/POPE); ours pope_analysis_1500: adversarial 500, popular 500, random 500, pooled 1500; checkpoint: theirs liuhaotian/llava-v1.5-7b, ours llava-hf/llava-1.5-7b-hf (theirs in the original LLaVA code, conv-mode vicuna_v1; ours the HF conversion) (external/README.md, 'Protocol differences that matter for H9', items 2-6)
+- P3 (VLMEvalKit / OpenCompass): image: theirs pad to a 336 square with the CLIP mean colour; ours a 336x336 letterbox (close; check the fill colour); prompt: theirs is the raw question with no format suffix plus the LLaVA system prompt; ours appends '\nAnswer the question using a single word.'; answer: ours = yes/no logits at the first answer position (logsumexp over Yes/yes/ Yes vs No/no/ No); theirs = yes/no word matching on the generated text, optional LLM judge; questions: theirs about 8,910; ours pope_analysis_1500: adversarial 500, popular 500, random 500, pooled 1500; checkpoint: theirs liuhaotian/llava-v1.5-7b, ours llava-hf/llava-1.5-7b-hf (theirs in the original LLaVA code, conv-mode vicuna_v1; ours the HF conversion) (external/README.md, 'Protocol differences that matter for H9', items 2-6)
 
 Sources (external/published_pope.csv data row):
 - S29: Improved Baselines with Visual Instruction Tuning (Liu et al., LLaVA-1.5; arXiv 2310.03744v2, CVPR 2024); Table 4 ("Comparison with SoTA methods on benchmarks for instruction-following LMMs"), row "LLaVA-1.5-7B", column "POPE [34]" sub-column "rand"; https://arxiv.org/html/2310.03744v2

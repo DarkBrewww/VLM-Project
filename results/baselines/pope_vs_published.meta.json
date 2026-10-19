@@ -69,17 +69,18 @@
       {
         "model": "llava",
         "manifest": "pope_analysis_1500",
-        "status": "pending",
+        "status": "ok",
         "checkpoint": "llava-hf/llava-1.5-7b-hf",
         "files": {
           "pope_baseline": "results/llava/rq1/pope_baseline_pope_analysis_1500.csv",
           "summary": "results/llava/rq1/summary_pope_analysis_1500.json"
         },
-        "sha256": null,
-        "notes": [
-          "pending: no analyze_rq1 output (results/llava/rq1/pope_baseline_pope_analysis_1500.csv, results/llava/rq1/summary_pope_analysis_1500.json not found)"
-        ],
-        "mean_of_splits_ci": null
+        "sha256": {
+          "pope_baseline": "5511983159a66b8d956f0bf3d348f8f352fbfa28a77a35b9e25206912619f7e8",
+          "summary": "c4234584479f49215330647c738eb36d083ff4f6007dbff08afec31ab19819f5"
+        },
+        "notes": [],
+        "mean_of_splits_ci": "joint bootstrap (summary 'pope_mean_of_splits')"
       }
     ]
   },
@@ -104,9 +105,9 @@
     },
     "llava/pope_analysis_1500": {
       "name": "pope_analysis_1500",
-      "sha256_in_summary": null,
-      "sha256_frozen_file": null,
-      "match": null
+      "sha256_in_summary": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+      "sha256_frozen_file": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+      "match": true
     }
   },
   "tolerance_pts": "3",
@@ -129,12 +130,12 @@
   },
   "counts": {
     "rows": 19,
-    "compared": 9,
-    "compared_ok": 9,
+    "compared": 19,
+    "compared_ok": 19,
     "compared_partial": 0,
-    "abs_gap_le_3": 8,
-    "abs_gap_gt_3": 1,
-    "pending": 10,
+    "abs_gap_le_3": 10,
+    "abs_gap_gt_3": 9,
+    "pending": 0,
     "incomplete": 0,
     "unmatched": 0
   },
@@ -167,9 +168,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "5e81959051472b997a5c21a1c34a6cb60a338bed",
+  "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-10-18T17:02:28+00:00",
-  "written_at_utc": "2026-10-18T17:02:29+00:00"
+  "started_at_utc": "2026-10-19T17:54:42+00:00",
+  "written_at_utc": "2026-10-19T17:54:42+00:00"
 }

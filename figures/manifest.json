@@ -39,13 +39,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/rq1_condition_metrics_pope_analysis_1500.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_analysis_1500"
@@ -53,11 +52,11 @@
       "files": {
         "png": {
           "name": "rq1_reliance_pope_analysis_1500.png",
-          "sha256": "c72da2e3deaafde6c4fdfa23213dbb77209bd650dea64e8765e3396f31db463c"
+          "sha256": "5fdf9fe7944951c23bcf9acf474dff637dbec73afb10d99af94231907ec286e7"
         },
         "pdf": {
           "name": "rq1_reliance_pope_analysis_1500.pdf",
-          "sha256": "0f4d07ad4cbda62601412ace8dbb32225dc3839bc7739405c39790d1498ee1af"
+          "sha256": "506c93a9bd933c4f114a78b239cbe613a3a6a46cf90890ddac23704270a16f41"
         }
       },
       "inputs": [
@@ -88,16 +87,30 @@
           "kind": "condition_metrics",
           "path": "results/internvl/rq1/rq1_condition_metrics_pope_analysis_1500.csv",
           "sha256": "31b7fee17090bd250205e830c04d7404eb378ced26770f41dd7f80e5b22955b9"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/llava/rq1/summary_pope_analysis_1500.json",
+          "sha256": "c4234584479f49215330647c738eb36d083ff4f6007dbff08afec31ab19819f5"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "condition_metrics",
+          "path": "results/llava/rq1/rq1_condition_metrics_pope_analysis_1500.csv",
+          "sha256": "cc73bc5c61fb37e64c061e577e99fa691bd8ecee1e405d409d3dfc7e3ba46ee5"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest pope_analysis_1500. Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap (counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). Counterfactuals in SPEC R1.1 order. n questions per model and column: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500. FP counts (S3): qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "caption": "RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest pope_analysis_1500. Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap (counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). Counterfactuals in SPEC R1.1 order. n questions per model and column: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500; llava: adversarial 500, popular 500, random 500, pooled 1500. FP counts (S3): qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47; llava: adversarial 21, popular 13, random 10, pooled 44. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       }
     },
     {
@@ -148,9 +161,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       }
     },
     {
@@ -164,13 +177,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_analysis_1500"
@@ -178,11 +190,11 @@
       "files": {
         "png": {
           "name": "rq1_fp_vs_tp_pope_analysis_1500.png",
-          "sha256": "6c316772d0f7eaf39857768e94bd0da5cea45b6e7d14481ab3481267b15b6824"
+          "sha256": "46125304a11ab55cb17ac03fd92b9de90c5eee7828d221ad97a70e4158101a37"
         },
         "pdf": {
           "name": "rq1_fp_vs_tp_pope_analysis_1500.pdf",
-          "sha256": "19235fff8f6abe07a0e39caa28353149d7b6cb6bd81e5340a441afaae3ea7a12"
+          "sha256": "6a9636cdd830fb404de005b2fb3f73002d4d1b5b001beaab416f7f93ae0a9fc7"
         }
       },
       "inputs": [
@@ -213,19 +225,33 @@
           "kind": "contrasts",
           "path": "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv",
           "sha256": "01fe78f9dc6859a2aca0fcc12800fcf7f4af4fb3d74a9bb9258ac1369752f9b1"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/llava/rq1/summary_pope_analysis_1500.json",
+          "sha256": "c4234584479f49215330647c738eb36d083ff4f6007dbff08afec31ab19819f5"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "contrasts",
+          "path": "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv",
+          "sha256": "07a3617382fa756f2e0939ea0bef06ba262d5d82c4ffb88d8523bce1ea823dda"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 16/182, popular 6/182, random 1/182, pooled 23/546; internvl: adversarial 22/205, popular 16/205, random 9/205, pooled 47/615. Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful. Their CI bar is dotted, without caps. Hollow (n < 10 in a group) per model: qwen: popular, random; internvl: random. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 16/182, popular 6/182, random 1/182, pooled 23/546; internvl: adversarial 22/205, popular 16/205, random 9/205, pooled 47/615; llava: adversarial 21/186, popular 13/186, random 10/186, pooled 44/558. Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful. Their CI bar is dotted, without caps. Hollow (n < 10 in a group) per model: qwen: popular, random; internvl: random. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [
         "qwen: 36 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (popular 18, random 18)",
         "internvl: 18 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (random 18)"
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       },
       "small_n": {
         "min_group_n": 10,
@@ -289,9 +315,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       },
       "small_n": {
         "min_group_n": 10,
@@ -310,13 +336,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_analysis_1500"
@@ -324,11 +349,11 @@
       "files": {
         "png": {
           "name": "rq1_fp_vs_tn_pope_analysis_1500.png",
-          "sha256": "28a663d96eba7d034b19dee60cfd45a0d1b42e089701a8f83c0f47b9f07e713c"
+          "sha256": "b60ee22bc689f4d1b1c9e03c07da00355b4657f3fd23f932ba241245165041b8"
         },
         "pdf": {
           "name": "rq1_fp_vs_tn_pope_analysis_1500.pdf",
-          "sha256": "553b574b352a1a697456be0a62c3f1b2e8c91cbfb67787405645fdd5f2827cdf"
+          "sha256": "37bd2f01201430d2ad84777a17569a07ca7eb32f795c54f6f579fbc495e47822"
         }
       },
       "inputs": [
@@ -359,19 +384,33 @@
           "kind": "contrasts",
           "path": "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv",
           "sha256": "01fe78f9dc6859a2aca0fcc12800fcf7f4af4fb3d74a9bb9258ac1369752f9b1"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/llava/rq1/summary_pope_analysis_1500.json",
+          "sha256": "c4234584479f49215330647c738eb36d083ff4f6007dbff08afec31ab19819f5"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "contrasts",
+          "path": "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv",
+          "sha256": "07a3617382fa756f2e0939ea0bef06ba262d5d82c4ffb88d8523bce1ea823dda"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 16/234, popular 6/244, random 1/249, pooled 23/727; internvl: adversarial 22/228, popular 16/234, random 9/241, pooled 47/703. Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful. Their CI bar is dotted, without caps. Hollow (n < 10 in a group) per model: qwen: popular, random; internvl: random. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_analysis_1500. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 16/234, popular 6/244, random 1/249, pooled 23/727; internvl: adversarial 22/228, popular 16/234, random 9/241, pooled 47/703; llava: adversarial 21/229, popular 13/237, random 10/240, pooled 44/706. Hollow markers: n < 10 in a group; the bootstrap CI is not meaningful. Their CI bar is dotted, without caps. Hollow (n < 10 in a group) per model: qwen: popular, random; internvl: random. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [
         "qwen: 36 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (popular 18, random 18)",
         "internvl: 18 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (random 18)"
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       },
       "small_n": {
         "min_group_n": 10,
@@ -435,9 +474,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       },
       "small_n": {
         "min_group_n": 10,
@@ -456,13 +495,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq1 output (results/llava/rq1/summary_pope_analysis_1500.json, results/llava/rq1/pope_baseline_pope_analysis_1500.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_analysis_1500"
@@ -470,11 +508,11 @@
       "files": {
         "png": {
           "name": "pope_baseline_pope_analysis_1500.png",
-          "sha256": "d5dacc5bfd578ce03d58a77c7f16dc4619de7cede7450f3385a6f0facdce70ec"
+          "sha256": "7b9068d0bd5829e9a47df37eb8cfc19e9bbe3d33ba58ba745365c1d4d7273240"
         },
         "pdf": {
           "name": "pope_baseline_pope_analysis_1500.pdf",
-          "sha256": "a128baa3a15ddea2d886c6fc1045efe30a65c450ca64e771ea2f42fddc1f70b6"
+          "sha256": "bdf0cf6bb75eea8ecd04135e7766d2955105fa6089aa498e6673ae9051d9eb6a"
         }
       },
       "inputs": [
@@ -505,16 +543,30 @@
           "kind": "pope_baseline",
           "path": "results/internvl/rq1/pope_baseline_pope_analysis_1500.csv",
           "sha256": "21831df24d61f7075ddda8b4ccd3bbcb62e14ada0c37859168472f2d7c9ff680"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "summary",
+          "path": "results/llava/rq1/summary_pope_analysis_1500.json",
+          "sha256": "c4234584479f49215330647c738eb36d083ff4f6007dbff08afec31ab19819f5"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "pope_baseline",
+          "path": "results/llava/rq1/pope_baseline_pope_analysis_1500.csv",
+          "sha256": "5511983159a66b8d956f0bf3d348f8f352fbfa28a77a35b9e25206912619f7e8"
         }
       ],
       "not_reportable": false,
-      "caption": "POPE baseline of the original condition (H9), manifest pope_analysis_1500: accuracy and F1 ('yes' = positive) per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000; replicates with an undefined metric left out). n questions per model and split: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500. FP counts: qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq1 output): llava.",
+      "caption": "POPE baseline of the original condition (H9), manifest pope_analysis_1500: accuracy and F1 ('yes' = positive) per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000; replicates with an undefined metric left out). n questions per model and split: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500; llava: adversarial 500, popular 500, random 500, pooled 1500. FP counts: qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47; llava: adversarial 21, popular 13, random 10, pooled 44. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       }
     },
     {
@@ -565,9 +617,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-        "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       }
     },
     {
@@ -652,6 +704,7 @@
   "pope_manifests_sha256": {
     "qwen/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
     "internvl/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "llava/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
     "qwen/pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
   },
   "style": {
@@ -720,9 +773,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "b58cd86b5eabbadf89eeaa2503e1f95b840d89b1",
-  "git_dirty": true,
-  "git_dirty_paths": 2,
-  "started_at_utc": "2026-10-18T17:09:57+00:00",
-  "written_at_utc": "2026-10-18T17:10:03+00:00"
+  "git_commit": "a9942161a2bf239dea206247d21a30c679bdaf84",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-19T17:55:09+00:00",
+  "written_at_utc": "2026-10-19T17:55:16+00:00"
 }
