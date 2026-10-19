@@ -1,0 +1,1125 @@
+{
+  "script": "scripts/analyze_rq2.py",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "family": "LLaVA-1.5",
+  "manifest_name": "pope_rq2_300",
+  "input": {
+    "rows": "results/llava/rq2/rows.csv",
+    "sha256": "c9a73fac5695be123f0edf4c2338059dc374a396c6fea599766650594768a293",
+    "n_rows_read": 9900,
+    "dtypes_in_rows": [
+      "float16"
+    ]
+  },
+  "n_layers": 32,
+  "limit": null,
+  "allow_partial": false,
+  "partial": false,
+  "device": "cpu (analysis only; no model loaded)",
+  "dtype": null,
+  "n_boot": 1000,
+  "seed": 0,
+  "resampling": "cluster:item_key",
+  "sign_convention": "delta_logp_gt = log p_2way(gt | image-token keys masked at layer l) - log p_2way(gt | unmasked), per question; drop = -mean(delta_logp_gt): positive when masking the image keys at layer l hurts the gt answer; drop CI = [-delta_ci_hi, -delta_ci_lo]",
+  "interpretation": "SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
+  "summary_text": "llava: image-access band layer 2 (relative depth 0.062-0.094), layer 13 (relative depth 0.406-0.438), layer 15 (relative depth 0.469-0.500), layer 25 (relative depth 0.781-0.812), layer 27 (relative depth 0.844-0.875), layers 29-30 (relative depth 0.906-0.969) of 32 LLM layers, from the all-question knockout drop (n = 300 questions). SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
+  "definitions": {
+    "groups": "TP / FP / TN / FN from the model's own rq2_unmasked prediction vs gt ('yes' = positive); correct = TP + TN; incorrect = FP + FN (FP = hallucinated object); all = every analysed question",
+    "sign_convention": "delta_logp_gt = log p_2way(gt | image-token keys masked at layer l) - log p_2way(gt | unmasked), per question; drop = -mean(delta_logp_gt): positive when masking the image keys at layer l hurts the gt answer; drop CI = [-delta_ci_hi, -delta_ci_lo]",
+    "drop": "-mean(delta_logp_gt) over the group's questions at one knocked-out layer",
+    "attn_image_mass": "attention of the answer query on the image-token keys at one layer, mean over heads (scripts/run_rq2.py, eager attention), averaged over the group's questions",
+    "ci": "95% percentile bootstrap interval (np.percentile 2.5 / 97.5), whole item_key clusters resampled",
+    "contrast_diff": "mean(group_a) - mean(group_b); unpaired bootstrap, clusters resampled within each group",
+    "band_rule": "image-access band (SPEC R2.3): the layers whose all-question ('all') drop has a 95% cluster bootstrap CI that excludes 0 and whose mean drop is >= 0.1 x the maximum mean drop over the model's layers; no band when that maximum is not positive; reported as contiguous runs of layers",
+    "group_bands": "the band rule applied to one group's curve; secondary and descriptive of that group (R2.4); the image-access band of R2.3 is the all-question band",
+    "relative_depth": "0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L)",
+    "n": "questions in the cell; n_clusters: distinct item_keys; n_fp: FP questions among the cell's layer rows (S3)"
+  },
+  "coverage": {
+    "n_expected_keys": 300,
+    "n_keys_analysed": 300,
+    "n_keys_complete": 300,
+    "n_layers": 32,
+    "n_knockout_rows_analysed": 9600,
+    "missing_unmasked": {
+      "n": 0,
+      "examples": []
+    },
+    "invalid_unmasked": {
+      "n": 0,
+      "examples": []
+    },
+    "per_knockout_layer": {
+      "knockout_L00": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L01": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L02": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L03": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L04": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L05": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L06": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L07": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L08": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L09": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L10": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L11": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L12": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L13": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L14": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L15": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L16": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L17": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L18": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L19": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L20": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L21": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L22": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L23": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L24": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L25": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L26": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L27": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L28": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L29": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L30": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      },
+      "knockout_L31": {
+        "n_present": 300,
+        "n_missing": 0,
+        "missing_examples": []
+      }
+    },
+    "nan_rows": {
+      "n": 0,
+      "rows": []
+    },
+    "orphan_knockout_rows": {
+      "n": 0,
+      "rows": []
+    },
+    "ignored_conditions": {},
+    "n_rows_outside_manifest_selection": 0,
+    "delta_check": {
+      "max_abs_err": 9.08995101411847e-16,
+      "tolerance": 1e-06,
+      "rule": "delta_logp_gt == logp_gt - logp_gt of the question's rq2_unmasked row"
+    },
+    "attention_mass_sum_max_abs_err": 0.00010040402412414551,
+    "manifest_outcome_check": {
+      "source": "manifest outcome_llava",
+      "n_questions": 300,
+      "n_compared": 300,
+      "n_agree": 300,
+      "n_disagree": 0,
+      "n_not_available": 0,
+      "disagreements": []
+    }
+  },
+  "outcome_counts": {
+    "n": 300,
+    "TP": 115,
+    "FP": 44,
+    "TN": 141,
+    "FN": 0,
+    "correct": 256,
+    "incorrect": 44
+  },
+  "fp_count": 44,
+  "outcome_crosscheck": {
+    "rq1": {
+      "path": "results/llava/rq1/rows.csv",
+      "exists": true,
+      "sha256": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
+      "source": "RQ1 original rows",
+      "n_questions": 300,
+      "n_compared": 300,
+      "n_agree": 300,
+      "n_disagree": 0,
+      "n_not_available": 0,
+      "disagreements": []
+    },
+    "manifest": {
+      "source": "manifest outcome_llava",
+      "n_questions": 300,
+      "n_compared": 300,
+      "n_agree": 300,
+      "n_disagree": 0,
+      "n_not_available": 0,
+      "disagreements": []
+    }
+  },
+  "band": {
+    "rule": "image-access band (SPEC R2.3): the layers whose all-question ('all') drop has a 95% cluster bootstrap CI that excludes 0 and whose mean drop is >= 0.1 x the maximum mean drop over the model's layers; no band when that maximum is not positive; reported as contiguous runs of layers",
+    "fraction": 0.1,
+    "n_layers": 32,
+    "max_drop": 0.004339987086894664,
+    "peak_layer": 13,
+    "threshold": 0.00043399870868946643,
+    "layers": [
+      2,
+      13,
+      15,
+      25,
+      27,
+      29,
+      30
+    ],
+    "runs": [
+      [
+        2,
+        2
+      ],
+      [
+        13,
+        13
+      ],
+      [
+        15,
+        15
+      ],
+      [
+        25,
+        25
+      ],
+      [
+        27,
+        27
+      ],
+      [
+        29,
+        30
+      ]
+    ],
+    "relative_runs": [
+      [
+        0.0625,
+        0.09375
+      ],
+      [
+        0.40625,
+        0.4375
+      ],
+      [
+        0.46875,
+        0.5
+      ],
+      [
+        0.78125,
+        0.8125
+      ],
+      [
+        0.84375,
+        0.875
+      ],
+      [
+        0.90625,
+        0.96875
+      ]
+    ],
+    "reason": null,
+    "per_layer": [
+      {
+        "layer": 0,
+        "drop": -0.0019067418167618149,
+        "drop_ci_lo": -0.0042201228741801525,
+        "drop_ci_hi": 0.0004288733160534992,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 1,
+        "drop": -0.0001947184834999151,
+        "drop_ci_lo": -0.0010170353051640005,
+        "drop_ci_hi": 0.0006627464136806891,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 2,
+        "drop": 0.0005163594876593926,
+        "drop_ci_lo": 0.00012115327215072688,
+        "drop_ci_hi": 0.0009574805163872314,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 3,
+        "drop": 0.0001554823665198695,
+        "drop_ci_lo": -0.00026110862119622675,
+        "drop_ci_hi": 0.0006107118097873804,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 4,
+        "drop": 0.00016300487151799456,
+        "drop_ci_lo": -0.00028156269176209293,
+        "drop_ci_hi": 0.0006791718074757365,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 5,
+        "drop": -0.0007843128988603375,
+        "drop_ci_lo": -0.0012482211610633297,
+        "drop_ci_hi": -0.0002832292631614527,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 6,
+        "drop": -0.00048372777337911844,
+        "drop_ci_lo": -0.0008810306092106882,
+        "drop_ci_hi": -1.885206516420092e-05,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 7,
+        "drop": 0.00011037024472910222,
+        "drop_ci_lo": -0.00030229651141936234,
+        "drop_ci_hi": 0.0005186423602989647,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 8,
+        "drop": -0.0005989483594734652,
+        "drop_ci_lo": -0.0011349828194698495,
+        "drop_ci_hi": -0.00014167512445749,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 9,
+        "drop": 0.00045517713972577405,
+        "drop_ci_lo": -9.442058163211922e-05,
+        "drop_ci_hi": 0.000988076967854816,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": true,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 10,
+        "drop": -9.412789296796934e-06,
+        "drop_ci_lo": -0.0006355072245109882,
+        "drop_ci_hi": 0.0006189659537650816,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 11,
+        "drop": -0.0030550846437144446,
+        "drop_ci_lo": -0.006332308748095832,
+        "drop_ci_hi": -0.0005789112305371153,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 12,
+        "drop": 8.558761040279666e-05,
+        "drop_ci_lo": -0.0010002517437780818,
+        "drop_ci_hi": 0.00095922407436789,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 13,
+        "drop": 0.004339987086894664,
+        "drop_ci_lo": 0.0020177096420469416,
+        "drop_ci_hi": 0.006678900340143914,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 14,
+        "drop": -0.027223193757425383,
+        "drop_ci_lo": -0.040084011775225296,
+        "drop_ci_hi": -0.01441959061236949,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 15,
+        "drop": 0.0017331610802524863,
+        "drop_ci_lo": 7.541266440574577e-05,
+        "drop_ci_hi": 0.0036556775235156405,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 16,
+        "drop": -0.0002571324975982799,
+        "drop_ci_lo": -0.0007876945772260934,
+        "drop_ci_hi": 0.0002679377364528934,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 17,
+        "drop": -0.003540410366011099,
+        "drop_ci_lo": -0.005272109648037845,
+        "drop_ci_hi": -0.0017979435047338354,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 18,
+        "drop": -0.002564882282509931,
+        "drop_ci_lo": -0.003469098936327419,
+        "drop_ci_hi": -0.001666312358423922,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 19,
+        "drop": -0.0007452658696847847,
+        "drop_ci_lo": -0.0012526087533715625,
+        "drop_ci_hi": -0.00021757294156165332,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 20,
+        "drop": -0.00046455421191300933,
+        "drop_ci_lo": -0.0008604220987575717,
+        "drop_ci_hi": -0.00012081420123565062,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 21,
+        "drop": 0.0004044480810799773,
+        "drop_ci_lo": 1.2260151204806715e-05,
+        "drop_ci_hi": 0.0008852841987740473,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 22,
+        "drop": -3.49996362862582e-06,
+        "drop_ci_lo": -0.0004378996562579468,
+        "drop_ci_hi": 0.0004801833151029811,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 23,
+        "drop": -0.0003751999017291115,
+        "drop_ci_lo": -0.000739034210383777,
+        "drop_ci_hi": -3.5097116854302804e-05,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 24,
+        "drop": 4.955686389552204e-05,
+        "drop_ci_lo": -0.00047790568131505666,
+        "drop_ci_hi": 0.0005517970589308621,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 25,
+        "drop": 0.0007749552131865093,
+        "drop_ci_lo": 0.000289988649827434,
+        "drop_ci_hi": 0.001307554142705294,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 26,
+        "drop": -0.0011032431936131425,
+        "drop_ci_lo": -0.0016182199535385003,
+        "drop_ci_hi": -0.00047783372499244823,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 27,
+        "drop": 0.0009657237224677393,
+        "drop_ci_lo": 0.0004889997930599776,
+        "drop_ci_hi": 0.0014685325534620193,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 28,
+        "drop": 0.0002253168834644773,
+        "drop_ci_lo": -0.00011793663090075387,
+        "drop_ci_hi": 0.0006094252535423666,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 29,
+        "drop": 0.0011862915386719184,
+        "drop_ci_lo": 0.0005752231655141659,
+        "drop_ci_hi": 0.0018428000298737466,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 30,
+        "drop": 0.000917365411740681,
+        "drop_ci_lo": 0.0003786739440011884,
+        "drop_ci_hi": 0.0015208444317489436,
+        "ci_excludes_0": true,
+        "at_least_fraction_of_max": true,
+        "in_band": true,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      },
+      {
+        "layer": 31,
+        "drop": -0.0003679448535063788,
+        "drop_ci_lo": -0.001652504035831419,
+        "drop_ci_hi": 0.0013357839578386193,
+        "ci_excludes_0": false,
+        "at_least_fraction_of_max": false,
+        "in_band": false,
+        "n": 300,
+        "n_clusters": 264,
+        "n_fp": 44
+      }
+    ],
+    "group": "all",
+    "n_min": 300,
+    "n_max": 300,
+    "n_clusters_min": 264,
+    "warning": null
+  },
+  "group_bands": {
+    "TP": {
+      "fraction": 0.1,
+      "n_layers": 32,
+      "max_drop": 0.034833641659224375,
+      "peak_layer": 14,
+      "threshold": 0.0034833641659224378,
+      "layers": [
+        0,
+        11,
+        14,
+        17
+      ],
+      "runs": [
+        [
+          0,
+          0
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          17,
+          17
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.0,
+          0.03125
+        ],
+        [
+          0.34375,
+          0.375
+        ],
+        [
+          0.4375,
+          0.46875
+        ],
+        [
+          0.53125,
+          0.5625
+        ]
+      ],
+      "reason": null,
+      "group": "TP",
+      "n_min": 115,
+      "n_max": 115,
+      "n_clusters_min": 88,
+      "warning": null
+    },
+    "FP": {
+      "fraction": 0.1,
+      "n_layers": 32,
+      "max_drop": 0.03039206403391811,
+      "peak_layer": 13,
+      "threshold": 0.0030392064033918113,
+      "layers": [
+        4,
+        7,
+        13,
+        21,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "runs": [
+        [
+          4,
+          4
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          31
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.125,
+          0.15625
+        ],
+        [
+          0.21875,
+          0.25
+        ],
+        [
+          0.40625,
+          0.4375
+        ],
+        [
+          0.65625,
+          0.6875
+        ],
+        [
+          0.78125,
+          0.8125
+        ],
+        [
+          0.84375,
+          1.0
+        ]
+      ],
+      "reason": null,
+      "group": "FP",
+      "n_min": 44,
+      "n_max": 44,
+      "n_clusters_min": 41,
+      "warning": null
+    },
+    "TN": {
+      "fraction": 0.1,
+      "n_layers": 32,
+      "max_drop": 0.003527863785688709,
+      "peak_layer": 13,
+      "threshold": 0.0003527863785688709,
+      "layers": [
+        2,
+        12,
+        13,
+        25,
+        27,
+        29,
+        30
+      ],
+      "runs": [
+        [
+          2,
+          2
+        ],
+        [
+          12,
+          13
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          30
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.0625,
+          0.09375
+        ],
+        [
+          0.375,
+          0.4375
+        ],
+        [
+          0.78125,
+          0.8125
+        ],
+        [
+          0.84375,
+          0.875
+        ],
+        [
+          0.90625,
+          0.96875
+        ]
+      ],
+      "reason": null,
+      "group": "TN",
+      "n_min": 141,
+      "n_max": 141,
+      "n_clusters_min": 135,
+      "warning": null
+    },
+    "FN": {
+      "fraction": 0.1,
+      "n_layers": 32,
+      "max_drop": null,
+      "peak_layer": null,
+      "threshold": null,
+      "layers": [],
+      "runs": [],
+      "relative_runs": [],
+      "reason": "no layer has a finite drop and CI",
+      "group": "FN",
+      "n_min": 0,
+      "n_max": 0,
+      "n_clusters_min": 0,
+      "warning": "some layer has fewer than 2 item_key clusters: its bootstrap CI is degenerate (a point), so 'CI excludes 0' carries no evidence there"
+    },
+    "correct": {
+      "fraction": 0.1,
+      "n_layers": 32,
+      "max_drop": 0.004075492536538273,
+      "peak_layer": 14,
+      "threshold": 0.0004075492536538273,
+      "layers": [
+        0,
+        9,
+        10,
+        11,
+        12,
+        15,
+        17
+      ],
+      "runs": [
+        [
+          0,
+          0
+        ],
+        [
+          9,
+          12
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          17,
+          17
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.0,
+          0.03125
+        ],
+        [
+          0.28125,
+          0.40625
+        ],
+        [
+          0.46875,
+          0.5
+        ],
+        [
+          0.53125,
+          0.5625
+        ]
+      ],
+      "reason": null,
+      "group": "correct",
+      "n_min": 256,
+      "n_max": 256,
+      "n_clusters_min": 223,
+      "warning": null
+    },
+    "incorrect": {
+      "fraction": 0.1,
+      "n_layers": 32,
+      "max_drop": 0.03039206403391811,
+      "peak_layer": 13,
+      "threshold": 0.0030392064033918113,
+      "layers": [
+        4,
+        7,
+        13,
+        21,
+        25,
+        27,
+        28,
+        29,
+        30,
+        31
+      ],
+      "runs": [
+        [
+          4,
+          4
+        ],
+        [
+          7,
+          7
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          31
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.125,
+          0.15625
+        ],
+        [
+          0.21875,
+          0.25
+        ],
+        [
+          0.40625,
+          0.4375
+        ],
+        [
+          0.65625,
+          0.6875
+        ],
+        [
+          0.78125,
+          0.8125
+        ],
+        [
+          0.84375,
+          1.0
+        ]
+      ],
+      "reason": null,
+      "group": "incorrect",
+      "n_min": 44,
+      "n_max": 44,
+      "n_clusters_min": 41,
+      "warning": null
+    }
+  },
+  "outputs": {
+    "summary": "results/llava/rq2/summary.json",
+    "knockout": "results/llava/rq2/rq2_knockout_by_layer.csv",
+    "attention": "results/llava/rq2/rq2_attention_by_layer.csv",
+    "contrasts": "results/llava/rq2/rq2_contrasts_by_layer.csv",
+    "band": "results/llava/rq2/rq2_band.csv"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_rq2.py --models qwen,internvl,llava",
+  "argv": [
+    "scripts/analyze_rq2.py",
+    "--models",
+    "qwen,internvl,llava"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-19T21:31:35+00:00",
+  "written_at_utc": "2026-10-19T21:31:38+00:00"
+}

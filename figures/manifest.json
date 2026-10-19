@@ -108,7 +108,7 @@
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -161,7 +161,7 @@
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -249,7 +249,7 @@
       ],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       },
@@ -315,7 +315,7 @@
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       },
@@ -408,7 +408,7 @@
       ],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       },
@@ -474,7 +474,7 @@
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       },
@@ -564,7 +564,7 @@
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -617,7 +617,7 @@
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -633,13 +633,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_band.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_rq2_300"
@@ -647,11 +646,11 @@
       "files": {
         "png": {
           "name": "rq2_knockout.png",
-          "sha256": "6d1b3fa2f8109dc008c5690b8bbb533ed6d0598763278bd6a4ee18707e096fbd"
+          "sha256": "36efad6d7ff69b426f79273e623275681ec6d4a2fdc158902feacd11281b6100"
         },
         "pdf": {
           "name": "rq2_knockout.pdf",
-          "sha256": "50e60027e260f66b0ff3d51400f5f66445a50fa1b33f2a255d381a7d8683fd8a"
+          "sha256": "c47e34bfa4dc9b266b82d2306fcbfb88529a8a8e191a56443529187d5ced38aa"
         }
       },
       "inputs": [
@@ -660,7 +659,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/qwen/rq2/summary.json",
-          "sha256": "8ceeee26f0f48b82d36c80a92fd6df213e75d5b65c31a903b3e7855631ea3a44"
+          "sha256": "9f2a6b72638edc9236e1c310b0d6adccb780809d3da020f3917060f8353ee441"
         },
         {
           "model": "qwen",
@@ -674,7 +673,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/internvl/rq2/summary.json",
-          "sha256": "5b3bded50e1d0830db94a5763dd3257dbc8c348364f6250f80f8ac2812491b49"
+          "sha256": "3ebc803ca93b3df3fdd54fc0e1716cc278e1a17c8bf01c8e27268ffd45008447"
         },
         {
           "model": "internvl",
@@ -682,14 +681,28 @@
           "kind": "rq2_band",
           "path": "results/internvl/rq2/rq2_band.csv",
           "sha256": "6acec19ebb95712a4af78643a88ffa58e45b1a904d1a17d0f42c9a5cb7a818cc"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "summary",
+          "path": "results/llava/rq2/summary.json",
+          "sha256": "f3e888f1e9749d51edeeb945dd3481548e49f4df3ae006a4b28bef0cf7600094"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_band",
+          "path": "results/llava/rq2/rq2_band.csv",
+          "sha256": "0e15f717b8477499141797a061b5fd9b35ff7c6362975396a57704eece22863e"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ2 attention knockout (SPEC R2.2, R2.3): per model, the drop in log p(gt) when the image-token keys are masked at one LLM layer (all heads, the answer and later positions), drop = \u2212mean \u0394 log p(gt) over all analysed questions, \u0394 against the unmasked run; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Tinted columns: the image-access band (R2.3: layers whose drop CI excludes 0 and whose mean drop is at least 10% of the maximum mean drop); dashed line: that threshold. Bands per model: qwen: R2.3 band: layers 8, 12, 14, 17, 20\u201321, 26; internvl: R2.3 band: layers 1\u20134, 11, 17, 19. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq2 output): llava.",
+      "caption": "RQ2 attention knockout (SPEC R2.2, R2.3): per model, the drop in log p(gt) when the image-token keys are masked at one LLM layer (all heads, the answer and later positions), drop = \u2212mean \u0394 log p(gt) over all analysed questions, \u0394 against the unmasked run; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Tinted columns: the image-access band (R2.3: layers whose drop CI excludes 0 and whose mean drop is at least 10% of the maximum mean drop); dashed line: that threshold. Bands per model: qwen: R2.3 band: layers 8, 12, 14, 17, 20\u201321, 26; internvl: R2.3 band: layers 1\u20134, 11, 17, 19; llava: R2.3 band: layers 2, 13, 15, 25, 27, 29\u201330. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115; llava: L = 32, n = 300, FP = 44, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -705,13 +718,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_knockout_by_layer.csv, results/llava/rq2/rq2_contrasts_by_layer.csv, results/llava/rq2/rq2_band.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_rq2_300"
@@ -719,11 +731,11 @@
       "files": {
         "png": {
           "name": "rq2_knockout_fp_vs_tp.png",
-          "sha256": "4a1d85591888dc34357d1666825661aba1a44f6e73b795655b0d0ab4b6208ec0"
+          "sha256": "d36520b681623aeac3f6c0e98aa1c49855c12fe5b39d2f03293cc734eb1cf63c"
         },
         "pdf": {
           "name": "rq2_knockout_fp_vs_tp.pdf",
-          "sha256": "21ff596ef8f69eba0a02287d2a85f47a7664f5ee616469097856bec59012e8e3"
+          "sha256": "0d6f5e3daffcaaba421a88474de71cc3a8daf5f36fc7259615f2ba56e6aa5a64"
         }
       },
       "inputs": [
@@ -732,7 +744,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/qwen/rq2/summary.json",
-          "sha256": "8ceeee26f0f48b82d36c80a92fd6df213e75d5b65c31a903b3e7855631ea3a44"
+          "sha256": "9f2a6b72638edc9236e1c310b0d6adccb780809d3da020f3917060f8353ee441"
         },
         {
           "model": "qwen",
@@ -760,7 +772,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/internvl/rq2/summary.json",
-          "sha256": "5b3bded50e1d0830db94a5763dd3257dbc8c348364f6250f80f8ac2812491b49"
+          "sha256": "3ebc803ca93b3df3fdd54fc0e1716cc278e1a17c8bf01c8e27268ffd45008447"
         },
         {
           "model": "internvl",
@@ -782,14 +794,42 @@
           "kind": "rq2_band",
           "path": "results/internvl/rq2/rq2_band.csv",
           "sha256": "6acec19ebb95712a4af78643a88ffa58e45b1a904d1a17d0f42c9a5cb7a818cc"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "summary",
+          "path": "results/llava/rq2/summary.json",
+          "sha256": "f3e888f1e9749d51edeeb945dd3481548e49f4df3ae006a4b28bef0cf7600094"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_knockout",
+          "path": "results/llava/rq2/rq2_knockout_by_layer.csv",
+          "sha256": "d0a9ab1054570cb4f72baa7fa4ede1806d8c49558689488f33652675958bc009"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_contrasts",
+          "path": "results/llava/rq2/rq2_contrasts_by_layer.csv",
+          "sha256": "1c132fd3edbb67c70b46e87e8c3c6d2d88fd5a5fa1b4bfc55046d8441be8217c"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_band",
+          "path": "results/llava/rq2/rq2_band.csv",
+          "sha256": "0e15f717b8477499141797a061b5fd9b35ff7c6362975396a57704eece22863e"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ2 FP vs TP (primary contrast, SPEC R2.4): per model and LLM layer, the knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one layer) for FP (hallucinated 'yes') and TP questions, groups from the model's own unmasked prediction; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Right panels: diff = mean(FP) \u2212 mean(TP) per layer with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). Tinted columns: the all-question image-access band (R2.3). n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq2 output): llava.",
+      "caption": "RQ2 FP vs TP (primary contrast, SPEC R2.4): per model and LLM layer, the knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one layer) for FP (hallucinated 'yes') and TP questions, groups from the model's own unmasked prediction; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Right panels: diff = mean(FP) \u2212 mean(TP) per layer with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). Tinted columns: the all-question image-access band (R2.3). n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115; llava: n_FP = 44, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -805,13 +845,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_attention_by_layer.csv, results/llava/rq2/rq2_contrasts_by_layer.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_rq2_300"
@@ -819,11 +858,11 @@
       "files": {
         "png": {
           "name": "rq2_attention_fp_vs_tp.png",
-          "sha256": "8dc2fadf8a024cc787e1607a2f920ba9bdc6fa693fe381eac8547b01753a8df8"
+          "sha256": "a70014efeefc8e4c202770eb20e37a59ea47d16955cc70c018ffd08ae8cbb576"
         },
         "pdf": {
           "name": "rq2_attention_fp_vs_tp.pdf",
-          "sha256": "64e91685844e0bafc7438782f20a651593202bf9a4c35b6f6a344a0e7a2e49bb"
+          "sha256": "576eed5ee95971dee6061830d0a91f7d95bbfc25d35cde5e00e7ceef404d8584"
         }
       },
       "inputs": [
@@ -832,7 +871,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/qwen/rq2/summary.json",
-          "sha256": "8ceeee26f0f48b82d36c80a92fd6df213e75d5b65c31a903b3e7855631ea3a44"
+          "sha256": "9f2a6b72638edc9236e1c310b0d6adccb780809d3da020f3917060f8353ee441"
         },
         {
           "model": "qwen",
@@ -853,7 +892,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/internvl/rq2/summary.json",
-          "sha256": "5b3bded50e1d0830db94a5763dd3257dbc8c348364f6250f80f8ac2812491b49"
+          "sha256": "3ebc803ca93b3df3fdd54fc0e1716cc278e1a17c8bf01c8e27268ffd45008447"
         },
         {
           "model": "internvl",
@@ -868,14 +907,35 @@
           "kind": "rq2_contrasts",
           "path": "results/internvl/rq2/rq2_contrasts_by_layer.csv",
           "sha256": "6033cbbc59697d79e434eb1384eeda5da47cc412b0ca398ff2f6041e18bd48f9"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "summary",
+          "path": "results/llava/rq2/summary.json",
+          "sha256": "f3e888f1e9749d51edeeb945dd3481548e49f4df3ae006a4b28bef0cf7600094"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_attention",
+          "path": "results/llava/rq2/rq2_attention_by_layer.csv",
+          "sha256": "b188f9ca009ffe7581f6252a4ebf1a86b60505128c50e34d064817683b8e6fa0"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_contrasts",
+          "path": "results/llava/rq2/rq2_contrasts_by_layer.csv",
+          "sha256": "1c132fd3edbb67c70b46e87e8c3c6d2d88fd5a5fa1b4bfc55046d8441be8217c"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ2 FP vs TP (primary contrast, SPEC R2.4): per model and LLM layer, the attention mass from the answer position to the image tokens (mean over heads, eager attention) for FP (hallucinated 'yes') and TP questions, groups from the model's own unmasked prediction; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Right panels: diff = mean(FP) \u2212 mean(TP) per layer with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). This figure is descriptive (R2.5): attention mass shows where the answer position attends, not whether the answer uses it; the knockout carries the causal claim. n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq2 output): llava.",
+      "caption": "RQ2 FP vs TP (primary contrast, SPEC R2.4): per model and LLM layer, the attention mass from the answer position to the image tokens (mean over heads, eager attention) for FP (hallucinated 'yes') and TP questions, groups from the model's own unmasked prediction; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Right panels: diff = mean(FP) \u2212 mean(TP) per layer with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). This figure is descriptive (R2.5): attention mass shows where the answer position attends, not whether the answer uses it; the knockout carries the causal claim. n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115; llava: n_FP = 44, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -891,13 +951,12 @@
         "llava"
       ],
       "models_not_selected": [],
-      "models_skipped": {
-        "llava": "no analyze_rq2 output (results/llava/rq2/summary.json, results/llava/rq2/rq2_band.csv not found)"
-      },
+      "models_skipped": {},
       "status": "rendered",
       "models": [
         "qwen",
-        "internvl"
+        "internvl",
+        "llava"
       ],
       "manifests_found": [
         "pope_rq2_300"
@@ -905,11 +964,11 @@
       "files": {
         "png": {
           "name": "rq2_cross_family.png",
-          "sha256": "3718e81be31dcaad5d32f6759c1b38f82b8d01e081a501977f425df1548081b6"
+          "sha256": "c4361383ab184e48bee27858d381c2f418cd7aa019dad88d873f46963db8bac1"
         },
         "pdf": {
           "name": "rq2_cross_family.pdf",
-          "sha256": "ed1e0ba0c9f0bc0dfc928a48c94f38eb4a202703aa4f53c55feace24b75b9d27"
+          "sha256": "8b0feeec801c7a8df46f75b09d20d4415777405cb89118884239ef3e308bd017"
         }
       },
       "inputs": [
@@ -918,7 +977,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/qwen/rq2/summary.json",
-          "sha256": "8ceeee26f0f48b82d36c80a92fd6df213e75d5b65c31a903b3e7855631ea3a44"
+          "sha256": "9f2a6b72638edc9236e1c310b0d6adccb780809d3da020f3917060f8353ee441"
         },
         {
           "model": "qwen",
@@ -932,7 +991,7 @@
           "manifest": "pope_rq2_300",
           "kind": "summary",
           "path": "results/internvl/rq2/summary.json",
-          "sha256": "5b3bded50e1d0830db94a5763dd3257dbc8c348364f6250f80f8ac2812491b49"
+          "sha256": "3ebc803ca93b3df3fdd54fc0e1716cc278e1a17c8bf01c8e27268ffd45008447"
         },
         {
           "model": "internvl",
@@ -942,19 +1001,33 @@
           "sha256": "6acec19ebb95712a4af78643a88ffa58e45b1a904d1a17d0f42c9a5cb7a818cc"
         },
         {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "summary",
+          "path": "results/llava/rq2/summary.json",
+          "sha256": "f3e888f1e9749d51edeeb945dd3481548e49f4df3ae006a4b28bef0cf7600094"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_band",
+          "path": "results/llava/rq2/rq2_band.csv",
+          "sha256": "0e15f717b8477499141797a061b5fd9b35ff7c6362975396a57704eece22863e"
+        },
+        {
           "model": "cross-model",
           "manifest": "pope_rq2_300",
           "kind": "cross_model",
           "path": "results/rq2_cross_model.json",
-          "sha256": "3e331db433de8a3eed121b72dc122fbc77cda4febc83f26c4d7b9121ea6d9e81"
+          "sha256": "2b1fe020e89d580e157b66253e803123cc679765ade6152c016e78c1148f0d79"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at the centre of the layer's interval [l/L, (l+1)/L); manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Bottom strip: each model's band (relative_runs in its summary.json) and the overlap regions of \u2265 2 families (rq2_cross_model.json); grey columns in the top panel mark the same regions. Verdict: consistent. analyze_rq2 summary: Image-access band across families: consistent; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.417; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf. Not shown (no analyze_rq2 output): llava.",
+      "caption": "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at the centre of the layer's interval [l/L, (l+1)/L); manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Bottom strip: each model's band (relative_runs in its summary.json) and the overlap regions of \u2265 2 families (rq2_cross_model.json); grey columns in the top panel mark the same regions. Verdict: consistent. analyze_rq2 summary: Image-access band across families: consistent; InternVL3, LLaVA-1.5 overlap at relative depth 0.062-0.094; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.406; Qwen2.5-VL, InternVL3, LLaVA-1.5 overlap at relative depth 0.406-0.417; InternVL3, LLaVA-1.5 overlap at relative depth 0.417-0.429; Qwen2.5-VL, LLaVA-1.5 overlap at relative depth 0.472-0.500; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115; llava: L = 32, n = 300, FP = 44, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py",
       "git": {
-        "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
         "git_dirty": false,
         "git_dirty_paths": 0
       }
@@ -968,7 +1041,8 @@
     "llava/pope_analysis_1500": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
     "qwen/pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
     "qwen/pope_rq2_300": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab",
-    "internvl/pope_rq2_300": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+    "internvl/pope_rq2_300": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab",
+    "llava/pope_rq2_300": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
   },
   "style": {
     "palette": "Okabe-Ito",
@@ -1034,9 +1108,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+  "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-10-19T18:57:24+00:00",
-  "written_at_utc": "2026-10-19T18:57:34+00:00"
+  "started_at_utc": "2026-10-19T21:32:18+00:00",
+  "written_at_utc": "2026-10-19T21:32:28+00:00"
 }

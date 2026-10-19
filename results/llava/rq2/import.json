@@ -1,0 +1,120 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip checks/kaggle_out/r10_llava_rq2_results.zip --model llava --experiment rq2 --manifest pope_rq2_300 --source-note 'Kaggle notebook manushpatel08/notebooke74e5dbee8 Version 2 (Save & Run All, GPU T4 x2, '\"'\"'Successfully ran in 6159.4s'\"'\"', 2026-10-19), results.zip downloaded via Chrome, sha256 7be6390d...'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "checks/kaggle_out/r10_llava_rq2_results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "rq2",
+    "--manifest",
+    "pope_rq2_300",
+    "--source-note",
+    "Kaggle notebook manushpatel08/notebooke74e5dbee8 Version 2 (Save & Run All, GPU T4 x2, 'Successfully ran in 6159.4s', 2026-10-19), results.zip downloaded via Chrome, sha256 7be6390d..."
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "rq2",
+  "run_folder": "rq2",
+  "limit": null,
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "r10_llava_rq2_results.zip",
+    "sha256": "7be6390ddc84d763d77bd84234c1c508924a3a1b12ae5ec584d46ebe1b50d83e",
+    "bytes": 575211,
+    "run_folder_in_source": "results/llava/rq2",
+    "members": {
+      "rows.csv": "results/llava/rq2/rows.csv",
+      "rows.meta.json": "results/llava/rq2/rows.meta.json",
+      "rows.log": "results/llava/rq2/rows.log"
+    }
+  },
+  "source_note": "Kaggle notebook manushpatel08/notebooke74e5dbee8 Version 2 (Save & Run All, GPU T4 x2, 'Successfully ran in 6159.4s', 2026-10-19), results.zip downloaded via Chrome, sha256 7be6390d...",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/rq2/rows.csv",
+      "bytes": 3764596,
+      "sha256": "c9a73fac5695be123f0edf4c2338059dc374a396c6fea599766650594768a293",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/rq2/rows.meta.json",
+      "bytes": 12549,
+      "sha256": "e4cd7b2e085349bcab52a69ee478885bbfde7d89e758d6f8088ff3510e13e677",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/rq2/rows.log",
+      "bytes": 12463,
+      "sha256": "eae310808f98a7e27cfeafeaf70020d14f927b223a9b2e2536f06ae0a39ac099",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 9900,
+      "n_expected_rows": 9900,
+      "n_questions": 300,
+      "n_conditions": 33,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_n_layers": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "pope_rq2_300",
+        "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+      },
+      "limit": null,
+      "greedy_check": null,
+      "n_layers": 32
+    },
+    "experiment": "rq2",
+    "run_folder": "rq2",
+    "limit": null
+  },
+  "destination": "results/llava/rq2",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-19T21:31:05+00:00",
+  "imported_at_utc": "2026-10-19T21:31:05+00:00"
+}

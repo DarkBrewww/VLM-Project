@@ -303,6 +303,19 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Status: DONE for qwen + internvl (2026-10-19; Section 5.1-5.6, Tables 12-13, Figures 6-9; slides 13; checker 1838 tokens, 0 unmatched, 9 placeholders all R10; pytest 642 passed, ruff clean). Builder correction to the lead's brief, verified by the lead: at the Table 13 layers TN drops share the FP sign and TP drops are opposite, so a knocked-out layer shifts every answer the same yes/no way and FP move most (margin); the layer-dependent sign is a yes/no direction effect, not specific to hallucinations. Lead spot-check: TN 0.0101 at qwen layer 8 and -0.0091 at internvl layer 16 match rq2_knockout_by_layer. Final pass after R10.
 
 ---
+## P2-6e: midterm final pass (llava RQ2 + three-model verdict) and build
+- Type: WRITE
+- Goal: fill every remaining [PENDING: R10] with registered numbers, state the three-model cross-family result, and build the final PDF and PPTX.
+- Files: reports/midterm/report.md, reports/midterm/slides.md, reports/midterm/report.pdf, reports/midterm/slides.pptx (+ their .meta.json written by the builders)
+- Refs: docs/SPEC.md R2.1-R2.5, S3, I1, I5, D1, D4; docs/pipeline/RESULTS.md (llava RQ2 rows from line ~2268: band, band rule inputs, most negative drop, knockout/attention/contrast rows, run facts incl. the eager-vs-RQ1 check computed from RQ1 rows and the exact-zero share; the three-model cross-family row 'models qwen,internvl,llava'; exact-zero shares for qwen and internvl at the end); figures/ (re-rendered with all three models, same names); docs/pipeline/RUNS.md R10; docs/pipeline/TASKS.md RQ2 analysis notes
+- Details: (1) llava in Section 5: run facts (Kaggle T4 x2, fp16, 19.7 s per question, eager vs RQ1 check), image-access band (layers 2, 13, 15, 25, 27, 29-30), max all-question drop and its layer, FP vs TP at the layers you name (use registered rows; include TN to show the shared yes/no direction, as for qwen and internvl), and llava's most negative FP layer; add llava rows to Tables 12 and 13. (2) Cross-family (R2.3): the rule gives 'consistent' for all three; all three bands overlap only in relative depth 0.406-0.417 (qwen 14, internvl 11, llava 13) and pairs elsewhere; say plainly that the overlaps are thin and the all-question drops are a few thousandths of a nat, so 'consistent' is a weak, rule-based statement. Replace the interim two-model sentence by the three-model row (cite the three-model registry row). (3) Limitation, new: llava knockout deltas are often below fp16 logit resolution (share of exact-zero deltas: llava vs qwen vs internvl, registered), so llava's small per-layer effects are partly invisible; internvl ran in fp32. (4) Remove every [PENDING]; update abstract, draft-status line (say it is the midterm version), Limitations, Next steps (Phase 3), slides (llava in the RQ2 slides; about 13 slides). Keep the length roughly as is; do not cut sections (the user has not set a page limit yet). (5) Build: `.venv/Scripts/python scripts/build_report.py --src reports/midterm/report.md --out reports/midterm/report.pdf` and `.venv/Scripts/python scripts/build_slides.py --src reports/midterm/slides.md --out reports/midterm/slides.pptx`.
+- Quick check: `.venv/Scripts/python scripts/check_report_numbers.py --src reports/midterm/report.md reports/midterm/slides.md --results docs/pipeline/RESULTS.md`, then both builds
+- Acceptance: checker exit 0, 0 unmatched, 0 placeholders; R2.5 wording, S2 caveat, margin caveat and fp16-resolution caveat present; PDF and PPTX built with all images found; every figure referenced exists.
+- Approved deps: none
+- Dependencies: P2-6d, R10
+- Status: IN PROGRESS (dispatched 2026-10-19 ~17:40 local)
+
+---
 ## P2-7: Kaggle bundle for llava RQ2 (R10)
 - Type: BUILD
 - Goal: extend the Kaggle bundle tooling so the llava RQ2 run (R10) can be shipped the moment pope_rq2_300 is frozen.

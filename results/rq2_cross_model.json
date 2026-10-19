@@ -3,11 +3,13 @@
   "manifest_name": "pope_rq2_300",
   "models_requested": [
     "qwen",
-    "internvl"
+    "internvl",
+    "llava"
   ],
   "models_analysed": [
     "qwen",
-    "internvl"
+    "internvl",
+    "llava"
   ],
   "models_missing": [],
   "limit": null,
@@ -18,7 +20,7 @@
   "band_rule": "image-access band (SPEC R2.3): the layers whose all-question ('all') drop has a 95% cluster bootstrap CI that excludes 0 and whose mean drop is >= 0.1 x the maximum mean drop over the model's layers; no band when that maximum is not positive; reported as contiguous runs of layers",
   "sign_convention": "delta_logp_gt = log p_2way(gt | image-token keys masked at layer l) - log p_2way(gt | unmasked), per question; drop = -mean(delta_logp_gt): positive when masking the image keys at layer l hurts the gt answer; drop CI = [-delta_ci_hi, -delta_ci_lo]",
   "interpretation": "SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
-  "summary_text": "Image-access band across families: consistent; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.417; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
+  "summary_text": "Image-access band across families: consistent; InternVL3, LLaVA-1.5 overlap at relative depth 0.062-0.094; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.406; Qwen2.5-VL, InternVL3, LLaVA-1.5 overlap at relative depth 0.406-0.417; InternVL3, LLaVA-1.5 overlap at relative depth 0.417-0.429; Qwen2.5-VL, LLaVA-1.5 overlap at relative depth 0.472-0.500; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
   "per_model": {
     "qwen": {
       "model": "qwen",
@@ -151,13 +153,87 @@
       "n_fp": 47,
       "partial": false,
       "summary": "results/internvl/rq2/summary.json"
+    },
+    "llava": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "family": "LLaVA-1.5",
+      "n_layers": 32,
+      "runs": [
+        [
+          2,
+          2
+        ],
+        [
+          13,
+          13
+        ],
+        [
+          15,
+          15
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          29,
+          30
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.0625,
+          0.09375
+        ],
+        [
+          0.40625,
+          0.4375
+        ],
+        [
+          0.46875,
+          0.5
+        ],
+        [
+          0.78125,
+          0.8125
+        ],
+        [
+          0.84375,
+          0.875
+        ],
+        [
+          0.90625,
+          0.96875
+        ]
+      ],
+      "layers": [
+        2,
+        13,
+        15,
+        25,
+        27,
+        29,
+        30
+      ],
+      "max_drop": 0.004339987086894664,
+      "peak_layer": 13,
+      "reason": null,
+      "n_questions": 300,
+      "n_fp": 44,
+      "partial": false,
+      "summary": "results/llava/rq2/summary.json"
     }
   },
   "cross_family": {
     "rule": "consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed",
     "relative_depth": "0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L)",
-    "n_families_analysed": 2,
-    "n_families_with_band": 2,
+    "n_families_analysed": 3,
+    "n_families_with_band": 3,
     "families": {
       "Qwen2.5-VL": {
         "models": [
@@ -212,6 +288,37 @@
             0.7142857142857143
           ]
         ]
+      },
+      "LLaVA-1.5": {
+        "models": [
+          "llava"
+        ],
+        "relative_bands": [
+          [
+            0.0625,
+            0.09375
+          ],
+          [
+            0.40625,
+            0.4375
+          ],
+          [
+            0.46875,
+            0.5
+          ],
+          [
+            0.78125,
+            0.8125
+          ],
+          [
+            0.84375,
+            0.875
+          ],
+          [
+            0.90625,
+            0.96875
+          ]
+        ]
       }
     },
     "pairs": [
@@ -232,17 +339,94 @@
         ],
         "overlap_length": 0.027777777777777776,
         "overlaps": true
+      },
+      {
+        "families": [
+          "Qwen2.5-VL",
+          "LLaVA-1.5"
+        ],
+        "overlap": [
+          [
+            0.40625,
+            0.4166666666666667
+          ],
+          [
+            0.4722222222222222,
+            0.5
+          ]
+        ],
+        "overlap_length": 0.03819444444444445,
+        "overlaps": true
+      },
+      {
+        "families": [
+          "InternVL3",
+          "LLaVA-1.5"
+        ],
+        "overlap": [
+          [
+            0.0625,
+            0.09375
+          ],
+          [
+            0.40625,
+            0.42857142857142855
+          ]
+        ],
+        "overlap_length": 0.05357142857142857,
+        "overlaps": true
       }
     ],
     "overlap_regions": [
       {
         "relative_depth": [
+          0.0625,
+          0.09375
+        ],
+        "families": [
+          "InternVL3",
+          "LLaVA-1.5"
+        ]
+      },
+      {
+        "relative_depth": [
           0.39285714285714285,
-          0.4166666666666667
+          0.40625
         ],
         "families": [
           "Qwen2.5-VL",
           "InternVL3"
+        ]
+      },
+      {
+        "relative_depth": [
+          0.40625,
+          0.4166666666666667
+        ],
+        "families": [
+          "Qwen2.5-VL",
+          "InternVL3",
+          "LLaVA-1.5"
+        ]
+      },
+      {
+        "relative_depth": [
+          0.4166666666666667,
+          0.42857142857142855
+        ],
+        "families": [
+          "InternVL3",
+          "LLaVA-1.5"
+        ]
+      },
+      {
+        "relative_depth": [
+          0.4722222222222222,
+          0.5
+        ],
+        "families": [
+          "Qwen2.5-VL",
+          "LLaVA-1.5"
         ]
       },
       {
@@ -278,11 +462,11 @@
     "max_memory_allocated_gib": null,
     "PYTORCH_ENABLE_MPS_FALLBACK": "1"
   },
-  "command": "scripts/analyze_rq2.py --models qwen,internvl",
+  "command": "scripts/analyze_rq2.py --models qwen,internvl,llava",
   "argv": [
     "scripts/analyze_rq2.py",
     "--models",
-    "qwen,internvl"
+    "qwen,internvl,llava"
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": {
@@ -290,9 +474,9 @@
     "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_rq2_300.csv",
     "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
   },
-  "git_commit": "23f04d06a8185df40010bf6dfdacbf88f072f832",
+  "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-10-19T18:55:33+00:00",
-  "written_at_utc": "2026-10-19T18:55:35+00:00"
+  "started_at_utc": "2026-10-19T21:31:35+00:00",
+  "written_at_utc": "2026-10-19T21:31:38+00:00"
 }
