@@ -57,7 +57,12 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Output: results/llava/rq1/ (10,500 rows) · Est. time: ≈ 1.5–2.5 h
 - Depends on: P1-4 (DONE), P1-9 (the memory-leak fix also applies to llava), then a bundle rebuild from a clean commit
 - Bundle: dist/kaggle_llava_rq1.zip, 28 files, 291,858 B, sha256 36bc375aa48c671a39d390f69791c49b9bc47f286e1a7c0f1008b4a9844b09e9, built 2026-10-18 11:06 from a git archive of commit dca44da (zip comment shows git None because the export dir is not a repo). Includes P1-9 (per-question fallback) and P1-8.
-- Status: READY (HUMAN: upload + run, see kaggle/README.md sections 2-4)
+- Progress 2026-10-19 (lead via Chrome, user's Windows browser, user's approval): private Kaggle dataset https://www.kaggle.com/datasets/manushpatel08/vlmhall-kaggle-llava-rq1 created from dist/kaggle_llava_rq1.zip (sha256 36bc375a...); notebook https://www.kaggle.com/code/manushpatel08/notebooka58d48ea84 created with the dataset as input. BLOCKED: GPU T4 x2 is greyed out until the user phone-verifies the Kaggle account (the lead cannot do phone verification).
+- 2026-10-19 ~12:05 local: user phone-verified the Kaggle account; notebook set to GPU T4 x2 + Internet on.
+- Interactive check (LIMIT=5, output /kaggle/working/results_check, not reportable): Kaggle torch 2.11.0+cu128 has sm_75; both T4 pass the fp16 matmul check (14.46 GiB free each); llava fp16 split over cuda:0/cuda:1 (about 6.5 GiB each), 576 visual tokens, 35/35 rows complete, greedy 35/35 PASS, 0.46 s per image forward, 0.077 s per text forward.
+- Started 2026-10-19 ~12:15 local: committed run 'Version 1' (Save & Run All, GPU T4 x2) of notebook manushpatel08/notebooka58d48ea84, cell: `!bash "$(find /kaggle/input -path '*kaggle/run_llava_rq1.sh' | head -1)"`. Bundle = dataset vlmhall-kaggle-llava-rq1 (zip sha256 36bc375a...). Expected about 75-85 min (1,500 x (6 x 0.46 + 0.077) s plus downloads). Interactive session stopped.
+- Progress 16:20 UTC (Kaggle log): llava fp16 on cuda:0/cuda:1 (18/20 layers), 576 tokens, finite probe, [50/1500] 4.20 s per question, ETA about 101 min; GPU memory flat (6.5/6.7 GiB alloc).
+- Status: RUNNING (Kaggle commit)
 
 ---
 # PHASE 2 runs (after the Phase 1 runs; one GPU job at a time)

@@ -154,6 +154,19 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Status: DONE (2026-10-18; root cause: not a leak. fp16 NaN on adversarial q1658 (shuffle4) made the runner switch to fp32 for the rest of the run, ~14 GiB on a 12 GiB GPU -> sysmem spill. Fix: per-question fp32 rescoring then fp16 reload; MemoryGuard (warn at +1 GiB reserved, clean abort exit 3 below 0.5 GiB free); memory logged in progress lines. Quick check 300 q x 7: 7.02/7.10 GiB flat, 0.134 s/image forward, 2,100/2,100 rows bit-identical (lead recomputed); REQS H6, S1, VRAM guard)
 
 ---
+## P1-10: scripts/import_kaggle_results.py (validated import of Kaggle outputs, I2)
+- Type: BUILD
+- Goal: bring Kaggle run outputs (R7 llava RQ1, later R10 llava RQ2) into results/ through a script, never by hand, with validation and provenance.
+- Files: scripts/import_kaggle_results.py, tests/test_import_kaggle_results.py
+- Refs: docs/SPEC.md I1, I2, I3, H4, H5; kaggle/README.md section 4 (copy-back); docs/pipeline/RUNS.md R7, R10
+- Approved deps: none
+- Details: --zip <results.zip> (or --dir <unzipped folder>) --model llava --experiment rq1|rq2 --manifest pope_analysis_1500|pope_rq2_300 --out results/ [--limit]. Finds results/<model>/<experiment>/{rows.csv,rows.meta.json,rows.log} inside the zip (any leading path, e.g. results/ or kaggle/working/results/). Validates: every manifest key present exactly once per expected condition (rq1: the seven R1.1 conditions; rq2: rq2_unmasked + knockout_L00..L{n_layers-1}), no extra keys, 0 NaN in p_yes/yes_logit/no_logit, 0 duplicate keys, n_visual_tokens = 576 for llava image rows and 0 for no_image, meta greedy_check passed, meta model id matches. Refuses if the destination folder already has a rows.csv (exit 1, names it); no --force. Copies the three files byte-exact (verify sha256 after copy) and writes results/<model>/<experiment>/import.json: source zip name + sha256, per-file sha256, Kaggle notebook/version (from --source-note), validation summary, command, git state at start, UTC time. Prints a one-line summary.
+- Quick check: tests on a synthetic zip in tmp_path (valid case, missing key, NaN row, duplicate, wrong token count, greedy fail, destination exists); then a dry run against the LIMIT=5 style layout using a fixture. No GPU, no network.
+- Acceptance: tests pass; pytest + ruff pass; refuses to overwrite.
+- Dependencies: none
+- Status: DONE (2026-10-19; validates keys/NaN/dups/576-0 tokens/model id/manifest sha/greedy (rq1), byte-exact copy with sha256, import.json, refuses overwrite, --dry-run, --source-note required; 33 tests, 576 passed; REQS I1, I2, I3, H4, H5)
+
+---
 # PHASE 2 (RQ2 + midterm), started early 2026-10-18 on the user's approval (overlaps Phase 1, as PLAN allows)
 Requirements: R2.1, R2.2, R2.3, R2.4, R2.5, D1, D3, D4. Decision (user, 2026-10-18): pope_rq2_300 = one shared manifest, union of all three models' FPs on pope_analysis_1500 (at most 100) + TP/TN fill to 300, seed 0.
 Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GPU) and R10 (Kaggle, HUMAN) -> P2-4 -> P2-5 -> P2-6 (from Oct 24).
