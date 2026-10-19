@@ -276,6 +276,20 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Status: DRAFT DONE (2026-10-19). slides.md written by the builder (12 slides). report.md: the Write tool refused the subagent ('subagents should return findings as text'); the user approved the lead saving the returned draft verbatim to reports/midterm/report.md (exception to the lead's docs/pipeline-only edit rule, for reports/midterm/). Checker on both files: 572 numeric tokens, 0 unmatched, 35 placeholders; lead spot-checked 7 claims against rq1_contrasts CSVs (all match). Open: llava (R7), RQ2 (R8-R10), registering per-condition reliance, per-split and FP-vs-TN/correct-vs-incorrect contrasts, pope_rq2_300 composition; related-work citations were written without the proposal and must be verified before submission; margin confound flagged.
 
 ---
+## P2-6c: midterm text, RQ1 fill (llava R7 + registered RQ1 rows + related work)
+- Type: WRITE
+- Goal: replace every RQ1 placeholder in the midterm draft with numbers from docs/pipeline/RESULTS.md now that llava RQ1 (R7) and the remaining RQ1 rows are registered; align related work with the proposal. RQ2 results stay [PENDING: R8-R10] (a later task fills them).
+- Files: reports/midterm/report.md, reports/midterm/slides.md
+- Refs: docs/SPEC.md D1, I1, I5, R1.1-R1.5, H9, S2, S3, S4; docs/pipeline/RESULTS.md (llava rows from about line 900; H9 gap explanations near the end; pope_rq2_300 composition rows at the end); results/llava/rq1/ (only to locate rows; every number must be in RESULTS.md); docs/CSE590_Project_Proposal.pdf (related-work section only); external/README.md; figures/manifest.json (llava RQ1 figures exist)
+- Details: (1) fill every [PENDING: llava R7]: model table (Kaggle T4 x2, fp16), baselines table row, H9 comparison row (with the gap explanation: the gap sits in recall, not precision), llava reliance and FP vs TP contrasts, runtime; (2) fill the registration placeholders (per-condition reliance for all questions, per-split contrasts, FP vs TN with the S2 caveat, correct vs incorrect) for all three models, compactly (one table per family of numbers is fine; do not paste every row); small-n splits (n_FP < 10) are named, not interpreted; (3) RQ2 Setup: add the pope_rq2_300 composition (registered rows); keep the RQ2 Results bullets as [PENDING: R8-R10]; (4) related work: align with the proposal's related-work section; cite only works the proposal cites, or mark [CHECK CITATION]; (5) update the draft-status line and Next steps (R7 done); (6) slides: same updates, still about 12 slides; (7) state nulls and contradictions plainly (I5); keep the margin-confound note (FPs sit nearer p_yes 0.5, so flips are easier).
+- Writing the report: try the Edit tool on reports/midterm/report.md. If the harness blocks it, do not route around it: return the edits as exact old -> new text pairs (old text must be unique in the file) and the lead applies them.
+- Quick check: `.venv/Scripts/python scripts/check_report_numbers.py --src reports/midterm/report.md reports/midterm/slides.md --results docs/pipeline/RESULTS.md` (on the lead-applied file if the edits are returned as pairs, report what you expect it to print)
+- Acceptance: no [PENDING: llava R7] and no registration placeholders left; checker exit 0 (0 unmatched); S2 caveat and R2.5 wording still present; related-work citations either from the proposal or marked [CHECK CITATION]; every remaining placeholder listed in the report.
+- Approved deps: none
+- Dependencies: P2-6b, R7
+- Status: DONE (2026-10-19; builder edited report.md/slides.md directly (Edit allowed). All llava R7 and registration placeholders filled; checker 1382 tokens, 0 unmatched, 11 placeholders (R8-R10 only); pytest 642 passed, ruff clean. Related work: reassignment 1 with the proposal's reference list (lead read Section 8): cites proposal works [1]-[11], [14], AMBER [12] in Limitations; OPERA and Neo dropped; one added reference not in the proposal: Geva et al. 2023 (origin of attention knockout). Lead spot-check: llava pooled flip/KL (no_image 0.492, gray KL 1.529, random_image KL 1.206, shuffle4 flip 0.091) match rq1_condition_metrics. Builder note: llava no_image flips for TN (0.426) and FP (0.523) weaken the S2 premise for llava; said in 4.4. Lead fixed the RESULTS.md llava timing label (T4 x2, not the laptop).)
+
+---
 ## P2-7: Kaggle bundle for llava RQ2 (R10)
 - Type: BUILD
 - Goal: extend the Kaggle bundle tooling so the llava RQ2 run (R10) can be shipped the moment pope_rq2_300 is frozen.
@@ -304,6 +318,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 ---
 ## Carry-over to Phase 2
 - pope_rq2_300: per-model vs shared manifest (I3) decision; build_rq2_manifest fills non-FP rows TP/TN (confirm against R2.4).
+- RQ2 analysis notes (lead, 2026-10-19, qwen R8): (a) groups come from the model's own eager unmasked prediction; qwen popular/436 is TN in RQ1 (sdpa) but FP in RQ2 (eager), so qwen RQ2 has FP 24 vs 23 in the manifest (analyze_rq2 warns; report it). (b) Margin confound, as in RQ1: TP questions sit at p(gt) near 1, where log p(gt) saturates, so their knockout deltas are tiny; FP questions sit nearer 0.5, so any perturbation moves log p(gt) more, in both directions (qwen FP drop is positive at layers 8/12/14/26 and negative at 19/24/25/27). The FP vs TP knockout contrast must be read with this caveat; a margin-matched comparison or a logit-difference metric is a Phase 3 option (protocol change: needs the user). (c) R9 internvl runs in fp32 (eager fp16 probe NaN); R8/R10 fp16.
 
 ## Incident log
 (task | cause | action)

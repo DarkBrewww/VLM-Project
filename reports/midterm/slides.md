@@ -5,7 +5,7 @@
 - Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa
 
 Notes:
-Draft deck. llava numbers and every RQ2 result are placeholders until the R7 to R10 runs return. Every number on these slides is registered in docs/pipeline/RESULTS.md.
+Draft deck. RQ1 covers all three models; every RQ2 result is a placeholder until the R8 to R10 runs return. Every number on these slides is registered in docs/pipeline/RESULTS.md.
 
 ---
 
@@ -14,7 +14,7 @@ Draft deck. llava numbers and every RQ2 result are placeholders until the R7 to 
 - On POPE, a hallucination is a "yes" for an absent object: a false positive (FP)
 - RQ1: do FP answers rely on the image less than correct "yes" answers (TP)?
 - RQ2: at which language-model layers does the answer position read the image?
-- Models: qwen (`Qwen2.5-VL-3B-Instruct`), internvl (`InternVL3-2B-hf`), llava (`llava-1.5-7b-hf`, [PENDING: llava R7])
+- Models: qwen (`Qwen2.5-VL-3B-Instruct`), internvl (`InternVL3-2B-hf`), llava (`llava-1.5-7b-hf`)
 
 Notes:
 The usual explanation for object hallucination is that the language prior overrides weak visual evidence. If that is true, hallucinated answers should change less than correct answers when we degrade, replace or remove the image. We compare FP with TP because both groups answered "yes".
@@ -30,21 +30,22 @@ The usual explanation for object hallucination is that the language prior overri
 - Primary contrast: FP vs TP (same predicted answer); bootstrap CIs resample by item_key
 
 Notes:
-The yes logit is a logsumexp over Yes, yes and space-Yes, and the no logit is the same over the No variants. Greedy decoding agrees with the logit answer on 69/70 checked items for qwen and 70/70 for internvl. The text-only prompt keeps the words "in the image", so no_image measures the language prior for the same question text. POPE repeats each image's "yes" questions in every split, so pooled CIs resample whole item_keys. Weights are unquantized and run in `fp16`.
+The yes logit is a logsumexp over Yes, yes and space-Yes, and the no logit is the same over the No variants. Greedy decoding agrees with the logit answer on 69/70 checked items for qwen, 70/70 for internvl and 70/70 for llava. The text-only prompt keeps the words "in the image", so no_image measures the language prior for the same question text. POPE repeats each image's "yes" questions in every split, so pooled CIs resample whole item_keys. Weights are unquantized and run in `fp16`; qwen and internvl ran on a laptop GPU, llava on two Kaggle T4 GPUs.
 
 ---
 
-# Baselines sit close to published numbers
+# Baselines: close for qwen and internvl; llava trails in recall
 
-![](figures/pope_baseline_pope_full_9000.png)
+![](figures/pope_baseline_pope_analysis_1500.png)
 
 - qwen, 9000 questions: F1 85.99 vs 85.9, accuracy 87.19 vs 87.2 (OpenCompass)
 - internvl, 1500 questions: mean-of-splits F1 87.12 vs 89.6 (InternVL3 report)
-- One miss: qwen F1 on the 1500 subset is -3.11 points, but the published value is inside our CI
-- llava: [PENDING: llava R7]
+- llava, 1500 questions: F1 2.80 to 3.89 points below published; accuracy 84.27 vs 87.0
+- The gap is in recall, not precision: llava recall 74.4 vs 80.9, precision 92.7 vs 92.1 (%)
+- qwen F1 on the 1500 subset: -3.11 points, but the published value is inside our CI
 
 Notes:
-The published protocols differ from ours. OpenCompass runs qwen at native dynamic resolution and internvl with dynamic tiling, and it parses generated text, while we read logits on one canvas. Precision drops from random to adversarial as the FP count rises (qwen: 16, 62 and 112 FP per split on 9000 questions). Recall is identical across splits because the "yes" questions are shared.
+The published protocols differ from ours. OpenCompass runs qwen at native dynamic resolution and internvl with dynamic tiling, and it parses generated text, while we read logits on one canvas. LLaVA's own evaluation script counts any answer without "no" or "not" as "yes", which raises recall; our logit rule gives a lower "yes" rate. Precision drops from random to adversarial as the FP count rises (llava: 10, 13 and 21 FP per split). Recall is identical across splits because the "yes" questions are shared.
 
 ---
 
@@ -52,12 +53,12 @@ The published protocols differ from ours. OpenCompass runs qwen at native dynami
 
 ![](figures/rq1_reliance_pope_analysis_1500.png)
 
-- Same ordering in qwen and internvl: no_image flips the most, shuffle4 the fewest
-- no_image pushes answers toward "yes": the text-only prior favours "yes"
-- Values: [PENDING: register per-condition reliance metrics]
+- Flip rate without the image: qwen 0.626, internvl 0.559, llava 0.492; shuffle4 flips the fewest (0.069, 0.085, 0.091)
+- no_image is the only condition that moves the gap toward "yes" in all three models (1.02, 2.32, 0.62 logits)
+- Largest KL: random_image for qwen and internvl, gray for llava
 
 Notes:
-This slide is a qualitative reading of the figure. The per-condition values come from the analysis script but are not registered yet, so no numbers are quoted. random_image gives the largest KL for both models.
+Pooled means over splits; qwen values are on all 9000 questions. The no_image gap-shift CIs exclude zero in all three models, consistent with a text-only prior that favours "yes". The models differ on the blurs: in qwen they move the gap slightly toward "yes", in llava toward "no".
 
 ---
 
@@ -65,12 +66,12 @@ This slide is a qualitative reading of the figure. The per-condition values come
 
 ![](figures/rq1_fp_vs_tp_pope_full_9000.png)
 
-- qwen, image removed: KL 0.077 (FP) vs 0.410 (TP) nats; n_FP = 190, n_TP = 3537
-- Yes-no gap without the image: -0.41 (FP) vs -3.85 (TP) logits
-- Same direction for gray and random_image; internvl agrees (no_image KL 0.087 vs 0.253, n_FP = 47)
+- Image removed, KL FP vs TP: qwen 0.077 vs 0.410 (n_FP = 190), internvl 0.087 vs 0.253 (n_FP = 47), llava 0.095 vs 0.518 (n_FP = 44)
+- qwen yes-no gap without the image: -0.41 (FP) vs -3.85 (TP) logits
+- Same direction for gray and random_image in all three models
 
 Notes:
-qwen was run on all 9000 POPE questions to get enough false positives. For the same image change, a correct "yes" moves a lot and a hallucinated "yes" barely moves. This fits answers that are carried by the language prior rather than by the image.
+n_TP is 3537 for qwen, 615 for internvl and 558 for llava. qwen was run on all 9000 POPE questions to get enough false positives. On the shared 1500 questions, all three models agree in sign, with CIs excluding zero, for KL and gap shift under gray, random_image and no_image. A correct "yes" moves a lot and a hallucinated "yes" barely moves, which fits answers carried by the language prior rather than by the image.
 
 ---
 
@@ -78,24 +79,25 @@ qwen was run on all 9000 POPE questions to get enough false positives. For the s
 
 ![](figures/rq1_fp_vs_tp_pope_analysis_1500.png)
 
-- shuffle4 flips FP far more often: qwen 0.379 vs 0.070, internvl 0.277 vs 0.031
-- blur_low: qwen 0.437 vs 0.180
-- Open question: a smaller starting margin for FP could explain both patterns (next step)
+- shuffle4 flips FP far more often: qwen 0.379 vs 0.070, internvl 0.277 vs 0.031, llava 0.364 vs 0.075
+- blur_low: qwen 0.437 vs 0.180, llava 0.591 vs 0.253
+- Margin confound: FP may sit nearer `p(yes) = 0.5`, so a small push flips them; not yet controlled
 
 Notes:
-shuffle4 keeps every pixel but breaks the layout, and blur_low removes fine detail. So FP answers are weakly anchored to the image and also fragile. We have not yet controlled for the original yes-no margin, so we do not claim a mechanism yet. Hollow markers mean fewer than 10 FP in that split.
+shuffle4 keeps every pixel but breaks the layout, and blur_low removes fine detail. So FP answers are weakly anchored to the image and also fragile. Both patterns would also follow from a smaller starting yes-no margin, so we do not claim a mechanism yet. Hollow markers mean fewer than 10 FP in that split.
 
 ---
 
 # Null and divergent results
 
 - qwen: blur_high flip 0.010 [-0.079, 0.097]; blur_low KL 0.041 [-0.035, 0.129]; shuffle4 gap 0.19 [-0.10, 0.51]
-- internvl: gray flips every "yes" answer, correct or not (FP 1.0, TP 1.0)
-- internvl: no_image flips FP and TP alike, 0.010 [-0.057, 0.091]
-- Splits with fewer than 10 FP are not interpreted (qwen on 1500: 6 popular, 1 random)
+- internvl and llava: gray flips every "yes" answer, correct or not (FP 1.0, TP 1.0)
+- no_image flip: negative in qwen (-0.251), null in internvl (0.010 [-0.057, 0.091]) and llava (-0.017 [-0.193, 0.144])
+- llava random_image flip changes sign across splits (0.043 vs -0.254); pooled it is null
+- Splits with fewer than 10 FP are not interpreted (qwen on 1500: 6 popular, 1 random; internvl: 9 random)
 
 Notes:
-All values are FP minus TP differences with `95%` bootstrap CIs, pooled over splits. qwen is on 9000 questions and internvl on 1500.
+All values are FP minus TP differences with `95%` bootstrap CIs, pooled over splits unless a split is named. qwen is on 9000 questions; internvl and llava on 1500. The models also diverge on blur_low KL (higher for FP only in internvl) and on the blur_high flip contrast (positive only in llava).
 
 ---
 
@@ -104,11 +106,12 @@ All values are FP minus TP differences with `95%` bootstrap CIs, pooled over spl
 ![](figures/rq1_fp_vs_tn_pope_full_9000.png)
 
 - The text-only prior says "yes" on most questions, so KL against no_image is low for any "yes"
-- FP said "yes" and TN said "no": a difference can come from the answer, not from hallucination
-- Numbers: [PENDING: register FP vs TN contrasts]
+- Without the image, TN answers flip to "yes": qwen 0.860, internvl 0.956 (FP: 0.063, 0.064)
+- llava's prior is less one-sided: flip rate TN 0.426 vs FP 0.523, difference null
+- Correct vs incorrect: shuffle4 flips incorrect answers more in all three models
 
 Notes:
-This is why FP vs TP is the primary contrast: both groups gave the same answer.
+FP said "yes" and TN said "no", so a difference can come from the answer, not from hallucination. This is why FP vs TP is the primary contrast: both groups gave the same answer. Under every image counterfactual, FP answers flip more often than TN answers in all three models. In the correct vs incorrect contrast, correct answers move more under gray and random_image.
 
 ---
 
@@ -126,6 +129,7 @@ These are the first 100 questions per split of the 1500-question manifest. The C
 
 # RQ2: where does the image stop mattering?
 
+- Question set `pope_rq2_300`: 300 questions = 70 FP of any model + 230 correct fill (115 TP, 115 TN)
 - Attention mass from the answer position to the image tokens, at every layer (eager attention, `fp16`)
 - Knockout: block the image keys at one layer, measure the change in log p(correct answer); repeat for every layer
 - Image-access band: layers whose drop CI excludes zero and is at least `10%` of the largest drop
@@ -133,15 +137,15 @@ These are the first 100 questions per split of the 1500-question manifest. The C
 - Results: [PENDING: R8-R10]
 
 Notes:
-RQ2 runs on one shared question set: the union of every model's false positives plus correct fill questions. It is frozen once llava's RQ1 run returns. The success criterion is a band that is consistent across at least two model families in relative depth. We expect smaller knockout drops for FP than for TP, but this is a hypothesis, not a result.
+The question set was frozen after llava's RQ1 run, so it holds every FP of every model on the 1500 questions (23, 47 and 44). The success criterion is a band that is consistent across at least two model families in relative depth. We expect smaller knockout drops for FP than for TP, but this is a hypothesis, not a result.
 
 ---
 
 # Limitations and next steps
 
 - POPE reuses its "yes" questions: 258 distinct items in 750 "yes" rows; FP counts per split are small
-- Protocol gaps vs published numbers; `fp16` p(yes) drift across GPUs up to 0.0036, with answers unchanged
-- Next: llava RQ1 (R7), then freeze the RQ2 question set, then RQ2 runs (R8-R10)
+- Protocol gaps vs published numbers (llava: recall); `fp16` p(yes) drift across GPUs up to 0.0036, with answers unchanged
+- Next: RQ2 runs (R8-R10) on the frozen question set
 - Then: margin-matched FP vs TP; RQ3 detector; RQ4 layer-targeted intervention
 
 Notes:
