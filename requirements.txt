@@ -27,3 +27,7 @@ pytest==9.1.1
 ruff==0.17.1
 scikit-learn==1.9.1
 matplotlib==3.11.2
+
+# report tooling (P2-6a: scripts/build_report.py, scripts/build_slides.py); markdown-pdf brings PyMuPDF
+python-pptx==1.0.2
+markdown-pdf==1.13.3

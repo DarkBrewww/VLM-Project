@@ -249,14 +249,31 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 - Status: DONE (2026-10-18). P2-5a: 8 RQ1 specs. P2-5b: 4 RQ2 figures (knockout drop with CI + band + 10% line, FP vs TP, attention mass by group captioned descriptive, cross-family relative depth), --results-root, degenerate/partial notes, runs on manifests other than pope_rq2_300 flagged not reportable; RQ1 outputs byte-identical (16/16); 539 passed; REQS D4, R2.1-R2.5, S3.
 
 ---
-## P2-6: Midterm report + slides (D1)
+## P2-6: Midterm report + slides (D1). User decision 2026-10-19: Markdown -> PDF report + PPTX slides. Split into P2-6a (tooling) and P2-6b (draft); final numbers after R7-R10.
+- Approved deps (user, 2026-10-19, under the standing project approval): `.venv/Scripts/python -m pip install python-pptx markdown-pdf` (installed: python-pptx 1.0.2, markdown-pdf 1.13.3, pymupdf 2.0).
+
+## P2-6a: report tooling (build_report.py, build_slides.py, check_report_numbers.py)
+- Type: BUILD
+- Goal: reproducible build of reports/midterm/report.pdf and reports/midterm/slides.pptx from Markdown sources plus figures/, and an automatic check that every number in the sources is registered in docs/pipeline/RESULTS.md.
+- Files: scripts/build_report.py, scripts/build_slides.py, scripts/check_report_numbers.py, tests/test_build_report.py, tests/test_check_report_numbers.py, requirements.txt (add the two new pins)
+- Refs: docs/SPEC.md D1, D3, D4, I1; CONTEXT.md
+- Approved deps: python-pptx 1.0.2, markdown-pdf 1.13.3 (already installed)
+- Details: build_report.py --src reports/midterm/report.md --out reports/midterm/report.pdf (markdown-pdf; relative image paths to figures/ resolved; page numbers; a footer with the git commit). build_slides.py --src reports/midterm/slides.md --out reports/midterm/slides.pptx: slides separated by '---', '# ' = slide title, bullets, '![](figures/x.png)' = picture scaled to fit, speaker notes after a 'Notes:' line; 16:9; plain readable style. check_report_numbers.py --src <md files> --results docs/pipeline/RESULTS.md: extracts every numeric token from the sources (ignoring section numbers, years, figure/table numbers, requirement IDs like R1.3, model names like 2B/7B/3B, and anything inside `code`), and checks each appears in RESULTS.md as written or as a rounding of a registered value to the shown precision (e.g. 0.8599 -> 0.86 or 86.0); prints unmatched tokens with file:line; exit 1 if any. Placeholders like [PENDING: ...] are allowed and listed.
+- Quick check: tests on fixtures; build a tiny sample deck + PDF into checks/report_sample/.
+- Acceptance: PDF and PPTX build from fixtures; checker catches an unregistered number and accepts a correctly rounded one; pytest + ruff pass.
+- Dependencies: none
+- Status: DONE (2026-10-19; build_report.py (markdown-pdf, commit footer, D4 image check), build_slides.py (16:9, notes), check_report_numbers.py (as-written or rounded match, PENDING listed, exit 1 on unmatched); 642 passed; REQS D1 tooling, D3, D4, I1). Note: pymupdf is imported directly; it comes with markdown-pdf but is not pinned in requirements.txt.
+
+## P2-6b: midterm draft text (report.md + slides.md)
 - Type: WRITE
-- Goal: midterm report and slides covering RQ1 and RQ2, every number from docs/pipeline/RESULTS.md.
-- Files: reports/midterm/ (format to confirm with the user on Oct 24)
-- Refs: docs/SPEC.md D1, D3, I1, I5, R2.5, S2 (FP vs TN caveat), section 0 "Harness rules" (text-only prompt keeps "in the image")
-- Approved deps: none
-- Dependencies: P2-4, P2-5, RESULTS.md entries
-- Status: TODO (writing starts Sat Oct 24)
+- Goal: draft the midterm report and slide text; every number comes from docs/pipeline/RESULTS.md; missing results are explicit placeholders.
+- Files: reports/midterm/report.md, reports/midterm/slides.md
+- Refs: docs/SPEC.md D1, I1, I5, R1.1-R1.5, R2.1-R2.5, S2, S3, S4, section 0 harness rules (text-only prompt keeps "in the image"); docs/CSE590_Project_Proposal.pdf (motivation and related work only); external/README.md (published-number protocols); docs/pipeline/RESULTS.md; figures/ (existing RQ1 figures)
+- Details: report sections: Abstract; 1 Introduction (object hallucination, visual reliance; RQ1/RQ2 questions); 2 Related work (brief; from the proposal); 3 Setup (models with exact checkpoints, POPE manifests and sampling, logit scoring, 448/336 letterbox canvas, conditions with parameters, metrics, statistics incl. item_key cluster bootstrap, hardware); 4 RQ1 results (baselines + H9 comparison; reliance by condition; FP vs TP primary with n; FP vs TN with the S2 caveat; R1.5 resolution null result); 5 RQ2 (method now; results as [PENDING: R8-R10]); 6 Limitations (shared yes items across splits, fp16 cross-GPU differences, protocol gaps vs published numbers, small FP counts per split, lws Mac results not used); 7 Next steps. Slides: about 10-12, one message per slide, figures from figures/. Write [PENDING: llava R7] wherever llava numbers go. State negative/null results plainly (I5). No number that is not in RESULTS.md.
+- Quick check: `.venv/Scripts/python scripts/check_report_numbers.py --src reports/midterm/report.md reports/midterm/slides.md --results docs/pipeline/RESULTS.md` once P2-6a exists (otherwise list every number with its RESULTS.md line in the report).
+- Acceptance: every number traces to RESULTS.md (checker exit 0 or a full manual list); placeholders listed; S2 caveat present; R2.5 wording present.
+- Dependencies: none (draft); final pass after R7-R10 and P2-6a
+- Status: DRAFT DONE (2026-10-19). slides.md written by the builder (12 slides). report.md: the Write tool refused the subagent ('subagents should return findings as text'); the user approved the lead saving the returned draft verbatim to reports/midterm/report.md (exception to the lead's docs/pipeline-only edit rule, for reports/midterm/). Checker on both files: 572 numeric tokens, 0 unmatched, 35 placeholders; lead spot-checked 7 claims against rq1_contrasts CSVs (all match). Open: llava (R7), RQ2 (R8-R10), registering per-condition reliance, per-split and FP-vs-TN/correct-vs-incorrect contrasts, pope_rq2_300 composition; related-work citations were written without the proposal and must be verified before submission; margin confound flagged.
 
 ---
 ## P2-7: Kaggle bundle for llava RQ2 (R10)
@@ -290,6 +307,7 @@ Order: {P2-1, P2-3a} now (CPU) -> P2-2 -> P2-3b (after R4, R6, R7) -> R8, R9 (GP
 
 ## Incident log
 (task | cause | action)
+- P2-6b | harness blocked the subagent from writing reports/midterm/report.md (report-file guard) | not routed around; user approved the lead saving the returned draft verbatim; checker passes
 - lead | twice (11:3x) the lead put backticks inside a double-quoted inline python -c; bash ran them as commands. 1st: python/bash not found, nothing ran. 2nd: make_kaggle_bundle --job rq2 refused (nothing written) and kaggle/run_llava_rq2.sh ran locally but exited at its first check (manifests/pope_rq2_300.csv missing) before copying or pip; /tmp/vlmhall_kaggle_rq2 absent, system Python unchanged | lead now writes every edit script to the scratchpad and runs it with py -3.12 <file>
 - P2-2/P2-1 | AttentionCapture.image_mass stacks per-layer tensors that live on different GPUs under --device-map auto (llava on Kaggle); runner read a private field instead | reassignment 1 of P2-2 with attention.py added: move to CPU before stacking, public API only, test
 - P2-2 | eager attention in bf16 shifts p_yes by ~0.019 vs sdpa (fp32: 7e-08) | not a code bug; rule: RQ2 never in bf16 (fp16 on CUDA, fp32 on CPU); fp16 GPU check after R4
