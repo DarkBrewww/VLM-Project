@@ -1,0 +1,457 @@
+{
+  "script": "scripts/run_rq2.py",
+  "experiment": "rq2",
+  "benchmark": "pope",
+  "model": "internvl",
+  "model_id": "OpenGVLab/InternVL3-2B-hf",
+  "n_layers": 28,
+  "conditions": [
+    "rq2_unmasked",
+    "knockout_L00",
+    "knockout_L01",
+    "knockout_L02",
+    "knockout_L03",
+    "knockout_L04",
+    "knockout_L05",
+    "knockout_L06",
+    "knockout_L07",
+    "knockout_L08",
+    "knockout_L09",
+    "knockout_L10",
+    "knockout_L11",
+    "knockout_L12",
+    "knockout_L13",
+    "knockout_L14",
+    "knockout_L15",
+    "knockout_L16",
+    "knockout_L17",
+    "knockout_L18",
+    "knockout_L19",
+    "knockout_L20",
+    "knockout_L21",
+    "knockout_L22",
+    "knockout_L23",
+    "knockout_L24",
+    "knockout_L25",
+    "knockout_L26",
+    "knockout_L27"
+  ],
+  "image_condition": "original",
+  "image_mode": "letterbox",
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "limit": null,
+  "limit_per_split": null,
+  "random_choices": "none (the original condition; the manifest's own seed is in its meta, SPEC I3)",
+  "rows_format": {
+    "rows_per_question": "1 + n_layers: rq2_unmasked, then knockout_L00 .. knockout_L<n_layers - 1>",
+    "attn_image_mass": "rq2_unmasked rows only: JSON list, one float per LLM decoder layer (index = 0-based layer): the answer query's attention on the image-token keys, mean over heads; empty on knockout rows",
+    "attn_text_mass": "rq2_unmasked rows only: as attn_image_mass, summed over every non-image key (image + text = 1 under eager, up to the dtype's rounding); empty on knockout rows",
+    "layer": "the knocked-out layer (0-based) on knockout rows; empty on rq2_unmasked rows",
+    "logp_gt": "log of the 2-way softmax over (yes_logit, no_logit) at gt_answer, float64",
+    "delta_logp_gt": "knockout rows: logp_gt - logp_gt of the question's rq2_unmasked row in this file; empty on rq2_unmasked rows",
+    "rq1_p_yes": "rq2_unmasked rows: p_yes of the RQ1 original-condition row with the same key (sdpa) when the RQ1 rows file has it at scoring time, rq1_abs_diff_p_yes = |p_yes - rq1_p_yes|; empty otherwise"
+  },
+  "attention": {
+    "llm_attn_implementation": "eager",
+    "vision_attn_implementation": "unchanged (the loader's sdpa)",
+    "answer_query": "the last prompt position (the first assistant position, where the yes/no logits are read)",
+    "capture": "each LLM decoder layer's self_attn softmax weights, answer row, mean over heads in float32, summed over the image-token key positions (image mass) and over every other key (text mass)",
+    "knockout": "at layer l only, all heads: additive -inf on the image-token key columns for the answer query row; other layers, earlier query rows and all weights unchanged",
+    "image_condition": "original (RQ1): the model's letterbox canvas",
+    "quantization": "none (SPEC I6)",
+    "attn_implementation": "eager",
+    "previous_attn_implementation": "sdpa"
+  },
+  "condition_params": {
+    "original": {
+      "canvas": "letterbox",
+      "side": 448,
+      "pad_fill": [
+        124,
+        116,
+        104
+      ]
+    }
+  },
+  "device": "cuda",
+  "device_map": null,
+  "dtype": "float32",
+  "dtype_this_run": "float32",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtype_rule": {
+    "allowed": {
+      "cuda": [
+        "float16",
+        "float32"
+      ],
+      "mps": [
+        "float16",
+        "float32"
+      ],
+      "cpu": [
+        "float32"
+      ]
+    },
+    "auto": {
+      "cuda": "float16",
+      "mps": "float16",
+      "cpu": "float32"
+    },
+    "rule": "RQ2 never runs in bfloat16 (eager attention in bf16 does not reproduce the sdpa p_yes); use float16 on CUDA or float32 on CPU"
+  },
+  "dtypes_in_rows": [
+    "float32"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16",
+      "float32"
+    ],
+    "chosen": "float32",
+    "n_probe_questions": 2,
+    "n_probe_forwards_per_dtype": 2,
+    "probe_forward": "rq2_unmasked (eager, capture)",
+    "loaded": [
+      "float16",
+      "float32"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "question",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 5.861546800000724
+    },
+    {
+      "dtype": "float32",
+      "load_s": 4.826587800000198
+    }
+  ],
+  "model_info": {
+    "name": "internvl",
+    "model_id": "OpenGVLab/InternVL3-2B-hf",
+    "dtype": "float32",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      124,
+      116,
+      104
+    ],
+    "n_layers": 28,
+    "image_token_id": 151667,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {
+      "crop_to_patches": false
+    },
+    "device_map": null,
+    "placement": {},
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 8.030247688293457,
+    "min_free_gb_required": 9.0,
+    "min_free_gb_checked_on": [
+      0
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "vram_free_gib": 10.767578125,
+        "vram_total_gib": 11.94000244140625
+      }
+    ],
+    "max_memory_allocated_gib_end_per_gpu": [
+      8.030247688293457
+    ]
+  },
+  "s_per_forward": {
+    "unmasked": 0.22689583333333332,
+    "knockout": 0.21887380952380953,
+    "per_question": 6.3553625,
+    "source": "mean runtime_s of this selection's rows in rows.csv",
+    "detail": {
+      "unmasked": {
+        "n": 300,
+        "mean_s": 0.22689583333333332,
+        "max_s": 0.35978
+      },
+      "knockout": {
+        "n": 8400,
+        "mean_s": 0.21887380952380953,
+        "max_s": 0.5139
+      },
+      "per_question": {
+        "n": 300,
+        "mean_s": 6.3553625
+      }
+    }
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 8700,
+      "mean_s": 0.21915042894253386,
+      "median_s": 0.2188169500004733,
+      "max_s": 0.5139012999989063
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 8.0390625
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.0
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 7.8132734298706055,
+        "reserved_gib": 8.0390625,
+        "max_allocated_gib": 8.030247688293457,
+        "free_gib": 2.1920318603515625,
+        "total_gib": 11.94000244140625
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 300,
+    "aborted": null
+  },
+  "aborted": null,
+  "rq1_reference": {
+    "path": "results/internvl/rq1/rows.csv",
+    "exists": true,
+    "condition": "original",
+    "sha256": "0b99639aee0b63e3fd8856df2d629911f0bfe6de622efcf02efa579ffc672649",
+    "n_reference_rows": 1500,
+    "other_models": [],
+    "attn_implementation": "sdpa (the loader's)"
+  },
+  "rq1_comparison": {
+    "n_unmasked_rows": 300,
+    "n_matched": 300,
+    "tolerance": 0.01,
+    "max_abs_diff": 0.009735615891443783,
+    "mean_abs_diff": 0.0005410465930998613,
+    "n_over_tolerance": 0,
+    "within_tolerance": true,
+    "rq2_dtypes": [
+      "float32"
+    ],
+    "rq1_dtypes": [
+      "float16"
+    ]
+  },
+  "attention_mass_sum_max_abs_err": 2.421438694000244e-07,
+  "counts": {
+    "n_selected_questions": 300,
+    "rows_per_question": 29,
+    "n_expected_rows": 8700,
+    "n_rows_done": 8700,
+    "complete": true,
+    "n_questions_with_rows": 300,
+    "n_questions_complete": 300,
+    "n_questions_scored_this_run": 300,
+    "n_questions_todo_this_run": 300,
+    "n_rows_written_this_run": 8700
+  },
+  "dataset": {
+    "dataset_id": "lmms-lab/POPE",
+    "hf_split": "test",
+    "revision": "4db1276663dfa5eb8ad16a52d24c31a09e470896",
+    "n_rows": 9000,
+    "fingerprint": "8bdff0b1202c34d9"
+  },
+  "outputs": {
+    "rows": "results/internvl/rq2/rows.csv",
+    "meta": "results/internvl/rq2/rows.meta.json",
+    "log": "results/internvl/rq2/rows.log"
+  },
+  "wall_s_this_run": 1953.8828357000002,
+  "runs": [
+    {
+      "started_at_utc": "2026-10-19T18:22:45+00:00",
+      "git_commit": "4fdfd89439ee2f39c6771ce278b795859eb1a383",
+      "git_dirty": false,
+      "git_dirty_paths": 0,
+      "command": "scripts/run_rq2.py --model internvl --manifest pope_rq2_300 --rq1-rows results/internvl/rq1/rows.csv --out results/internvl/rq2/rows.csv",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float32",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_gpus_visible": 1,
+      "n_questions_scored": 300,
+      "n_rows_written": 8700,
+      "mean_s_forward": 0.21915042894253386,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 5.861546800000724
+        },
+        {
+          "dtype": "float32",
+          "load_s": 4.826587800000198
+        }
+      ],
+      "max_memory_allocated_gib": 8.030247688293457,
+      "max_memory_allocated_gib_per_gpu": [
+        8.030247688293457
+      ],
+      "fallbacks": [],
+      "memory_guard": {
+        "enabled": true,
+        "device_indices": [
+          0
+        ],
+        "growth_warn_gib": 1.0,
+        "min_free_gib": 0.5,
+        "baseline_reserved_gib": {
+          "0": 8.0390625
+        },
+        "max_reserved_growth_gib": {
+          "0": 0.0
+        },
+        "last": {
+          "0": {
+            "allocated_gib": 7.8132734298706055,
+            "reserved_gib": 8.0390625,
+            "max_allocated_gib": 8.030247688293457,
+            "free_gib": 2.1920318603515625,
+            "total_gib": 11.94000244140625
+          }
+        },
+        "warned_growth": false,
+        "n_checks": 300,
+        "aborted": null
+      },
+      "aborted": null
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_rq2.py --model internvl --manifest pope_rq2_300 --rq1-rows results/internvl/rq1/rows.csv --out results/internvl/rq2/rows.csv",
+  "argv": [
+    "scripts/run_rq2.py",
+    "--model",
+    "internvl",
+    "--manifest",
+    "pope_rq2_300",
+    "--rq1-rows",
+    "results/internvl/rq1/rows.csv",
+    "--out",
+    "results/internvl/rq2/rows.csv"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "git_commit": "4fdfd89439ee2f39c6771ce278b795859eb1a383",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-19T18:22:45+00:00",
+  "written_at_utc": "2026-10-19T18:55:19+00:00"
+}

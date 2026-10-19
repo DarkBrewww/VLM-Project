@@ -79,7 +79,8 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Machine: Manush laptop · Output: results/internvl/rq2/ (300 x 29 rows) · Est. time: about 0.2-0.7 h (PLAN 0.7 h)
 - Depends on: P2-2, P2-3b
 - Started 2026-10-19T18:22:44Z (git 4fdfd89, clean) with `--rq1-rows results/internvl/rq1/rows.csv`. The fp16 probe gave NaN/inf logits under eager attention, so the run fell back to float32 for the whole model (RQ1 internvl was fp16 sdpa). fp32 is a precision increase, not quantization (I6); recorded as a deviation: R8 and R10 are fp16, R9 is fp32. About 5.9 s per question, ETA about 30 min.
-- Status: RUNNING
+- Finished 2026-10-19 14:55 local (R9 EXIT 0): 8,700/8,700 rows, 29 per question for all 300, 0 NaN p_yes / delta, 0 duplicates, float32 throughout, eager; eager fp32 vs RQ1 sdpa fp16 p_yes max |diff| 0.0097 (0 of 300 over 0.01); 0.227 s per unmasked forward, 0.219 s per knockout forward, 6.36 s per question. Analysed with analyze_rq2 --models qwen,internvl (docs/pipeline/logs/A_rq2_qwen_internvl.log); lead spot-check: internvl layer-15 drop recomputed from rows = 0.0015 (matches).
+- Status: DONE
 
 ## R10: llava RQ2 on pope_rq2_300 (Kaggle T4, HUMAN)
 - Command: after P2-3b, build with `.venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2` (P2-7); on Kaggle run kaggle/run_llava_rq2.sh, which runs `python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --out /kaggle/working/results/llava/rq2/rows.csv`
