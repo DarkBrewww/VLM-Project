@@ -124,3 +124,57 @@ Phase 1 started on Manush's "go" on Oct 17 and was paused at about 22:00 local a
 - Phase 2 (started early, with your approval): attention capture and knockout, the RQ2 runner, the shared RQ2 manifest builder, the RQ2 analysis, the figures and the Kaggle RQ2 bundle tooling are done. The RQ2 runs (R8–R10) wait on R7.
 - All numbers so far are in `docs/pipeline/RESULTS.md`. These include the qwen and internvl baselines, RQ1 contrasts, R1.5, and the H9 comparison: qwen F1 85.99 vs a published 85.90 on all 9,000 questions; internvl within 3 points.
 - The repository is pushed to GitHub (ManushPatel08/VLM-Project). The commit history was rewritten before the first push to remove the co-author trailers; the old-to-new hash map is in `docs/pipeline/git_history_map.md`.
+
+---
+
+## 2026-10-19: Phase 1 (Three-model harness + RQ1) complete (lead, /lead session)
+**Phase completed:** Phase 1, three days ahead of its Oct 22 end. Tasks P1-1 to P1-10 are DONE. Runs R3 (weights), R4 (qwen RQ1, 9,000 × 7), R5 (qwen native resolution, 300), R6 (internvl RQ1, 1,500 × 7) and R7 (llava RQ1, 1,500 × 7) are DONE. R7 ran on Kaggle T4 x2: the lead drove it through Chrome after the user phone-verified the Kaggle account, and its output was imported with `scripts/import_kaggle_results.py`, which validates rows and writes provenance to `import.json`. Pipeline state is in `docs/pipeline/`; the history map is `docs/pipeline/git_history_map.md`.
+Verification: `.venv/Scripts/python -m pytest -q` → 642 passed, 1 skipped; ruff clean.
+
+**Requirements:**
+- Met: H1 (qwen, internvl, llava loaders); H2 (POPE); H5 (greedy agreement 69/70 qwen, 70/70 internvl, 70/70 llava; RESULTS.md lines 63, 94, 937); R1.1–R1.5.
+- H9: met for qwen on all 9,000 questions; internvl is within 3 points; llava F1 trails by 2.80–3.89 points, and the gap is explained in the registry (see below).
+- Still open in later phases: H2 for the other benchmarks; H3 chair_500, vqav2_1000, api_500 use.
+
+**Key results** (each with its RESULTS.md line):
+- POPE pooled baselines (original condition):
+  - qwen (all 9,000 questions): accuracy 0.8719, F1 0.8599, recall 0.786, 190 FP (line 20).
+  - internvl (1,500): accuracy 0.8787, F1 0.8711, 47 FP (line 71).
+  - llava (1,500): accuracy 0.8427, F1 0.8254, recall 0.744, 44 FP (line 914).
+- H9: qwen F1 85.99 vs 85.9 published, on the matched 9,000 questions (line 66). internvl gaps are −2.48 to −2.99 points (lines 96–100). llava F1 trails by −2.80 to −3.89 points (lines 1209–1218). Where a gap exceeds 3 points it sits in recall, not precision. For llava, precision is 0.927 vs 92.1 published and recall 0.744 vs 80.9, consistent with a lower yes-rate under our logit, single-word-prompt, single-canvas protocol (lines 1219–1221).
+- RQ1, primary contrast FP vs TP, pooled with a cluster bootstrap by item_key:
+  - Removing the image moves hallucinated "yes" answers much less than correct ones. KL for FP vs TP: qwen 0.077 vs 0.410 (line 37); internvl 0.087 vs 0.253 (line 92); llava 0.095 vs 0.518 (line 935).
+  - Local perturbations flip hallucinated answers more often. shuffle4 flip rate for FP vs TP: qwen 0.379 vs 0.070 (line 30); llava 0.364 vs 0.075 (line 928).
+  - Several contrasts are null and are reported as such (the midterm draft, Section 4.3, lists them).
+- R1.5: qwen recall at native resolution vs the 448 canvas is 0.75 vs 0.705; difference 0.045 [−0.045, 0.137], a null result (line 61).
+
+**Incidents** (detail in TASKS.md):
+- R4 slowed to 1.7 s per forward. The cause was a sticky fp16→fp32 fallback, not a memory leak; P1-9 fixed it with a per-question fallback and a memory guard. 40 qwen questions are fp32, labelled per row.
+- Lead spec errors, caught and fixed:
+  - the P1-7 independent per-split bootstrap;
+  - git state recorded at the end of a run instead of the start (P1-8);
+  - CRLF line endings in the Kaggle `.sh` script (P1-4);
+  - attention capture across 2 GPUs (P2-2);
+  - bf16 eager attention too imprecise for RQ2.
+- Twice, backticks in lead inline commands were run by the shell. There was no lasting effect; edit scripts now go through scratch files.
+- The harness blocked a subagent from writing `reports/midterm/report.md`; the user approved the lead saving it.
+
+**Deviations from the plan:**
+- Phase 2 started early (user approval, Oct 18). pope_rq2_300 is a single shared manifest built from the union of all models' FPs (user decision, Oct 18); frozen with 70 FP and 230 fill questions.
+- The git history was rewritten before the first push to drop the co-author trailers (user request); the old→new map is in `docs/pipeline/git_history_map.md`.
+- The midterm format is Markdown → PDF plus PPTX (user, Oct 19), which needed two new packages (python-pptx, markdown-pdf).
+- Slack: three days gained on Phase 1; 22 days remain before the Nov 10 freeze.
+
+**Known limitations:**
+- The FP vs TP results may partly reflect a smaller original yes/no margin for FP answers; this is not yet controlled.
+- Per-split FP counts are small (qwen has 1 FP on the random split of the 1,500 sample).
+- POPE "yes" items repeat across splits.
+- fp16 results differ slightly across GPUs; llava ran on T4s.
+- The H9 gaps are protocol-driven, and lie in recall.
+- The midterm draft's related-work citations were written without the proposal and must be verified.
+- The report number checker matches values anywhere in a large registry, so claims still need spot-checks in context.
+
+**Recommended next step:** finish Phase 2:
+1. R8 (qwen RQ2, running), R9 (internvl RQ2, local) and R10 (llava RQ2, Kaggle, set up).
+2. analyze_rq2, figures and RESULTS rows.
+3. Fill the midterm placeholders, verify the citations, then build the PDF and PPTX; due Tue Oct 27.
