@@ -1,11 +1,11 @@
 # Looking Without Seeing
 
 - Visual reliance and object hallucination in small open vision-language models
-- Midterm (draft)
+- Midterm
 - Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa
 
 Notes:
-Draft deck. RQ1 covers all three models; RQ2 covers qwen (R8) and internvl (R9), and llava's RQ2 run is pending (R10). Every number on these slides is registered in docs/pipeline/RESULTS.md.
+Midterm deck. RQ1 and RQ2 cover all three models (RQ2 runs: qwen R8, internvl R9, llava R10). Every number on these slides is registered in docs/pipeline/RESULTS.md.
 
 ---
 
@@ -132,13 +132,13 @@ These are the first 100 questions per split of the 1500-question manifest. The C
 ![](figures/rq2_cross_family.png)
 
 - Knockout: block the answer position's access to the image keys at one layer; drop in log p(correct answer); every layer
-- 300 shared questions (70 FP of any model + 230 correct fill); qwen and internvl so far
-- Largest mean drop: qwen 0.0113 nats (layer 8), internvl 0.0040 (layer 11)
-- Bands overlap at relative depth 0.393-0.417 and 0.607-0.611: "consistent" by our rule, but thin
-- llava and the three-model verdict: [PENDING: R10]
+- 300 shared questions (70 FP of any model + 230 correct fill); qwen, internvl and llava
+- Largest mean drop: qwen 0.0113 nats (layer 8), internvl 0.0040 (layer 11), llava 0.0043 (layer 13)
+- All three bands overlap only at relative depth 0.406-0.417; elsewhere only pairs overlap
+- "Consistent" by our rule, but a weak, rule-based result: thin overlaps, drops of a few thousandths of a nat
 
 Notes:
-The band is the set of layers whose drop CI excludes zero and is at least `10%` of the largest drop; models are compared on relative depth. The overlap rests on drops of a few thousandths of a nat (qwen 0.0061 and 0.0041; internvl 0.0040 and 0.0021), so we treat "consistent" as a formal pass, not as a shared mechanism. Masking often raises log p(correct): the most negative mean drop is -0.0672 at internvl layer 16, and the band rule ignores negative drops. Attention maps are descriptive; the knockout carries the causal claim (R2.5). internvl ran in `fp32` because its eager `fp16` probe gave NaN/inf logits; qwen in `fp16`. The question set is enriched for FP, so "all questions" is not POPE-representative.
+The band is the set of layers whose drop CI excludes zero and is at least `10%` of the largest drop; models are compared on relative depth. llava's band is layers 2, 13, 15, 25, 27 and 29-30 of 32. The three-way overlap is qwen layer 14, internvl layer 11 and llava layer 13, with all-question drops of 0.0061, 0.0040 and 0.0043 nats; the pairwise overlaps rest on drops as small as 0.0005 (llava layer 2). So we treat "consistent" as a formal pass of the rule, not as a shared mechanism. Masking often raises log p(correct): the most negative mean drop is -0.0672 at internvl layer 16 and -0.0272 at llava layer 14, and the band rule ignores negative drops. Attention maps are descriptive; the knockout carries the causal claim (R2.5). internvl ran in `fp32` because its eager `fp16` probe gave NaN/inf logits; qwen and llava in `fp16`, llava on two Kaggle T4 GPUs at 19.7 s per question. The question set is enriched for FP, so "all questions" is not POPE-representative.
 
 ---
 
@@ -147,13 +147,14 @@ The band is the set of layers whose drop CI excludes zero and is at least `10%` 
 ![](figures/rq2_knockout_fp_vs_tp.png)
 
 - FP knockout effects are much larger than TP effects and change sign with depth
-- Image access supports the correct "no" (masking hurts FP): qwen layer 8, 0.088 [0.041, 0.133]; internvl layer 11, 0.025 [0.017, 0.033]
-- Image access pushes toward the hallucinated "yes" (masking helps FP): internvl layer 16, -0.414 [-0.504, -0.330]; qwen layer 25, -0.076 [-0.097, -0.059]
+- Image access supports the correct "no" (masking hurts FP): qwen layer 8, 0.088 [0.041, 0.133]; internvl layer 11, 0.025 [0.017, 0.033]; llava layer 13, 0.030 [0.020, 0.042]
+- Image access pushes toward the hallucinated "yes" (masking helps FP): internvl layer 16, -0.414 [-0.504, -0.330]; llava layer 14, -0.209 [-0.251, -0.168]; qwen layer 25, -0.076 [-0.097, -0.059]
 - TP shift the same way, far less (they sit near p = `1`): margin confound
-- Attention mass (descriptive only): FP vs TP differences of at most a few hundredths
+- Attention mass (descriptive only): FP vs TP differences of at most a few hundredths (largest in llava: 0.047 at layer 14)
+- llava: 30.5% of knockout deltas are exactly 0 at `fp16` resolution (qwen 2.5%, internvl 0.0 in `fp32`)
 
 Notes:
-n_FP = 24 for qwen and 47 for internvl; n_TP = 115 for both. Values are FP knockout drops in nats with cluster-bootstrap CIs. qwen has 24 FP here, not 23 as in the manifest: one popular-split question flipped from TN to FP under eager attention. The knockout drop is signed by the ground truth, so a shift toward "yes" lowers it for FP and TN and raises it for TP; at these layers all three groups move the same way, and FP move the most. We expected smaller FP drops than TP drops inside the band; that expectation is not borne out. In qwen, positive and negative layers alternate from layer 8 to 27. At internvl layer 16, FP and TP attention do not differ (0.011 [-0.011, 0.032]), although the FP knockout effect is largest there.
+n_FP = 24 for qwen, 47 for internvl and 44 for llava; n_TP = 115 for all three. Values are FP knockout drops in nats with cluster-bootstrap CIs. qwen has 24 FP here, not 23 as in the manifest: one popular-split question flipped from TN to FP under eager attention. The knockout drop is signed by the ground truth, so a shift toward "yes" lowers it for FP and TN and raises it for TP; at these layers the groups mostly move the same way, and FP move the most. One exception: at llava's last layer, 31, masking moves every answer toward its own prediction. We expected smaller FP drops than TP drops inside the band; that expectation is not borne out in any model. In qwen, positive and negative layers alternate from layer 8 to 27; in llava, the most negative layer, 14, directly follows the positive band layer 13. At internvl layer 16, FP and TP attention do not differ (0.011 [-0.011, 0.032]); at llava layer 14, FP attend more to the image (0.246 vs 0.199). Because so many llava deltas are exactly zero, its small per-layer effects are partly invisible.
 
 ---
 
@@ -162,8 +163,9 @@ n_FP = 24 for qwen and 47 for internvl; n_TP = 115 for both. Values are FP knock
 - POPE reuses its "yes" questions: 258 distinct items in 750 "yes" rows; FP counts per split are small
 - Protocol gaps vs published numbers (llava: recall); `fp16` p(yes) drift across GPUs up to 0.0036, with answers unchanged
 - RQ2: single-layer knockout for the answer position only; FP vs TP is margin-confounded; attention is descriptive
-- Next: llava RQ2 on Kaggle and the three-model verdict: [PENDING: R10]
-- Then: margin-matched FP vs TP (RQ1 and RQ2); RQ3 detector; RQ4 layer-targeted intervention
+- RQ2 cross-family "consistent" is weak: one thin three-way overlap, drops of a few thousandths of a nat
+- llava knockout partly below `fp16` logit resolution (30.5% exact zeros)
+- Next (Phase 3): margin-matched FP vs TP (RQ1 and RQ2); later RQ3 detector and RQ4 layer-targeted intervention
 
 Notes:
-Results from a teammate's earlier Mac harness are not reported. They did not come from the committed harness with a logged command, and were used only as a cross-check. internvl's RQ2 run used `fp32`, qwen's `fp16`; RQ2 groups come from each model's own eager prediction.
+Results from a teammate's earlier Mac harness are not reported. They did not come from the committed harness with a logged command, and were used only as a cross-check. internvl's RQ2 run used `fp32`, qwen's and llava's `fp16`; RQ2 groups come from each model's own eager prediction. llava's eager p(yes) differs from its RQ1 run by at most 0.0039, with no answer changes.
