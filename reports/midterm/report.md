@@ -3,11 +3,11 @@
 **Midterm report (draft)**
 Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa
 
-> Draft status: RQ1 is complete for all three models (llava's RQ1 run, R7, is included). Remaining placeholders: the RQ2 results in Section 5 ([PENDING: R8-R10], with the per-run items [PENDING: R8], [PENDING: R9] and [PENDING: R10]). Every number in this draft is copied or rounded from a row of the results registry (`docs/pipeline/RESULTS.md`), and each row names the script output it comes from. Literals in `code` are method parameters set in code or in the specification, not results.
+> Draft status: RQ1 is complete for all three models (llava's RQ1 run, R7, is included). RQ2 results are in for qwen (R8) and internvl (R9). Remaining placeholders: llava's RQ2 results and the three-model cross-family verdict in Section 5 ([PENDING: R10]); Figures 6-9 will be re-rendered with llava under the same file names. Every number in this draft is copied or rounded from a row of the results registry (`docs/pipeline/RESULTS.md`), and each row names the script output it comes from. Literals in `code` are method parameters set in code or in the specification, not results.
 
 ## Abstract
 
-Small open vision-language models (VLMs) still say "yes" when asked about objects that are not in the image. We ask whether these hallucinated answers rely on the image less than correct answers do (RQ1), and at which language-model layers the answer position reads the image (RQ2). We score POPE yes/no questions from the answer logits under seven conditions: the original image, five image counterfactuals (gray, weak blur, strong blur, a shuffled tile grid, a random other image) and no image. The models are `Qwen2.5-VL-3B-Instruct` (qwen, all 9000 POPE questions), `InternVL3-2B` (internvl) and `LLaVA-1.5-7B` (llava), the last two on a balanced 1500-question subset. qwen on all 9000 questions and internvl are within 3 points of the closest published POPE numbers. llava's F1 is 2.80 to 3.89 points below its published values, and qwen's F1 on the 1500-question subset is 3.11 points below; in both cases the gap is in recall, not precision (llava, in percent: recall 74.4 vs 80.9, precision 92.7 vs 92.1). Hallucinated "yes" answers (false positives, FP) depend less on the image than correct "yes" answers (true positives, TP). Removing the image moves the two-way answer distribution less for FP than for TP in all three models: the KL divergence is 0.077 vs 0.410 nats for qwen (n_FP = 190, n_TP = 3537), 0.087 vs 0.253 for internvl (n_FP = 47, n_TP = 615) and 0.095 vs 0.518 for llava (n_FP = 44, n_TP = 558). Local perturbations, in contrast, flip FP answers more often (shuffled tiles: flip rate 0.379 vs 0.070 for qwen, 0.364 vs 0.075 for llava). Both patterns could partly reflect a smaller starting yes-no margin of FP answers, which we have not yet controlled. Several contrasts are null or differ between models, and we report them. A native-resolution check found no detectable recall difference from our `448×448` canvas (difference 0.045 [-0.045, 0.137], n_yes = 132). The RQ2 method (per-layer attention mass and per-layer knockout of the image keys) is implemented and its shared question set is frozen; its results are pending.
+Small open vision-language models (VLMs) still say "yes" when asked about objects that are not in the image. We ask whether these hallucinated answers rely on the image less than correct answers do (RQ1), and at which language-model layers the answer position reads the image (RQ2). We score POPE yes/no questions from the answer logits under seven conditions: the original image, five image counterfactuals (gray, weak blur, strong blur, a shuffled tile grid, a random other image) and no image. The models are `Qwen2.5-VL-3B-Instruct` (qwen, all 9000 POPE questions), `InternVL3-2B` (internvl) and `LLaVA-1.5-7B` (llava), the last two on a balanced 1500-question subset. qwen on all 9000 questions and internvl are within 3 points of the closest published POPE numbers. llava's F1 is 2.80 to 3.89 points below its published values, and qwen's F1 on the 1500-question subset is 3.11 points below; in both cases the gap is in recall, not precision (llava, in percent: recall 74.4 vs 80.9, precision 92.7 vs 92.1). Hallucinated "yes" answers (false positives, FP) depend less on the image than correct "yes" answers (true positives, TP). Removing the image moves the two-way answer distribution less for FP than for TP in all three models: the KL divergence is 0.077 vs 0.410 nats for qwen (n_FP = 190, n_TP = 3537), 0.087 vs 0.253 for internvl (n_FP = 47, n_TP = 615) and 0.095 vs 0.518 for llava (n_FP = 44, n_TP = 558). Local perturbations, in contrast, flip FP answers more often (shuffled tiles: flip rate 0.379 vs 0.070 for qwen, 0.364 vs 0.075 for llava). Both patterns could partly reflect a smaller starting yes-no margin of FP answers, which we have not yet controlled. Several contrasts are null or differ between models, and we report them. A native-resolution check found no detectable recall difference from our `448×448` canvas (difference 0.045 [-0.045, 0.137], n_yes = 132). For RQ2 (qwen and internvl so far; llava [PENDING: R10]), we block the answer position's access to the image keys at one language-model layer at a time, on 300 shared questions enriched for hallucinations. The resulting image-access bands are weak: the largest mean drop in log p(correct answer) is 0.0113 nats for qwen and 0.0040 for internvl. The two bands overlap only in two thin slices of relative depth (0.393-0.417 and 0.607-0.611), which formally meets our cross-family criterion. For hallucinated answers, the knockout effect is much larger and changes sign with depth: at some layers image access supports the correct "no", at others it pushes toward the hallucinated "yes" (masking internvl layer 16 raises log p(correct) by 0.414 nats on average, n_FP = 47). The same layers shift correct answers in the same yes/no direction, only far less, so the margin confound applies here too. Attention mass to the image differs little between hallucinated and correct answers.
 
 ## 1 Introduction
 
@@ -18,7 +18,7 @@ We test this explanation by measuring *visual reliance*, that is, how much a mod
 - **RQ1 (visual reliance).** Do hallucinated "yes" answers (FP) rely on the image less than correct "yes" answers (TP), as measured by counterfactual images and three metrics (flip rate, KL divergence, logit-gap shift)?
 - **RQ2 (where the image stops mattering).** At which language-model layers does the answer position read the image tokens, does this *image-access band* differ between correct and hallucinated answers, and is it consistent across model families?
 
-This midterm draft reports RQ1 for all three models and the RQ2 method; the RQ2 results follow when their runs finish. Later phases add a hallucination detector (RQ3) and a layer-targeted intervention (RQ4).
+This midterm draft reports RQ1 for all three models and RQ2 for qwen and internvl; llava's RQ2 run is pending. Later phases add a hallucination detector (RQ3) and a layer-targeted intervention (RQ4).
 
 ## 2 Related work
 
@@ -311,7 +311,7 @@ All analyses use the `448×448` letterbox canvas. To check that the canvas does 
 
 **This is a null result.** Native resolution scores slightly higher, but both CIs include zero, and the exact McNemar test on the "yes" questions gives p = 0.146 (discordant pairs b = 3, c = 9). At this sample size we cannot rule out a recall loss of up to 0.137 from the canvas. We keep the canvas as planned and note the limited power in Section 6.
 
-## 5 RQ2: where the image stops mattering (method; results pending)
+## 5 RQ2: where the image stops mattering (qwen and internvl; llava pending)
 
 **Question set.** RQ2 runs on `pope_rq2_300`, one question set shared by all models (R2.4): the union of every model's FP on `pope_analysis_1500` (at most 100), filled with TP and TN questions that every model answers correctly. It was frozen after llava's RQ1 run (R7), so that llava's FP are included.
 
@@ -330,7 +330,7 @@ All analyses use the `448×448` letterbox canvas. To check that the canvas does 
 
 The set holds every FP of every model on `pope_analysis_1500` (23, 47 and 44). Every ground-truth "yes" question is a fill question, so each model has 115 TP and no FN here; FN are not studied in RQ2. Answers near the decision boundary can change between the RQ1 and RQ2 runs, so RQ2 splits by each model's own outcome on its RQ2 run (R2.4, below).
 
-**Attention mass (R2.1).** The language model runs with eager attention in `fp16` on CUDA (never `bf16`); the vision tower is not modified. At every decoder layer, a hook reads the attention weights of the answer query row, averages them over heads and sums them over the image-token key positions. This gives the share of the answer position's attention that goes to the image at that layer.
+**Attention mass (R2.1).** The language model runs with eager attention, never in `bf16`: `fp16` on CUDA for qwen and llava, `fp32` for internvl, whose `fp16` finiteness probe gave NaN/inf logits under eager attention. The vision tower is not modified. At every decoder layer, a hook reads the attention weights of the answer query row, averages them over heads and sums them over the image-token key positions. This gives the share of the answer position's attention that goes to the image at that layer.
 
 **Knockout (R2.2).** At a single layer ℓ, for all heads, the answer position (and any later position) is blocked from attending to the image-token keys; every other layer is unchanged. We record Δ log p(gt) = log p(gt answer | image keys masked at ℓ) − log p(gt answer | unmasked) on the two-way yes/no softmax, and the drop at ℓ is the negated mean Δ. This is repeated for every layer.
 
@@ -342,12 +342,72 @@ The set holds every FP of every model on `pope_analysis_1500` (23, 47 and 44). E
 
 **Expectation (not a result).** Since RQ1 shows that FP answers depend less on the image, we expect smaller knockout drops for FP than for TP inside the band, if the RQ1 effect is present at the layer level.
 
-**Results.** [PENDING: R8-R10]
-- qwen attention mass and knockout by layer: [PENDING: R8]
-- internvl attention mass and knockout by layer: [PENDING: R9]
-- llava attention mass and knockout by layer: [PENDING: R10]
-- image-access band per model and cross-family consistency: [PENDING: R8-R10]
-- FP vs TP knockout and attention contrasts: [PENDING: R8-R10]
+### 5.1 Runs
+
+qwen (R8) produced 11,100 rows and internvl (R9) 8,700 rows: for each of the 300 questions, one unmasked forward and one knockout forward per layer (36 layers for qwen, 28 for internvl), with eager attention, `fp16` for qwen and `fp32` for internvl. The eager unmasked p(yes) differs from the RQ1 run (`sdpa` attention) by at most 0.0047 for qwen and 0.0097 for internvl over the 300 questions. One forward takes 0.144 s unmasked and 0.132 s with knockout for qwen (4.90 s per question), and 0.227 s and 0.219 s for internvl (6.36 s per question), on the RTX 5070 Ti Laptop GPU. Groups come from each model's own eager unmasked prediction: qwen TP 115, FP 24, TN 161, FN 0 (accuracy 0.92); internvl TP 115, FP 47, TN 138, FN 0 (accuracy 0.843). One qwen question in the popular split was a TN in RQ1 (`sdpa`) and is an FP under eager attention, so qwen has 24 FP here against 23 in Table 11. llava (R10): [PENDING: R10].
+
+### 5.2 Image-access band per model (R2.3)
+
+**Table 12.** All-question knockout drop (nats; drop = -mean Δ log p(gt)) and the R2.3 band, `pope_rq2_300`, n = 300 per model. CIs: cluster bootstrap by item_key.
+
+| model | layers | n_FP / n_TP / n_TN | band: layers (relative depth) | max drop [CI] (layer) | threshold (`10%` of max) | most negative drop [CI] (layer) | layers with CI excluding 0 |
+|---|---|---|---|---|---|---|---|
+| qwen | 36 | 24 / 115 / 161 | 8 (0.222-0.250), 12 (0.333-0.361), 14 (0.389-0.417), 17 (0.472-0.500), 20-21 (0.556-0.611), 26 (0.722-0.750); 7 of 36 layers | 0.0113 [0.0065, 0.0173] (8) | 0.0011 | -0.0053 [-0.0074, -0.0034] (19) | 20 (11 of them negative) |
+| internvl | 28 | 47 / 115 / 138 | 1-4 (0.036-0.179), 11 (0.393-0.429), 17 (0.607-0.643), 19 (0.679-0.714); 7 of 28 layers | 0.0040 [0.0025, 0.0057] (11) | 0.0004 | -0.0672 [-0.0896, -0.0465] (16) | 18 (11 of them negative) |
+| llava | [PENDING: R10] | | | | | | |
+
+**The drops are tiny.** Blocking the image keys at any single layer lowers the mean log p(gt) by at most 0.0113 nats in qwen (layer 8) and 0.0040 nats in internvl (layer 11); on average, blocking one layer barely changes the answer. More layers have a CI excluding zero with a *negative* drop (masking raises log p(gt)) than with a positive one in both models, and in internvl the most negative drop (-0.0672 at layer 16) is larger in magnitude than the largest positive one. The R2.3 rule counts only positive drops, so these negative layers, including the largest effect in internvl, are outside the band by construction.
+
+![Figure 6. Knockout drop per layer, all questions, qwen (n = 300; n_FP = 24, n_TP = 115) and internvl (n = 300; n_FP = 47, n_TP = 115) on pope_rq2_300. Shaded: 95% cluster-bootstrap CIs. Tinted columns: the R2.3 image-access band; dashed line: the 10%-of-max threshold. llava is not shown (R10 pending).](figures/rq2_knockout.png)
+
+### 5.3 Cross-family consistency (R2.3)
+
+By the R2.3 rule, the qwen and internvl bands are **consistent**: they overlap at relative depth 0.393-0.417 (qwen layer 14, internvl layer 11) and 0.607-0.611 (qwen layer 21, internvl layer 17). The overlap is thin. The second region is the sliver where qwen layer 21 (0.583-0.611) meets internvl layer 17 (0.607-0.643), and both regions rest on all-question drops of a few thousandths of a nat (qwen 0.0061 and 0.0041; internvl 0.0040 and 0.0021). The rest of the bands do not line up: internvl's early run (layers 1-4, 0.036-0.179) and qwen's largest drop (layer 8, 0.222-0.250) have no counterpart in the other model. We read "consistent" as a formal pass of the rule, not as evidence of a shared image-access stage. Three-model verdict: [PENDING: R10].
+
+![Figure 7. Knockout drop on relative depth l/L for qwen and internvl, with each model's band and the regions where the bands of at least two families overlap (verdict: consistent, two families). The three-model verdict follows R10.](figures/rq2_cross_family.png)
+
+### 5.4 FP vs TP (primary contrast, R2.4)
+
+**Table 13.** Knockout drop (nats) for FP and TP, and FP minus TP with an unpaired cluster-bootstrap CI, at the layers named in the text. **qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115.** Every layer is in the registry and in Figure 8.
+
+| model | layer (relative depth) | FP drop [CI] | TP drop [CI] | FP minus TP [CI] |
+|---|---|---|---|---|
+| qwen | 8 (0.222-0.250) | 0.088 [0.041, 0.133] | -0.0031 [-0.0052, -0.0015] | 0.091 [0.045, 0.136] |
+| qwen | 12 (0.333-0.361) | 0.059 [0.032, 0.092] | -0.0024 [-0.0046, -0.0008] | 0.062 [0.034, 0.094] |
+| qwen | 14 (0.389-0.417) | 0.054 [0.031, 0.078] | -0.0018 [-0.0036, -0.0006] | 0.056 [0.032, 0.081] |
+| qwen | 19 (0.528-0.556) | -0.050 [-0.061, -0.038] | 0.0022 [0.0011, 0.0037] | -0.052 [-0.064, -0.040] |
+| qwen | 24 (0.667-0.694) | -0.042 [-0.066, -0.023] | 0.0039 [0.0020, 0.0062] | -0.046 [-0.069, -0.027] |
+| qwen | 25 (0.694-0.722) | -0.076 [-0.097, -0.059] | 0.0043 [0.0028, 0.0060] | -0.081 [-0.102, -0.063] |
+| qwen | 26 (0.722-0.750) | 0.061 [0.034, 0.087] | -0.0056 [-0.0079, -0.0035] | 0.066 [0.040, 0.094] |
+| qwen | 27 (0.750-0.778) | -0.036 [-0.058, -0.013] | 0.0041 [0.0017, 0.0074] | -0.040 [-0.062, -0.016] |
+| internvl | 1 (0.036-0.071) | 0.009 [0.003, 0.014] | -0.0001 [-0.0002, 0.0000] | 0.009 [0.004, 0.014] |
+| internvl | 11 (0.393-0.429) | 0.025 [0.017, 0.033] | -0.0006 [-0.0011, -0.0002] | 0.025 [0.018, 0.034] |
+| internvl | 16 (0.571-0.607) | -0.414 [-0.504, -0.330] | 0.0048 [0.0027, 0.0069] | -0.419 [-0.510, -0.335] |
+| internvl | 18 (0.643-0.679) | -0.075 [-0.099, -0.052] | 0.0008 [0.0003, 0.0015] | -0.075 [-0.100, -0.053] |
+| internvl | 20 (0.714-0.750) | -0.156 [-0.190, -0.128] | 0.0008 [0.0003, 0.0015] | -0.157 [-0.190, -0.128] |
+| internvl | 21 (0.750-0.786) | -0.119 [-0.159, -0.084] | 0.0007 [0.0002, 0.0012] | -0.119 [-0.160, -0.085] |
+| llava | [PENDING: R10] | | | |
+
+**Finding 3: for hallucinated answers, the knockout effect is much larger and changes sign with depth.** FP drops are several times the all-question drops (qwen layer 8: 0.088 vs 0.0113; Table 12). At some layers they are positive: masking the image keys lowers log p("no") for FP, so image access there supports the correct "no" (qwen layers 8, 12, 14 and 26; internvl layers 1 and 11). At others they are strongly negative: masking *raises* log p("no"), so image access there pushes toward the hallucinated "yes" (qwen layers 19, 24, 25 and 27; internvl layers 16, 18, 20 and 21, with -0.414 [-0.504, -0.330] at layer 16). In internvl, the large negative drops sit at layers 16, 18, 20 and 21 (relative depth 0.571-0.786), interleaved with the small positive band layers 17 and 19; in qwen, positive and negative layers alternate from layer 8 to 27 (layer 26, positive, lies between layers 25 and 27, both negative), so the sign does not switch once at a fixed depth. Every FP minus TP difference in Table 13 has a CI excluding zero; at other layers the difference is null (for example qwen layers 15, 16 and 23, internvl layers 0, 15, 22 and 23; Figure 8).
+
+**The same layers move every answer the same way.** Δ log p(gt) is signed by the ground truth, so a shift toward "yes" lowers it for "no"-truth questions (FP, TN) and raises it for TP. At every layer in Table 13, the TP drop has the opposite sign of the FP drop, with a CI excluding zero (except internvl layer 1), and the TN drop has the sign of the FP drop (CI excluding zero except at qwen layer 25): for example TN 0.0101 [0.0066, 0.0146] at qwen layer 8 (n_TN = 161), -0.0062 [-0.0098, -0.0036] at qwen layer 27 and -0.0091 [-0.0144, -0.0047] at internvl layer 16 (n_TN = 138). So a knocked-out layer shifts correct and hallucinated answers in the same yes/no direction; what sets FP apart is the size of the shift. The all-question band is driven by the "no"-truth questions: at qwen's band layers 8, 12, 14, 17 and 26, masking slightly *raises* log p(gt) for TP. The expectation stated before the runs (smaller FP drops than TP drops inside the band) is not borne out.
+
+**Margin confound.** As in RQ1 (Section 4.3), FP and TP differ in their starting margin. TP answers on this set are confident, with p(gt) close to `1`, where log p(gt) saturates and barely moves; FP answers lie nearer `0.5`, where any perturbation moves log p(gt) more, in either direction. The margin can explain why FP shifts are larger; it does not explain why their sign depends on the layer. The per-group margin is not yet a registered output (Section 7). Because no model has an FN here, incorrect = FP, and the secondary correct vs incorrect contrast mirrors FP vs TP with the opposite sign (for example internvl layer 16: 0.411 [0.329, 0.494], n_correct = 253, n_incorrect = 47).
+
+![Figure 8. Knockout drop per layer for FP (model colour) and TP (grey), left, and FP minus TP with unpaired bootstrap 95% CIs, right; qwen (n_FP = 24, n_TP = 115) and internvl (n_FP = 47, n_TP = 115). Tinted columns: the all-question band. Read with the margin confound (Section 5.4).](figures/rq2_knockout_fp_vs_tp.png)
+
+### 5.5 Attention mass (descriptive only, R2.5)
+
+Attention mass is descriptive: it shows where the answer position looks, not what the answer uses (R2.5). The share of the answer position's attention on the image tokens peaks at qwen layer 27 (0.257, all questions) and internvl layer 16 (0.328). FP vs TP differences are small: the largest are 0.029 [0.016, 0.042] at qwen layer 27 and -0.029 [-0.037, -0.020] at qwen layer 35, and 0.044 [0.027, 0.061] at internvl layer 20. At internvl layer 16, where both the attention mass and the FP knockout effect are largest, FP and TP attention do not differ (0.011 [-0.011, 0.032]). Attention mass differs little between hallucinated and correct answers; the knockout differs much more, in the margin-confounded way described in Section 5.4.
+
+![Figure 9. Attention mass from the answer position to the image tokens per layer (mean over heads, eager attention) for FP and TP, left, and FP minus TP, right; qwen (n_FP = 24, n_TP = 115) and internvl (n_FP = 47, n_TP = 115). Descriptive only (R2.5).](figures/rq2_attention_fp_vs_tp.png)
+
+### 5.6 Caveats
+
+- The knockout is single-layer and blocks the image keys only for the answer position (and later positions). Other text positions still read the image at that layer and can pass it on, so a small single-layer drop does not show that a layer ignores the image.
+- `pope_rq2_300` is enriched for FP and has no FN, so the "all questions" statistics, including the band, are not POPE-representative.
+- RQ2 groups come from the eager unmasked prediction (qwen: 24 FP vs 23 in the manifest).
+- internvl ran in `fp32` (its eager `fp16` probe gave NaN/inf logits); qwen ran, and llava will run, in `fp16`.
 
 ## 6 Limitations
 
@@ -356,6 +416,11 @@ The set holds every FP of every model on `pope_analysis_1500` (23, 47 and 44). E
 - **`fp16` differences across GPUs.** Our harness reproduces the smoke test exactly on the same machine, but on a different GPU p(yes) differs by up to 0.0036 (35/40 within 1e-3), with all answers unchanged (40/40). llava ran on two Kaggle `T4` GPUs, so small numerical differences from a local run are expected; they should not change answers except near the decision boundary.
 - **Protocol gaps vs published numbers.** Our protocol differs from the published evaluations in resolution (a single `448×448` canvas vs native resolution for qwen or dynamic tiling for internvl), answer extraction (logits vs parsing generated text), prompt suffix, sample (500 questions per split) and, for llava, checkpoint (the Hugging Face conversion of the original checkpoint). qwen F1 on the subset misses the 3-point tolerance (-3.11 points), two internvl comparisons have the published value outside our CI, and llava's F1 misses the tolerance in most comparisons (gaps from -2.80 to -3.89 points), with the gap in recall rather than precision. We explain these gaps (Section 4.1) rather than claim exact replication.
 - **Margin confound in FP vs TP.** FP answers may start with a smaller yes-no margin than TP answers, that is, nearer `p(yes) = 0.5`, where a small push flips the answer. That alone could produce lower KL under removal and higher flip rates under perturbation. We have not yet measured, matched or controlled for the original margin.
+- **Margin confound in the RQ2 FP vs TP contrast.** The same confound applies to the knockout: TP answers sit close to p(gt) = `1`, where log p(gt) saturates, and FP answers nearer `0.5`. It can explain why FP knockout effects are larger, not why their sign depends on the layer (Section 5.4).
+- **RQ2 knockout scope.** The knockout blocks the image keys at one layer, for the answer position and later positions only. Other positions still read the image at that layer, and the other layers are untouched, so redundant routes can hide a layer's role. Multi-layer windows are not tested.
+- **RQ2 question set and band rule.** `pope_rq2_300` is enriched for FP and has no FN, so all-question drops and the band are not POPE-representative; the band is driven by the "no"-truth questions. The R2.3 rule counts only positive drops, so the largest effect in internvl (a negative drop at layer 16) is outside its band by construction.
+- **RQ2 precision and groups.** internvl's RQ2 run is in `fp32` (its eager `fp16` probe gave NaN/inf logits), qwen's in `fp16`; RQ1 used `sdpa` attention in `fp16`. Eager p(yes) differs from RQ1 by up to 0.0047 (qwen) and 0.0097 (internvl); for qwen this moved one question from TN to FP (24 vs 23 FP).
+- **Attention is descriptive (R2.5).** The attention-mass results show where the answer position looks, not what it uses; only the knockout supports causal statements.
 - **Single-split effects.** A few contrasts are significant in one or two splits but null pooled, and one (llava, `random_image` flip) changes sign between splits (Section 4.3). With 9 to 22 FP per split for internvl and llava, such effects are not interpreted.
 - **Single random draws.** `shuffle4` and `random_image` use one seeded draw per question. Effects specific to a particular permutation or replacement image are averaged over questions, not over draws.
 - **Resolution check power.** The native-resolution check covers 300 questions (132 "yes"), so it cannot rule out a moderate recall loss (Section 4.5).
@@ -364,10 +429,10 @@ The set holds every FP of every model on `pope_analysis_1500` (23, 47 and 44). E
 
 ## 7 Next steps
 
-Done since the previous draft: llava RQ1 on `pope_analysis_1500` on Kaggle (R7) with its H9 comparison, the registration of every RQ1 contrast, and the freeze of `pope_rq2_300`.
+Done since the previous draft: llava RQ1 on `pope_analysis_1500` on Kaggle (R7) with its H9 comparison, the registration of every RQ1 contrast, the freeze of `pope_rq2_300`, and the RQ2 runs for qwen (R8) and internvl (R9) with their analysis (Section 5).
 
-1. Finish the RQ2 runs on `pope_rq2_300`, for qwen and internvl locally (R8, R9) and for llava on Kaggle (R10), and fill Section 5: the image-access band per model, its cross-family consistency, and the FP vs TP contrasts.
-2. Control FP vs TP for the original yes-no margin (compare FP and TP answers matched on their original gap, i.e. their distance from `p(yes) = 0.5`), to separate "less image-dependent" from "less confident".
+1. Run llava RQ2 on `pope_rq2_300` on Kaggle (R10), fill its rows in Tables 12 and 13, re-render Figures 6-9, and state the three-model cross-family verdict: [PENDING: R10].
+2. Control FP vs TP for the original yes-no margin in RQ1 and RQ2 (compare FP and TP answers matched on their original gap, i.e. their distance from `p(yes) = 0.5`), to separate "less image-dependent" from "less confident". For RQ2, a knockout metric on the yes-no logit difference instead of log p(gt) would avoid the saturation near p(gt) = `1`; this changes the protocol and needs approval first.
 3. Later phases: a hallucination detector built from the reliance and attention features, trained and tested on disjoint POPE images (RQ3), and a layer-targeted attention intervention tuned on a held-out POPE set (RQ4). Project freeze: Nov 10; final report: Dec 10.
 
 ## References

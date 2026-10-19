@@ -5,7 +5,7 @@
 - Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa
 
 Notes:
-Draft deck. RQ1 covers all three models; every RQ2 result is a placeholder until the R8 to R10 runs return. Every number on these slides is registered in docs/pipeline/RESULTS.md.
+Draft deck. RQ1 covers all three models; RQ2 covers qwen (R8) and internvl (R9), and llava's RQ2 run is pending (R10). Every number on these slides is registered in docs/pipeline/RESULTS.md.
 
 ---
 
@@ -127,17 +127,33 @@ These are the first 100 questions per split of the 1500-question manifest. The C
 
 ---
 
-# RQ2: where does the image stop mattering?
+# RQ2: a weak image-access band, a thin overlap across families
 
-- Question set `pope_rq2_300`: 300 questions = 70 FP of any model + 230 correct fill (115 TP, 115 TN)
-- Attention mass from the answer position to the image tokens, at every layer (eager attention, `fp16`)
-- Knockout: block the image keys at one layer, measure the change in log p(correct answer); repeat for every layer
-- Image-access band: layers whose drop CI excludes zero and is at least `10%` of the largest drop
-- Attention maps are descriptive; the knockout carries the causal claim
-- Results: [PENDING: R8-R10]
+![](figures/rq2_cross_family.png)
+
+- Knockout: block the answer position's access to the image keys at one layer; drop in log p(correct answer); every layer
+- 300 shared questions (70 FP of any model + 230 correct fill); qwen and internvl so far
+- Largest mean drop: qwen 0.0113 nats (layer 8), internvl 0.0040 (layer 11)
+- Bands overlap at relative depth 0.393-0.417 and 0.607-0.611: "consistent" by our rule, but thin
+- llava and the three-model verdict: [PENDING: R10]
 
 Notes:
-The question set was frozen after llava's RQ1 run, so it holds every FP of every model on the 1500 questions (23, 47 and 44). The success criterion is a band that is consistent across at least two model families in relative depth. We expect smaller knockout drops for FP than for TP, but this is a hypothesis, not a result.
+The band is the set of layers whose drop CI excludes zero and is at least `10%` of the largest drop; models are compared on relative depth. The overlap rests on drops of a few thousandths of a nat (qwen 0.0061 and 0.0041; internvl 0.0040 and 0.0021), so we treat "consistent" as a formal pass, not as a shared mechanism. Masking often raises log p(correct): the most negative mean drop is -0.0672 at internvl layer 16, and the band rule ignores negative drops. Attention maps are descriptive; the knockout carries the causal claim (R2.5). internvl ran in `fp32` because its eager `fp16` probe gave NaN/inf logits; qwen in `fp16`. The question set is enriched for FP, so "all questions" is not POPE-representative.
+
+---
+
+# RQ2: hallucinated answers swing with depth
+
+![](figures/rq2_knockout_fp_vs_tp.png)
+
+- FP knockout effects are much larger than TP effects and change sign with depth
+- Image access supports the correct "no" (masking hurts FP): qwen layer 8, 0.088 [0.041, 0.133]; internvl layer 11, 0.025 [0.017, 0.033]
+- Image access pushes toward the hallucinated "yes" (masking helps FP): internvl layer 16, -0.414 [-0.504, -0.330]; qwen layer 25, -0.076 [-0.097, -0.059]
+- TP shift the same way, far less (they sit near p = `1`): margin confound
+- Attention mass (descriptive only): FP vs TP differences of at most a few hundredths
+
+Notes:
+n_FP = 24 for qwen and 47 for internvl; n_TP = 115 for both. Values are FP knockout drops in nats with cluster-bootstrap CIs. qwen has 24 FP here, not 23 as in the manifest: one popular-split question flipped from TN to FP under eager attention. The knockout drop is signed by the ground truth, so a shift toward "yes" lowers it for FP and TN and raises it for TP; at these layers all three groups move the same way, and FP move the most. We expected smaller FP drops than TP drops inside the band; that expectation is not borne out. In qwen, positive and negative layers alternate from layer 8 to 27. At internvl layer 16, FP and TP attention do not differ (0.011 [-0.011, 0.032]), although the FP knockout effect is largest there.
 
 ---
 
@@ -145,8 +161,9 @@ The question set was frozen after llava's RQ1 run, so it holds every FP of every
 
 - POPE reuses its "yes" questions: 258 distinct items in 750 "yes" rows; FP counts per split are small
 - Protocol gaps vs published numbers (llava: recall); `fp16` p(yes) drift across GPUs up to 0.0036, with answers unchanged
-- Next: RQ2 runs (R8-R10) on the frozen question set
-- Then: margin-matched FP vs TP; RQ3 detector; RQ4 layer-targeted intervention
+- RQ2: single-layer knockout for the answer position only; FP vs TP is margin-confounded; attention is descriptive
+- Next: llava RQ2 on Kaggle and the three-model verdict: [PENDING: R10]
+- Then: margin-matched FP vs TP (RQ1 and RQ2); RQ3 detector; RQ4 layer-targeted intervention
 
 Notes:
-Results from a teammate's earlier Mac harness are not reported. They did not come from the committed harness with a logged command, and were used only as a cross-check.
+Results from a teammate's earlier Mac harness are not reported. They did not come from the committed harness with a logged command, and were used only as a cross-check. internvl's RQ2 run used `fp32`, qwen's `fp16`; RQ2 groups come from each model's own eager prediction.
