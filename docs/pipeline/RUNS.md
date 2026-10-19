@@ -71,16 +71,21 @@ GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, qui
 - Command: `.venv/Scripts/python scripts/run_rq2.py --model qwen --manifest pope_rq2_300 --out results/qwen/rq2/rows.csv > docs/pipeline/logs/R8.log 2>&1`
 - Machine: Manush laptop · Output: results/qwen/rq2/ (300 x 37 rows) · Est. time: about 0.6-1 h (PLAN about 1 h; eager attention)
 - Depends on: P2-2, P2-3b
-- Status: READY (pope_rq2_300 frozen 2026-10-19)
+- Started 2026-10-19T17:57:10Z (git 9b03347, clean). Finished 18:22 UTC (R8 EXIT 0): 11,100/11,100 rows, 37 per question for all 300, 0 NaN p_yes / delta, 0 duplicates, fp16 throughout, eager attention; eager vs RQ1 sdpa p_yes max |diff| 0.0047 (0 of 300 over 0.01); 0.144 s per unmasked forward, 0.132 s per knockout forward, 4.90 s per question.
+- Status: DONE
 
 ## R9: internvl RQ2 on pope_rq2_300
 - Command: `.venv/Scripts/python scripts/run_rq2.py --model internvl --manifest pope_rq2_300 --out results/internvl/rq2/rows.csv > docs/pipeline/logs/R9.log 2>&1`
 - Machine: Manush laptop · Output: results/internvl/rq2/ (300 x 29 rows) · Est. time: about 0.2-0.7 h (PLAN 0.7 h)
 - Depends on: P2-2, P2-3b
-- Status: QUEUED
+- Started 2026-10-19T18:22:44Z (git 4fdfd89, clean) with `--rq1-rows results/internvl/rq1/rows.csv`. The fp16 probe gave NaN/inf logits under eager attention, so the run fell back to float32 for the whole model (RQ1 internvl was fp16 sdpa). fp32 is a precision increase, not quantization (I6); recorded as a deviation: R8 and R10 are fp16, R9 is fp32. About 5.9 s per question, ETA about 30 min.
+- Status: RUNNING
 
 ## R10: llava RQ2 on pope_rq2_300 (Kaggle T4, HUMAN)
 - Command: after P2-3b, build with `.venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2` (P2-7); on Kaggle run kaggle/run_llava_rq2.sh, which runs `python scripts/run_rq2.py --model llava --manifest pope_rq2_300 --device cuda --device-map auto --out /kaggle/working/results/llava/rq2/rows.csv`
 - Machine: Kaggle GPU T4 x2 (HUMAN) · Output: results/llava/rq2/ (300 x 33 rows) · Est. time: about 1.6 h (PLAN)
 - Depends on: P2-2, P2-3b
-- Status: QUEUED
+- Bundle: dist/kaggle_llava_rq2.zip (34 files, 0.225 MB, sha256 3a82db998320a7d71cc2f98f11ca9887de175b5b8d78671da3491cae5603ba12), built from a git archive of 9b03347 (includes pope_rq2_300). Private dataset manushpatel08/vlmhall-kaggle-llava-rq2; notebook manushpatel08/notebooke74e5dbee8 (GPU T4 x2, Internet on).
+- Interactive LIMIT=1 check (2026-10-19 18:06 UTC, results_check, not reportable): 33/33 rows (1 + 32 layers), attention capture over both GPUs OK, fp16, 0 fallbacks, 0.476 s per forward (about 80-85 min for 300 questions). Note: for that confident question the knockout deltas are at fp16 logit resolution (steps of about 4.3e-4); for qwen R8 the deltas are mostly well above it (2.4% exact zeros).
+- Committed 'Version 1' (Save & Run All, GPU T4 x2) with cells [LIMIT=1 check, full run]; queued on Kaggle 2026-10-19 ~14:10 local; interactive session stopped.
+- Status: RUNNING (Kaggle commit, queued)

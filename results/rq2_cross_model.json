@@ -1,0 +1,175 @@
+{
+  "script": "scripts/analyze_rq2.py",
+  "manifest_name": "pope_rq2_300",
+  "models_requested": [
+    "qwen"
+  ],
+  "models_analysed": [
+    "qwen"
+  ],
+  "models_missing": [],
+  "limit": null,
+  "allow_partial": false,
+  "partial": false,
+  "n_boot": 1000,
+  "seed": 0,
+  "band_rule": "image-access band (SPEC R2.3): the layers whose all-question ('all') drop has a 95% cluster bootstrap CI that excludes 0 and whose mean drop is >= 0.1 x the maximum mean drop over the model's layers; no band when that maximum is not positive; reported as contiguous runs of layers",
+  "sign_convention": "delta_logp_gt = log p_2way(gt | image-token keys masked at layer l) - log p_2way(gt | unmasked), per question; drop = -mean(delta_logp_gt): positive when masking the image keys at layer l hurts the gt answer; drop CI = [-delta_ci_hi, -delta_ci_lo]",
+  "interpretation": "SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
+  "summary_text": "Image-access band across families: undetermined (fewer than 2 families analysed (1)). Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer.",
+  "per_model": {
+    "qwen": {
+      "model": "qwen",
+      "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "family": "Qwen2.5-VL",
+      "n_layers": 36,
+      "runs": [
+        [
+          8,
+          8
+        ],
+        [
+          12,
+          12
+        ],
+        [
+          14,
+          14
+        ],
+        [
+          17,
+          17
+        ],
+        [
+          20,
+          21
+        ],
+        [
+          26,
+          26
+        ]
+      ],
+      "relative_runs": [
+        [
+          0.2222222222222222,
+          0.25
+        ],
+        [
+          0.3333333333333333,
+          0.3611111111111111
+        ],
+        [
+          0.3888888888888889,
+          0.4166666666666667
+        ],
+        [
+          0.4722222222222222,
+          0.5
+        ],
+        [
+          0.5555555555555556,
+          0.6111111111111112
+        ],
+        [
+          0.7222222222222222,
+          0.75
+        ]
+      ],
+      "layers": [
+        8,
+        12,
+        14,
+        17,
+        20,
+        21,
+        26
+      ],
+      "max_drop": 0.011277007986086126,
+      "peak_layer": 8,
+      "reason": null,
+      "n_questions": 300,
+      "n_fp": 24,
+      "partial": false,
+      "summary": "results/qwen/rq2/summary.json"
+    }
+  },
+  "cross_family": {
+    "rule": "consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed",
+    "relative_depth": "0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L)",
+    "n_families_analysed": 1,
+    "n_families_with_band": 1,
+    "families": {
+      "Qwen2.5-VL": {
+        "models": [
+          "qwen"
+        ],
+        "relative_bands": [
+          [
+            0.2222222222222222,
+            0.25
+          ],
+          [
+            0.3333333333333333,
+            0.3611111111111111
+          ],
+          [
+            0.3888888888888889,
+            0.4166666666666667
+          ],
+          [
+            0.4722222222222222,
+            0.5
+          ],
+          [
+            0.5555555555555556,
+            0.6111111111111112
+          ],
+          [
+            0.7222222222222222,
+            0.75
+          ]
+        ]
+      }
+    },
+    "pairs": [],
+    "overlap_regions": [],
+    "consistent": null,
+    "reason": "fewer than 2 families analysed (1)"
+  },
+  "outputs": {
+    "cross": "results/rq2_cross_model.json",
+    "log": "results/rq2_cross_model.log"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_rq2.py --models qwen",
+  "argv": [
+    "scripts/analyze_rq2.py",
+    "--models",
+    "qwen"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "git_commit": "4fdfd89439ee2f39c6771ce278b795859eb1a383",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-10-19T18:24:49+00:00",
+  "written_at_utc": "2026-10-19T18:24:51+00:00"
+}
