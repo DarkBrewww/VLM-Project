@@ -1,20 +1,22 @@
-# TASKS: Phase 1 (Three-model harness + RQ1)
+# TASKS: Phase 1 (Three-model harness + RQ1) and Phase 2 (RQ2 + midterm): BOTH COMPLETE
 Phase 0 tasks: docs/pipeline/archive/phase0_TASKS.md.
 Order: {P1-1, P1-2} → R4 (qwen full RQ1, GPU ≈ 2 h) while {P1-5, P1-3 (CPU check)} → P1-4 (CPU check) → R5, R6 (GPU) · R7 (Kaggle, HUMAN) → P1-6.
 Max 2 builders in parallel. One GPU job at a time; while R4 runs, quick checks use CPU.
 User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its quick check on the GPU before R4 starts.
 
-## RESUMED 2026-10-19: R7 done via Chrome/Kaggle (user phone-verified the account); Phase 1 runs complete; P2-3b frozen; R8 starting. (Earlier pause notes below.)
-- Phase 1: every task DONE; runs R3, R4, R5, R6 DONE. Only R7 (llava RQ1 on Kaggle, HUMAN) is open, which blocks the llava part of P1-5/P1-6 and Phase 1 integration.
-- Phase 2: P2-1, P2-2, P2-3a, P2-4, P2-5, P2-7, P2-8 DONE. Open: P2-3b (needs R7), R8, R9, R10, P2-6 (from Oct 24).
-- Verification at pause: pytest 543 passed, 1 skipped; ruff clean. Committed and pushed to GitHub (ManushPatel08/VLM-Project, branch main).
-- Git history was rewritten before the first push to drop the co-author trailers; old -> new commit map in docs/pipeline/git_history_map.md (trees unchanged). Claude Code attribution is off for this project (.claude/settings.json); no attribution lines in commits or PRs.
-- Resume order:
-  1. User runs R7 on Kaggle (bundle dist/kaggle_llava_rq1.zip, sha256 36bc375a..., kaggle/README.md), then unzips results.zip into checks/kaggle_out/. Note: dist/ is git-ignored; rebuild it from the commit that carries make_kaggle_bundle.py if the file is gone (rq1 bundle is byte-identical when built from a git archive of the same sources).
-  2. Validate R7 (10,500 rows, 0 NaN, 576 tokens, greedy), copy into results/llava/rq1/ via script or exact copy, analyze_rq1 for llava, baseline_table (H9 llava rows), make_figures, RESULTS rows; then Phase 1 integration (HANDOFF section).
-  3. P2-3b: `.venv/Scripts/python scripts/build_rq2_manifest.py --out manifests` (shared FP union), commit.
-  4. R8 (qwen RQ2, about 21 min) and R9 (internvl RQ2) on the laptop GPU; build the R10 bundle with `make_kaggle_bundle.py --job rq2` and hand it to the user.
-  5. analyze_rq2 + make_figures + RESULTS rows; P2-6 midterm report/slides from Oct 24 (ask the user for the format). Midterm due Tue Oct 27.
+## STATE 2026-10-20: PHASE 2 COMPLETE (read this first on /lead RESUME)
+- Phase 1 and Phase 2: every task DONE (P1-1..P1-10, P2-1..P2-8 incl. P2-6a..P2-6e); every run DONE (R3..R10, see RUNS.md). Nothing is queued or running.
+- HANDOFF.md sections "2026-10-19: Phase 2 complete" and "2026-10-20: session wrap-up" hold results, incidents, limitations and the next step.
+- Last verification (2026-10-19): pytest 642 passed, 1 skipped; ruff clean; check_report_numbers 2142 tokens, 0 unmatched, 0 placeholders.
+- Deliverables: reports/midterm/report.pdf (27 pages) and slides.pptx (13 slides), built from commit 6b38ffe; team update in reports/team_updates/ (PDF + Markdown).
+- Git: everything committed and pushed to GitHub (ManushPatel08/VLM-Project, main). No attribution trailers in commits (.claude/settings.json).
+- Waiting on the user (do not decide these yourself):
+  1. Course page limit for the midterm (report is 27 pages; condensing to 8-10 pages + appendix is a WRITE task if needed).
+  2. Author list and order; keep or drop Geva et al. 2023 (only citation not in the proposal); who presents which slides.
+  3. Whether to start Phase 3 early (PLAN: Oct 28 - Nov 3; 22 days of slack before the Nov 10 freeze).
+  4. Whether to control the FP vs TP contrasts for the answer margin (protocol change; SPEC change needs approval).
+  5. The user submits the midterm on Tue Oct 27.
+- NEXT for /lead: post the 5-line update and stop (phase complete). On the user's go for Phase 3: move CONTEXT/TASKS/RUNS of Phases 1-2 to docs/pipeline/archive/phase1_2_*.md (as done for Phase 0), then plan Phase 3 from PLAN "Phase 3" (H2 loaders: AMBER, HallusionBench, CHAIR-500, MME, VQAv2; R3.1-R3.4 detector v1; R4.1-R4.3 VCD/PAI reproduction on llava + rebalancing control; A1 API reference; R4.7 scope check Nov 3). RESULTS.md stays (append only).
 
 ---
 ## P1-1: Git repository + run provenance

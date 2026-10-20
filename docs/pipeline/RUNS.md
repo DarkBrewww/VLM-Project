@@ -1,4 +1,4 @@
-# RUNS: Phase 1
+# RUNS: Phase 1 and Phase 2 (all DONE; nothing queued or running as of 2026-10-20)
 Phase 0 runs: docs/pipeline/archive/phase0_RUNS.md (R0, R1 DONE; R2 deferred, optional, Adwait).
 Run logs: docs/pipeline/logs/<ID>.log. Commands for Git Bash from the project root. The lead commits to git before each full run.
 GPU total, Manush laptop: about 3 h (R4 ≈ 2 h, R6 ≈ 0.5 h, R5 ≈ 0.1 h, quick checks ≈ 0.3 h). Kaggle T4: about 2 h (R7). Network: R3.

@@ -1,4 +1,4 @@
-# CONTEXT: Phase 1 (harness + RQ1, Oct 18–22) and Phase 2 (RQ2 + midterm, started early Oct 18, due Oct 27). Every builder reads this first.
+# CONTEXT: Phases 1 (harness + RQ1) and 2 (RQ2 + midterm) COMPLETE 2026-10-19. Next: Phase 3 (Oct 28 - Nov 3, may start early on the user's go); see TASKS.md STATE block.
 P1 goal: POPE baselines for 3 models, 7 conditions, RQ1 contrasts with CIs, H9 table. P2 goal: per-layer attention + image-key knockout, image-access band, midterm report/slides. Freeze Nov 10.
 Phase 0 done (HANDOFF.md; docs/pipeline/archive/phase0_*.md). Task IDs: P1-* and P2-* in TASKS.md.
 ## Documents
@@ -44,4 +44,4 @@ results/<model>/<experiment>/ (rows.csv, rows.meta.json, rows.log, summary.json;
 ## Machines
 - Manush laptop, RTX 5070 Ti Laptop 12 GB: qwen (0.119 s/image forward) and internvl runs; abort if < 9 GiB free. One GPU job at a time.
 - While a full run uses the GPU, builder quick checks run on CPU (bf16). Hide the GPU with CUDA_VISIBLE_DEVICES=-1 (an empty value does not work on Windows).
-- Kaggle T4 16 GB (HUMAN, Vignesh/Manush): llava RQ1. Adwait laptop: R2 deferred (optional).
+- Kaggle GPU T4 x2 (account manushpatel08, phone-verified): llava RQ1 (R7) and RQ2 (R10) done there; a committed run stuck in Queued can be cancelled and resubmitted. Adwait laptop: R2 deferred (optional).

@@ -27,11 +27,12 @@ Read this first. The lead agent (`/lead`) appends one dated section at the end o
 - State lives in `docs/pipeline/` (CONTEXT.md, TASKS.md, RUNS.md, RESULTS.md). The lead creates it on the first run, and later runs resume from it.
 - Agents never start a command over 10 minutes. Full experiment runs go in `docs/pipeline/RUNS.md` with the exact command, machine and estimated time. Say "run <ID>" to let the lead start one in the background, or run it yourself and tell the lead when it's done.
 
-## Current state, 2026-10-15
-- **Current phase: Phase 0 (Foundations), not started.** No harness code, venv or `docs/pipeline/` exists yet. `smoke_test/smoke_test.py` is the code to port.
-- Phase 0 dates: Oct 15–17. Midterm (RQ1 + RQ2) due Tue Oct 27.
-- Smoke test: done (Adwait, Oct 11) and verified. Its rules are in SPEC §0.
-- **Blocking issue S1:** image forwards are about 20× too slow on Adwait's laptop. Day-1 fix in SPEC §0. Phase 0 code work can proceed in parallel.
+## Current state (updated 2026-10-20)
+- **Phases 0, 1 and 2 are complete.** Phase 3 (Benchmarks, detector v1, VCD/PAI reproduction; PLAN Oct 28 - Nov 3) has not started and needs the user's go.
+- The latest state is in the dated sections at the end of this file (newest last) and in `docs/pipeline/TASKS.md` (STATE block at the top).
+- To continue: start Claude Code in this folder and type `/lead`. It resumes from `docs/pipeline/`, reports Phase 2 complete, and waits for the open decisions listed in the last section.
+- Midterm (RQ1 + RQ2) report and slides are built in `reports/midterm/`; the user submits them on Tue Oct 27.
+- Original setup notes (Oct 15) stay below for reference; the S1 speed issue was resolved on Manush's laptop in Phase 0.
 
 ## Machines
 | Person | Machine | Role |
@@ -240,3 +241,19 @@ Verification: `.venv/Scripts/python -m pytest -q` → 642 passed, 1 skipped; ruf
 1. The user reviews the midterm PDF and slides and answers the three open questions above. The lead or a builder then condenses the report if the course sets a page limit.
 2. Submit on Oct 27.
 3. Phase 3 (benchmarks, detector v1, VCD/PAI reproduction; PLAN says it starts Oct 28) can start early, with the user's approval of a plan via `/lead`.
+
+## 2026-10-20: session wrap-up after Phase 2 (lead, /lead session)
+
+**State:** Phases 0-2 complete; nothing running or queued; everything committed and pushed (GitHub ManushPatel08/VLM-Project, main). `docs/pipeline/TASKS.md` starts with a STATE block for the next `/lead` session.
+
+**Done since the Phase 2 section:**
+- Team progress update for Adwait and Vignesh: `reports/team_updates/VLM_Team_Progress_Update_2026-10-19.pdf` (10 pages) and `.md` (same text, for pasting into an LLM). It covers phase status, key results, caveats, decisions needed, and Appendices A-E: rules, existing code, data and runs, decisions and solved problems, and work not started yet (so nobody rebuilds existing work). A live, editable copy exists as a private Claude Doc owned by Manush ("Looking Without Seeing: Team Progress Update"); teammates can open it only if Manush shares it.
+- Manush's machine, Claude Code: the npm-installed CLI was stuck at 2.1.280 because `autoUpdates` was false in `~/.claude.json`. It is now 2.1.304 with auto-updates on (backup `~/.claude.json.bak-before-autoupdate`). `CLAUDE_CODE_ENABLE_FUNCTION_HOOKS=1` is set in the user environment, and six claude-code-mods plugins (context-bar, where-am-i, usage-meter, agent-radar, mission-control, browser-lanes) are installed and working. This does not affect the harness or any result.
+
+**Open decisions (user):**
+1. Course page limit for the midterm (report is 27 pages).
+2. Author list and order; keep or drop Geva et al. 2023; who presents which of the 13 slides.
+3. Start Phase 3 early or on Oct 28.
+4. Control FP vs TP contrasts for the answer margin before the final report (protocol change).
+
+**Recommended next step:** in a new session, `/lead` resumes, posts the 5-line update and stops for the decisions above. On the user's go for Phase 3, archive the Phase 1-2 pipeline files (`docs/pipeline/archive/phase1_2_*.md`) and plan Phase 3 from PLAN (H2 loaders, R3.1-R3.4 detector v1, R4.1-R4.3 VCD/PAI on llava with the rebalancing control, A1, R4.7 scope check Nov 3). If the user sets a page limit, add a WRITE task to condense `reports/midterm/report.md` (numbers stay registry-checked) before Oct 27.
