@@ -1,0 +1,38 @@
+{
+  "script": "scripts/analyze_confidence_matched.py",
+  "command": "scripts/analyze_confidence_matched.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --contrasts results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/llava/rq1",
+  "created_at": "2026-10-27T21:34:25+00:00",
+  "inputs": {
+    "results/llava/rq1/rows.csv": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
+    "manifests/pope_analysis_1500.csv": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv": "07a3617382fa756f2e0939ea0bef06ba262d5d82c4ffb88d8523bce1ea823dda"
+  },
+  "model": "llava-hf/llava-1.5-7b-hf",
+  "manifest": "pope_analysis_1500",
+  "n_questions": 1500,
+  "outcome_counts": {
+    "TN": 706,
+    "TP": 558,
+    "FN": 192,
+    "FP": 44
+  },
+  "fp_gap_bin_edges": [
+    0.015621185302737928,
+    0.21874732971191763,
+    0.40937309265137073,
+    0.7656242370605476,
+    1.2687480926513706,
+    3.7968730926513707
+  ],
+  "method": [
+    "FP answers start closer to p(yes) = 0.5 than TP answers, and answers near 0.5 move more under any image change.\nThis script repeats the pooled FP vs TP contrast of scripts/analyze_rq1.py, then compares each FP only with TP\nanswers that started at a similar yes-no logit gap:",
+    "- bins = quantiles of the FP original logit gap (--n-bins, default 5; edges fixed from the full FP sample);\n- matched diff = sum over bins of w_b * (mean FP_b - mean TP_b), w_b = share of FP in bin b; a bin with no FP or\n  no TP is dropped and the weights renormalised; TP above the top edge or below the bottom edge are not used;\n- 95% CI: unpaired cluster bootstrap by item_key, FP and TP resampled independently, bins recomputed on every\n  replicate. The raw contrast uses the same draws as vlmhall.stats.unpaired_bootstrap_diff (one\n  numpy.random.default_rng(seed): all FP draws, then all TP draws), so its CI equals rq1_contrasts_<m>.csv; the\n  script checks that and exits 1 if it does not."
+  ],
+  "raw_ci_check": {
+    "against": "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv",
+    "rows_compared": 18,
+    "max_abs_deviation": 2.220446049250313e-16,
+    "passed": true
+  },
+  "output": "results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.csv"
+}

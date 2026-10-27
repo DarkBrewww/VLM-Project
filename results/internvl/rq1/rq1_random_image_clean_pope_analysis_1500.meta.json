@@ -1,0 +1,96 @@
+{
+  "script": "scripts/check_random_image_swaps.py",
+  "command": "scripts/check_random_image_swaps.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/internvl/rq1/rows.meta.json --contrasts results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/internvl/rq1",
+  "created_at": "2026-10-27T21:34:24+00:00",
+  "inputs": {
+    "results/internvl/rq1/rows.csv": "0b99639aee0b63e3fd8856df2d629911f0bfe6de622efcf02efa579ffc672649",
+    "manifests/pope_analysis_1500.csv": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "manifests/pope_full_9000.csv": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+    "external/pope_coco_ground_truth_segmentation.json": "724dfb21a68e29c2c753a66b29f972950f4283aedcc10bbc1d93221df9f2ed34",
+    "results/internvl/rq1/rows.meta.json": "7ae71bbc0cf5e0513a7686ac31579a9954e2a443721d6f1ced3bf1e86da347af",
+    "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv": "01fe78f9dc6859a2aca0fcc12800fcf7f4af4fb3d74a9bb9258ac1369752f9b1"
+  },
+  "manifest": "pope_analysis_1500",
+  "n_questions": 1500,
+  "seed": 0,
+  "own_image_gt_agrees_with_pope": 1.0,
+  "contaminated": 65,
+  "contaminated_rate": 0.043333333333333335,
+  "contaminated_by_outcome": {
+    "FN": {
+      "n": 135,
+      "contaminated": 4,
+      "rate": 0.02962962962962963
+    },
+    "FP": {
+      "n": 47,
+      "contaminated": 6,
+      "rate": 0.1276595744680851
+    },
+    "TN": {
+      "n": 703,
+      "contaminated": 41,
+      "rate": 0.05832147937411095
+    },
+    "TP": {
+      "n": 615,
+      "contaminated": 14,
+      "rate": 0.022764227642276424
+    }
+  },
+  "contaminated_rate_by_split_answer": {
+    "adversarial|no": 0.06,
+    "adversarial|yes": 0.016,
+    "popular|no": 0.108,
+    "popular|yes": 0.032,
+    "random|no": 0.02,
+    "random|yes": 0.024
+  },
+  "random_image_flip_by_outcome": {
+    "FN": {
+      "clean": 0.03816793893129771,
+      "contaminated": 1.0
+    },
+    "FP": {
+      "clean": 0.9024390243902439,
+      "contaminated": 0.0
+    },
+    "TN": {
+      "clean": 0.045317220543806644,
+      "contaminated": 0.8292682926829268
+    },
+    "TP": {
+      "clean": 0.956738768718802,
+      "contaminated": 0.14285714285714285
+    }
+  },
+  "swap_rebuild_check": {
+    "run_meta": "results/internvl/rq1/rows.meta.json",
+    "run": {
+      "n_records": 1500,
+      "removed_mean": 79.82,
+      "removed_min": 2,
+      "removed_max": 346,
+      "n_object_exclusion_fallback": 0
+    },
+    "rebuilt": {
+      "n_records": 1500,
+      "removed_mean": 79.82,
+      "removed_min": 2,
+      "removed_max": 346,
+      "n_object_exclusion_fallback": 0
+    },
+    "passed": true,
+    "run_seed": 0
+  },
+  "contrast_check": {
+    "against": "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv",
+    "rows_compared": 3,
+    "max_abs_deviation": 1.7763568394002505e-15,
+    "passed": true
+  },
+  "outputs": [
+    "results/internvl/rq1/rq1_random_image_swaps_pope_analysis_1500.csv",
+    "results/internvl/rq1/rq1_random_image_clean_pope_analysis_1500.csv"
+  ]
+}

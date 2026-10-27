@@ -1,0 +1,18 @@
+$ python scripts/analyze_confidence_matched.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --contrasts results/qwen/rq1/rq1_contrasts_pope_full_9000.csv --out results/qwen/rq1
+wrote results/qwen/rq1/rq1_confidence_matched_pope_full_9000.csv (18 rows); raw-CI check: {'against': 'results/qwen/rq1/rq1_contrasts_pope_full_9000.csv', 'rows_compared': 18, 'max_abs_deviation': 4.440892098500626e-16, 'passed': True}
+EXIT 0
+$ python scripts/check_random_image_swaps.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/qwen/rq1/rows.meta.json --contrasts results/qwen/rq1/rq1_contrasts_pope_full_9000.csv --out results/qwen/rq1
+wrote results/qwen/rq1/rq1_random_image_swaps_pope_full_9000.csv and results/qwen/rq1/rq1_random_image_clean_pope_full_9000.csv; contaminated 379/9000; rebuild check True; contrast check True
+EXIT 0
+$ python scripts/analyze_confidence_matched.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --contrasts results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/internvl/rq1
+wrote results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.csv (18 rows); raw-CI check: {'against': 'results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv', 'rows_compared': 18, 'max_abs_deviation': 1.7763568394002505e-15, 'passed': True}
+EXIT 0
+$ python scripts/check_random_image_swaps.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/internvl/rq1/rows.meta.json --contrasts results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/internvl/rq1
+wrote results/internvl/rq1/rq1_random_image_swaps_pope_analysis_1500.csv and results/internvl/rq1/rq1_random_image_clean_pope_analysis_1500.csv; contaminated 65/1500; rebuild check True; contrast check True
+EXIT 0
+$ python scripts/analyze_confidence_matched.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --contrasts results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/llava/rq1
+wrote results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.csv (18 rows); raw-CI check: {'against': 'results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv', 'rows_compared': 18, 'max_abs_deviation': 2.220446049250313e-16, 'passed': True}
+EXIT 0
+$ python scripts/check_random_image_swaps.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/llava/rq1/rows.meta.json --contrasts results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/llava/rq1
+wrote results/llava/rq1/rq1_random_image_swaps_pope_analysis_1500.csv and results/llava/rq1/rq1_random_image_clean_pope_analysis_1500.csv; contaminated 65/1500; rebuild check True; contrast check True
+EXIT 0

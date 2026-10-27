@@ -1,0 +1,38 @@
+{
+  "script": "scripts/analyze_confidence_matched.py",
+  "command": "scripts/analyze_confidence_matched.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --contrasts results/qwen/rq1/rq1_contrasts_pope_full_9000.csv --out results/qwen/rq1",
+  "created_at": "2026-10-27T21:34:20+00:00",
+  "inputs": {
+    "results/qwen/rq1/rows.csv": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+    "manifests/pope_full_9000.csv": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+    "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv": "63dd9729f3778075e723c17f5d99d1b442fc7d32f55c07002c19f65ef32dff38"
+  },
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "manifest": "pope_full_9000",
+  "n_questions": 9000,
+  "outcome_counts": {
+    "TN": 4310,
+    "TP": 3537,
+    "FN": 963,
+    "FP": 190
+  },
+  "fp_gap_bin_edges": [
+    0.0067043304443359375,
+    0.36687583923339856,
+    0.7464752197265625,
+    1.1742290496826204,
+    2.068779754638675,
+    5.865785598754886
+  ],
+  "method": [
+    "FP answers start closer to p(yes) = 0.5 than TP answers, and answers near 0.5 move more under any image change.\nThis script repeats the pooled FP vs TP contrast of scripts/analyze_rq1.py, then compares each FP only with TP\nanswers that started at a similar yes-no logit gap:",
+    "- bins = quantiles of the FP original logit gap (--n-bins, default 5; edges fixed from the full FP sample);\n- matched diff = sum over bins of w_b * (mean FP_b - mean TP_b), w_b = share of FP in bin b; a bin with no FP or\n  no TP is dropped and the weights renormalised; TP above the top edge or below the bottom edge are not used;\n- 95% CI: unpaired cluster bootstrap by item_key, FP and TP resampled independently, bins recomputed on every\n  replicate. The raw contrast uses the same draws as vlmhall.stats.unpaired_bootstrap_diff (one\n  numpy.random.default_rng(seed): all FP draws, then all TP draws), so its CI equals rq1_contrasts_<m>.csv; the\n  script checks that and exits 1 if it does not."
+  ],
+  "raw_ci_check": {
+    "against": "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+    "rows_compared": 18,
+    "max_abs_deviation": 4.440892098500626e-16,
+    "passed": true
+  },
+  "output": "results/qwen/rq1/rq1_confidence_matched_pope_full_9000.csv"
+}

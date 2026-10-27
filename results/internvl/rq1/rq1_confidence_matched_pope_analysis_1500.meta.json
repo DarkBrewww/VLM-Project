@@ -1,0 +1,38 @@
+{
+  "script": "scripts/analyze_confidence_matched.py",
+  "command": "scripts/analyze_confidence_matched.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --contrasts results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/internvl/rq1",
+  "created_at": "2026-10-27T21:34:23+00:00",
+  "inputs": {
+    "results/internvl/rq1/rows.csv": "0b99639aee0b63e3fd8856df2d629911f0bfe6de622efcf02efa579ffc672649",
+    "manifests/pope_analysis_1500.csv": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv": "01fe78f9dc6859a2aca0fcc12800fcf7f4af4fb3d74a9bb9258ac1369752f9b1"
+  },
+  "model": "OpenGVLab/InternVL3-2B-hf",
+  "manifest": "pope_analysis_1500",
+  "n_questions": 1500,
+  "outcome_counts": {
+    "TN": 703,
+    "TP": 615,
+    "FN": 135,
+    "FP": 47
+  },
+  "fp_gap_bin_edges": [
+    0.28125,
+    0.7062530517578098,
+    1.3343765258789064,
+    2.20937461853027,
+    2.8687503814697264,
+    6.359378814697266
+  ],
+  "method": [
+    "FP answers start closer to p(yes) = 0.5 than TP answers, and answers near 0.5 move more under any image change.\nThis script repeats the pooled FP vs TP contrast of scripts/analyze_rq1.py, then compares each FP only with TP\nanswers that started at a similar yes-no logit gap:",
+    "- bins = quantiles of the FP original logit gap (--n-bins, default 5; edges fixed from the full FP sample);\n- matched diff = sum over bins of w_b * (mean FP_b - mean TP_b), w_b = share of FP in bin b; a bin with no FP or\n  no TP is dropped and the weights renormalised; TP above the top edge or below the bottom edge are not used;\n- 95% CI: unpaired cluster bootstrap by item_key, FP and TP resampled independently, bins recomputed on every\n  replicate. The raw contrast uses the same draws as vlmhall.stats.unpaired_bootstrap_diff (one\n  numpy.random.default_rng(seed): all FP draws, then all TP draws), so its CI equals rq1_contrasts_<m>.csv; the\n  script checks that and exits 1 if it does not."
+  ],
+  "raw_ci_check": {
+    "against": "results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv",
+    "rows_compared": 18,
+    "max_abs_deviation": 1.7763568394002505e-15,
+    "passed": true
+  },
+  "output": "results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.csv"
+}
