@@ -10,6 +10,7 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Last verification (2026-10-19): pytest 642 passed, 1 skipped; ruff clean; check_report_numbers 2142 tokens, 0 unmatched, 0 placeholders.
 - Deliverables: reports/midterm/report.pdf (27 pages) and slides.pptx (13 slides), built from commit 6b38ffe; team update in reports/team_updates/ (PDF + Markdown).
 - Git: everything committed and pushed to GitHub (ManushPatel08/VLM-Project, main). No attribution trailers in commits (.claude/settings.json).
+- 2026-10-29: PR #1 (Adwait Mali; reviewed and re-run by the lead, all outputs reproduced) merged into main (ff64e94): scripts/analyze_confidence_matched.py (confidence-matched FP vs TP contrasts, 5 bins and a 10-bin sensitivity check) and scripts/check_random_image_swaps.py (random_image swaps containing the queried object: 4.2-4.3%; contrasts on clean swaps). Outputs in results/<model>/rq1/, rows in RESULTS.md; pytest 650 passed, 1 skipped; ruff clean. The submitted midterm report (Table 2) and slides cite these numbers. Known issue: tests/test_layout.py expects the git-ignored checks/ folder, so it fails on a fresh clone (small fix task later).
 - Waiting on the user (do not decide these yourself):
   1. Course page limit for the midterm (report is 27 pages; condensing to 8-10 pages + appendix is a WRITE task if needed).
   2. Author list and order; keep or drop Geva et al. 2023 (only citation not in the proposal); who presents which slides.
