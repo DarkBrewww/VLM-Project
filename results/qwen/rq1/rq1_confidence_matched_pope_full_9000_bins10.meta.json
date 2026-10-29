@@ -1,0 +1,183 @@
+{
+  "script": "scripts/analyze_confidence_matched.py",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "manifest_name": "pope_full_9000",
+  "limit": null,
+  "n_questions": 9000,
+  "n_bins": 10,
+  "n_boot": 1000,
+  "seed": 0,
+  "inputs": {
+    "results/qwen/rq1/rows.csv": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+    "manifests/pope_full_9000.csv": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+    "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv": "63dd9729f3778075e723c17f5d99d1b442fc7d32f55c07002c19f65ef32dff38"
+  },
+  "outcome_counts": {
+    "TN": 4310,
+    "TP": 3537,
+    "FN": 963,
+    "FP": 190
+  },
+  "fp_gap_bin_edges": [
+    0.0067043304443359375,
+    0.1737306594848601,
+    0.36687583923339856,
+    0.5629785537719705,
+    0.7464752197265625,
+    0.9729614257812536,
+    1.1742290496826204,
+    1.6760679244995118,
+    2.068779754638675,
+    2.722509002685543,
+    5.865785598754886
+  ],
+  "bin_balance": [
+    {
+      "bin": 1,
+      "lo": 0.0067043304443359375,
+      "hi": 0.1737306594848601,
+      "n_fp": 19,
+      "n_tp": 27,
+      "fp_mean_gap": 0.1091841647499486,
+      "tp_mean_gap": 0.11001290215386285
+    },
+    {
+      "bin": 2,
+      "lo": 0.1737306594848601,
+      "hi": 0.36687583923339856,
+      "n_fp": 19,
+      "n_tp": 55,
+      "fp_mean_gap": 0.2478007266395976,
+      "tp_mean_gap": 0.2729386763139202
+    },
+    {
+      "bin": 3,
+      "lo": 0.36687583923339856,
+      "hi": 0.5629785537719705,
+      "n_fp": 19,
+      "n_tp": 51,
+      "fp_mean_gap": 0.4422209890265212,
+      "tp_mean_gap": 0.474282283408969
+    },
+    {
+      "bin": 4,
+      "lo": 0.5629785537719705,
+      "hi": 0.7464752197265625,
+      "n_fp": 18,
+      "n_tp": 74,
+      "fp_mean_gap": 0.6529869503445087,
+      "tp_mean_gap": 0.6549056027386642
+    },
+    {
+      "bin": 5,
+      "lo": 0.7464752197265625,
+      "hi": 0.9729614257812536,
+      "n_fp": 19,
+      "n_tp": 61,
+      "fp_mean_gap": 0.8447616978695515,
+      "tp_mean_gap": 0.8473890648513546
+    },
+    {
+      "bin": 6,
+      "lo": 0.9729614257812536,
+      "hi": 1.1742290496826204,
+      "n_fp": 20,
+      "n_tp": 59,
+      "fp_mean_gap": 1.0760746955871587,
+      "tp_mean_gap": 1.0808001696053187
+    },
+    {
+      "bin": 7,
+      "lo": 1.1742290496826204,
+      "hi": 1.6760679244995118,
+      "n_fp": 19,
+      "n_tp": 153,
+      "fp_mean_gap": 1.516429700349508,
+      "tp_mean_gap": 1.4055346071330548
+    },
+    {
+      "bin": 8,
+      "lo": 1.6760679244995118,
+      "hi": 2.068779754638675,
+      "n_fp": 19,
+      "n_tp": 144,
+      "fp_mean_gap": 1.8367924941213507,
+      "tp_mean_gap": 1.8732392523023818
+    },
+    {
+      "bin": 9,
+      "lo": 2.068779754638675,
+      "hi": 2.722509002685543,
+      "n_fp": 19,
+      "n_tp": 198,
+      "fp_mean_gap": 2.409450129458779,
+      "tp_mean_gap": 2.36926286870783
+    },
+    {
+      "bin": 10,
+      "lo": 2.722509002685543,
+      "hi": 5.865785598754886,
+      "n_fp": 19,
+      "n_tp": 1810,
+      "fp_mean_gap": 3.997425681666324,
+      "tp_mean_gap": 4.557164406117813
+    }
+  ],
+  "method": [
+    "FP answers start closer to p(yes) = 0.5 than TP answers, and how far an answer moves under an image change depends\non where it starts: near 0.5 it flips more easily, but its yes/no distribution has less room to move (smaller KL).\nThis script repeats the pooled FP vs TP contrast of scripts/analyze_rq1.py, then compares each FP only with TP\nanswers that started at a similar yes-no logit gap:",
+    "- bins = quantiles of the FP original logit gap (--n-bins, default 5); the edges are fixed once, from the full FP\n  sample; TP above the top edge or below the bottom edge are not used;\n- matched diff = sum over bins of w_b * (mean FP_b - mean TP_b), w_b = share of FP in bin b; a bin with no FP or\n  no TP is dropped and the weights renormalised;\n- 95% CI: unpaired cluster bootstrap by item_key, FP and TP resampled independently; the edges stay fixed and only\n  the per-bin means are recomputed on every replicate, so the CI ignores the uncertainty of the edges and is\n  slightly narrow. The replicates are the draws of vlmhall.stats.unpaired_bootstrap_diff (one\n  numpy.random.default_rng(seed): all FP draws, then all TP draws); the script checks that its raw CI equals\n  unpaired_bootstrap_diff and, with --contrasts, rq1_contrasts_<m>.csv, and exits 1 if not.\n- Balance: the meta.json lists, per bin, the FP and TP counts and mean starting gaps. Matching is coarse inside\n  the top bin (most TP sit there, above the FP), so check the result with a finer --n-bins (e.g. 10)."
+  ],
+  "raw_ci_check_stats": {
+    "against": "vlmhall.stats.unpaired_bootstrap_diff",
+    "rows_compared": 18,
+    "max_abs_deviation": 0.0,
+    "passed": true
+  },
+  "raw_ci_check_contrasts": {
+    "against": "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+    "rows_compared": 18,
+    "max_abs_deviation": 4.440892098500626e-16,
+    "passed": true
+  },
+  "output": "results/qwen/rq1/rq1_confidence_matched_pope_full_9000_bins10.csv",
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_confidence_matched.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --contrasts results/qwen/rq1/rq1_contrasts_pope_full_9000.csv --out results/qwen/rq1 --n-bins 10",
+  "argv": [
+    "scripts/analyze_confidence_matched.py",
+    "--rows",
+    "results/qwen/rq1/rows.csv",
+    "--manifest",
+    "manifests/pope_full_9000.csv",
+    "--contrasts",
+    "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+    "--out",
+    "results/qwen/rq1",
+    "--n-bins",
+    "10"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "git_commit": "9f3823d402aa2af4d2115aee50072039fa750bbd",
+  "git_dirty": true,
+  "git_dirty_paths": 3,
+  "started_at_utc": "2026-10-29T02:21:10+00:00",
+  "written_at_utc": "2026-10-29T02:21:12+00:00"
+}

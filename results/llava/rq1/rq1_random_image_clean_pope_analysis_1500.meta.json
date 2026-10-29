@@ -1,7 +1,17 @@
 {
   "script": "scripts/check_random_image_swaps.py",
-  "command": "scripts/check_random_image_swaps.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/llava/rq1/rows.meta.json --contrasts results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/llava/rq1",
-  "created_at": "2026-10-27T21:34:26+00:00",
+  "model": "llava-hf/llava-1.5-7b-hf",
+  "manifest_name": "pope_analysis_1500",
+  "limit": null,
+  "n_questions": 1500,
+  "seed": 0,
+  "n_boot": 1000,
+  "pool": {
+    "pool_manifest": "pope_full_9000",
+    "pool_size": 500,
+    "n_images_with_yes_objects": 500,
+    "exclusion_rule": "candidates = the pool's image_ids (sorted) minus the record's own image_id and minus every image with a POPE 'yes' question for the queried object (object parsed from the question; best-effort: if that leaves no candidate, only the own image is excluded); pick = candidates[rng.integers(len(candidates))]; then letterboxed like original"
+  },
   "inputs": {
     "results/llava/rq1/rows.csv": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
     "manifests/pope_analysis_1500.csv": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
@@ -10,9 +20,6 @@
     "results/llava/rq1/rows.meta.json": "ceebb76d5d3c9f2eb2f5a32701456120bbe34a712282c049153f6f8abf96adc5",
     "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv": "07a3617382fa756f2e0939ea0bef06ba262d5d82c4ffb88d8523bce1ea823dda"
   },
-  "manifest": "pope_analysis_1500",
-  "n_questions": 1500,
-  "seed": 0,
   "own_image_gt_agrees_with_pope": 1.0,
   "contaminated": 65,
   "contaminated_rate": 0.043333333333333335,
@@ -80,8 +87,8 @@
       "removed_max": 346,
       "n_object_exclusion_fallback": 0
     },
-    "passed": true,
-    "run_seed": 0
+    "run_seed": 0,
+    "passed": true
   },
   "contrast_check": {
     "against": "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv",
@@ -92,5 +99,49 @@
   "outputs": [
     "results/llava/rq1/rq1_random_image_swaps_pope_analysis_1500.csv",
     "results/llava/rq1/rq1_random_image_clean_pope_analysis_1500.csv"
-  ]
+  ],
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/check_random_image_swaps.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/llava/rq1/rows.meta.json --contrasts results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/llava/rq1",
+  "argv": [
+    "scripts/check_random_image_swaps.py",
+    "--rows",
+    "results/llava/rq1/rows.csv",
+    "--manifest",
+    "manifests/pope_analysis_1500.csv",
+    "--pool-manifest",
+    "manifests/pope_full_9000.csv",
+    "--gt",
+    "external/pope_coco_ground_truth_segmentation.json",
+    "--run-meta",
+    "results/llava/rq1/rows.meta.json",
+    "--contrasts",
+    "results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv",
+    "--out",
+    "results/llava/rq1"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": "9f3823d402aa2af4d2115aee50072039fa750bbd",
+  "git_dirty": true,
+  "git_dirty_paths": 3,
+  "started_at_utc": "2026-10-29T02:21:33+00:00",
+  "written_at_utc": "2026-10-29T02:21:34+00:00"
 }

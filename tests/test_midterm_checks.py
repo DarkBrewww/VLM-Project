@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
+
+from vlmhall.conditions import RandomImagePool
+from vlmhall.stats import unpaired_bootstrap_diff
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
@@ -29,24 +33,15 @@ def _groups(n, k, rng):
     return np.array([f"g{i:03d}" for i in rng.integers(0, k, n)])
 
 
-def test_raw_ci_matches_unpaired_bootstrap_draws():
-    """Both scripts draw like vlmhall.stats.unpaired_bootstrap_diff: one rng, all of a's draws, then b's."""
+def test_raw_ci_equals_unpaired_bootstrap_diff():
+    """The matched CI reuses the raw replicates, so the raw CI must be exactly the harness's."""
     rng = np.random.default_rng(1)
-    a, b = rng.normal(0, 1, 40), rng.normal(0.5, 1, 90)
-    ga, gb = _groups(40, 15, rng), _groups(90, 30, rng)
-    r = rs.unpaired_ci(a, ga, b, gb, n_boot=1000, seed=0)
-    # independent reference implementation of the same scheme
-    def prep(x, g):
-        _, codes = np.unique(g, return_inverse=True)
-        k = codes.max() + 1
-        return k, np.bincount(codes, weights=x, minlength=k), np.bincount(codes, minlength=k)
-    ka, sa, ca = prep(a, ga)
-    kb, sb, cb = prep(b, gb)
-    g = np.random.default_rng(0)
-    da, db = g.integers(0, ka, (1000, ka)), g.integers(0, kb, (1000, kb))
-    reps = sa[da].sum(1) / ca[da].sum(1) - sb[db].sum(1) / cb[db].sum(1)
-    assert np.allclose([r["ci_lo"], r["ci_hi"]], np.percentile(reps, [2.5, 97.5]))
-    assert r["diff"] == pytest.approx(a.mean() - b.mean())
+    fp = pd.DataFrame({"gap": rng.uniform(0, 2, 40), "x": rng.normal(0, 1, 40), "item_key": _groups(40, 15, rng)})
+    tp = pd.DataFrame({"gap": rng.uniform(0, 6, 90), "x": rng.normal(0.5, 1, 90), "item_key": _groups(90, 30, rng)})
+    r = cm.contrast(fp, tp, "x", np.quantile(fp.gap, np.linspace(0, 1, 6)), n_boot=1000, seed=0)
+    ref = unpaired_bootstrap_diff(fp.x, tp.x, n_boot=1000, seed=0, groups_a=fp.item_key, groups_b=tp.item_key)
+    assert r["raw_diff"] == pytest.approx(ref["diff"], abs=1e-12)
+    assert [r["raw_ci_lo"], r["raw_ci_hi"]] == pytest.approx(ref["ci95"], abs=1e-12)
 
 
 def test_matching_removes_a_pure_confidence_effect():
@@ -75,23 +70,61 @@ def test_matching_keeps_a_real_group_effect():
     assert r["matched_ci_excludes_0"]
 
 
-def test_kl_two_way_is_zero_for_equal_and_positive_otherwise():
-    assert cm.kl_two_way([1.0], [0.0], [1.0], [0.0])[0] == pytest.approx(0.0)
-    assert cm.kl_two_way([3.0], [0.0], [0.0], [0.0])[0] > 0
+def test_bin_balance_reports_counts_and_mean_gaps():
+    fp = pd.DataFrame({"gap": [0.1, 0.2, 1.0, 1.2]})
+    tp = pd.DataFrame({"gap": [0.15, 1.1, 1.2, 9.0]})  # 9.0 is above the top edge: not used
+    b = cm.bin_balance(fp, tp, np.array([0.1, 0.6, 1.2]))
+    assert [x["n_fp"] for x in b] == [2, 2] and [x["n_tp"] for x in b] == [1, 2]
+    assert b[1]["tp_mean_gap"] == pytest.approx(1.15)
 
 
-def test_question_object_and_rng_are_stable():
-    assert rs.question_object("Is there a dining table in the image?") == "dining table"
-    assert rs.question_object("Is there an apple in the imange?") == "apple"
-    assert rs.question_object("What is this?") is None
-    a = rs.condition_rng("adversarial", "17", "random_image", 0).integers(1000)
-    b = rs.condition_rng("adversarial", "17", "random_image", 0).integers(1000)
-    c = rs.condition_rng("popular", "17", "random_image", 0).integers(1000)
-    assert a == b and (a != c or True)
+def test_output_stem_marks_non_default_bins_and_limit():
+    assert cm.output_stem("pope_full_9000", 5, None) == "pope_full_9000"
+    assert cm.output_stem("pope_full_9000", 10, None) == "pope_full_9000_bins10"
+    assert cm.output_stem("pope_full_9000", 5, 20) == "pope_full_9000_limit20"
+
+
+def test_rebuilt_swaps_are_the_harness_choice_and_flag_contamination():
+    images = [f"COCO_val2014_{i:012d}" for i in range(1, 7)]
+    pool_df = pd.DataFrame({"image_id": images, "question": ["Is there a cat in the image?"] * 6,
+                            "answer": ["yes", "no", "no", "no", "no", "no"]})
+    pool = RandomImagePool.from_manifest(pool_df)
+    gt = {img: ({"cat"} if i in (0, 2) else {"dog"}) for i, img in enumerate(images)}  # image 3 has an unlisted cat
+    man = pd.DataFrame({"split": ["random"] * 6, "question_id": [str(i) for i in range(6)],
+                        "item_key": [f"k{i}" for i in range(6)], "image_id": images,
+                        "question": ["Is there a cat in the image?"] * 6, "answer": pool_df.answer})
+    sw = rs.rebuild_swaps(man, pool, gt, seed=0)
+    assert list(sw.swap_image_id) == [pool.choose(r, 0) for r in man.to_dict(orient="records")]
+    assert (sw.swap_has_object == sw.swap_image_id.isin({images[0], images[2]})).all()
+    assert images[0] not in set(sw.swap_image_id)  # POPE says "yes, cat" there, so the rule excludes it
 
 
 def test_load_gt_reads_jsonl(tmp_path: Path):
     p = tmp_path / "gt.json"
     p.write_text('{"image_id": 1, "image": "COCO_val2014_000000000001.jpg", "objects": ["cup", "Person"]}\n')
-    gt = rs.load_gt(p)
-    assert gt == {"COCO_val2014_000000000001": {"cup", "person"}}
+    assert rs.load_gt(p) == {"COCO_val2014_000000000001": {"cup", "person"}}
+
+
+def test_confidence_matched_end_to_end_with_limit(tmp_path: Path):
+    """Tiny rows + manifest: --limit writes suffixed outputs with LF line endings and a write_meta meta.json."""
+    rng = np.random.default_rng(4)
+    n = 60
+    man = pd.DataFrame({"split": "random", "question_id": [str(i) for i in range(n)],
+                        "item_key": [f"img{i % 20}|q{i}" for i in range(n)],
+                        "answer": ["yes" if i % 2 == 0 else "no" for i in range(n)]})
+    recs = []
+    for i, gt in enumerate(man.answer):
+        for c in ("original", *cm.COUNTERFACTUALS):
+            y, no = rng.normal(1.0 if c == "original" else 0.0, 1.0), 0.0
+            recs.append({"split": "random", "question_id": str(i), "condition": c, "gt_answer": gt,
+                         "pred_answer": "yes" if y > no else "no", "yes_logit": y, "no_logit": no, "model": "toy"})
+    rows_path, man_path = tmp_path / "rows.csv", tmp_path / "toy.csv"
+    pd.DataFrame(recs).to_csv(rows_path, index=False)
+    man.to_csv(man_path, index=False)
+    assert cm.main(["--rows", str(rows_path), "--manifest", str(man_path), "--out", str(tmp_path),
+                    "--limit", "50", "--n-bins", "2"]) == 0
+    out = tmp_path / "rq1_confidence_matched_toy_bins2_limit50.csv"
+    assert b"\r\n" not in out.read_bytes()
+    meta = json.loads(out.with_suffix(".meta.json").read_text())
+    assert meta["limit"] == 50 and meta["n_questions"] == 50 and meta["raw_ci_check_stats"]["passed"]
+    assert "git_commit" in meta and len(meta["bin_balance"]) == 2
