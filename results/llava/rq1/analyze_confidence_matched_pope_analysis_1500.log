@@ -1,0 +1,6 @@
+2026-10-28 22:21:28 INFO vlmhall.analyze_confidence_matched: command: scripts/analyze_confidence_matched.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --contrasts results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/llava/rq1
+2026-10-28 22:21:28 INFO vlmhall.analyze_confidence_matched: llava-hf/llava-1.5-7b-hf on pope_analysis_1500: 1500 questions, 44 FP, 558 TP, 5 bins
+2026-10-28 22:21:28 INFO vlmhall.analyze_confidence_matched: raw CI vs vlmhall.stats.unpaired_bootstrap_diff: {'against': 'vlmhall.stats.unpaired_bootstrap_diff', 'rows_compared': 18, 'max_abs_deviation': 0.0, 'passed': True}
+2026-10-28 22:21:28 INFO vlmhall.analyze_confidence_matched: raw CI vs results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv: {'against': 'results/llava/rq1/rq1_contrasts_pope_analysis_1500.csv', 'rows_compared': 18, 'max_abs_deviation': 2.220446049250313e-16, 'passed': True}
+2026-10-28 22:21:28 INFO vlmhall.analyze_confidence_matched: no_image kl: raw -0.4226 [-0.4820, -0.3619]; matched -0.0661 [-0.1239, -0.0220]; share remaining 0.156
+2026-10-28 22:21:28 INFO vlmhall.analyze_confidence_matched: wrote results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.csv (18 rows) and its .meta.json

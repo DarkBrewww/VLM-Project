@@ -119,3 +119,10 @@ Our protocol, for reference:
 - **llava:** compare our per-split F1 with the paper's 87.3 / 86.1 / 84.2 (official protocol, closest match). Compare our pooled F1 with lmms-eval 85.9 / 85.87. Accuracy can only be checked against the pooled OpenCompass value of 87.0.
 - **internvl:** compare our mean-of-split F1 with 89.6, and our pooled F1 and accuracy with OpenCompass 90.1 / 90.3. Mention the tiling difference.
 - **qwen:** only OpenCompass is available (pooled F1 85.9, accuracy 87.2). Mention the resolution and prompt differences. Note that no official per-split numbers exist.
+
+# external/pope_coco_ground_truth_segmentation.json: full COCO object lists for the POPE images
+
+- **What:** one JSON object per line (`image_id`, `image`, `objects`), giving every COCO object category present in each POPE image. Used only by `scripts/check_random_image_swaps.py` to flag random_image swaps whose image contains the queried object.
+- **Source:** the POPE authors' repo, github.com/RUCAIBox/POPE, file `segmentation/coco_ground_truth_segmentation.json`, copied unchanged.
+- **sha256:** `724dfb21a68e29c2c753a66b29f972950f4283aedcc10bbc1d93221df9f2ed34`
+- **Check:** for every own image in our three RQ1 runs, this list agrees with the POPE yes/no label (agreement 1.0, recorded in each `rq1_random_image_clean_<m>.meta.json`).

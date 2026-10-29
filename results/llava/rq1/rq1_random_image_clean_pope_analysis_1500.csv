@@ -1,0 +1,7 @@
+model,manifest,counterfactual,scope,metric,n_fp,n_tp,fp_mean,tp_mean,diff,ci_lo,ci_hi,ci_excludes_0,n_boot,seed,resampling
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,random_image,all,flip,44,558,0.909091,0.953405,-0.0443141,-0.134211,0.0287223,False,1000,0,cluster:item_key
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,random_image,all,kl,44,558,1.53818,2.72009,-1.18191,-1.47774,-0.882416,True,1000,0,cluster:item_key
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,random_image,all,gap_shift,44,558,-3.68359,-5.91994,2.23635,1.66006,2.81847,True,1000,0,cluster:item_key
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,random_image,clean_swaps,flip,40,548,0.95,0.967153,-0.0171533,-0.10056,0.0377698,False,1000,0,cluster:item_key
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,random_image,clean_swaps,kl,40,548,1.64393,2.7675,-1.12358,-1.4357,-0.806131,True,1000,0,cluster:item_key
+llava-hf/llava-1.5-7b-hf,pope_analysis_1500,random_image,clean_swaps,gap_shift,40,548,-3.98476,-6.01788,2.03311,1.51951,2.59127,True,1000,0,cluster:item_key

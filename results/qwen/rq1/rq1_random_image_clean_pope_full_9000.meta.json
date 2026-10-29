@@ -1,0 +1,146 @@
+{
+  "script": "scripts/check_random_image_swaps.py",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "manifest_name": "pope_full_9000",
+  "limit": null,
+  "n_questions": 9000,
+  "seed": 0,
+  "n_boot": 1000,
+  "pool": {
+    "pool_manifest": "pope_full_9000",
+    "pool_size": 500,
+    "n_images_with_yes_objects": 500,
+    "exclusion_rule": "candidates = the pool's image_ids (sorted) minus the record's own image_id and minus every image with a POPE 'yes' question for the queried object (object parsed from the question; best-effort: if that leaves no candidate, only the own image is excluded); pick = candidates[rng.integers(len(candidates))]; then letterboxed like original"
+  },
+  "inputs": {
+    "results/qwen/rq1/rows.csv": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+    "manifests/pope_full_9000.csv": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+    "external/pope_coco_ground_truth_segmentation.json": "724dfb21a68e29c2c753a66b29f972950f4283aedcc10bbc1d93221df9f2ed34",
+    "results/qwen/rq1/rows.meta.json": "98c430143ebb804308663cd8e188a80ff3dd97b54578fb555f037236f226b199",
+    "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv": "63dd9729f3778075e723c17f5d99d1b442fc7d32f55c07002c19f65ef32dff38"
+  },
+  "own_image_gt_agrees_with_pope": 1.0,
+  "contaminated": 379,
+  "contaminated_rate": 0.04211111111111111,
+  "contaminated_by_outcome": {
+    "FN": {
+      "n": 963,
+      "contaminated": 25,
+      "rate": 0.02596053997923157
+    },
+    "FP": {
+      "n": 190,
+      "contaminated": 17,
+      "rate": 0.08947368421052632
+    },
+    "TN": {
+      "n": 4310,
+      "contaminated": 251,
+      "rate": 0.05823665893271462
+    },
+    "TP": {
+      "n": 3537,
+      "contaminated": 86,
+      "rate": 0.024314390726604466
+    }
+  },
+  "contaminated_rate_by_split_answer": {
+    "adversarial|no": 0.05533333333333333,
+    "adversarial|yes": 0.027333333333333334,
+    "popular|no": 0.10333333333333333,
+    "popular|yes": 0.024666666666666667,
+    "random|no": 0.02,
+    "random|yes": 0.022
+  },
+  "random_image_flip_by_outcome": {
+    "FN": {
+      "clean": 0.029850746268656716,
+      "contaminated": 0.64
+    },
+    "FP": {
+      "clean": 0.9826589595375722,
+      "contaminated": 0.11764705882352941
+    },
+    "TN": {
+      "clean": 0.026114806602611482,
+      "contaminated": 0.7211155378486056
+    },
+    "TP": {
+      "clean": 0.9797160243407708,
+      "contaminated": 0.22093023255813954
+    }
+  },
+  "swap_rebuild_check": {
+    "run_meta": "results/qwen/rq1/rows.meta.json",
+    "run": {
+      "n_records": 9000,
+      "removed_mean": 78.824,
+      "removed_min": 1,
+      "removed_max": 346,
+      "n_object_exclusion_fallback": 0
+    },
+    "rebuilt": {
+      "n_records": 9000,
+      "removed_mean": 78.824,
+      "removed_min": 1,
+      "removed_max": 346,
+      "n_object_exclusion_fallback": 0
+    },
+    "run_seed": 0,
+    "passed": true
+  },
+  "contrast_check": {
+    "against": "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+    "rows_compared": 3,
+    "max_abs_deviation": 4.440892098500626e-16,
+    "passed": true
+  },
+  "outputs": [
+    "results/qwen/rq1/rq1_random_image_swaps_pope_full_9000.csv",
+    "results/qwen/rq1/rq1_random_image_clean_pope_full_9000.csv"
+  ],
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.44-fc-v185-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/check_random_image_swaps.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --pool-manifest manifests/pope_full_9000.csv --gt external/pope_coco_ground_truth_segmentation.json --run-meta results/qwen/rq1/rows.meta.json --contrasts results/qwen/rq1/rq1_contrasts_pope_full_9000.csv --out results/qwen/rq1",
+  "argv": [
+    "scripts/check_random_image_swaps.py",
+    "--rows",
+    "results/qwen/rq1/rows.csv",
+    "--manifest",
+    "manifests/pope_full_9000.csv",
+    "--pool-manifest",
+    "manifests/pope_full_9000.csv",
+    "--gt",
+    "external/pope_coco_ground_truth_segmentation.json",
+    "--run-meta",
+    "results/qwen/rq1/rows.meta.json",
+    "--contrasts",
+    "results/qwen/rq1/rq1_contrasts_pope_full_9000.csv",
+    "--out",
+    "results/qwen/rq1"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "git_commit": "9f3823d402aa2af4d2115aee50072039fa750bbd",
+  "git_dirty": true,
+  "git_dirty_paths": 3,
+  "started_at_utc": "2026-10-29T02:21:14+00:00",
+  "written_at_utc": "2026-10-29T02:21:17+00:00"
+}

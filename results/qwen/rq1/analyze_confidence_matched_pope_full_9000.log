@@ -1,0 +1,6 @@
+2026-10-28 22:21:07 INFO vlmhall.analyze_confidence_matched: command: scripts/analyze_confidence_matched.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --contrasts results/qwen/rq1/rq1_contrasts_pope_full_9000.csv --out results/qwen/rq1
+2026-10-28 22:21:07 INFO vlmhall.analyze_confidence_matched: Qwen/Qwen2.5-VL-3B-Instruct on pope_full_9000: 9000 questions, 190 FP, 3537 TP, 5 bins
+2026-10-28 22:21:08 INFO vlmhall.analyze_confidence_matched: raw CI vs vlmhall.stats.unpaired_bootstrap_diff: {'against': 'vlmhall.stats.unpaired_bootstrap_diff', 'rows_compared': 18, 'max_abs_deviation': 0.0, 'passed': True}
+2026-10-28 22:21:08 INFO vlmhall.analyze_confidence_matched: raw CI vs results/qwen/rq1/rq1_contrasts_pope_full_9000.csv: {'against': 'results/qwen/rq1/rq1_contrasts_pope_full_9000.csv', 'rows_compared': 18, 'max_abs_deviation': 4.440892098500626e-16, 'passed': True}
+2026-10-28 22:21:08 INFO vlmhall.analyze_confidence_matched: no_image kl: raw -0.3332 [-0.3527, -0.3139]; matched -0.0561 [-0.0790, -0.0347]; share remaining 0.168
+2026-10-28 22:21:08 INFO vlmhall.analyze_confidence_matched: wrote results/qwen/rq1/rq1_confidence_matched_pope_full_9000.csv (18 rows) and its .meta.json

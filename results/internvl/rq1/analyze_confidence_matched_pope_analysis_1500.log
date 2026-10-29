@@ -1,0 +1,6 @@
+2026-10-28 22:21:19 INFO vlmhall.analyze_confidence_matched: command: scripts/analyze_confidence_matched.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --contrasts results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv --out results/internvl/rq1
+2026-10-28 22:21:20 INFO vlmhall.analyze_confidence_matched: OpenGVLab/InternVL3-2B-hf on pope_analysis_1500: 1500 questions, 47 FP, 615 TP, 5 bins
+2026-10-28 22:21:20 INFO vlmhall.analyze_confidence_matched: raw CI vs vlmhall.stats.unpaired_bootstrap_diff: {'against': 'vlmhall.stats.unpaired_bootstrap_diff', 'rows_compared': 18, 'max_abs_deviation': 0.0, 'passed': True}
+2026-10-28 22:21:20 INFO vlmhall.analyze_confidence_matched: raw CI vs results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv: {'against': 'results/internvl/rq1/rq1_contrasts_pope_analysis_1500.csv', 'rows_compared': 18, 'max_abs_deviation': 1.7763568394002505e-15, 'passed': True}
+2026-10-28 22:21:20 INFO vlmhall.analyze_confidence_matched: no_image kl: raw -0.1657 [-0.2085, -0.1291]; matched -0.0336 [-0.0709, 0.0005]; share remaining 0.203
+2026-10-28 22:21:20 INFO vlmhall.analyze_confidence_matched: wrote results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.csv (18 rows) and its .meta.json
