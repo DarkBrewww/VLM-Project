@@ -1,0 +1,176 @@
+{
+  "script": "scripts/train_detector.py",
+  "model": "llava-hf/llava-1.5-7b-hf",
+  "manifest_name": "pope_analysis_1500",
+  "limit": null,
+  "n_boot": 1000,
+  "seed": 0,
+  "tasks": [
+    [
+      "fp",
+      "all"
+    ],
+    [
+      "error",
+      "all"
+    ],
+    [
+      "fp",
+      "pred_yes"
+    ]
+  ],
+  "feature_sets": {
+    "confidence": [
+      "top1"
+    ],
+    "cheap": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass"
+    ],
+    "cheap_text": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image"
+    ],
+    "full": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_gray",
+      "kl_gray",
+      "gap_shift_gray",
+      "p_yes_gray",
+      "flip_blur_low",
+      "kl_blur_low",
+      "gap_shift_blur_low",
+      "p_yes_blur_low",
+      "flip_blur_high",
+      "kl_blur_high",
+      "gap_shift_blur_high",
+      "p_yes_blur_high",
+      "flip_shuffle4",
+      "kl_shuffle4",
+      "gap_shift_shuffle4",
+      "p_yes_shuffle4",
+      "flip_random_image",
+      "kl_random_image",
+      "gap_shift_random_image",
+      "p_yes_random_image",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image"
+    ]
+  },
+  "c_grid": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+    0.31622776601683794,
+    1.0,
+    3.1622776601683795,
+    10.0,
+    31.622776601683793,
+    100.0
+  ],
+  "cv_folds": 5,
+  "target_recall": 0.9,
+  "small_n_threshold": 20,
+  "inputs": {
+    "results/llava/rq1/rows.csv": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
+    "manifests/pope_analysis_1500.csv": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "/home/claude/vlm-project/manifests/pope_h3a_partition.csv": "89e97977cf5ac2562af1a0621205cf5520de8157a571d2d72775ff73c1d398b8"
+  },
+  "counts": {
+    "all": {
+      "n": 1500,
+      "n_images": 330,
+      "TN": 706,
+      "TP": 558,
+      "FN": 192,
+      "FP": 44
+    },
+    "train": {
+      "n": 504,
+      "n_images": 167,
+      "TN": 243,
+      "TP": 188,
+      "FN": 60,
+      "FP": 13
+    },
+    "test": {
+      "n": 248,
+      "n_images": 163,
+      "TN": 112,
+      "TP": 92,
+      "FN": 34,
+      "FP": 10
+    }
+  },
+  "not_in_v1": [
+    "per-layer image attention (R2.1 ran on pope_rq2_300 only)",
+    "logit-lens feature",
+    "AMBER test set (no AMBER runs yet)"
+  ],
+  "outputs": {
+    "metrics": "results/llava/rq3/detector_v1_pope_analysis_1500.csv",
+    "coefficients": "results/llava/rq3/detector_v1_coefficients_pope_analysis_1500.csv",
+    "cv": "results/llava/rq3/detector_v1_cv_pope_analysis_1500.csv",
+    "predictions": "results/llava/rq3/detector_v1_predictions_pope_analysis_1500.csv"
+  },
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v310-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/train_detector.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/llava/rq3",
+  "argv": [
+    "scripts/train_detector.py",
+    "--rows",
+    "results/llava/rq1/rows.csv",
+    "--manifest",
+    "manifests/pope_analysis_1500.csv",
+    "--out",
+    "results/llava/rq3"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": "7c9f6c3d550ec763c7254cfdc31b5f803267b447",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-07T23:16:12+00:00",
+  "written_at_utc": "2026-11-07T23:16:22+00:00"
+}

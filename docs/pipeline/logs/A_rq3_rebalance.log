@@ -1,0 +1,78 @@
+$ .venv/Scripts/python scripts/train_detector.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --out results/qwen/rq3
+2026-11-07 18:15:30 INFO vlmhall.train_detector: command: scripts/train_detector.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --out results/qwen/rq3
+2026-11-07 18:15:30 INFO vlmhall.train_detector: Qwen/Qwen2.5-VL-3B-Instruct on pope_full_9000: {'n': 9000, 'n_images': 500, 'TN': 4310, 'TP': 3537, 'FN': 963, 'FP': 190}; train {'n': 3000, 'n_images': 250, 'TN': 1467, 'TP': 1174, 'FN': 326, 'FP': 33}; test {'n': 1500, 'n_images': 250, 'TN': 695, 'TP': 592, 'FN': 158, 'FP': 55}
+2026-11-07 18:15:38 INFO vlmhall.train_detector: fp/all confidence AUROC 0.849 [0.799, 0.892] P@90R 0.102 ECE 0.023 | vs conf +0.000 [+0.000, +0.000] | vs cheap -0.101 [-0.132, -0.073] | C 10, test 55 pos of 1500
+2026-11-07 18:15:38 INFO vlmhall.train_detector: fp/all cheap      AUROC 0.950 [0.930, 0.968] P@90R 0.265 ECE 0.023 | vs conf +0.101 [+0.073, +0.132] | vs cheap +0.000 [+0.000, +0.000] | C 10, test 55 pos of 1500
+2026-11-07 18:15:38 INFO vlmhall.train_detector: fp/all cheap_text AUROC 0.945 [0.924, 0.964] P@90R 0.194 ECE 0.022 | vs conf +0.096 [+0.057, +0.133] | vs cheap -0.005 [-0.024, +0.010] | C 1, test 55 pos of 1500
+2026-11-07 18:15:38 INFO vlmhall.train_detector: fp/all full       AUROC 0.933 [0.914, 0.951] P@90R 0.195 ECE 0.033 | vs conf +0.084 [+0.042, +0.125] | vs cheap -0.017 [-0.037, +0.001] | C 31.6, test 55 pos of 1500
+2026-11-07 18:15:47 INFO vlmhall.train_detector: error/all confidence AUROC 0.818 [0.788, 0.847] P@90R 0.255 ECE 0.056 | vs conf +0.000 [+0.000, +0.000] | vs cheap -0.001 [-0.017, +0.016] | C 0.316, test 213 pos of 1500
+2026-11-07 18:15:47 INFO vlmhall.train_detector: error/all cheap      AUROC 0.819 [0.793, 0.846] P@90R 0.246 ECE 0.044 | vs conf +0.001 [-0.016, +0.017] | vs cheap +0.000 [+0.000, +0.000] | C 0.1, test 213 pos of 1500
+2026-11-07 18:15:47 INFO vlmhall.train_detector: error/all cheap_text AUROC 0.826 [0.801, 0.851] P@90R 0.251 ECE 0.046 | vs conf +0.008 [-0.009, +0.025] | vs cheap +0.007 [-0.003, +0.016] | C 100, test 213 pos of 1500
+2026-11-07 18:15:47 INFO vlmhall.train_detector: error/all full       AUROC 0.817 [0.794, 0.840] P@90R 0.262 ECE 0.065 | vs conf -0.001 [-0.022, +0.024] | vs cheap -0.002 [-0.015, +0.013] | C 100, test 213 pos of 1500
+2026-11-07 18:15:52 INFO vlmhall.train_detector: fp/pred_yes confidence AUROC 0.883 [0.839, 0.922] P@90R 0.265 ECE 0.054 | vs conf +0.000 [+0.000, +0.000] | vs cheap +0.000 [-0.003, +0.003] | C 1, test 55 pos of 647
+2026-11-07 18:15:52 INFO vlmhall.train_detector: fp/pred_yes cheap      AUROC 0.883 [0.838, 0.923] P@90R 0.256 ECE 0.054 | vs conf -0.000 [-0.003, +0.003] | vs cheap +0.000 [+0.000, +0.000] | C 0.0316, test 55 pos of 647
+2026-11-07 18:15:52 INFO vlmhall.train_detector: fp/pred_yes cheap_text AUROC 0.891 [0.854, 0.924] P@90R 0.220 ECE 0.052 | vs conf +0.008 [-0.018, +0.031] | vs cheap +0.008 [-0.018, +0.031] | C 0.316, test 55 pos of 647
+2026-11-07 18:15:52 INFO vlmhall.train_detector: fp/pred_yes full       AUROC 0.874 [0.837, 0.906] P@90R 0.207 ECE 0.063 | vs conf -0.009 [-0.046, +0.025] | vs cheap -0.009 [-0.046, +0.026] | C 0.316, test 55 pos of 647
+2026-11-07 18:15:52 INFO vlmhall.train_detector: wrote results/qwen/rq3/detector_v1_pope_full_9000.csv (12 rows) and its companions
+EXIT 0
+$ .venv/Scripts/python scripts/rebalance_control.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --out results/qwen/rq4
+2026-11-07 18:15:54 INFO vlmhall.rebalance_control: command: scripts/rebalance_control.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --out results/qwen/rq4
+2026-11-07 18:15:54 INFO vlmhall.rebalance_control: Qwen/Qwen2.5-VL-3B-Instruct on pope_full_9000: 9000 questions (0 excluded); baseline yes ratio 0.4141
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 adversarial yes 0.430 -> 0.500 (delta +0.979): acc 0.8557 -> 0.8507 (-0.0050 [-0.0140, +0.0047]), F1 0.8449 -> 0.8507 (+0.0058 [-0.0036, +0.0159])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 popular     yes 0.414 -> 0.500 (delta +1.556): acc 0.8723 -> 0.8840 (+0.0117 [+0.0007, +0.0220]), F1 0.8603 -> 0.8840 (+0.0237 [+0.0117, +0.0348])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 random      yes 0.398 -> 0.500 (delta +2.264): acc 0.8877 -> 0.9180 (+0.0303 [+0.0187, +0.0417]), F1 0.8750 -> 0.9180 (+0.0430 [+0.0307, +0.0550])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 pooled      yes 0.414 -> 0.500 (delta +1.519): acc 0.8719 -> 0.8823 (+0.0104 [+0.0011, +0.0194]), F1 0.8599 -> 0.8823 (+0.0225 [+0.0125, +0.0332])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: wrote results/qwen/rq4/rebalance_pope_full_9000.csv (4 rows), results/qwen/rq4/rebalance_curve_pope_full_9000.csv (164 rows) and the .meta.json
+EXIT 0
+$ .venv/Scripts/python scripts/train_detector.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/internvl/rq3
+2026-11-07 18:15:57 INFO vlmhall.train_detector: command: scripts/train_detector.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/internvl/rq3
+2026-11-07 18:15:57 INFO vlmhall.train_detector: OpenGVLab/InternVL3-2B-hf on pope_analysis_1500: {'n': 1500, 'n_images': 330, 'TN': 703, 'TP': 615, 'FN': 135, 'FP': 47}; train {'n': 504, 'n_images': 167, 'TN': 241, 'TP': 206, 'FN': 42, 'FP': 15}; test {'n': 248, 'n_images': 163, 'TN': 114, 'TP': 102, 'FN': 24, 'FP': 8}
+2026-11-07 18:16:01 INFO vlmhall.train_detector: fp/all confidence AUROC 0.771 [0.630, 0.898] P@90R 0.056 ECE 0.015 | vs conf +0.000 [+0.000, +0.000] | vs cheap -0.119 [-0.235, -0.009] | C 0.1, test 8 pos of 248 (small n)
+2026-11-07 18:16:01 INFO vlmhall.train_detector: fp/all cheap      AUROC 0.890 [0.829, 0.946] P@90R 0.138 ECE 0.041 | vs conf +0.119 [+0.009, +0.235] | vs cheap +0.000 [+0.000, +0.000] | C 100, test 8 pos of 248 (small n)
+2026-11-07 18:16:01 INFO vlmhall.train_detector: fp/all cheap_text AUROC 0.886 [0.819, 0.947] P@90R 0.121 ECE 0.019 | vs conf +0.115 [+0.041, +0.205] | vs cheap -0.004 [-0.052, +0.043] | C 0.1, test 8 pos of 248 (small n)
+2026-11-07 18:16:01 INFO vlmhall.train_detector: fp/all full       AUROC 0.858 [0.766, 0.939] P@90R 0.091 ECE 0.053 | vs conf +0.086 [-0.009, +0.189] | vs cheap -0.032 [-0.099, +0.020] | C 10, test 8 pos of 248 (small n)
+2026-11-07 18:16:04 INFO vlmhall.train_detector: error/all confidence AUROC 0.792 [0.723, 0.851] P@90R 0.266 ECE 0.104 | vs conf +0.000 [+0.000, +0.000] | vs cheap +0.005 [-0.035, +0.050] | C 1, test 32 pos of 248
+2026-11-07 18:16:04 INFO vlmhall.train_detector: error/all cheap      AUROC 0.787 [0.708, 0.851] P@90R 0.221 ECE 0.074 | vs conf -0.005 [-0.050, +0.035] | vs cheap +0.000 [+0.000, +0.000] | C 3.16, test 32 pos of 248
+2026-11-07 18:16:04 INFO vlmhall.train_detector: error/all cheap_text AUROC 0.794 [0.714, 0.861] P@90R 0.228 ECE 0.056 | vs conf +0.002 [-0.044, +0.044] | vs cheap +0.008 [-0.006, +0.019] | C 0.1, test 32 pos of 248
+2026-11-07 18:16:04 INFO vlmhall.train_detector: error/all full       AUROC 0.815 [0.737, 0.876] P@90R 0.290 ECE 0.036 | vs conf +0.022 [-0.034, +0.079] | vs cheap +0.028 [-0.003, +0.058] | C 0.01, test 32 pos of 248
+2026-11-07 18:16:07 INFO vlmhall.train_detector: fp/pred_yes confidence AUROC 0.805 [0.663, 0.923] P@90R 0.140 ECE 0.039 | vs conf +0.000 [+0.000, +0.000] | vs cheap +0.037 [-0.033, +0.119] | C 0.1, test 8 pos of 110 (small n)
+2026-11-07 18:16:07 INFO vlmhall.train_detector: fp/pred_yes cheap      AUROC 0.768 [0.641, 0.882] P@90R 0.140 ECE 0.085 | vs conf -0.037 [-0.119, +0.033] | vs cheap +0.000 [+0.000, +0.000] | C 1, test 8 pos of 110 (small n)
+2026-11-07 18:16:07 INFO vlmhall.train_detector: fp/pred_yes cheap_text AUROC 0.790 [0.679, 0.896] P@90R 0.151 ECE 0.101 | vs conf -0.015 [-0.142, +0.102] | vs cheap +0.022 [-0.055, +0.096] | C 3.16, test 8 pos of 110 (small n)
+2026-11-07 18:16:07 INFO vlmhall.train_detector: fp/pred_yes full       AUROC 0.799 [0.676, 0.911] P@90R 0.174 ECE 0.117 | vs conf -0.006 [-0.057, +0.057] | vs cheap +0.031 [-0.036, +0.103] | C 1, test 8 pos of 110 (small n)
+2026-11-07 18:16:07 INFO vlmhall.train_detector: wrote results/internvl/rq3/detector_v1_pope_analysis_1500.csv (12 rows) and its companions
+EXIT 0
+$ .venv/Scripts/python scripts/rebalance_control.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/internvl/rq4
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: command: scripts/rebalance_control.py --rows results/internvl/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/internvl/rq4
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: OpenGVLab/InternVL3-2B-hf on pope_analysis_1500: 1500 questions (0 excluded); baseline yes ratio 0.4413
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: fixed:0.5 adversarial yes 0.454 -> 0.500 (delta +1.039): acc 0.8660 -> 0.8520 (-0.0140 [-0.0320, +0.0040]), F1 0.8595 -> 0.8520 (-0.0075 [-0.0257, +0.0101])
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: fixed:0.5 popular     yes 0.442 -> 0.500 (delta +2.078): acc 0.8780 -> 0.8880 (+0.0100 [-0.0100, +0.0320]), F1 0.8705 -> 0.8880 (+0.0175 [-0.0033, +0.0404])
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: fixed:0.5 random      yes 0.428 -> 0.500 (delta +3.094): acc 0.8920 -> 0.9160 (+0.0240 [+0.0000, +0.0480]), F1 0.8836 -> 0.9160 (+0.0324 [+0.0083, +0.0574])
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: fixed:0.5 pooled      yes 0.441 -> 0.499 (delta +1.938): acc 0.8787 -> 0.8833 (+0.0047 [-0.0126, +0.0230]), F1 0.8711 -> 0.8833 (+0.0122 [-0.0065, +0.0321])
+2026-11-07 18:16:09 INFO vlmhall.rebalance_control: wrote results/internvl/rq4/rebalance_pope_analysis_1500.csv (4 rows), results/internvl/rq4/rebalance_curve_pope_analysis_1500.csv (164 rows) and the .meta.json
+EXIT 0
+$ .venv/Scripts/python scripts/train_detector.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/llava/rq3
+2026-11-07 18:16:12 INFO vlmhall.train_detector: command: scripts/train_detector.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/llava/rq3
+2026-11-07 18:16:12 INFO vlmhall.train_detector: llava-hf/llava-1.5-7b-hf on pope_analysis_1500: {'n': 1500, 'n_images': 330, 'TN': 706, 'TP': 558, 'FN': 192, 'FP': 44}; train {'n': 504, 'n_images': 167, 'TN': 243, 'TP': 188, 'FN': 60, 'FP': 13}; test {'n': 248, 'n_images': 163, 'TN': 112, 'TP': 92, 'FN': 34, 'FP': 10}
+2026-11-07 18:16:15 INFO vlmhall.train_detector: fp/all confidence AUROC 0.810 [0.704, 0.905] P@90R 0.091 ECE 0.018 | vs conf +0.000 [+0.000, +0.000] | vs cheap -0.126 [-0.205, -0.060] | C 1, test 10 pos of 248 (small n)
+2026-11-07 18:16:15 INFO vlmhall.train_detector: fp/all cheap      AUROC 0.937 [0.896, 0.974] P@90R 0.231 ECE 0.020 | vs conf +0.126 [+0.060, +0.205] | vs cheap +0.000 [+0.000, +0.000] | C 10, test 10 pos of 248 (small n)
+2026-11-07 18:16:15 INFO vlmhall.train_detector: fp/all cheap_text AUROC 0.937 [0.887, 0.980] P@90R 0.243 ECE 0.019 | vs conf +0.127 [+0.064, +0.198] | vs cheap +0.000 [-0.023, +0.021] | C 1, test 10 pos of 248 (small n)
+2026-11-07 18:16:15 INFO vlmhall.train_detector: fp/all full       AUROC 0.935 [0.895, 0.972] P@90R 0.257 ECE 0.031 | vs conf +0.125 [+0.032, +0.227] | vs cheap -0.002 [-0.045, +0.035] | C 1, test 10 pos of 248 (small n)
+2026-11-07 18:16:19 INFO vlmhall.train_detector: error/all confidence AUROC 0.772 [0.707, 0.836] P@90R 0.253 ECE 0.057 | vs conf +0.000 [+0.000, +0.000] | vs cheap -0.035 [-0.077, +0.012] | C 0.1, test 44 pos of 248
+2026-11-07 18:16:19 INFO vlmhall.train_detector: error/all cheap      AUROC 0.807 [0.744, 0.862] P@90R 0.308 ECE 0.046 | vs conf +0.035 [-0.012, +0.077] | vs cheap +0.000 [+0.000, +0.000] | C 0.1, test 44 pos of 248
+2026-11-07 18:16:19 INFO vlmhall.train_detector: error/all cheap_text AUROC 0.812 [0.755, 0.864] P@90R 0.302 ECE 0.044 | vs conf +0.040 [+0.005, +0.071] | vs cheap +0.005 [-0.010, +0.025] | C 0.01, test 44 pos of 248
+2026-11-07 18:16:19 INFO vlmhall.train_detector: error/all full       AUROC 0.830 [0.766, 0.885] P@90R 0.297 ECE 0.041 | vs conf +0.058 [-0.006, +0.112] | vs cheap +0.023 [-0.014, +0.057] | C 0.0316, test 44 pos of 248
+2026-11-07 18:16:22 INFO vlmhall.train_detector: fp/pred_yes confidence AUROC 0.825 [0.714, 0.923] P@90R 0.214 ECE 0.045 | vs conf +0.000 [+0.000, +0.000] | vs cheap -0.009 [-0.024, +0.004] | C 0.316, test 10 pos of 102 (small n)
+2026-11-07 18:16:22 INFO vlmhall.train_detector: fp/pred_yes cheap      AUROC 0.834 [0.725, 0.926] P@90R 0.225 ECE 0.042 | vs conf +0.009 [-0.004, +0.024] | vs cheap +0.000 [+0.000, +0.000] | C 1, test 10 pos of 102 (small n)
+2026-11-07 18:16:22 INFO vlmhall.train_detector: fp/pred_yes cheap_text AUROC 0.845 [0.718, 0.953] P@90R 0.257 ECE 0.052 | vs conf +0.020 [-0.031, +0.067] | vs cheap +0.011 [-0.041, +0.057] | C 1, test 10 pos of 102 (small n)
+2026-11-07 18:16:22 INFO vlmhall.train_detector: fp/pred_yes full       AUROC 0.857 [0.755, 0.946] P@90R 0.220 ECE 0.069 | vs conf +0.032 [-0.006, +0.068] | vs cheap +0.023 [-0.014, +0.060] | C 0.00316, test 10 pos of 102 (small n)
+2026-11-07 18:16:22 INFO vlmhall.train_detector: wrote results/llava/rq3/detector_v1_pope_analysis_1500.csv (12 rows) and its companions
+EXIT 0
+$ .venv/Scripts/python scripts/rebalance_control.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/llava/rq4
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: command: scripts/rebalance_control.py --rows results/llava/rq1/rows.csv --manifest manifests/pope_analysis_1500.csv --out results/llava/rq4
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: llava-hf/llava-1.5-7b-hf on pope_analysis_1500: 1500 questions (0 excluded); baseline yes ratio 0.4013
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: fixed:0.5 adversarial yes 0.414 -> 0.498 (delta +0.875): acc 0.8300 -> 0.8260 (-0.0040 [-0.0300, +0.0200]), F1 0.8140 -> 0.8257 (+0.0116 [-0.0149, +0.0399])
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: fixed:0.5 popular     yes 0.398 -> 0.500 (delta +1.328): acc 0.8460 -> 0.8720 (+0.0260 [-0.0040, +0.0540]), F1 0.8285 -> 0.8720 (+0.0435 [+0.0119, +0.0753])
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: fixed:0.5 random      yes 0.392 -> 0.500 (delta +1.406): acc 0.8520 -> 0.8760 (+0.0240 [-0.0040, +0.0540]), F1 0.8341 -> 0.8760 (+0.0419 [+0.0119, +0.0751])
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: fixed:0.5 pooled      yes 0.401 -> 0.500 (delta +1.156): acc 0.8427 -> 0.8520 (+0.0093 [-0.0127, +0.0321]), F1 0.8254 -> 0.8520 (+0.0266 [+0.0032, +0.0535])
+2026-11-07 18:16:24 INFO vlmhall.rebalance_control: wrote results/llava/rq4/rebalance_pope_analysis_1500.csv (4 rows), results/llava/rq4/rebalance_curve_pope_analysis_1500.csv (164 rows) and the .meta.json
+EXIT 0

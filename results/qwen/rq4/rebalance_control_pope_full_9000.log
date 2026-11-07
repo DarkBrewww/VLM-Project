@@ -1,0 +1,7 @@
+2026-11-07 18:15:54 INFO vlmhall.rebalance_control: command: scripts/rebalance_control.py --rows results/qwen/rq1/rows.csv --manifest manifests/pope_full_9000.csv --out results/qwen/rq4
+2026-11-07 18:15:54 INFO vlmhall.rebalance_control: Qwen/Qwen2.5-VL-3B-Instruct on pope_full_9000: 9000 questions (0 excluded); baseline yes ratio 0.4141
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 adversarial yes 0.430 -> 0.500 (delta +0.979): acc 0.8557 -> 0.8507 (-0.0050 [-0.0140, +0.0047]), F1 0.8449 -> 0.8507 (+0.0058 [-0.0036, +0.0159])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 popular     yes 0.414 -> 0.500 (delta +1.556): acc 0.8723 -> 0.8840 (+0.0117 [+0.0007, +0.0220]), F1 0.8603 -> 0.8840 (+0.0237 [+0.0117, +0.0348])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 random      yes 0.398 -> 0.500 (delta +2.264): acc 0.8877 -> 0.9180 (+0.0303 [+0.0187, +0.0417]), F1 0.8750 -> 0.9180 (+0.0430 [+0.0307, +0.0550])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: fixed:0.5 pooled      yes 0.414 -> 0.500 (delta +1.519): acc 0.8719 -> 0.8823 (+0.0104 [+0.0011, +0.0194]), F1 0.8599 -> 0.8823 (+0.0225 [+0.0125, +0.0332])
+2026-11-07 18:15:55 INFO vlmhall.rebalance_control: wrote results/qwen/rq4/rebalance_pope_full_9000.csv (4 rows), results/qwen/rq4/rebalance_curve_pope_full_9000.csv (164 rows) and the .meta.json
