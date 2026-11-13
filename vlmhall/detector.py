@@ -1,0 +1,153 @@
+"""R3.2-R3.3 hallucination detector: standardized logistic regression, C tuned by grouped CV, bootstrap metrics.
+
+- Model: sklearn Pipeline(StandardScaler, LogisticRegression(C)), lbfgs, no class weights (so the predicted
+  probabilities stay calibrated for ECE).
+- C: grid C_GRID; mean AUROC over StratifiedGroupKFold folds of the training data, grouped by image_id so no
+  image is in both a CV-train and a CV-validation fold. Folds whose validation part has one class only are
+  skipped. Ties in CV AUROC (always the case for a single feature, whose ranking no C changes) are broken by the
+  lower mean CV log loss, then the smaller C, so the probabilities used for ECE are not flattened by an arbitrary
+  heavy penalty. Test data is never seen while tuning (I4).
+- Metrics on the test data (R3.3): AUROC, precision at 90% recall, ECE (15 bins) from vlmhall.stats, each with a
+  95% percentile CI from a cluster bootstrap by image_id (stats.bootstrap_indices). The difference to a
+  reference score (the confidence-only detector) uses the same resamples, so it is paired. Replicates where a
+  metric is undefined (no positive or no negative drawn) are left out and counted.
+"""
+
+from __future__ import annotations
+
+import math
+import warnings
+from collections.abc import Sequence
+from typing import Any
+
+import numpy as np
+import pandas as pd
+from numpy.typing import ArrayLike
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import log_loss
+from sklearn.model_selection import StratifiedGroupKFold
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+
+from vlmhall import stats
+
+C_GRID: tuple[float, ...] = tuple(float(c) for c in np.logspace(-3, 2, 11))
+N_FOLDS = 5
+MAX_ITER = 10_000
+TARGET_RECALL = 0.9
+AUROC_TIE = 1e-12
+SMALL_N_POS = 20  # fewer test positives than this: the metrics are reported but flagged
+
+
+def make_model(c: float) -> Pipeline:
+    return Pipeline([("scale", StandardScaler()), ("lr", LogisticRegression(C=c, max_iter=MAX_ITER))])
+
+
+def _fit(model: Pipeline, x: np.ndarray, y: np.ndarray) -> Pipeline:
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", ConvergenceWarning)
+        return model.fit(x, y)
+
+
+def tune_c(x: ArrayLike, y: ArrayLike, groups: ArrayLike, c_grid: Sequence[float] = C_GRID,
+           n_folds: int = N_FOLDS, seed: int = 0) -> tuple[float, pd.DataFrame]:
+    """(best C, table of C x mean CV AUROC) by grouped, stratified K-fold CV on the training data only."""
+    x, y, groups = np.asarray(x, float), np.asarray(y, int), np.asarray(groups)
+    n_pos = int(y.sum())
+    if n_pos < 2 or n_pos == len(y):
+        raise ValueError(f"need at least 2 positives and 1 negative to tune C, got {n_pos} of {len(y)}")
+    k = min(n_folds, n_pos)
+    folds = list(StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=seed).split(x, y, groups))
+    recs = []
+    for c in c_grid:
+        scores, losses = [], []
+        for tr, va in folds:
+            if y[tr].min() == y[tr].max() or y[va].min() == y[va].max():
+                continue
+            m = _fit(make_model(c), x[tr], y[tr])
+            pv = m.predict_proba(x[va])[:, 1]
+            scores.append(stats.auroc(y[va], pv)["auroc"])
+            losses.append(log_loss(y[va], pv, labels=[0, 1]))
+        recs.append({"C": float(c), "cv_auroc": float(np.mean(scores)) if scores else math.nan,
+                     "cv_log_loss": float(np.mean(losses)) if losses else math.nan,
+                     "n_folds_used": len(scores), "n_folds": k})
+    table = pd.DataFrame(recs)
+    ok = table[table["cv_auroc"].notna()]
+    if ok.empty:
+        raise ValueError("no CV fold had both classes")
+    top = ok[ok["cv_auroc"] >= ok["cv_auroc"].max() - AUROC_TIE]
+    best = top.sort_values(["cv_log_loss", "C"]).iloc[0]["C"]
+    return float(best), table
+
+
+def fit_detector(train: pd.DataFrame, features: Sequence[str], label: str, seed: int = 0,
+                 c_grid: Sequence[float] = C_GRID) -> dict[str, Any]:
+    """Tune C on train (grouped by image_id), refit on all of train. Returns the model, C and the CV table."""
+    x = train[list(features)].to_numpy(float)
+    y = train[label].to_numpy(int)
+    c, cv = tune_c(x, y, train["image_id"].to_numpy(), c_grid=c_grid, seed=seed)
+    model = _fit(make_model(c), x, y)
+    return {"model": model, "C": c, "cv": cv, "cv_auroc": float(cv.loc[cv["C"] == c, "cv_auroc"].iloc[0])}
+
+
+def standardized_coefficients(model: Pipeline, features: Sequence[str]) -> pd.DataFrame:
+    """Coefficient per feature on the standardized scale (descriptive only), plus the intercept."""
+    lr = model.named_steps["lr"]
+    recs = [{"feature": f, "coef": float(w)} for f, w in zip(features, lr.coef_[0], strict=True)]
+    recs.append({"feature": "(intercept)", "coef": float(lr.intercept_[0])})
+    return pd.DataFrame(recs)
+
+
+def _metrics(y: np.ndarray, s: np.ndarray, recall: float) -> tuple[float, float, float]:
+    """(AUROC, precision at recall, ECE); s must be a probability for ECE."""
+    a = stats.auroc(y, s)["auroc"]
+    pr = stats.precision_at_recall(y, s, recall)["precision"]
+    e = stats.ece(y, s)["ece"]
+    return a, pr, e
+
+
+METRIC_NAMES: tuple[str, ...] = ("auroc", "p_at_90r", "ece")
+
+
+def evaluate(y: ArrayLike, score: ArrayLike, groups: ArrayLike, ref_score: ArrayLike | None = None,
+             n_boot: int = stats.N_BOOT, seed: int = 0, recall: float = TARGET_RECALL,
+             allow_small: bool = False) -> dict[str, Any]:
+    """Point estimates and 95% cluster-bootstrap CIs of AUROC, precision at `recall` and ECE.
+
+    With ref_score, also the paired difference score - ref_score of each metric on the same resamples.
+    """
+    y = stats._as_binary(y, "y")
+    s = stats._as_float(score, "score")
+    groups = np.asarray(groups)
+    r = None if ref_score is None else stats._as_float(ref_score, "ref_score")
+    point = _metrics(y, s, recall)
+    ref_point = None if r is None else _metrics(y, r, recall)
+    reps = np.full((n_boot, len(METRIC_NAMES)), np.nan)
+    diff_reps = np.full((n_boot, len(METRIC_NAMES)), np.nan)
+    for i, idx in enumerate(stats.bootstrap_indices(len(y), n_boot=n_boot, seed=seed, groups=groups,
+                                                    allow_small=allow_small)):
+        yi = y[idx]
+        if yi.all() or not yi.any():
+            continue
+        m = _metrics(yi, s[idx], recall)
+        reps[i] = m
+        if r is not None:
+            diff_reps[i] = np.subtract(m, _metrics(yi, r[idx], recall))
+    out: dict[str, Any] = {"n": int(len(y)), "n_pos": int(y.sum()), "n_groups": int(len(np.unique(groups))),
+                           "n_boot": n_boot, "seed": seed,
+                           "n_boot_undefined": int(np.isnan(reps[:, 0]).sum())}
+    for j, name in enumerate(METRIC_NAMES):
+        col = reps[:, j][np.isfinite(reps[:, j])]
+        out[name] = point[j]
+        out[f"{name}_ci_lo"], out[f"{name}_ci_hi"] = (np.percentile(col, stats.CI_PERCENTILES) if len(col)
+                                                      else (math.nan, math.nan))
+        if r is not None:
+            dcol = diff_reps[:, j][np.isfinite(diff_reps[:, j])]
+            out[f"{name}_diff_vs_ref"] = point[j] - ref_point[j]
+            out[f"{name}_diff_ci_lo"], out[f"{name}_diff_ci_hi"] = (
+                np.percentile(dcol, stats.CI_PERCENTILES) if len(dcol) else (math.nan, math.nan))
+    for k, v in list(out.items()):
+        if isinstance(v, np.floating):
+            out[k] = float(v)
+    return out
