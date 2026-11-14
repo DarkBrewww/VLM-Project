@@ -20,8 +20,11 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
   R13 (internvl) never started. On resume: rerun R12 with the resume command in RUNS.md (about 20 min, log R12_resume.log),
   then R13 (about 2 h). Then validate rows/NaN, spot-check one score, register in RESULTS.md, commit the logs and
   results/<model>/bench/.
-- R14-R16: approved for the lead to run on Kaggle via Chrome; blocked until Chrome on the laptop is connected (plan and the
-  AMBER 44-part upload in RUNS.md R14).
+- R14-R16 (updated 2026-11-14 about 20:25 UTC): Kaggle datasets and notebooks set up; LIMIT checks passed (RUNS.md R14, R15).
+  R16 RUNNING (notebookcb32997497 v1, expected done about 22:55 UTC); R15 RUNNING (notebook013b8743cf v2, about 7.2 h, expected
+  about 03:40 UTC Nov 15); R14 READY in notebook1f2595afdb (full cell in place) - commit it once R16 frees a batch slot.
+  On resume: commit R14, then download each finished version's results.zip and import (kaggle/README.md 6.4, 7.4).
+  Monitoring paused at the user's request (no local CPU/GPU use); R12/R13 still need the user's "run R12" / "run R13".
 - Open asks to the user: push the local commits to GitHub (main is ahead of origin/main); A1 API decision (P3-8); the R4.1 pass
   criterion (absolute vs paired gain) at the scope check; whether Vignesh has VCD/PAI notes.
 
