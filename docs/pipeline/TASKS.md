@@ -16,9 +16,10 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
 
 ## Resume point (saved 2026-11-13, about 22:20 local; user: "save the progress for now, we will continue later")
 - DONE: P3-1, P3-2, P3-3, P3-4, P3-5, P3-7; R11. TODO: P3-6 (needs R12-R16). P3-8 / R17 not approved.
-- R12 (qwen) RUNNING in the background, R13 (internvl) chained after it: on resume, check docs/pipeline/logs/R12.log and R13.log
-  for "R12 EXIT" / "R13 EXIT"; if the job stopped early, rerun the commands in RUNS.md (they resume). Then validate rows/NaN,
-  spot-check one score, register in RESULTS.md, commit the logs and results/<model>/bench/.
+- R12 (qwen) STOPPED at the user's request at chair_500 311/500 (MME, HallusionBench, AMBER-d, AMBER-g complete; vqav2 0);
+  R13 (internvl) never started. On resume: rerun R12 with the resume command in RUNS.md (about 20 min, log R12_resume.log),
+  then R13 (about 2 h). Then validate rows/NaN, spot-check one score, register in RESULTS.md, commit the logs and
+  results/<model>/bench/.
 - R14-R16: approved for the lead to run on Kaggle via Chrome; blocked until Chrome on the laptop is connected (plan and the
   AMBER 44-part upload in RUNS.md R14).
 - Open asks to the user: push the local commits to GitHub (main is ahead of origin/main); A1 API decision (P3-8); the R4.1 pass

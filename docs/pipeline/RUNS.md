@@ -18,15 +18,16 @@ Totals: laptop GPU about 5 h (R12, R13); Kaggle T4 x2 about 11-14 h (R14-R16) of
 - Depends on: P3-3, R11
 - Started 2026-11-14T01:07:42Z (commit 1ed01fd, clean; user: "start with next tasks"); R13 starts automatically when R12 ends. Logs docs/pipeline/logs/R12.log, R13.log
 - Progress 2026-11-13 22:18 local (log): mme_perception, hallusionbench, amber_disc and amber_gen finished (amber_gen about 4.3 s per item); chair_500 at 125/500 (ETA about 14 min), then vqav2_1000. One fp16 NaN/inf item (chair_500 val2014 q477671) was re-scored in fp32 by the designed per-item fallback (GPU peak 14.09 GiB during it, back to 7.0 GiB after); check `fallbacks` in chair_500's rows.meta.json at validation.
-- Session pause 2026-11-13 (user: "save the progress for now, we will continue later"): R12/R13 run as a background job of the lead's Claude Code session. If that session closed before they end, the job stops; rerun the same command(s) (run_bench resumes and skips the keys already written), then validate as usual. R12.log and results/qwen/bench/ are not committed until the run ends.
-- Status: RUNNING
+- STOPPED 2026-11-13 about 22:24 local by the lead on the user's request ("stop both processes and save progress"); the chained R13 never started. Rows on disk (results/qwen/bench/<benchmark>/rows.csv, fsynced per item): mme_perception 2,114, hallusionbench 1,129, amber_disc 14,216, amber_gen 1,004, chair_500 311 of 500 (310 float16 + 1 float32 = the fallback item q477671), vqav2_1000 0. No rows.meta.json or scores.json yet: run_bench writes them after all benchmarks of a run, so this first session (commit 1ed01fd, started 2026-11-14T01:07:42Z) is recorded only here and in R12.log.
+- Resume: same command but log to a new file so R12.log is kept: `.venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --out results/qwen/bench > docs/pipeline/logs/R12_resume.log 2>&1` (scores only the missing chair_500 and vqav2_1000 keys, then writes meta and scores.json for all six). Expected about 20 min. Then validate rows/NaN, spot-check one score, register in RESULTS.md.
+- Status: STOPPED (resume pending; partial rows kept, results/qwen/bench/ not committed until complete)
 
 ## R13: internvl greedy baselines on all six benchmarks
 - Command: `.venv/Scripts/python scripts/run_bench.py --model internvl --benchmark all --out results/internvl/bench > docs/pipeline/logs/R13.log 2>&1`
 - Machine: Manush laptop GPU · Output: results/internvl/bench/ · Est.: about 2 h
 - Depends on: P3-3, R11
-- Chained after R12 in the same background job
-- Status: QUEUED (starts after R12)
+- Chained after R12 in the same background job; that job was stopped 2026-11-13 before R13 started (no rows, no log). Start it on its own after R12's resume.
+- Status: QUEUED
 
 ## R14: llava greedy baselines on all six benchmarks (Kaggle, HUMAN)
 - Command: bundle `.venv/Scripts/python scripts/make_kaggle_bundle.py --job bench` (P3-3); on Kaggle kaggle/run_llava_bench.sh
