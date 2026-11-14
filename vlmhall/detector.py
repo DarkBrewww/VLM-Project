@@ -7,6 +7,17 @@
   skipped. Ties in CV AUROC (always the case for a single feature, whose ranking no C changes) are broken by the
   lower mean CV log loss, then the smaller C, so the probabilities used for ECE are not flattened by an arbitrary
   heavy penalty. Test data is never seen while tuning (I4).
+- Why C_GRID stops at C = 1 (P3-7; the PR #2 grid went to 100). The features are near-collinear by construction
+  (top1, entropy and abs_gap are monotone in |gap|, p_yes in gap; p_yes_c, kl_c and gap_shift_c are functions of
+  gap and the counterfactual gap). With a weak penalty (C > 1) the loss has nearly flat directions and lbfgs stops
+  at a point that depends on the floating-point summation order: the qwen error/all/full fit at C = 100 differed
+  between a Linux and a Windows run. On the RQ1 features of all three models, refitting on permuted training rows
+  (a proxy for another BLAS / platform) moved test predictions by less than 1e-8 at every C <= 1, but by order
+  1e-4 at C = 3.16 and 1e-2 at C = 10 (qwen), so a cap at 10 is not enough. Dropping the deterministic duplicates
+  instead was rejected: it lowered CV AUROC by up to about 0.03 (internvl) and still left C >= 10 order-dependent.
+  A tighter lbfgs tolerance made it worse (the optimum itself is ill-determined there). The cap costs less than
+  0.001 CV AUROC on average over the 36 (model, task, feature set) fits and about 0.01 at most (one fit). The grid
+  points <= 1 are unchanged, so fits that chose C <= 1 before give the same model.
 - Metrics on the test data (R3.3): AUROC, precision at 90% recall, ECE (15 bins) from vlmhall.stats, each with a
   95% percentile CI from a cluster bootstrap by image_id (stats.bootstrap_indices). The difference to a
   reference score (the confidence-only detector) uses the same resamples, so it is paired. Replicates where a
@@ -32,7 +43,7 @@ from sklearn.preprocessing import StandardScaler
 
 from vlmhall import stats
 
-C_GRID: tuple[float, ...] = tuple(float(c) for c in np.logspace(-3, 2, 11))
+C_GRID: tuple[float, ...] = tuple(float(c) for c in np.logspace(-3, 0, 7))  # half decades; capped at 1 (see above)
 N_FOLDS = 5
 MAX_ITER = 10_000
 TARGET_RECALL = 0.9

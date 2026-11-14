@@ -18,8 +18,14 @@ LAYOUT_DIRS = [
     "results",
     "figures",
     "reports",
-    "checks",
 ]
+# Git-ignored scratch folders: absent on a fresh clone (scripts create them on demand with mkdir(parents=True)).
+SCRATCH_DIRS = ["checks"]
+
+
+def _gitignore_patterns(project_root: Path) -> set[str]:
+    lines = (project_root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    return {ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")}
 
 
 def test_vlmhall_imports_from_project_root(project_root: Path) -> None:
@@ -30,6 +36,15 @@ def test_vlmhall_imports_from_project_root(project_root: Path) -> None:
 @pytest.mark.parametrize("rel", LAYOUT_DIRS)
 def test_layout_dir_exists(project_root: Path, rel: str) -> None:
     assert (project_root / rel).is_dir(), f"missing layout directory: {rel}"
+
+
+@pytest.mark.parametrize("rel", SCRATCH_DIRS)
+def test_scratch_dir_is_git_ignored(project_root: Path, rel: str) -> None:
+    assert f"/{rel}/" in _gitignore_patterns(project_root), f"{rel}/ must stay git-ignored"
+    path = project_root / rel
+    if not path.exists():
+        pytest.skip(f"{rel}/ is git-ignored scratch and absent (fresh clone)")
+    assert path.is_dir(), f"{rel} exists but is not a directory"
 
 
 def test_tools_skip_smoke_test_and_reference(project_root: Path) -> None:

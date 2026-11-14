@@ -44,14 +44,14 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
 ## P3-3: Benchmark runner (greedy baselines)
 - Type: BUILD
 - Goal: one resume-safe runner for every benchmark x model, greedy now, with a --method hook that P3-4's methods plug into.
-- Files: scripts/run_bench.py, vlmhall/bench.py, scripts/make_kaggle_bundle.py (add --job bench), kaggle/run_llava_bench.sh, tests/test_run_bench.py
+- Files: scripts/run_bench.py, vlmhall/bench.py, scripts/make_kaggle_bundle.py (add --job bench), kaggle/run_llava_bench.sh, tests/test_run_bench.py, tests/test_kaggle_bundle.py (bench cases), kaggle/README.md (bench section), scripts/import_kaggle_results.py + tests/test_import_kaggle_results.py (only to accept --experiment bench)
 - Refs: SPEC H2, H4, H5, H6, R4.5 (latency per sample); scripts/run_pope.py as the pattern
 - Details: VQAv2 scoring uses vlmhall.bench_metrics with normalize_unanimous=True (lead decision, see P3-2). AMBER images are in checks/data_cache/amber/image (1,004). yes/no benchmarks are scored from the logits (H5 greedy check on 10 items); generative ones decode greedily (CHAIR-500 max 64 new tokens as PLAN; AMBER generative and VQAv2 per their official prompts, documented). Rows keyed (benchmark, split, question_id, method); per-sample latency recorded. --method takes vlmhall.decoding names once P3-4 exists (greedy default). Scores via vlmhall.bench_metrics into results/<model>/bench/.
 - Approved deps: none
 - Quick check: `.venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --limit 5 --out checks/bench_qwen` on the GPU (no run active), then score it.
 - Acceptance: --limit 5 works for all six benchmarks on qwen; resume works; meta has git state, env, manifest sha; Kaggle bundle builds.
 - Dependencies: P3-1, P3-2, P3-5 (shares make_kaggle_bundle.py)
-- Status: TODO
+- Status: IN PROGRESS (dispatched 2026-11-13)
 
 ---
 ## P3-4: VCD and PAI (R4.1, R4.2) for POPE
@@ -77,7 +77,7 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
 - Details (lead, 2026-11-13): the job runs METHOD in {vcd, pai, pai_always}; pai_always = run_pope.py --method pai --pai-first-token always written to its own output folder (results/llava/rq4/pai_always/) so its rows never collide with the official pai rows; a LIMIT=1 check per method first; MAX_HOURS and resume as in kaggle/run_llava_rq2.sh; one session may run several methods in sequence.
 - Acceptance: bundle builds from a clean commit; LIMIT=1 path documented; import_kaggle_results.py accepts --experiment rq4 (extend if needed, in this task's files).
 - Dependencies: P3-4
-- Status: IN PROGRESS (dispatched 2026-11-13)
+- Status: DONE (2026-11-13; make_kaggle_bundle --job rq4repro, kaggle/run_llava_rq4repro.sh (METHOD=vcd,pai,pai_always, one folder per method results/llava/rq4/<method>/, LIMIT=1 check folder, per-method resume, one MAX_HOURS budget), import_kaggle_results --experiment rq4 --method (checks published settings, first-token policy, -inf only where the plausibility flag is 0, greedy check passed); pytest 794 passed, 1 skipped; ruff, bash -n clean. Lead committed ff3c68f and built the bundle from a clean worktree of it: dist/kaggle_llava_rq4repro.zip, 51 files, 445,922 B, sha256 922aff00315e624aed5c594b88c05b49d5ddbce4b47dd4e383875bb5c8fd2053, git_dirty=False.)
 
 ---
 ## P3-6: Phase 3 analysis (baselines, reproduction check, matched rebalancing, scope input)
@@ -103,7 +103,7 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
 - Quick check: rerun scripts/train_detector.py for qwen into checks/rq3_qwen twice with different thread counts (OMP_NUM_THREADS=1 and default) and confirm identical outputs.
 - Acceptance: deterministic outputs; tests pass on a fresh clone. Rewriting results/<model>/rq3/ needs the user's OK (overwrites files with rows).
 - Dependencies: none
-- Status: IN PROGRESS (dispatched 2026-11-13; code fix and checks/ verification only, results/<model>/rq3 not rewritten without the user's OK)
+- Status: DONE (2026-11-13; C_GRID capped at 1 (logspace(-3, 0, 7)): a cap at 10 still left qwen fits unstable, dropping duplicate features cut CV AUROC by up to 0.029; test_layout skips when checks/ is absent and requires it git-ignored; grid-cap and row-order tests added; pytest 796 passed, 1 skipped; ruff clean. Quick check: qwen outputs byte-identical across thread counts; row-permutation shifts <= 3.1e-9 for C <= 1 (1.1e-2 at C = 10). Lead comparison with committed results/<model>/rq3 (new outputs in checks/rq3_{qwen,internvl,llava}): 10 of 36 rows change, all where C was > 1; the headline FP-vs-TP among yes answers is unchanged for qwen (0.883262) and llava; internvl fp/pred_yes cheap_text 0.790 -> 0.805 (8 test FPs); internvl fp/all/full 0.858 -> 0.890; qwen fp/all/full P@90R 0.195 -> 0.160; qwen error/all/full P@90R 0.262 -> 0.247. Conclusions unchanged. Rewriting results/<model>/rq3 and re-registering the 36 rows in RESULTS.md waits for the user's OK.)
 
 ---
 ## P3-8 (optional, user decides): A1 API reference

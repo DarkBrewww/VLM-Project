@@ -32,13 +32,15 @@ Totals: laptop GPU about 5 h (R12, R13); Kaggle T4 x2 about 11-14 h (R14-R16) of
 - Command: bundle `.venv/Scripts/python scripts/make_kaggle_bundle.py --job rq4repro` (P3-5); on Kaggle `METHOD=vcd bash kaggle/run_llava_rq4repro.sh` -> run_pope.py --model llava --manifest pope_full_9000 --method vcd
 - Machine: Kaggle GPU T4 x2 · Output: results/llava/rq4/ (method vcd) · Est.: about 3-3.5 h (2 passes x 9,000; more if the published protocol samples)
 - Depends on: P3-4, P3-5
-- Status: QUEUED
+- Bundle: dist/kaggle_llava_rq4repro.zip (51 files, sha256 922aff00315e624aed5c594b88c05b49d5ddbce4b47dd4e383875bb5c8fd2053, commit ff3c68f, clean); steps in kaggle/README.md section 6 (LIMIT=1 check of all three methods first, then METHOD=vcd -> results/llava/rq4/vcd/ (rows vcd and vcd_sample))
+- Status: READY
 
 ## R16: llava POPE with PAI (R4.2; Kaggle, HUMAN)
 - Command: as R15 with METHOD=pai (official: first answer token not boosted), then METHOD=pai_always (ablation, --pai-first-token always)
 - Machine: Kaggle GPU T4 x2 · Output: results/llava/rq4/ (method pai) and results/llava/rq4/pai_always/ · Est.: about 3-4 h for both
 - Depends on: P3-4, P3-5
-- Status: QUEUED
+- Bundle: dist/kaggle_llava_rq4repro.zip (51 files, sha256 922aff00315e624aed5c594b88c05b49d5ddbce4b47dd4e383875bb5c8fd2053, commit ff3c68f, clean); steps in kaggle/README.md section 6 (LIMIT=1 check of all three methods first, then METHOD=pai,pai_always -> results/llava/rq4/pai/ and results/llava/rq4/pai_always/)
+- Status: READY
 
 ## R17 (optional): A1 API reference on api_500 (HUMAN key)
 - Command: `.venv/Scripts/python scripts/run_api_reference.py --manifest api_500 --out results/api/a1` (P3-8)

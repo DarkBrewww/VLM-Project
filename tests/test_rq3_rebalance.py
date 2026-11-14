@@ -13,7 +13,7 @@ import pandas as pd
 import pytest
 
 from vlmhall import stats
-from vlmhall.detector import evaluate, fit_detector, tune_c
+from vlmhall.detector import C_GRID, evaluate, fit_detector, tune_c
 from vlmhall.features import (
     ALL_FEATURES,
     COUNTERFACTUALS,
@@ -153,6 +153,28 @@ def test_tune_c_breaks_auroc_ties_by_log_loss():
     assert set(table.columns) >= {"C", "cv_auroc", "cv_log_loss", "n_folds_used"}
     with pytest.raises(ValueError, match="positives"):
         tune_c(x, np.zeros(200, int), groups)
+
+
+def test_c_grid_is_capped_at_one_and_keeps_the_old_points():
+    # P3-7: C > 1 made the near-collinear qwen fits depend on the platform; the points <= 1 of the PR #2 grid
+    # (logspace(-3, 2, 11)) are kept bit-identical so fits that chose them are unchanged.
+    assert max(C_GRID) == 1.0
+    assert np.array_equal(C_GRID, np.logspace(-3, 2, 11)[:7])
+    assert np.allclose(np.diff(np.log10(C_GRID)), 0.5)
+
+
+def test_fit_detector_does_not_depend_on_row_order():
+    rows, man, part = synthetic_pope(n_images=80, seed=0)
+    train, test = h3a_split(build_features(rows, man, part))
+    feats = list(FEATURE_SETS["full"])  # includes the deterministic near-duplicates (top1, entropy, abs_gap, ...)
+    perm = np.random.default_rng(0).permutation(len(train))
+    a = fit_detector(train, feats, "error")
+    b = fit_detector(train.iloc[perm].reset_index(drop=True), feats, "error")
+    assert a["C"] == b["C"]
+    assert np.allclose(a["cv"].cv_auroc, b["cv"].cv_auroc, rtol=0, atol=1e-12)
+    xt = test[feats].to_numpy(float)
+    pa, pb = a["model"].predict_proba(xt)[:, 1], b["model"].predict_proba(xt)[:, 1]
+    assert np.allclose(pa, pb, rtol=0, atol=1e-9)
 
 
 def test_evaluate_paired_diff_is_zero_against_itself():
