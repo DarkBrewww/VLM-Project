@@ -1,0 +1,13 @@
+benchmark,split,question_id,image_id,question,answer,item_key,row_index
+pope,adversarial,1,img1,Is there a dog in the image?,yes,img1|is there a dog in the image?,0
+pope,adversarial,2,img2,Is there a cat in the image?,yes,img2|is there a cat in the image?,1
+pope,adversarial,3,img1,Is there a bone in the image?,no,img1|is there a bone in the image?,2
+pope,adversarial,4,img2,Is there a mouse in the image?,no,img2|is there a mouse in the image?,3
+pope,popular,1,img1,Is there a dog in the image?,yes,img1|is there a dog in the image?,4
+pope,popular,2,img2,Is there a cat in the image?,yes,img2|is there a cat in the image?,5
+pope,popular,3,img1,Is there a chair in the image?,no,img1|is there a chair in the image?,6
+pope,popular,4,img2,Is there a table in the image?,no,img2|is there a table in the image?,7
+pope,random,1,img1,Is there a dog in the image?,yes,img1|is there a dog in the image?,8
+pope,random,2,img2,Is there a cat in the image?,yes,img2|is there a cat in the image?,9
+pope,random,3,img1,Is there a car in the image?,no,img1|is there a car in the image?,10
+pope,random,4,img2,Is there a bus in the image?,no,img2|is there a bus in the image?,11

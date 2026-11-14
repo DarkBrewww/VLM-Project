@@ -1,0 +1,147 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_rq4_R16/results.zip --model llava --experiment rq4 --method pai --manifest pope_full_9000 --source-note 'manushpatel08/notebookcb32997497 Version 1 (R16)'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_rq4_R16/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "rq4",
+    "--method",
+    "pai",
+    "--manifest",
+    "pope_full_9000",
+    "--source-note",
+    "manushpatel08/notebookcb32997497 Version 1 (R16)"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "rq4",
+  "method": "pai",
+  "run_folder": "rq4/pai",
+  "limit": null,
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "88192c3a7525283b3cced7b22456c9c257ee1a7f4c7e803dccac97e8bf0cb3af",
+    "bytes": 699674,
+    "run_folder_in_source": "results/llava/rq4/pai",
+    "members": {
+      "rows.csv": "results/llava/rq4/pai/rows.csv",
+      "rows.meta.json": "results/llava/rq4/pai/rows.meta.json",
+      "rows.log": "results/llava/rq4/pai/rows.log"
+    }
+  },
+  "source_note": "manushpatel08/notebookcb32997497 Version 1 (R16)",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/rq4/pai/rows.csv",
+      "bytes": 2714178,
+      "sha256": "38f5b2e848a9eae2dc3c0cb805df30710bf5518f9618c7999003408e274177df",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/rq4/pai/rows.meta.json",
+      "bytes": 15327,
+      "sha256": "8baee490c2ddb8062280ae2f6f64f05b5b6c14b1a3d759ff8e59621099d524a1",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/rq4/pai/rows.log",
+      "bytes": 95154,
+      "sha256": "9d34d56af151e2532fb63e41494b73b790989064df06be6179550677ed1af23a",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 9000,
+      "n_expected_rows": 9000,
+      "n_questions": 9000,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_method": 0,
+      "n_masked_neg_inf": {
+        "yes_logit": 3439,
+        "no_logit": 2244
+      }
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "pope_full_9000",
+        "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": null,
+      "method": "pai",
+      "method_settings": {
+        "method": "pai",
+        "alpha": 0.2,
+        "gamma": 1.1,
+        "start_layer": 2,
+        "end_layer": null,
+        "first_token": "official",
+        "cfg_cutoff": 0.1,
+        "use_cfg": true,
+        "max_new_tokens": 512,
+        "decoding": "greedy"
+      },
+      "seed": 0
+    },
+    "experiment": "rq4",
+    "method": "pai",
+    "run_folder": "rq4/pai",
+    "limit": null
+  },
+  "destination": "results/llava/rq4/pai",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "8fa51303735b89667dc1e32220048085eb5cab59",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-14T22:57:36+00:00",
+  "imported_at_utc": "2026-11-14T22:57:36+00:00"
+}

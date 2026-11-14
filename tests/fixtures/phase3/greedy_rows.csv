@@ -1,0 +1,15 @@
+benchmark,question_id,image_id,split,condition,question,gt_answer,pred_answer,yes_logit,no_logit,model
+pope,1,img1,adversarial,original,Is there a dog in the image?,yes,yes,4.0,0.0,fixture/model
+pope,2,img2,adversarial,original,Is there a cat in the image?,yes,yes,3.0,0.0,fixture/model
+pope,3,img1,adversarial,original,Is there a bone in the image?,no,yes,2.0,0.0,fixture/model
+pope,4,img2,adversarial,original,Is there a mouse in the image?,no,yes,1.0,0.0,fixture/model
+pope,1,img1,popular,original,Is there a dog in the image?,yes,yes,3.0,0.0,fixture/model
+pope,2,img2,popular,original,Is there a cat in the image?,yes,yes,1.0,0.0,fixture/model
+pope,3,img1,popular,original,Is there a chair in the image?,no,yes,0.5,0.0,fixture/model
+pope,4,img2,popular,original,Is there a table in the image?,no,no,-1.0,0.0,fixture/model
+pope,1,img1,random,original,Is there a dog in the image?,yes,yes,2.0,0.0,fixture/model
+pope,2,img2,random,original,Is there a cat in the image?,yes,no,-1.0,0.0,fixture/model
+pope,3,img1,random,original,Is there a car in the image?,no,no,-2.0,0.0,fixture/model
+pope,4,img2,random,original,Is there a bus in the image?,no,no,-3.0,0.0,fixture/model
+pope,1,img1,random,no_image,Is there a dog in the image?,yes,no,-5.0,0.0,fixture/model
+pope,2,img2,random,no_image,Is there a cat in the image?,yes,no,-5.0,0.0,fixture/model

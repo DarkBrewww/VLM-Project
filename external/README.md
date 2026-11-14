@@ -193,3 +193,37 @@ With these settings the processor and warper lists are empty: temperature 1, top
 - **Not published for qwen (Qwen2.5-VL-3B).**
   - VCD: the LLaVA-1.5 POPE values are used. The repo's Qwen-VL script is for Qwen-VL v1 (defaults alpha 1, beta 0.1, noise 500, `max_new_tokens=20`).
   - PAI: `--pai-end-layer` defaults to the model's layer count, so layers 2..35 of 36. For llava this is 32, the published value.
+
+# external/published_vcd_pai.csv: published VCD and PAI POPE numbers (task P3-6; SPEC R4.1, R4.2)
+
+Published POPE (MSCOCO) values for LLaVA-1.5-7B from the VCD and PAI papers. `scripts/analyze_rq4_repro.py` puts our VCD and PAI runs next to them. Same columns and rules as `published_pope.csv`: these are external values, not project results; each value is copied exactly as printed (percent); nothing was computed, rounded or derived; cite the row's source when quoting one.
+
+## Sources
+
+- **VCD:** Leng et al., "Mitigating Object Hallucinations in Large Vision-Language Models through Visual Contrastive Decoding", CVPR 2024, arXiv 2311.16922 (v1, the only version on arXiv), https://arxiv.org/html/2311.16922v1. **Table 1** ("Results on POPE"), block MSCOCO, model LLaVA1.5, rows Regular and VCD, per split (Random, Popular, Adversarial): accuracy, precision, recall and F1.
+- **PAI:** Liu et al., "Paying More Attention to Image: A Training-Free Method for Alleviating Hallucination in LVLMs", ECCV 2024, arXiv 2407.21771 (v1), https://arxiv.org/html/2407.21771v1. **Table 2** ("Quantitative comparison on POPE"), block Greedy, rows Vanilla and PAI, column LLAVA [26], Single-turn: accuracy and F1. **Table S3** (appendix, "Comparison with Different Intervention Method"), row group LLaVA-1.5(7B), rows Greedy and PAI, POPE accuracy and F1.
+
+## How the file was collected
+
+- **When:** 2026-11-14, 22:41 UTC (`retrieved_utc` on every row).
+- **How:** the arXiv abs pages and the HTML full texts were downloaded with `curl` (read only; no code was downloaded or run). A throwaway script in the session scratchpad parsed the HTML tables and wrote each row from the table cell's string. A second script re-read every `found` value from the raw HTML table cells and checked it, and its row label, against the CSV: 32 of 32 matched.
+- **Rows:** 44. 32 are `found`: VCD 24 (3 splits x Regular / VCD x 4 metrics), PAI 8 (Table 2 Vanilla / PAI and Table S3 Greedy / PAI, accuracy and F1, split `average`). 12 are `not found`: PAI per-split accuracy and F1 for both rows (PAI prints one value per model and setting).
+- **`location`** names the table, the block, the row label as `row "<label>"`, the column, and the cell as printed (VCD cells carry the run-to-run standard deviation, e.g. `83.29(±0.35)`). `analyze_rq4_repro.py` reads the role from the row label (VCD: VCD = method, Regular = baseline; PAI: PAI = method, Vanilla / Greedy = baseline) and the paper from the arXiv id in `url`. The published gain is the method minus the baseline of the same table block.
+- **Not recorded:** VCD Table 7 (sampling-strategy ablation on POPE random only, which includes a greedy variant) and Table 8 (13B models); PAI multi-turn columns (not our protocol), PAI beam-search and nucleus blocks, and the 13B rows.
+
+## What the sources state
+
+- **VCD.** Table 1 caption: "Regular decoding denotes direct sampling, whereas VCD refers to sampling from our proposed contrastive distribution". Sec. 4.1: the baseline "employs direct sampling ... the next token is directly sampled from the post-softmax distribution"; alpha = 1, beta = 0.1, gamma = 0.1; "we report the averaged results as well as the standard deviation over 5 runs on POPE and MME"; POPE uses 500 images per dataset under each setting and 6 questions per image (3,000 per split). Appendix A: noise steps T = 999 for POPE (500 for MME and LLaVA-Bench). The model is LLaVA-1.5 with the Vicuna 7B decoder (Sec. 4.1; App. B.5 quotes this table's random F1 81.33 as the 7B value).
+- **PAI.** Sec. 5.2: COCO, 500 images with 6 questions per image for each split, accuracy and F1; single-turn and multi-turn variants. Sec. 5.1: alpha = 0.5 for LLaVA, gamma = 1.1. Table 2 does not say how the splits are combined. Table S3's caption says "the average Accuracy and F1 score across the three splits of POPE". The two tables give the same greedy accuracy, 84.76, but different F1 (Table 2: 85.51, Table S3: 85.59) and different PAI values (85.82 / 85.97 vs 86.13 / 86.42). Both are kept as separate rows; the analysis compares ours with each and does not pick one. Table 2's header cites LLaVA-1.5 (ref. 26) without a size; Table S3 says 7B.
+
+## Protocol differences from ours
+
+1. **Prompt.** Ours: "\<question\>\nAnswer the question using a single word." in each model's chat template. VCD's official script appends " Please answer this question with one word." (conv `llava_v1`). PAI sends the question with no answer-format instruction (see the P3-4 section above).
+2. **Image.** Ours: the letterbox canvas (llava: 336 px, LLaVA's pad fill). Both official scripts use the CLIP processor's shortest-edge resize and centre crop.
+3. **Decoding and scoring.** Ours is cache-free (each step re-runs the prompt plus the tokens so far); the official code keeps a KV cache per stream. Ours reads yes / no from the scores at the first answer position. The papers parse generated text (VCD `eval_pope.py`, PAI `pope_ans.py`). Our `vcd_sample` rows sample the answer and apply VCD's parser, which is the closest to VCD's protocol.
+4. **The baseline for the gain criterion.** VCD's baseline (Regular) is **sampled** decoding from the plain softmax, averaged over 5 runs. Our gain is the method minus our **greedy** (logit argmax) baseline, so VCD's published gain and ours measure against different baselines. PAI's baseline is greedy, as ours is.
+5. **Settings: paper vs official script.** VCD paper: beta 0.1, T 999 for POPE; the official POPE script: cd_beta 0.2, noise_step 500 (our runs use the script). PAI paper: alpha 0.5 for LLaVA; the official README POPE command: alpha 0.2 (our runs use the README). Neither paper says which settings produced its tables.
+6. **Repeats.** VCD reports the mean of 5 sampled runs; our VCD rows are one seeded run per question.
+7. **Questions.** Both papers use 500 COCO images x 6 questions per split (3,000 per split). `pope_full_9000` has 3,000 per split from `lmms-lab/POPE`. Neither paper lists its question files, so whether the questions match is not stated.
+8. **Checkpoint.** The papers use the original LLaVA-1.5 7B (HF id not stated). We run `llava-hf/llava-1.5-7b-hf` in transformers 5.x.
+9. **Split combination.** PAI prints one value per setting. Following Table S3's caption, the analysis compares it with our mean of the three per-split values, not the pooled confusion matrix.
