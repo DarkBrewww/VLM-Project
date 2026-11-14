@@ -1,5 +1,6 @@
 """Build a self-contained Kaggle bundle for a llava run (kaggle/README.md): --job rq1 (default) for RQ1 (R7),
---job rq2 for RQ2 (R10), --job rq4repro for the VCD / PAI POPE reproduction (R15, R16).
+--job rq2 for RQ2 (R10), --job rq4repro for the VCD / PAI POPE reproduction (R15, R16), --job bench for the
+benchmark baselines (P3-3: scripts/run_bench.py on the six benchmark manifests).
 
 Contents (paths relative to the zip root, nothing else):
 - every job: vlmhall/**/*.py and scripts/**/*.py (no __pycache__, no other files), kaggle/README.md and
@@ -12,6 +13,10 @@ Contents (paths relative to the zip root, nothing else):
 - rq4repro (dist/kaggle_llava_rq4repro.zip): manifests/pope_full_9000.csv + .meta.json (the run manifest; the
   methods score condition original only, so no other manifest) and kaggle/run_llava_rq4repro.sh, which runs
   scripts/run_pope.py --method vcd | pai (vlmhall/decoding/) on it.
+- bench (dist/kaggle_llava_bench.zip): the six benchmark manifests (mme_perception, hallusionbench, amber_disc,
+  amber_gen, chair_500, vqav2_1000) + .meta.json, and kaggle/run_llava_bench.sh, which runs scripts/run_bench.py
+  once per benchmark (rows only; scored on the laptop after the import). The images are not bundled: MME and
+  HallusionBench come from the pinned HF parquet files, COCO by URL, AMBER from a Kaggle dataset the user attaches.
 
 Files are stored byte for byte (the manifests keep their sha256), except that *.sh files are always stored with LF
 line endings (CRLF and lone CR -> LF), whatever the working copy has (git's core.autocrlf may check them out as
@@ -29,6 +34,7 @@ named like another job's bundle (e.g. --job rq2 --out .../kaggle_llava_rq1.zip) 
     .venv/Scripts/python scripts/make_kaggle_bundle.py --out checks/kaggle_bundle/kaggle_llava_rq1.zip
     .venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2
     .venv/Scripts/python scripts/make_kaggle_bundle.py --job rq4repro
+    .venv/Scripts/python scripts/make_kaggle_bundle.py --job bench
 """
 
 from __future__ import annotations
@@ -109,7 +115,19 @@ RQ4REPRO_JOB = Job(
     ("vlmhall/__init__.py", "vlmhall/models.py", "vlmhall/data/pope.py", "vlmhall/attention.py",
      "vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py", "vlmhall/decoding/pai.py", "scripts/run_pope.py"),
 )
-JOBS: dict[str, Job] = {j.name: j for j in (RQ1_JOB, RQ2_JOB, RQ4REPRO_JOB)}
+# bench (P3-3): llava on the six benchmark manifests (frozen by P3-1) with scripts/run_bench.py; the rq1, rq2 and
+# rq4repro jobs above are unchanged.
+BENCH_MANIFESTS: tuple[str, ...] = ("mme_perception", "hallusionbench", "amber_disc", "amber_gen", "chair_500",
+                                    "vqav2_1000")  # = vlmhall.bench.BENCHMARKS, in its order
+BENCH_JOB = Job(
+    "bench", "dist/kaggle_llava_bench.zip", BENCH_MANIFESTS,
+    ("kaggle/README.md", "kaggle/run_llava_bench.sh", "kaggle/requirements-kaggle.txt"),
+    ("vlmhall/__init__.py", "vlmhall/models.py", "vlmhall/bench.py", "vlmhall/bench_metrics.py",
+     "vlmhall/data/__init__.py", "vlmhall/data/mme.py", "vlmhall/data/hallusionbench.py", "vlmhall/data/amber.py",
+     "vlmhall/data/coco.py", "vlmhall/data/vqav2.py", "vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py",
+     "vlmhall/decoding/pai.py", "vlmhall/attention.py", "scripts/run_bench.py", "scripts/run_pope.py"),
+)
+JOBS: dict[str, Job] = {j.name: j for j in (RQ1_JOB, RQ2_JOB, RQ4REPRO_JOB, BENCH_JOB)}
 DEFAULT_JOB = RQ1_JOB.name
 
 

@@ -1,9 +1,10 @@
 """scripts/make_kaggle_bundle.py and the kaggle/ files: file selection, a deterministic zip with only the listed
 files, LF shell scripts, the size limit, the pins, and that the run commands parse with the bundled CLIs.
 
-Three jobs: rq1 (R7, the original bundle, unchanged), rq2 (R10: pope_rq2_300 + run_llava_rq2.sh; refused while the
-manifest is not frozen) and rq4repro (R15, R16: pope_full_9000 + run_llava_rq4repro.sh, which runs run_pope.py
---method vcd | pai per METHOD entry). Synthetic trees in tmp_path for the builder logic, with a fixture
+Four jobs: rq1 (R7, the original bundle, unchanged), rq2 (R10: pope_rq2_300 + run_llava_rq2.sh; refused while the
+manifest is not frozen), rq4repro (R15, R16: pope_full_9000 + run_llava_rq4repro.sh, which runs run_pope.py
+--method vcd | pai per METHOD entry) and bench (P3-3: the six benchmark manifests + run_llava_bench.sh, which runs
+run_bench.py per BENCHMARK entry). Synthetic trees in tmp_path for the builder logic, with a fixture
 pope_rq2_300; the real project tree (read only, built into tmp_path) for the contents checks. No download, no
 network, no GPU.
 """
@@ -30,6 +31,8 @@ BUILDER = PROJECT_ROOT / "scripts" / "make_kaggle_bundle.py"
 RUN_SH = PROJECT_ROOT / "kaggle" / "run_llava_rq1.sh"
 RUN_SH_RQ2 = PROJECT_ROOT / "kaggle" / "run_llava_rq2.sh"
 RUN_SH_RQ4 = PROJECT_ROOT / "kaggle" / "run_llava_rq4repro.sh"
+RUN_SH_BENCH = PROJECT_ROOT / "kaggle" / "run_llava_bench.sh"
+BENCH_NAMES = ("mme_perception", "hallusionbench", "amber_disc", "amber_gen", "chair_500", "vqav2_1000")
 REQS = PROJECT_ROOT / "kaggle" / "requirements-kaggle.txt"
 PINS = {"transformers": "5.17.0", "accelerate": "1.15.0", "datasets": "5.0.1", "huggingface-hub": "1.33.0",
         "hf-xet": "1.6.0", "tokenizers": "0.23.2", "safetensors": "0.8.0"}
@@ -130,6 +133,30 @@ EXPECTED_RQ4 = sorted([
 ])
 
 
+@pytest.fixture()
+def bench_tree(rq4_tree: Path) -> Path:
+    """`rq4_tree` plus the bench code, the six benchmark manifests and the bench run script."""
+    for rel in ("vlmhall/bench.py", "vlmhall/bench_metrics.py", "vlmhall/data/mme.py", "vlmhall/data/hallusionbench.py",
+                "vlmhall/data/amber.py", "vlmhall/data/coco.py", "vlmhall/data/vqav2.py", "scripts/run_bench.py"):
+        write(rq4_tree, rel, f"# {rel}\n")
+    for name in BENCH_NAMES:
+        write(rq4_tree, f"manifests/{name}.csv", f"benchmark,split,question_id\r\n{name},s,1\r\n")
+        write(rq4_tree, f"manifests/{name}.meta.json", "{}\n")
+    write(rq4_tree, "kaggle/run_llava_bench.sh", b"#!/usr/bin/env bash\r\nset -e\r\necho bench\r\n")  # CRLF
+    return rq4_tree
+
+
+EXPECTED_BENCH = sorted([
+    "kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_bench.sh",
+    *[f"manifests/{n}{ext}" for n in BENCH_NAMES for ext in (".csv", ".meta.json")],
+    "scripts/make_kaggle_bundle.py", "scripts/run_bench.py", "scripts/run_pope.py", "scripts/run_rq1.py",
+    "scripts/run_rq2.py", "vlmhall/__init__.py", "vlmhall/attention.py", "vlmhall/bench.py", "vlmhall/bench_metrics.py",
+    "vlmhall/data/__init__.py", "vlmhall/data/amber.py", "vlmhall/data/coco.py", "vlmhall/data/hallusionbench.py",
+    "vlmhall/data/mme.py", "vlmhall/data/pope.py", "vlmhall/data/vqav2.py", "vlmhall/decoding/__init__.py",
+    "vlmhall/decoding/pai.py", "vlmhall/decoding/vcd.py", "vlmhall/models.py",
+])
+
+
 # --------------------------------------------------------------------------- builder logic
 
 def test_is_bundled(mk: ModuleType) -> None:
@@ -188,17 +215,17 @@ def test_to_lf() -> None:
         sys.modules.pop("make_kaggle_bundle_lf", None)
 
 
-@pytest.mark.parametrize("job", ["rq1", "rq2", "rq4repro"])
-def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, rq4_tree: Path, tmp_path: Path,
+@pytest.mark.parametrize("job", ["rq1", "rq2", "rq4repro", "bench"])
+def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, bench_tree: Path, tmp_path: Path,
                                                          job: str) -> None:
     """core.autocrlf=true can check run_llava_<job>.sh out with CRLF; the zip must still hold the LF script."""
     rel = f"kaggle/run_llava_{job}.sh"
     lf = (PROJECT_ROOT / rel).read_bytes().replace(b"\r\n", b"\n")
     assert b"\r" not in lf
-    write(rq4_tree, rel, lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
-    assert b"\r\n" in (rq4_tree / rel).read_bytes()
+    write(bench_tree, rel, lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
+    assert b"\r\n" in (bench_tree / rel).read_bytes()
     out = tmp_path / "dist" / f"kaggle_llava_{job}.zip"
-    assert mk.main(["--job", job, "--out", str(out)], root=rq4_tree) == 0
+    assert mk.main(["--job", job, "--out", str(out)], root=bench_tree) == 0
     with zipfile.ZipFile(out) as z:
         stored = z.read(rel)
     assert stored == lf and b"\r" not in stored
@@ -272,7 +299,7 @@ def test_main_writes_zip_meta_and_log(mk: ModuleType, tree: Path, tmp_path: Path
 # --------------------------------------------------------------------------- jobs: rq1 unchanged, rq2
 
 def test_jobs_rq1_is_the_original_bundle_and_rq2_runs_pope_rq2_300(mk: ModuleType) -> None:
-    assert set(mk.JOBS) == {"rq1", "rq2", "rq4repro"} and mk.DEFAULT_JOB == "rq1"
+    assert set(mk.JOBS) == {"rq1", "rq2", "rq4repro", "bench"} and mk.DEFAULT_JOB == "rq1"
     rq1, rq2 = mk.JOBS["rq1"], mk.JOBS["rq2"]
     assert (rq1.default_out, rq1.manifest_files, rq1.kaggle_files, rq1.required_code, rq1.not_frozen_hint) == (
         "dist/kaggle_llava_rq1.zip", mk.MANIFEST_FILES, mk.KAGGLE_FILES, mk.REQUIRED_CODE, None)
@@ -689,3 +716,153 @@ def test_rq4_run_script_mirrors_the_rq1_environment_check_and_zip_step() -> None
 
     assert zip_block(rq4[1]) == zip_block(rq1[1])  # the same results.zip
     assert "for out in outs:" in rq4[1] and "method_settings" in rq4[1]  # one summary line per method
+
+
+# --------------------------------------------------------------------------- bench (P3-3)
+
+def test_job_bench_runs_the_six_benchmarks_and_leaves_the_other_jobs_alone(mk: ModuleType) -> None:
+    from vlmhall import bench as B
+
+    job = mk.JOBS["bench"]
+    assert job.manifest_names == BENCH_NAMES == tuple(B.BENCHMARKS)
+    assert job.run_manifest == "manifests/mme_perception.csv" and job.not_frozen_hint is None  # frozen by P3-1
+    assert job.kaggle_files == ("kaggle/README.md", "kaggle/run_llava_bench.sh", "kaggle/requirements-kaggle.txt")
+    assert {"scripts/run_bench.py", "scripts/run_pope.py", "vlmhall/bench.py", "vlmhall/bench_metrics.py",
+            "vlmhall/data/amber.py", "vlmhall/data/coco.py", "vlmhall/data/vqav2.py", "vlmhall/data/mme.py",
+            "vlmhall/data/hallusionbench.py", "vlmhall/decoding/pai.py", "vlmhall/models.py"} <= set(job.required_code)
+    assert job.default_out == "dist/kaggle_llava_bench.zip"
+    assert mk.parse_args(["--job", "bench"]).out == "dist/kaggle_llava_bench.zip"
+    for ok in ("manifests/amber_disc.csv", "manifests/vqav2_1000.meta.json", "kaggle/run_llava_bench.sh"):
+        assert mk.is_bundled(ok, job), ok
+    for bad in ("manifests/pope_full_9000.csv", "manifests/pope_analysis_1500.csv", "kaggle/run_llava_rq4repro.sh",
+                "results/llava/bench/chair_500/rows.csv", "tests/test_run_bench.py", "external/chair_synonyms.txt"):
+        assert not mk.is_bundled(bad, job), bad
+    # the other jobs keep their definitions; no bench manifest or script gets into their bundles
+    assert mk.JOBS["rq1"] is mk.RQ1_JOB and mk.JOBS["rq2"] is mk.RQ2_JOB and mk.JOBS["rq4repro"] is mk.RQ4REPRO_JOB
+    for other in ("rq1", "rq2", "rq4repro"):
+        for bad in ("kaggle/run_llava_bench.sh", "manifests/chair_500.csv", "manifests/amber_disc.meta.json"):
+            assert not mk.is_bundled(bad, mk.JOBS[other]), (other, bad)
+
+
+def test_select_files_bench_keeps_only_its_files(mk: ModuleType, bench_tree: Path) -> None:
+    entries = mk.select_files(bench_tree, mk.JOBS["bench"])
+    assert [e.arcname for e in entries] == EXPECTED_BENCH
+    # the same tree still gives the rq4repro bundle its own fixed files only
+    fixed = {e.arcname for e in mk.select_files(bench_tree, mk.JOBS["rq4repro"]) if not e.arcname.endswith(".py")}
+    assert fixed == {"kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_rq4repro.sh",
+                     "manifests/pope_full_9000.csv", "manifests/pope_full_9000.meta.json"}
+
+
+@pytest.mark.parametrize("missing", ["kaggle/run_llava_bench.sh", "manifests/amber_gen.csv",
+                                     "manifests/vqav2_1000.meta.json", "scripts/run_bench.py", "vlmhall/bench.py",
+                                     "vlmhall/data/coco.py"])
+def test_select_files_bench_requires_every_listed_file(mk: ModuleType, bench_tree: Path, missing: str) -> None:
+    (bench_tree / missing).unlink()
+    with pytest.raises(FileNotFoundError, match=re.escape(missing)):
+        mk.select_files(bench_tree, mk.JOBS["bench"])
+
+
+def test_main_bench_writes_the_bench_bundle(mk: ModuleType, bench_tree: Path, tmp_path: Path) -> None:
+    out = tmp_path / "dist" / "kaggle_llava_bench.zip"
+    assert mk.main(["--job", "bench", "--out", str(out)], root=bench_tree) == 0
+    with zipfile.ZipFile(out) as z:
+        assert z.namelist() == EXPECTED_BENCH
+        assert z.read("kaggle/run_llava_bench.sh") == b"#!/usr/bin/env bash\nset -e\necho bench\n"
+        assert z.read("manifests/chair_500.csv") == (bench_tree / "manifests" / "chair_500.csv").read_bytes()
+    meta = json.loads(out.with_name("kaggle_llava_bench.meta.json").read_text(encoding="utf-8"))
+    assert meta["job"] == "bench" and meta["complete"] is True and meta["n_files"] == len(EXPECTED_BENCH)
+    assert meta["manifest"]["name"] == "mme_perception" and meta["zip_sha256"] == mk.sha256_path(out)
+    assert {r["arcname"] for r in meta["files"]} >= {f"manifests/{n}.csv" for n in BENCH_NAMES}  # every sha256
+    again = tmp_path / "again" / "kaggle_llava_bench.zip"
+    assert mk.main(["--job", "bench", "--out", str(again)], root=bench_tree) == 0
+    assert again.read_bytes() == out.read_bytes()  # deterministic
+    for other in ("kaggle_llava_rq1.zip", "kaggle_llava_rq4repro.zip"):
+        assert mk.main(["--job", "bench", "--out", str(tmp_path / "d5" / other)], root=bench_tree) == 1
+    assert mk.main(["--job", "rq4repro", "--out", str(tmp_path / "d6" / "kaggle_llava_bench.zip")],
+                   root=bench_tree) == 1
+
+
+def test_real_bench_bundle_has_only_its_files_and_is_small(mk: ModuleType, tmp_path: Path) -> None:
+    job = mk.JOBS["bench"]
+    out = tmp_path / "kaggle_llava_bench.zip"
+    entries = mk.select_files(PROJECT_ROOT, job)
+    mk.write_bundle(entries, out, job=job)
+    info = mk.check_bundle(out, 50e6, [e.arcname for e in entries], job)
+    assert info["zip_bytes"] < 50e6
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        stored_sh = z.read("kaggle/run_llava_bench.sh")
+        stored = {n: z.read(f"manifests/{n}.csv") for n in BENCH_NAMES}
+    assert {n for n in names if not n.endswith(".py")} == {
+        "kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_bench.sh",
+        *[f"manifests/{n}{ext}" for n in BENCH_NAMES for ext in (".csv", ".meta.json")]}
+    assert stored_sh == RUN_SH_BENCH.read_bytes().replace(b"\r\n", b"\n") and b"\r" not in stored_sh
+    assert all(stored[n] == M.manifest_path(n).read_bytes() for n in BENCH_NAMES)  # byte exact
+    assert not [n for n in names if "__pycache__" in n or n.startswith(("tests/", "results/", "checks/"))]
+
+
+def bench_script() -> str:
+    raw = RUN_SH_BENCH.read_bytes()
+    assert b"\r" not in raw  # LF only in the working copy too (.gitattributes *.sh eol=lf)
+    return raw.decode("utf-8")
+
+
+def bench_command(benchmark: str, amber_dir: str = "/kaggle/input/amber/image") -> list[str]:
+    """The run command of BENCHMARK entry `benchmark` for the full run (default $MIN_FREE_GB, no LIMIT)."""
+    text = bench_script()
+    run = re.search(r"^  RUN=\((.*)\)$", text, re.MULTILINE)
+    extra = re.search(r"^  RUN\+=\(--min-free-gb (.*)\)$", text, re.MULTILINE)
+    assert run and extra and extra.group(1) == '"$MIN_FREE_GB"'
+    full = run.group(1).replace('"$b"', benchmark).replace('"$OUT_ROOT"', "/kaggle/working/results/llava/bench")
+    cmd = [*shlex.split(full), "--min-free-gb", "9"]
+    if benchmark.startswith("amber_"):
+        assert 'case "$b" in amber_*) RUN+=(--amber-images "$AMBER_DIR");; esac' in text
+        cmd += ["--amber-images", amber_dir]
+    return cmd
+
+
+def test_bench_run_script_benchmarks_and_folders() -> None:
+    text = bench_script()
+    assert "ALL_BENCHMARKS=(" + " ".join(BENCH_NAMES) + ")" in text
+    for needle in ('OUT_ROOT="$WORK/results/llava/bench"', 'OUT_ROOT="$WORK/$RESULTS_NAME/llava/bench_limit${LIMIT}"',
+                   "RESULTS_NAME=results_check", '"*results/llava/bench/$b/rows.csv"',
+                   '"$RESUME_FROM/results/llava/bench/$b" "$RESUME_FROM/$b"', 'MAX_HOURS="${MAX_HOURS:-11}"',
+                   'MIN_FREE_GB="${MIN_FREE_GB:-9}"', 'WORK="${WORK:-/kaggle/working}"', "vlmhall_kaggle_bench",
+                   '"$CODE/kaggle/run_llava_bench.sh"', "VLMHALL_DATA_CACHE", "AMBER_1.jpg",
+                   "pip install -q -r kaggle/requirements-kaggle.txt", "timeout --signal=INT", "get_arch_list",
+                   "/kaggle/input", "{name}.zip", 'RUN+=(--limit "$LIMIT")', "--no-score"):
+        assert needle in text, needle
+    assert "run_rq1.py" not in text and "run_pope.py" not in text
+    banned = re.compile(r"bitsandbytes|load_in_4bit|load_in_8bit|quantization_config|gptq|awq", re.IGNORECASE)
+    assert not banned.search(text)
+
+
+@pytest.mark.parametrize("benchmark", BENCH_NAMES)
+def test_bench_run_commands_parse_with_the_bundled_cli_in_fp16(benchmark: str) -> None:
+    rb = load_script(PROJECT_ROOT / "scripts" / "run_bench.py", "run_bench_bundle_check")
+    try:
+        cmd = bench_command(benchmark)
+        assert cmd[:2] == ["python", "scripts/run_bench.py"]
+        args = rb.parse_args(cmd[2:])
+        if sys.platform != "win32":  # /kaggle/... is only absolute on POSIX (Kaggle is Linux)
+            rows = rb.bench_paths(rb.bench_root(args.out, "llava"), benchmark, "greedy").rows
+            assert rows.as_posix() == f"/kaggle/working/results/llava/bench/{benchmark}/rows.csv"
+    finally:
+        sys.modules.pop("run_bench_bundle_check", None)
+    assert (args.model, args.benchmark, args.device, args.device_map) == ("llava", benchmark, "cuda", "auto")
+    assert (args.dtype, args.method, args.min_free_gb, args.limit) == ("float16", "greedy", 9.0, None)
+    assert args.no_score is True and args.score_only is False
+    assert args.amber_images == ("/kaggle/input/amber/image" if benchmark.startswith("amber_") else None)
+    assert not re.search(r"bfloat16|\bbf16\b", " ".join(cmd))
+
+
+def test_bench_run_script_mirrors_the_rq1_environment_check_and_zip_step() -> None:
+    rq1, bench = heredocs(RUN_SH.read_text(encoding="utf-8")), heredocs(bench_script())
+    assert len(rq1) == len(bench) == 2
+    assert bench[0] == rq1[0].replace("run_rq1.py", "run_bench.py")  # same pins printout, sm_75 / fp16 / VRAM checks
+
+    def zip_block(body: str) -> str:
+        return body[body.index("archive = work"):body.index('print(f"== wrote')]
+
+    assert zip_block(bench[1]) == zip_block(rq1[1])  # the same results.zip
+    assert "for out in outs:" in bench[1] and "latency" in bench[1]  # one summary line per benchmark

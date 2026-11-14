@@ -51,7 +51,7 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
 - Quick check: `.venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --limit 5 --out checks/bench_qwen` on the GPU (no run active), then score it.
 - Acceptance: --limit 5 works for all six benchmarks on qwen; resume works; meta has git state, env, manifest sha; Kaggle bundle builds.
 - Dependencies: P3-1, P3-2, P3-5 (shares make_kaggle_bundle.py)
-- Status: IN PROGRESS (dispatched 2026-11-13)
+- Status: DONE (2026-11-14; vlmhall/bench.py, scripts/run_bench.py (--method greedy|vcd|pai, --limit, --no-score, --score-only; one folder per benchmark and method under --out), make_kaggle_bundle --job bench, kaggle/run_llava_bench.sh, import --experiment bench; 13 new tests, pytest 844 passed, 1 skipped; ruff clean. Quick check qwen --limit 5 on all six benchmarks (greedy, vcd, pai): scored, exit 0, 0.119 s per image forward, greedy check 5/5 on each yes/no benchmark, rerun byte-identical. Lead spot-check: VQAv2 accuracy recomputed from the official annotations independently = 0.66 (runner 0.66). Lead decisions: AMBER generative uses lmms-eval's 2048-token cap (AMBER publishes none); VQAv2 uses lmms-eval's prompt with 16 new tokens; both cited in code. Phase 4 note: VCD/PAI generation is cache-free and slow (one CHAIR caption: VCD 17.6 s, PAI 12.3 s on qwen); HallusionBench text-only items get plain logits (method_applied=0).)
 
 ---
 ## P3-4: VCD and PAI (R4.1, R4.2) for POPE

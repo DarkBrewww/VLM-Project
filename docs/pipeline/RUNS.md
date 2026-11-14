@@ -8,7 +8,9 @@ Totals: laptop GPU about 5 h (R12, R13); Kaggle T4 x2 about 11-14 h (R14-R16) of
 - Command: `.venv/Scripts/python scripts/build_bench_manifests.py --prefetch --out manifests > docs/pipeline/logs/R11.log 2>&1` (identical manifests are left untouched; exit 1 if any rebuilt manifest differs, which also re-checks the frozen files; exit 3 if images are missing)
 - Machine: Manush laptop (network; no GPU) · Output: HF cache + data cache; manifests/{mme_perception,hallusionbench,amber_disc,amber_gen,chair_500,vqav2_1000}.csv · Est.: 0.5-1 h
 - Depends on: P3-1 (DONE) and P3-2 (spacy/nltk data); HUMAN step first: download AMBER's images from Google Drive (https://drive.google.com/file/d/1MaCHgtupcZUjf007anNl4_MV0o4DjXvl/view) and extract them so checks/data_cache/amber/image/AMBER_1.jpg exists (--prefetch exits 3 until then; the other five benchmarks prefetch without it). DONE 2026-11-13 by the user: AMBER.zip (415,095,542 bytes, sha256 b4b95686f4f562eab09d449c2e6483df4071e312e73394a2741d5f76f851489c) extracted by the lead to checks/data_cache/amber/image/ (1,004 images, all readable; loader image_status 1,004/1,004 for amber_disc and amber_gen); the zip is kept at checks/data_cache/amber/AMBER.zip (git-ignored); its sha256 goes into external/benchmarks.md with the next builder touching that file
-- Status: READY (P3-1, P3-2 DONE; AMBER images in place)
+- Started 2026-11-14T00:43:30Z (user: "start with next tasks"), background, log docs/pipeline/logs/R11.log
+- Finished 2026-11-14T00:44Z (R11 EXIT 0, about 40 s): 1,458 COCO val2014 images downloaded (10 already cached), 0 failed; AMBER 1,004/1,004 images present for amber_disc and amber_gen; MME and HallusionBench read from the HF cache; all six frozen manifests rebuilt byte-identical (unchanged). Data cache: amber 807 MB, coco 469 MB, vqav2 14 MB (checks/data_cache, git-ignored).
+- Status: DONE
 
 ## R12: qwen greedy baselines on all six benchmarks
 - Command: `.venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --out results/qwen/bench > docs/pipeline/logs/R12.log 2>&1`

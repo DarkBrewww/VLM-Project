@@ -6,8 +6,10 @@ as in the real files), a rows.meta.json with the keys the importer reads, and a 
 kaggle/run_llava_rq1.sh does (no directory entries, kaggle_env.txt at the root). rq4 (VCD / PAI, R15 / R16) metas
 carry the method_settings run_pope.py records for the method flags in kaggle/run_llava_rq4repro.sh, so the Kaggle
 script and the importer cannot drift apart. The real-layout tests lay out the real pope_analysis_1500 (x 7 conditions,
-like the R7 zip) and pope_full_9000 (x vcd, vcd_sample) manifests, read only, and dry-run them. Nothing is written
-outside tmp_path; no model, no GPU, no network.
+like the R7 zip) and pope_full_9000 (x vcd, vcd_sample) manifests, read only, and dry-run them. bench (P3-3) cases use
+fixture benchmark manifests (tests/fixtures/bench) and rows in scripts/run_bench.py's format
+(vlmhall.bench.ROW_COLUMNS); the real chair_500 manifest is dry-run too. Nothing is written outside tmp_path; no
+model, no GPU, no network.
 """
 
 from __future__ import annotations
@@ -740,4 +742,211 @@ def test_real_layout_rq4_vcd_dry_run(cli: ModuleType, tmp_path: Path, capsys: py
     line = capsys.readouterr().out
     assert line.startswith("DRY RUN OK llava/rq4/vcd")
     assert "18000 rows of 18000 expected (9000 questions x 2 conditions)" in line
+    assert not out.exists()
+
+
+# --------------------------------------------------------------------------- bench: llava benchmark baselines (P3-3)
+
+def bench_manifest(name: str) -> pd.DataFrame:
+    """A fixture manifest of a benchmark: hallusionbench (yes/no; its non_image rows have no image) or chair_500
+    (generative), built from tests/fixtures/bench by the real builders."""
+    from tests.fixtures.bench.fake_hf import make_fake_hallusionbench
+    from vlmhall.data import coco, hallusionbench, read_json
+
+    if name == "hallusionbench":
+        tables = {s: hallusionbench.source_table(make_fake_hallusionbench(s), s) for s in hallusionbench.HF_SPLITS}
+        return hallusionbench.build_manifest(tables)
+    captions = Path(__file__).resolve().parent / "fixtures" / "bench" / "coco" / "captions_val2014.json"
+    return coco.build_chair(coco.val2014_images(read_json(captions)), set(), n=4, seed=0)
+
+
+def bench_rows(cli: ModuleType, manifest: pd.DataFrame, name: str, limit: int | None = None) -> list[dict[str, Any]]:
+    """scripts/run_bench.py greedy rows (vlmhall.bench.ROW_COLUMNS) for the first `limit` manifest rows."""
+    kind = cli.BENCH.BENCHMARKS[name].kind
+    sel = manifest if limit is None else manifest.head(limit)
+    out = []
+    for r in sel.itertuples(index=False):
+        row = {c: "" for c in cli.ROW_COLUMNS["bench"]}
+        image = r.image_id != ""
+        row.update({"benchmark": r.benchmark, "split": r.split, "question_id": r.question_id, "method": "greedy",
+                    "image_id": r.image_id, "kind": kind, "question": r.question, "gt_answer": r.answer,
+                    "method_applied": "1", "n_forwards": "1", "runtime_s": "0.41", "model": LLAVA_ID,
+                    "dtype": "float16", "n_visual_tokens": "576" if image else "0",
+                    "prompt_template": ("USER: <image>\n" if image else "USER: ") + f"{r.question} ASSISTANT:"})
+        if kind == "yesno":
+            row.update({"pred_answer": "yes", "correct": str(int(r.answer == "yes")), "yes_logit": "1.5",
+                        "no_logit": "0.25", "p_yes": "0.78", "yes_no_mass": "0.99", "top_token": "Yes"})
+        else:
+            row.update({"pred_answer": "A dog on a sofa,\nnext to a cat.", "n_new_tokens": "12",
+                        "stopped_on_eos": "1", "max_new_tokens": "64", "n_forwards": "12", "runtime_s": "1.9"})
+        out.append(row)
+    return out
+
+
+class BenchCase:
+    """A tmp_path with a fixture benchmark manifest and a results.zip laid out like run_llava_bench.sh's."""
+
+    def __init__(self, cli: ModuleType, tmp_path: Path, name: str, limit: int | None = None,
+                 mutate_rows: Callable[[list[dict[str, Any]]], None] | None = None,
+                 mutate_meta: Callable[[dict[str, Any]], None] | None = None) -> None:
+        self.name, self.limit = name, limit
+        self.manifest_dir = tmp_path / "manifests"
+        manifest = bench_manifest(name)
+        self.n = len(manifest) if limit is None else min(limit, len(manifest))
+        manifest_file = self.manifest_dir / f"{name}.csv"
+        M.write_bytes_atomic(manifest_file, M.manifest_csv_bytes(manifest))
+        rows = bench_rows(cli, M.load_manifest(manifest_file), name, limit)
+        if mutate_rows is not None:
+            mutate_rows(rows)
+        meta: dict[str, Any] = {
+            "script": "scripts/run_bench.py", "experiment": "bench", "benchmark": name, "model": "llava",
+            "model_id": LLAVA_ID, "method": "greedy", "method_settings": None, "limit": limit,
+            "manifest": {"name": name, "path": f"/tmp/vlmhall_kaggle_bench/manifests/{name}.csv",
+                         "sha256": sha256_file(manifest_file)},
+            "greedy_check": ({"n": 10, "agree": 10, "passed": True, "rule": ">= 9/10 agree"}
+                             if cli.BENCH.BENCHMARKS[name].kind == "yesno" else None),
+            "counts": {"complete": True}}
+        if mutate_meta is not None:
+            mutate_meta(meta)
+        run_dir = cli.run_dir_name("bench", limit, name)
+        self.folder = f"results/llava/{run_dir}"
+        self.files = run_files(csv_bytes(rows, cli.ROW_COLUMNS["bench"]), meta)
+        self.zip = make_zip(tmp_path / "results.zip", self.folder, self.files)
+        self.out = tmp_path / "results"
+        self.dest = self.out / "llava" / run_dir
+
+    def run(self, cli: ModuleType, *extra: str) -> int:
+        argv = ["--zip", str(self.zip), "--model", "llava", "--experiment", "bench", "--manifest", self.name,
+                "--source-note", SOURCE_NOTE, "--out", str(self.out), *extra]
+        if self.limit is not None:
+            argv += ["--limit", str(self.limit)]
+        return cli.main(argv, manifest_dir=self.manifest_dir)
+
+
+def test_bench_helpers_and_cli(cli: ModuleType) -> None:
+    assert cli.EXPERIMENTS == ("rq1", "rq2", "rq4", "bench")
+    assert cli.BENCH_MANIFESTS == ("mme_perception", "hallusionbench", "amber_disc", "amber_gen", "chair_500",
+                                   "vqav2_1000")
+    assert cli.sub_dir("bench", None, "chair_500") == "chair_500" and cli.sub_dir("rq4", "vcd", "x") == "vcd"
+    assert cli.sub_dir("rq1", None, M.ANALYSIS_NAME) is None
+    assert cli.run_dir_name("bench", None, "chair_500") == "bench/chair_500"
+    assert cli.run_dir_name("bench", 5, "mme_perception") == "bench_limit5/mme_perception"
+    assert [cli.bench_greedy_required(n) for n in cli.BENCH_MANIFESTS] == [True, True, True, False, False, False]
+    keys = cli.expected_bench_keys(bench_manifest("chair_500"), limit=2)
+    assert [k[3] for k in keys] == ["greedy", "greedy"] and keys[0][0] == "chair"
+    base = ["--zip", "x.zip", "--model", "llava", "--source-note", "n"]
+    assert cli.parse_args([*base, "--experiment", "bench", "--manifest", "chair_500"]).experiment == "bench"
+    for bad in (["--experiment", "bench", "--manifest", M.ANALYSIS_NAME],
+                ["--experiment", "rq1", "--manifest", "chair_500"],
+                ["--experiment", "bench", "--manifest", "chair_500", "--method", "vcd"]):
+        with pytest.raises(SystemExit):
+            cli.parse_args([*base, *bad])
+
+
+@pytest.mark.parametrize("name", ["hallusionbench", "chair_500"])
+def test_valid_bench_imports_into_its_benchmark_folder(cli: ModuleType, tmp_path: Path,
+                                                       capsys: pytest.CaptureFixture, name: str) -> None:
+    case = BenchCase(cli, tmp_path, name)
+    assert case.run(cli) == 0
+    line = capsys.readouterr().out.strip()
+    assert line.startswith(f"IMPORTED llava/bench/{name} <- results.zip: {case.n} rows of {case.n} expected")
+    assert ("greedy 10/10 PASS" in line) == (name == "hallusionbench")
+    for f in cli.RUN_FILES:
+        assert (case.dest / f).read_bytes() == case.files[f]  # byte for byte
+    rec = json.loads((case.dest / "import.json").read_text(encoding="utf-8"))
+    assert rec["experiment"] == "bench" and rec["run_folder"] == f"bench/{name}"
+    assert rec["validation"]["rows"]["kind"] == cli.BENCH.BENCHMARKS[name].kind
+    assert rec["validation"]["meta"]["benchmark"] == name
+    assert case.run(cli) == 1  # never overwrites
+
+
+def test_bench_limit_check_run(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    case = BenchCase(cli, tmp_path, "hallusionbench", limit=3)
+    assert case.run(cli, "--dry-run") == 0
+    assert capsys.readouterr().out.startswith("DRY RUN OK llava/bench_limit3/hallusionbench <- results.zip: 3 rows "
+                                              "of 3 expected")
+    assert not case.dest.exists()
+
+
+def _bench_text_only_tokens(rows: list[dict[str, Any]]) -> None:
+    next(r for r in rows if r["image_id"] == "")["n_visual_tokens"] = "576"
+
+
+def _bench_image_tokens(rows: list[dict[str, Any]]) -> None:
+    rows[0]["n_visual_tokens"] = "0"
+
+
+def _bench_nan(rows: list[dict[str, Any]]) -> None:
+    rows[1]["p_yes"] = "nan"
+
+
+def _bench_method(rows: list[dict[str, Any]]) -> None:
+    rows[0]["method"] = "vcd"
+
+
+def _bench_kind(rows: list[dict[str, Any]]) -> None:
+    rows[0]["kind"] = "generative"
+
+
+def _bench_drop(rows: list[dict[str, Any]]) -> None:
+    rows.pop()
+
+
+def _bench_no_tokens(rows: list[dict[str, Any]]) -> None:
+    rows[0]["n_new_tokens"] = ""
+
+
+def _bench_greedy_fail(meta: dict[str, Any]) -> None:
+    meta["greedy_check"] = {"n": 10, "agree": 7, "passed": False}
+
+
+def _bench_greedy_missing(meta: dict[str, Any]) -> None:
+    meta["greedy_check"] = None
+
+
+def _bench_meta_benchmark(meta: dict[str, Any]) -> None:
+    meta["benchmark"] = "amber_disc"
+
+
+def _bench_meta_method(meta: dict[str, Any]) -> None:
+    meta["method"] = "pai"
+
+
+@pytest.mark.parametrize(("name", "mutate_rows", "mutate_meta", "message"), [
+    ("hallusionbench", _bench_text_only_tokens, None, "wrong n_visual_tokens"),
+    ("hallusionbench", _bench_image_tokens, None, "wrong n_visual_tokens"),
+    ("hallusionbench", _bench_nan, None, "non-finite"),
+    ("hallusionbench", _bench_method, None, "missing key"),
+    ("hallusionbench", _bench_kind, None, "kind is not yesno"),
+    ("hallusionbench", _bench_drop, None, "missing key"),
+    ("chair_500", _bench_no_tokens, None, "without an n_new_tokens"),
+    ("hallusionbench", None, _bench_greedy_fail, "greedy check failed"),
+    ("hallusionbench", None, _bench_greedy_missing, "no greedy_check"),
+    ("hallusionbench", None, _bench_meta_benchmark, "meta benchmark"),
+    ("chair_500", None, _bench_meta_method, "meta method"),
+])
+def test_bench_validation_refuses(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture, name: str,
+                                  mutate_rows: Callable[[list[dict[str, Any]]], None] | None,
+                                  mutate_meta: Callable[[dict[str, Any]], None] | None, message: str) -> None:
+    case = BenchCase(cli, tmp_path, name, mutate_rows=mutate_rows, mutate_meta=mutate_meta)
+    assert case.run(cli) == 1
+    err = capsys.readouterr().err
+    assert message in err and "REFUSED" in err
+    assert not case.dest.exists() or not any(case.dest.iterdir())
+
+
+def test_real_layout_bench_chair_500_dry_run(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """The real chair_500 manifest (read only) x greedy, zipped like run_llava_bench.sh's results.zip."""
+    manifest_file = M.manifest_path("chair_500")
+    rows = bench_rows(cli, M.load_manifest(manifest_file), "chair_500")
+    meta = {"script": "scripts/run_bench.py", "experiment": "bench", "benchmark": "chair_500", "model": "llava",
+            "model_id": LLAVA_ID, "method": "greedy", "method_settings": None, "limit": None, "greedy_check": None,
+            "manifest": {"name": "chair_500", "sha256": sha256_file(manifest_file)}}
+    zpath = make_zip(tmp_path / "results.zip", "results/llava/bench/chair_500",
+                     run_files(csv_bytes(rows, cli.ROW_COLUMNS["bench"]), meta))
+    out = tmp_path / "results"
+    argv = ["--zip", str(zpath), "--model", "llava", "--experiment", "bench", "--manifest", "chair_500",
+            "--source-note", SOURCE_NOTE, "--out", str(out), "--dry-run"]
+    assert cli.main(argv) == 0
+    assert capsys.readouterr().out.startswith("DRY RUN OK llava/bench/chair_500 <- results.zip: 500 rows of 500")
     assert not out.exists()

@@ -1,7 +1,8 @@
-# kaggle/: llava RQ1 (run R7), RQ2 (run R10) and the VCD / PAI reproduction (runs R15, R16) on Kaggle
+# kaggle/: llava RQ1 (run R7), RQ2 (run R10), the VCD / PAI reproduction (runs R15, R16) and the benchmark baselines (P3-3) on Kaggle
 
 Sections 1–4 and the exit-status table below are the RQ1 run. The RQ2 run (R10) has its own bundle and script; see
-section 5. The VCD / PAI POPE runs (R15, R16) have their own bundle and script too; see section 6.
+section 5. The VCD / PAI POPE runs (R15, R16) have their own bundle and script too; see section 6. The benchmark
+baselines (P3-3) have their own bundle and script as well; see section 7.
 
 The RQ1 bundle scores `llava-hf/llava-1.5-7b-hf` on `pope_analysis_1500` (1,500 questions) in all seven RQ1 conditions.
 That is 10,500 forwards (9,000 with an image, 1,500 text-only), written as 10,500 rows. The run uses a Kaggle
@@ -26,6 +27,7 @@ python scripts/run_rq1.py --model llava --manifest pope_analysis_1500 --device c
 | `run_llava_rq1.sh` | The whole Kaggle job. It installs the pins, prints the environment and GPUs, resumes, runs, and zips `/kaggle/working/results` into `results.zip`. |
 | `run_llava_rq2.sh` | The same steps for the RQ2 run (section 5). It is only in the RQ2 bundle. |
 | `run_llava_rq4repro.sh` | The same steps for the VCD / PAI runs (section 6), one method after another (`METHOD=...`). It is only in the rq4repro bundle. |
+| `run_llava_bench.sh` | The same steps for the benchmark baselines (section 7), one benchmark after another (`BENCHMARK=...`). It is only in the bench bundle. |
 | `requirements-kaggle.txt` | The pinned libraries (`transformers==5.17.0`, `accelerate==1.15.0`, `datasets==5.0.1`, `huggingface-hub==1.33.0`, `hf-xet==1.6.0`, `tokenizers==0.23.2`, `safetensors==0.8.0`). Kaggle's own torch, numpy, pandas and Pillow are kept. |
 | `README.md` | This file. |
 
@@ -408,3 +410,125 @@ scores only the missing keys, and a method that is already complete loads no mod
 The last lines of the output list each method's status. Once the methods have run, `results.zip` is written in
 every case (`results_check.zip` for a `LIMIT` run). An error in `METHOD`, `LIMIT`, `MAX_HOURS` or the bundle stops
 the script before anything runs, so then nothing is zipped.
+
+## 7. Benchmark baselines: llava greedy on the six benchmarks (task P3-3)
+
+This run scores `llava-hf/llava-1.5-7b-hf` on the six benchmark manifests with `scripts/run_bench.py` (greedy, SPEC
+H2 and R4.5). The prompts, token caps and their sources are in `vlmhall/bench.py` and in each `rows.meta.json`
+(`benchmark_spec`, `generation`):
+
+| `BENCHMARK` entry | Items | Scored from | Folder |
+|---|---|---|---|
+| `mme_perception` | 2,114 | yes / no logits at the first answer token (+ H5 greedy check on 10) | `results/llava/bench/mme_perception/` |
+| `hallusionbench` | 1,129 (178 asked without an image) | yes / no logits (+ H5 check) | `results/llava/bench/hallusionbench/` |
+| `amber_disc` | 14,216 | yes / no logits (+ H5 check) | `results/llava/bench/amber_disc/` |
+| `amber_gen` | 1,004 | greedy description, up to 2,048 new tokens | `results/llava/bench/amber_gen/` |
+| `chair_500` | 500 | greedy caption, up to 64 new tokens | `results/llava/bench/chair_500/` |
+| `vqav2_1000` | 1,000 | greedy short answer, up to 16 new tokens | `results/llava/bench/vqav2_1000/` |
+
+The dtype is fp16 (`--dtype float16`), with no quantization (SPEC I6). The model is split over both GPUs with
+`--device-map auto`, on the 336×336 letterbox canvas (576 visual tokens; 0 for HallusionBench's text-only questions).
+Kaggle writes rows only (`--no-score`): the scorers need nltk, spaCy and the COCO annotations, which the Kaggle
+pins do not include, so scoring is done on the laptop after the import (section 7.4). The run command for
+`BENCHMARK=chair_500` is:
+
+```bash
+python scripts/run_bench.py --model llava --benchmark chair_500 --device cuda --device-map auto --dtype float16 \
+    --no-score --out /kaggle/working/results/llava/bench --min-free-gb 9
+```
+
+The AMBER entries add `--amber-images <dir>`. The script runs these commands with the same steps as the other
+scripts (pins, environment and GPU check, resume from `/kaggle/input`, `MAX_HOURS`, zip), one benchmark after
+another, and loads the model once per benchmark. Its code copy goes to `/tmp/vlmhall_kaggle_bench`, and the data
+cache (COCO images, AMBER json) to `/tmp/vlmhall_data_cache` (`VLMHALL_DATA_CACHE`).
+
+### 7.1 Build the bench bundle (laptop)
+
+```bash
+.venv/Scripts/python scripts/make_kaggle_bundle.py --job bench
+```
+
+- This writes `dist/kaggle_llava_bench.zip`, plus `dist/kaggle_llava_bench.meta.json` and `.log`. The rq1, rq2 and
+  rq4repro jobs are unchanged, and an `--out` named like one of their bundles is refused.
+- It holds:
+  - `vlmhall/` and `scripts/` (`.py` files only);
+  - the six benchmark manifests (`manifests/<benchmark>.csv`), each with its `.meta.json`;
+  - `kaggle/README.md`, `kaggle/requirements-kaggle.txt` and `kaggle/run_llava_bench.sh`.
+- It holds no images. MME and HallusionBench come from their pinned Hugging Face parquet files, and the COCO images
+  of CHAIR-500 and VQAv2-1000 are downloaded by URL on first use. Both need **Internet: On**.
+- **Build from a clean commit**, as in section 6.1, and note the zip sha256 in docs/pipeline/RUNS.md.
+
+### 7.2 Upload and run
+
+1. Upload `dist/kaggle_llava_bench.zip` as a **New Dataset** (e.g. `vlmhall-kaggle-llava-bench`, **Private**).
+   If the dataset shows the `.zip` itself, unzip it first, as in section 2.
+2. **The AMBER images (HUMAN).** AMBER distributes its 1,004 images only as a Google Drive file (see
+   `external/benchmarks.md`). Upload the extracted folder (`AMBER_1.jpg` … `AMBER_1004.jpg`) as a second private
+   dataset. The script finds the folder that holds `AMBER_1.jpg` under `/kaggle/input`; set `AMBER_IMAGES=<dir>` if
+   there are several. Without it, a run that lists `amber_disc` or `amber_gen` stops before anything runs (status 1).
+3. Use the notebook settings from section 2: **GPU T4 x2**, **Internet: On**, and **Add Input** → both datasets.
+4. **Check run first (`LIMIT=5`).** It writes only to `/kaggle/working/results_check/llava/bench_limit5/<benchmark>/`
+   and `results_check.zip`:
+   ```
+   !LIMIT=5 bash "$(find /kaggle/input -path '*kaggle/run_llava_bench.sh' | head -1)"
+   ```
+   At the end the script prints one line per benchmark: rows `5 of 5`, the greedy check for the yes/no benchmarks
+   (`5/5 (PASS)`; with 5 items, one disagreement already fails 9/10), `dtype float16`, `0 fallback(s)` and the
+   seconds per sample and per forward. Report a failure before starting the full run.
+5. **Full run.** `BENCHMARK=all` (the default) runs all six in the order of the table above:
+   ```
+   !bash "$(find /kaggle/input -path '*kaggle/run_llava_bench.sh' | head -1)"
+   ```
+   Entries can also be listed, e.g. `BENCHMARK=chair_500,vqav2_1000`. For an unattended run, use **Save & Run All
+   (Commit)** with that cell.
+
+**Expected time.** Not measured on Kaggle yet. Each log prints the seconds per item and an ETA every 25 items, and
+`rows.meta.json` records the per-sample latency (`latency`). `amber_gen` descriptions can run up to 2,048 tokens,
+so it is the slowest per item.
+
+Notes:
+- **Sequence and `MAX_HOURS`** work as in section 6.2: after status 0 or 2 the next benchmark starts, any other
+  status stops the sequence, and no benchmark starts once the session's budget is used up.
+- **fp32 fallback.** An item whose fp16 logits are NaN/inf is re-scored in fp32. llava-7b in fp32 does not fit on two
+  T4s, so such an item stops the run with an error. Report it.
+
+### 7.3 Resume
+
+As in section 6.3, per benchmark, with `results/llava/bench/<benchmark>/rows.csv`: a rerun scores only the missing
+keys, a complete benchmark loads no model, and a new session finds the earlier rows under `/kaggle/input` (or in
+`RESUME_FROM=<dir>`, which holds `results/llava/bench/<benchmark>/` or `<benchmark>/`; with a single `BENCHMARK`
+entry also the benchmark folder itself).
+
+### 7.4 Copy the results back and score them (laptop)
+
+1. Download `results.zip` into a scratch place, e.g. `dist/kaggle_out_bench/`. It holds
+   `results/llava/bench/<benchmark>/{rows.csv,rows.meta.json,rows.log}` for every benchmark run so far.
+2. Check each `rows.meta.json`: `counts.complete` is `true`, `greedy_check.passed` is `true` on the yes/no
+   benchmarks, `dtype` is `"float16"`, `fallbacks` is empty and `device_map` is `"auto"`.
+3. Import each benchmark with `scripts/import_kaggle_results.py` (`--dry-run` first):
+   ```bash
+   .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_bench/results.zip --model llava \
+       --experiment bench --manifest chair_500 --source-note "<notebook> Version <n>"
+   ```
+   It writes `results/llava/bench/<benchmark>/` and its `import.json`, and never overwrites. It refuses the import
+   unless every manifest item has its greedy row, the yes/no rows have finite `p_yes` / logits, the generative rows
+   have `n_new_tokens` >= 1, `n_visual_tokens` is 576 (0 without an image), the manifest sha256 matches, the meta's
+   `benchmark` is `--manifest` with method `greedy`, and (yes/no benchmarks) the greedy check passed. A `LIMIT=5`
+   check run is imported with `--limit 5` (folder `bench_limit5/<benchmark>/`).
+4. Score the imported rows (no model is loaded; this writes `scores.json` next to each benchmark's rows and leaves
+   the imported files as they are):
+   ```bash
+   .venv/Scripts/python scripts/run_bench.py --model llava --benchmark all --score-only --out results/llava/bench
+   ```
+5. The lead records the bundle sha256, the Kaggle GPU and the time in docs/pipeline/RUNS.md.
+
+### 7.5 Exit status of `run_llava_bench.sh`
+
+| Status | Meaning |
+|---|---|
+| 0 | Every listed benchmark is done. |
+| 1 | Error. Causes include a bad `BENCHMARK`, `LIMIT` or `MAX_HOURS`, missing AMBER images, the wrong bundle, too little free VRAM, no GPU, or rows of another model or setting in a benchmark's folder. See that benchmark's `rows.log`. |
+| 2 | Every listed benchmark ran, but a yes/no benchmark's greedy check is below 9/10 (H5). Report it before using those rows. |
+| 3 | Stopped by the memory guard between items. The rows are kept; rerun the same cell to resume. |
+| 124 | Stopped at `MAX_HOURS`. Resume as in section 7.3. |
+| other | A crash. See that benchmark's `rows.log`. |
