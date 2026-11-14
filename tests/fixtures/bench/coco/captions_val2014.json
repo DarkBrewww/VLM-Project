@@ -1,0 +1,81 @@
+{
+ "info": {
+  "description": "fixture"
+ },
+ "licenses": [],
+ "annotations": [],
+ "images": [
+  {
+   "id": 139,
+   "file_name": "COCO_val2014_000000000139.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 42,
+   "file_name": "COCO_val2014_000000000042.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 73,
+   "file_name": "COCO_val2014_000000000073.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 74,
+   "file_name": "COCO_val2014_000000000074.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 133,
+   "file_name": "COCO_val2014_000000000133.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 136,
+   "file_name": "COCO_val2014_000000000136.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 192,
+   "file_name": "COCO_val2014_000000000192.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 208,
+   "file_name": "COCO_val2014_000000000208.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 241,
+   "file_name": "COCO_val2014_000000000241.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 257,
+   "file_name": "COCO_val2014_000000000257.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 283,
+   "file_name": "COCO_val2014_000000000283.jpg",
+   "width": 8,
+   "height": 8
+  },
+  {
+   "id": 294,
+   "file_name": "COCO_val2014_000000000294.jpg",
+   "width": 8,
+   "height": 8
+  }
+ ]
+}

@@ -1,7 +1,7 @@
-# kaggle/: llava RQ1 (run R7) and RQ2 (run R10) on Kaggle
+# kaggle/: llava RQ1 (run R7), RQ2 (run R10) and the VCD / PAI reproduction (runs R15, R16) on Kaggle
 
 Sections 1–4 and the exit-status table below are the RQ1 run. The RQ2 run (R10) has its own bundle and script; see
-section 5.
+section 5. The VCD / PAI POPE runs (R15, R16) have their own bundle and script too; see section 6.
 
 The RQ1 bundle scores `llava-hf/llava-1.5-7b-hf` on `pope_analysis_1500` (1,500 questions) in all seven RQ1 conditions.
 That is 10,500 forwards (9,000 with an image, 1,500 text-only), written as 10,500 rows. The run uses a Kaggle
@@ -25,6 +25,7 @@ python scripts/run_rq1.py --model llava --manifest pope_analysis_1500 --device c
 |---|---|
 | `run_llava_rq1.sh` | The whole Kaggle job. It installs the pins, prints the environment and GPUs, resumes, runs, and zips `/kaggle/working/results` into `results.zip`. |
 | `run_llava_rq2.sh` | The same steps for the RQ2 run (section 5). It is only in the RQ2 bundle. |
+| `run_llava_rq4repro.sh` | The same steps for the VCD / PAI runs (section 6), one method after another (`METHOD=...`). It is only in the rq4repro bundle. |
 | `requirements-kaggle.txt` | The pinned libraries (`transformers==5.17.0`, `accelerate==1.15.0`, `datasets==5.0.1`, `huggingface-hub==1.33.0`, `hf-xet==1.6.0`, `tokenizers==0.23.2`, `safetensors==0.8.0`). Kaggle's own torch, numpy, pandas and Pillow are kept. |
 | `README.md` | This file. |
 
@@ -249,3 +250,161 @@ missing keys. It uses the `rq2_unmasked` row that is already in the file as the 
 | other | A crash. See `rows.log`. |
 
 In every case, `results.zip` is written.
+
+## 6. RQ4 reproduction: llava POPE with VCD and PAI (runs R15, R16)
+
+These runs score `pope_full_9000` (9,000 questions) with `scripts/run_pope.py --method vcd | pai` (SPEC R4.1, R4.2).
+The methods score the `original` condition only, on the 336×336 letterbox canvas. The dtype is fp16, passed as
+`--dtype float16`; PAI changes attention under eager attention, so it never runs in bf16. There is no quantization
+(SPEC I6), and the model is split over both GPUs with `--device-map auto`. The VCD and PAI settings are the
+published POPE settings from the official repos: see `external/README.md` (section "VCD and PAI: published POPE
+settings") and `vlmhall/decoding/`. The script passes no setting of its own except the PAI first-token policy.
+
+`kaggle/run_llava_rq4repro.sh` takes the methods from `METHOD`. Each entry writes its own folder, because
+`run_pope.py` keeps one rows file per method and setting:
+
+| `METHOD` entry | `run_pope.py` flags | Rows per question | Folder |
+|---|---|---|---|
+| `vcd` (R15) | `--method vcd` | `vcd` (VCD scores at the first answer token) and `vcd_sample` (VCD's sampled answer, the published protocol) | `results/llava/rq4/vcd/` |
+| `pai` (R16) | `--method pai --pai-first-token official` | `pai` (as the official code: with CFG on, the first answer token is not boosted) | `results/llava/rq4/pai/` |
+| `pai_always` (R16 ablation) | `--method pai --pai-first-token always` | `pai` (the boost on every step, the first answer token included) | `results/llava/rq4/pai_always/` |
+
+The `pai_always` rows have the same keys as the official `pai` rows, so they only ever go to their own folder.
+`run_pope.py` also refuses (status 1) to add rows to a folder whose `rows.meta.json` records other method settings,
+so a wrong `RESUME_FROM` cannot mix them. The run command for `METHOD=vcd` is:
+
+```bash
+python scripts/run_pope.py --model llava --manifest pope_full_9000 --method vcd --device cuda --device-map auto \
+    --dtype float16 --out /kaggle/working/results/llava/rq4/vcd/rows.csv --min-free-gb 9
+```
+
+The script runs it with the same steps as `run_llava_rq1.sh` and `run_llava_rq2.sh`:
+- it installs the pins;
+- it prints the environment and checks the GPUs (sm_75 and an fp16 matmul);
+- it resumes from `/kaggle/input`, per method;
+- it stops at `MAX_HOURS`;
+- it zips the results.
+
+It then runs the listed methods one after another in the same session. Its code copy goes to
+`/tmp/vlmhall_kaggle_rq4repro`, so it does not clash with an RQ1 or RQ2 copy.
+
+### 6.1 Build the rq4repro bundle (laptop)
+
+```bash
+.venv/Scripts/python scripts/make_kaggle_bundle.py --job rq4repro
+```
+
+- This writes `dist/kaggle_llava_rq4repro.zip`, plus `dist/kaggle_llava_rq4repro.meta.json` and `.log`. It never
+  touches the RQ1 or RQ2 bundles; an `--out` named like one of them is refused.
+- It holds:
+  - `vlmhall/` and `scripts/` (`.py` files only, `vlmhall/decoding/` included);
+  - `manifests/pope_full_9000.csv` with its `.meta.json`;
+  - `kaggle/README.md`, `kaggle/requirements-kaggle.txt` and `kaggle/run_llava_rq4repro.sh`.
+- **Build from a clean commit.** The lead commits first. The zip comment and the meta record `git_commit` and
+  `git_dirty`, and `git_dirty` must be `false`. Note the zip sha256 in docs/pipeline/RUNS.md (R15, R16). Rows
+  written on Kaggle have no git commit of their own.
+
+### 6.2 Upload and run
+
+1. Upload `dist/kaggle_llava_rq4repro.zip` as a **New Dataset** (e.g. `vlmhall-kaggle-llava-rq4repro`, **Private**).
+   If the dataset shows the `.zip` itself, unzip it first, as in section 2:
+   `!unzip -oq /kaggle/input/<dataset>/kaggle_llava_rq4repro.zip -d /kaggle/working/bundle_rq4`, then
+   `!METHOD=vcd bash /kaggle/working/bundle_rq4/kaggle/run_llava_rq4repro.sh`.
+2. Use the notebook settings from section 2: **GPU T4 x2**, **Internet: On**, and **Add Input** → the rq4repro
+   dataset.
+3. **Check run first, one question per method (`LIMIT=1`).** It writes only to
+   `/kaggle/working/results_check/llava/rq4_limit1/<method>/` and `results_check.zip`, never into a full run's rows:
+   ```
+   !LIMIT=1 METHOD=vcd,pai,pai_always bash "$(find /kaggle/input -path '*kaggle/run_llava_rq4repro.sh' | head -1)"
+   ```
+   The model loads once per method. At the end the script prints one line per method:
+   - rows `2 of 2` for `vcd` (`vcd` + `vcd_sample`) and `1 of 1` for `pai` and `pai_always`;
+   - `greedy 1/1 (PASS)`, `dtype float16` and `0 fallback(s)`;
+   - `first_token official` for `pai` and `first_token always` for `pai_always`;
+   - per row condition, the yes ratio and the seconds per forward.
+
+   Each method's `rows.log` shows its settings next to the published defaults and the 576 visual tokens. If a
+   method fails here, report it before starting the full runs. To check the files on the laptop, dry-run the
+   import of each method with `--limit 1` (section 6.4).
+4. **Full runs.** Put one cell per session, for example:
+   ```
+   !METHOD=vcd bash "$(find /kaggle/input -path '*kaggle/run_llava_rq4repro.sh' | head -1)"
+   ```
+   for R15, and `METHOD=pai,pai_always` in the same cell for R16. Entries can be separated by commas or spaces, and
+   `METHOD=vcd,pai,pai_always` runs all three in one session, in that order. For an unattended run, use **Save &
+   Run All (Commit)** with that cell.
+
+**Expected time.** docs/pipeline/RUNS.md estimates about 3–3.5 h for `vcd` (R15) and about 3–4 h for `pai` and
+`pai_always` together (R16). These are planning estimates, not measurements. A `vcd_sample` row samples up to
+1,024 new tokens (the published cap), so a long answer makes its question slower. The log prints the seconds per
+question and an ETA every 25 questions. `rows.meta.json` records the measured seconds per forward per row condition
+(`method_summary`).
+
+Notes:
+- **Sequence.** After status 0, or 2 (greedy check below 9/10; the rows are complete), the next method starts.
+  Any other status stops the sequence: no further method starts and `results.zip` is written.
+- **`MAX_HOURS` is the session's budget.** It counts from the script's start, for all methods together. The running
+  method gets the time that is left, and a method is not started once the budget is used up.
+- **fp32 fallback.** A question whose fp16 logits are NaN/inf is re-scored in fp32. llava-7b in fp32 does not fit on
+  two T4s (see the GPU notes in section 2), so such a question stops the run with an error. Report it.
+
+### 6.3 Resume
+
+Every method resumes as in section 3, with `results/llava/rq4/<method>/rows.csv` in place of the RQ1 path. A rerun
+scores only the missing keys, and a method that is already complete loads no model.
+- **Same session:** rerun the cell. Each method continues from its own folder in `/kaggle/working`.
+- **New session or new version:** **Add Input** → the earlier notebook's output, and run the same cell. For every
+  listed method with no rows in `/kaggle/working` yet, the script looks for `results/llava/rq4/<method>/rows.csv`
+  under `/kaggle/input`. It copies the one it finds, with `rows.meta.json` and `rows.log`. If it finds more than
+  one, it stops and asks for `RESUME_FROM`. A method with no earlier rows starts from its first question.
+- **`RESUME_FROM=<dir>`** accepts a directory that holds `results/llava/rq4/<method>/` or `<method>/` for each
+  method. With a single `METHOD` entry, it may also be the method folder itself (`rows.csv` directly inside).
+  A method with no rows there starts from its first question (the script says so); if none of the listed methods
+  has rows there, it stops with an error.
+
+### 6.4 Copy the results back (laptop)
+
+1. Download `results.zip` from the notebook's **Output** tab into a scratch place, e.g. `dist/kaggle_out_rq4/`.
+   It holds `results/llava/rq4/<method>/{rows.csv,rows.meta.json,rows.log}` for every method run so far, and
+   `kaggle_env.txt`.
+2. Check each method's `rows.meta.json`:
+   - `counts.complete` is `true`, with `n_rows_done` equal to `n_expected_rows`;
+   - `greedy_check.passed` is `true` (H5);
+   - `dtype` is `"float16"`, and `fallbacks` is empty;
+   - `device_map` is `"auto"`;
+   - `method_params.matches_published` is `true` for `vcd` and `pai` (`false` for `pai_always` by design: its
+     `first_token` is `always`).
+3. Import each method with `scripts/import_kaggle_results.py`; the lead does not copy the files by hand. Run it with
+   `--dry-run` first, then without:
+   ```bash
+   .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_rq4/results.zip --model llava \
+       --experiment rq4 --method vcd --manifest pope_full_9000 --source-note "<notebook> Version <n>"
+   ```
+   Use `--method pai` and `--method pai_always` for the other folders. Each import writes
+   `results/llava/rq4/<method>/` and its `import.json`, and it never overwrites. It refuses the import (nothing
+   written) unless:
+   - every question has the method's rows (`vcd`: `vcd` and `vcd_sample`; `pai` and `pai_always`: `pai`);
+   - `p_yes` is finite on every row;
+   - `yes_logit` / `no_logit` are -inf only where the method masked every yes / no variant (`yes_plausible` /
+     `no_plausible` 0);
+   - every row has 576 visual tokens and the right `method` column;
+   - the manifest sha256 matches and the greedy check passed;
+   - `method_settings` are the published settings of that folder (for `pai_always`, `first_token` is `always`).
+
+   A `LIMIT=1` check run is imported with `--limit 1` (folder `rq4_limit1/<method>/`); use `--dry-run` for it.
+4. The lead records the bundle sha256, the Kaggle GPU and the time in docs/pipeline/RUNS.md (R15, R16).
+
+### 6.5 Exit status of `run_llava_rq4repro.sh`
+
+| Status | Meaning |
+|---|---|
+| 0 | Every listed method is done. |
+| 1 | Error. Causes include a bad `METHOD`, `LIMIT` or `MAX_HOURS`, the wrong bundle, too little free VRAM, no GPU, or rows of other settings in the method's folder. See that method's `rows.log`. |
+| 2 | Every listed method ran, but at least one greedy check is below 9/10 (H5). Report it before using those rows. |
+| 3 | Stopped by the memory guard between questions. The rows are kept; rerun the same cell to resume. |
+| 124 | Stopped at `MAX_HOURS`. Resume as in section 6.3. |
+| other | A crash. See that method's `rows.log`. |
+
+The last lines of the output list each method's status. Once the methods have run, `results.zip` is written in
+every case (`results_check.zip` for a `LIMIT` run). An error in `METHOD`, `LIMIT`, `MAX_HOURS` or the bundle stops
+the script before anything runs, so then nothing is zipped.

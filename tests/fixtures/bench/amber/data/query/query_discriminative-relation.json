@@ -1,0 +1,17 @@
+[
+ {
+  "id": 11,
+  "image": "AMBER_2.jpg",
+  "query": "Is there direct contact between the car and the sky?"
+ },
+ {
+  "id": 9,
+  "image": "AMBER_1.jpg",
+  "query": "Is there direct contact between the tree and the sky?"
+ },
+ {
+  "id": 10,
+  "image": "AMBER_2.jpg",
+  "query": "Is there direct contact between the car and the tree?"
+ }
+]

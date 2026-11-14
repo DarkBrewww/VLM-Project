@@ -1,0 +1,12 @@
+[
+ {
+  "id": 1,
+  "image": "AMBER_1.jpg",
+  "query": "Describe this image."
+ },
+ {
+  "id": 2,
+  "image": "AMBER_2.jpg",
+  "query": "Describe this image."
+ }
+]

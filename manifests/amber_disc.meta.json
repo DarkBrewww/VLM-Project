@@ -1,0 +1,117 @@
+{
+  "name": "amber_disc",
+  "benchmark": "amber",
+  "seed": null,
+  "source": {
+    "kind": "github",
+    "repo": "junyangwang0410/AMBER",
+    "commit": "534babf6bbfcce2e735c26289dedfb21cef3c939",
+    "files": [
+      {
+        "url": "https://raw.githubusercontent.com/junyangwang0410/AMBER/534babf6bbfcce2e735c26289dedfb21cef3c939/data/annotations.json",
+        "sha256": "db22a436c4836fbb295e60b4e80d519573077579fb7032f01b193c1bd022b797"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/junyangwang0410/AMBER/534babf6bbfcce2e735c26289dedfb21cef3c939/data/query/query_generative.json",
+        "sha256": "b7e4c36596126ee36d2c3922638b7fa98743c26efda78fea2315f4425258d087"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/junyangwang0410/AMBER/534babf6bbfcce2e735c26289dedfb21cef3c939/data/query/query_discriminative-existence.json",
+        "sha256": "657cce3b3ccd02303998d7d27d1ce06bd210a7a55aa6c888b1b86d5a9dfd9849"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/junyangwang0410/AMBER/534babf6bbfcce2e735c26289dedfb21cef3c939/data/query/query_discriminative-attribute.json",
+        "sha256": "35c0fe71290789c5eb198e9a3f5732533bcb35f1d963b57539aab5d1b41dd827"
+      },
+      {
+        "url": "https://raw.githubusercontent.com/junyangwang0410/AMBER/534babf6bbfcce2e735c26289dedfb21cef3c939/data/query/query_discriminative-relation.json",
+        "sha256": "36e08860653a1562acb657c250604c3d4e26f8a5f99a376fd53c67f9242be20f"
+      }
+    ],
+    "images": {
+      "url": "https://drive.google.com/file/d/1MaCHgtupcZUjf007anNl4_MV0o4DjXvl/view?usp=sharing",
+      "manual_download": true,
+      "n_images": 1004
+    }
+  },
+  "rule": "every query of the three AMBER discriminative dimension files (existence, attribute, relation) at the pinned commit, sorted by AMBER id; no sampling; split = the dimension file listing the id (checked against the annotation type); question = the query; answer = the annotation truth (yes/no); amber_type = the annotation type; question_id = the AMBER id; image_id = the image file stem",
+  "n": 14216,
+  "counts": {
+    "n_rows": 14216,
+    "n_images": 1004,
+    "n_rows_without_image": 0,
+    "by_split": {
+      "attribute": {
+        "n": 7628,
+        "yes": 3814,
+        "no": 3814
+      },
+      "existence": {
+        "n": 4924,
+        "yes": 0,
+        "no": 4924
+      },
+      "relation": {
+        "n": 1664,
+        "yes": 975,
+        "no": 689
+      }
+    },
+    "n_yes": 4789,
+    "n_no": 9427,
+    "by_amber_type": {
+      "discriminative-attribute-action": 792,
+      "discriminative-attribute-number": 2072,
+      "discriminative-attribute-state": 4764,
+      "discriminative-hallucination": 4924,
+      "discriminative-relation": 975,
+      "relation": 689
+    }
+  },
+  "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d",
+  "columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "image_id",
+    "question",
+    "answer",
+    "amber_type",
+    "image_file"
+  ],
+  "builder": "scripts/build_bench_manifests.py",
+  "limit_per_split": null,
+  "dry_run": false,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/build_bench_manifests.py --out manifests",
+  "argv": [
+    "scripts/build_bench_manifests.py",
+    "--out",
+    "manifests"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "amber_disc",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/amber_disc.csv",
+    "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "git_commit": "4547e47a22a69a0c9b48caddc10136de65373462",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-13T23:55:41+00:00",
+  "written_at_utc": "2026-11-13T23:55:47+00:00"
+}

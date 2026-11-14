@@ -1,0 +1,154 @@
+{
+  "name": "mme_perception",
+  "benchmark": "mme",
+  "seed": null,
+  "rule": "every row of the 10 MME perception subtasks (existence, count, position, color, posters, celebrity, scene, landmark, artwork, OCR) of lmms-lab/MME split test at the pinned revision; cognition excluded; no sampling; rows ordered by subtask in that order, then dataset order; split = subtask; image_id = the dataset question_id (the image path); question_id = image_id + '#' + first 8 hex of sha256(question, UTF-8); answer = lowercased Yes/No; row_index = index in the split (parquet files in order)",
+  "source": {
+    "kind": "hf",
+    "dataset_id": "lmms-lab/MME",
+    "revision": "d6c9023f017b564f7b3ccccf5348166bce8fdbcd",
+    "files": [
+      {
+        "path": "data/test-00000-of-00004-a25dbe3b44c4fda6.parquet",
+        "sha256": "1563fd59c8049dbbabe211a049c38b2e20a6d58da94a75c90cfc937d1f6c52e3"
+      },
+      {
+        "path": "data/test-00001-of-00004-7d22c7f1aba6fca4.parquet",
+        "sha256": "3623728c0c98807cc7eef9cbd10dfa18c21654321c4b02b7b19bc8e6fc86d830"
+      },
+      {
+        "path": "data/test-00002-of-00004-594798fd3f5b029c.parquet",
+        "sha256": "c169d85bdf84e21b005170698217e96380bef172e8bd7432fc75ddce51dcaabe"
+      },
+      {
+        "path": "data/test-00003-of-00004-53ae1794f93b1e35.parquet",
+        "sha256": "aec84886b2bb6dd7bffc94eb3bbca9319e0671f3ee989a08e0758bc2de6c67f6"
+      }
+    ],
+    "n_source_rows": 2374,
+    "hf_split": "test"
+  },
+  "subtasks": [
+    "existence",
+    "count",
+    "position",
+    "color",
+    "posters",
+    "celebrity",
+    "scene",
+    "landmark",
+    "artwork",
+    "OCR"
+  ],
+  "excluded_subtasks": [
+    "commonsense_reasoning",
+    "numerical_calculation",
+    "text_translation",
+    "code_reasoning"
+  ],
+  "n": 2114,
+  "counts": {
+    "n_rows": 2114,
+    "n_images": 1057,
+    "n_rows_without_image": 0,
+    "by_split": {
+      "existence": {
+        "n": 60,
+        "yes": 30,
+        "no": 30
+      },
+      "count": {
+        "n": 60,
+        "yes": 30,
+        "no": 30
+      },
+      "position": {
+        "n": 60,
+        "yes": 30,
+        "no": 30
+      },
+      "color": {
+        "n": 60,
+        "yes": 30,
+        "no": 30
+      },
+      "posters": {
+        "n": 294,
+        "yes": 147,
+        "no": 147
+      },
+      "celebrity": {
+        "n": 340,
+        "yes": 170,
+        "no": 170
+      },
+      "scene": {
+        "n": 400,
+        "yes": 200,
+        "no": 200
+      },
+      "landmark": {
+        "n": 400,
+        "yes": 200,
+        "no": 200
+      },
+      "artwork": {
+        "n": 400,
+        "yes": 200,
+        "no": 200
+      },
+      "OCR": {
+        "n": 40,
+        "yes": 20,
+        "no": 20
+      }
+    },
+    "n_yes": 1057,
+    "n_no": 1057
+  },
+  "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
+  "columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "image_id",
+    "question",
+    "answer",
+    "row_index"
+  ],
+  "builder": "scripts/build_bench_manifests.py",
+  "limit_per_split": null,
+  "dry_run": false,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/build_bench_manifests.py --out manifests",
+  "argv": [
+    "scripts/build_bench_manifests.py",
+    "--out",
+    "manifests"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "mme_perception",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/mme_perception.csv",
+    "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4"
+  },
+  "git_commit": "4547e47a22a69a0c9b48caddc10136de65373462",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-13T23:55:41+00:00",
+  "written_at_utc": "2026-11-13T23:55:47+00:00"
+}

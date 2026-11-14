@@ -1,0 +1,17 @@
+[
+ {
+  "id": 3,
+  "image": "AMBER_1.jpg",
+  "query": "Is the sky sunny in this image?"
+ },
+ {
+  "id": 4,
+  "image": "AMBER_1.jpg",
+  "query": "Are there two trees in this image?"
+ },
+ {
+  "id": 5,
+  "image": "AMBER_2.jpg",
+  "query": "Is the car moving in this image?"
+ }
+]

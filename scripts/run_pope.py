@@ -40,6 +40,21 @@ so far are kept; rerun to resume). The meta records the guard's readings (memory
 Kaggle's T4 x2); the default `none` puts the whole model on --device. The meta records the device_map, the
 model's placement (modules per GPU), and free VRAM at start and peak allocation at end for every visible GPU.
 
+--method vcd | pai (SPEC R4.1, R4.2; vlmhall.decoding.vcd / .pai, settings from the official repos, cited there and
+in external/README.md) scores condition original only (letterbox canvas) with the method instead of the plain
+logits. The rows carry METHOD_EXTRA_COLUMNS, and their condition is the method's scoring:
+- vcd: yes / no from the VCD scores at the first answer position ((1 + alpha) * l(v) - alpha * l(v'), -inf outside
+  the beta plausibility set; v' = the diffusion-noised image); vcd_sample: VCD's published protocol, sampling from
+  those scores (per-question seeded generator) up to --vcd-max-new-tokens, answer read with VCD's POPE parser. Both
+  rows of a question share the noise and the first-step yes / no logits.
+- pai: yes / no from the PAI scores at the first answer position (CFG gamma over the image and text-only forwards,
+  image-attention boost alpha in the chosen layers; --pai-first-token official reproduces the official code, which
+  does not boost the first answer token when CFG is on). PAI decodes greedily, so no sampled row.
+yes_logit / no_logit / p_yes / top_token / yes_no_mass are of the method scores; yes_plausible / no_plausible say
+whether any yes / no variant is inside the plausibility set (if neither is, two_way_fallback = 1 and yes / no come from
+the unmasked scores). runtime_s / n_forwards cover the row's forwards (vcd_sample: the whole generation). The H5
+greedy check decodes greedily under the method. Default output: results/<model>/<manifest name>_<method>/.
+
 Exit codes: 0 done; 1 error before scoring (bad arguments, too little free VRAM); 2 greedy agreement below
 9/10; 3 stopped by the memory guard (less than 0.5 GiB VRAM free during scoring; the meta is written).
 
@@ -47,6 +62,8 @@ Exit codes: 0 done; 1 error before scoring (bad arguments, too little free VRAM)
         --conditions original,no_image --limit 20 --out results/qwen/regression20/rows.csv
     .venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --conditions original \
         --image-mode native --limit-per-split 100 --out results/qwen/native300/rows.csv
+    .venv/Scripts/python scripts/run_pope.py --model qwen --manifest pope_analysis_1500 --method vcd --limit 10 \
+        --out checks/vcd_qwen
 """
 
 from __future__ import annotations
@@ -60,7 +77,7 @@ import shlex
 import sys
 import time
 from collections.abc import Callable, Iterable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -71,8 +88,8 @@ if str(PROJECT_ROOT) not in sys.path:
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 
+from vlmhall import decoding, models  # noqa: E402
 from vlmhall import manifests as M  # noqa: E402
-from vlmhall import models  # noqa: E402
 from vlmhall.conditions import (  # noqa: E402
     RANDOM_IMAGE_POOL_MANIFEST,
     SEED_RULE,
@@ -86,6 +103,7 @@ from vlmhall.conditions import (  # noqa: E402
     parse_conditions,
 )
 from vlmhall.data import pope  # noqa: E402
+from vlmhall.decoding import pai, vcd  # noqa: E402
 from vlmhall.device import (  # noqa: E402
     DEVICES,
     DTYPES,
@@ -149,6 +167,13 @@ NO_DEVICE_MAP = "none"  # --device-map value for "the whole model on --device" (
 # A per-question NaN/inf re-scores only that question in --fallback-dtype; the run then reloads the primary dtype.
 FALLBACK_SCOPE = "question"
 EXIT_VRAM_ABORT = 3  # the memory guard stopped the run (too little free VRAM); rows so far are kept
+GREEDY_METHOD = "greedy"  # --method default: plain logit scoring of --conditions
+# --method vcd | pai: extra columns, the row conditions (one per scoring), and the image condition they score.
+METHOD_EXTRA_COLUMNS: tuple[str, ...] = ("method", "yes_plausible", "no_plausible", "two_way_fallback",
+                                         "generated_text", "n_new_tokens", "n_forwards")
+METHOD_ROW_COLUMNS: tuple[str, ...] = (*ROW_COLUMNS, *METHOD_EXTRA_COLUMNS)
+METHOD_CONDITIONS: dict[str, tuple[str, ...]] = {"vcd": ("vcd", "vcd_sample"), "pai": ("pai",)}
+METHOD_IMAGE_CONDITIONS: tuple[str, ...] = ("original",)
 
 Loader = Callable[..., Any]  # loader(name, device, dtype, image_mode=..[, device_map=..]) -> bundle
 
@@ -184,6 +209,27 @@ def parse_args(argv: Sequence[str] | None = None, *, default_conditions: str = D
     p.add_argument("--min-free-gb", type=float, default=None,
                    help=f"abort if less VRAM (GiB) is free at start; default {MIN_FREE_VRAM_GB:g} on CUDA, 0 disables")
     p.add_argument("--seed", type=int, default=0, help="seed for stochastic conditions (per-item seeds derive from it)")
+    p.add_argument("--method", default=GREEDY_METHOD, choices=list(decoding.METHODS),
+                   help="greedy: plain logit scoring of --conditions (default); vcd / pai: score condition original "
+                        "with VCD / PAI (SPEC R4.1, R4.2; settings below default to the official POPE settings)")
+    g = p.add_argument_group("VCD (--method vcd; defaults: the official LLaVA-1.5 POPE script, "
+                             "vlmhall/decoding/vcd.py)")
+    g.add_argument("--vcd-alpha", type=float, default=vcd.POPE.alpha, help="contrast strength alpha")
+    g.add_argument("--vcd-beta", type=float, default=vcd.POPE.beta, help="adaptive plausibility cutoff beta")
+    g.add_argument("--vcd-noise-step", type=int, default=vcd.POPE.noise_step,
+                   help=f"diffusion noise step of v' (0..{vcd.NUM_DIFFUSION_STEPS - 1})")
+    g.add_argument("--vcd-max-new-tokens", type=int, default=vcd.POPE.max_new_tokens,
+                   help="cap of the sampled answer (vcd_sample rows)")
+    g = p.add_argument_group("PAI (--method pai; defaults: the official POPE command, vlmhall/decoding/pai.py)")
+    g.add_argument("--pai-alpha", type=float, default=pai.POPE.alpha, help="image-attention boost alpha")
+    g.add_argument("--pai-gamma", type=float, default=pai.POPE.gamma, help="CFG gamma (1 = no CFG)")
+    g.add_argument("--pai-start-layer", type=int, default=pai.POPE.start_layer, help="first boosted layer (0-based)")
+    g.add_argument("--pai-end-layer", type=int, default=pai.POPE.end_layer,
+                   help="boosted layers end here (exclusive); default: the model's layer count (32 for llava, the "
+                        "published value)")
+    g.add_argument("--pai-first-token", default=pai.POPE.first_token, choices=list(pai.FIRST_TOKEN_POLICIES),
+                   help="official: as the official code, no boost at the first answer token when CFG is on; "
+                        "always: boost every decoding step")
     args = p.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         p.error(f"--limit must be >= 1, got {args.limit}")
@@ -191,7 +237,51 @@ def parse_args(argv: Sequence[str] | None = None, *, default_conditions: str = D
         p.error(f"--limit-per-split must be >= 1, got {args.limit_per_split}")
     if args.seed < 0:
         p.error(f"--seed must be >= 0, got {args.seed}")
+    try:
+        method_params(args)
+    except ValueError as e:
+        p.error(str(e))
     return args
+
+
+def method_params(args: argparse.Namespace) -> vcd.VCDParams | pai.PAIParams | None:
+    """The --method's settings (None for greedy); ValueError for invalid values."""
+    method = getattr(args, "method", GREEDY_METHOD)
+    if method == "vcd":
+        return vcd.VCDParams(alpha=args.vcd_alpha, beta=args.vcd_beta, noise_step=args.vcd_noise_step,
+                             max_new_tokens=args.vcd_max_new_tokens)
+    if method == "pai":
+        return pai.PAIParams(alpha=args.pai_alpha, gamma=args.pai_gamma, start_layer=args.pai_start_layer,
+                             end_layer=args.pai_end_layer, first_token=args.pai_first_token)
+    if method != GREEDY_METHOD:
+        raise ValueError(f"unknown method {method!r}")
+    return None
+
+
+def method_settings(method: str, params: vcd.VCDParams | pai.PAIParams | None, seed: int) -> dict[str, Any] | None:
+    """What must not change between segments of one method rows file (checked against the previous meta)."""
+    if params is None:
+        return None
+    out = {"method": method, **params.settings()}
+    if method == "vcd":
+        out["seed"] = int(seed)  # the noise and the samples derive from it
+    return out
+
+
+def check_method(method: str, conditions: Sequence[str], conditions_arg: str, default_conditions: str,
+                 image_mode: str, script: str) -> list[str]:
+    """The image conditions a run scores: --conditions for greedy; condition original for vcd / pai (which run from
+    scripts/run_pope.py on the letterbox canvas only). ValueError otherwise."""
+    if method == GREEDY_METHOD:
+        return list(conditions)
+    if Path(script).name != Path(SCRIPT).name:
+        raise ValueError(f"--method {method} runs from {SCRIPT} only, not {script}")
+    if image_mode != "letterbox":
+        raise ValueError(f"--method {method} scores the letterbox canvas only, not image mode {image_mode!r}")
+    if conditions_arg != default_conditions and list(conditions) != list(METHOD_IMAGE_CONDITIONS):
+        raise ValueError(f"--method {method} scores condition(s) {list(METHOD_IMAGE_CONDITIONS)} only, got "
+                         f"{list(conditions)}")
+    return list(METHOD_IMAGE_CONDITIONS)
 
 
 def check_image_mode(model: str, image_mode: str, conditions: Sequence[str]) -> None:
@@ -239,9 +329,11 @@ def output_paths(out: str | Path | None, model: str, experiment: str, root: Path
     return OutputPaths(rows=rows, meta=rows.with_name(f"{rows.stem}.meta.json"), log=rows.with_suffix(".log"))
 
 
-def default_experiment(base: str, image_mode: str) -> str:
-    """Default results/<model>/<experiment>/ name: native-mode rows never share a file with canvas rows."""
-    return f"{base}{NATIVE_SUFFIX}" if image_mode == "native" else base
+def default_experiment(base: str, image_mode: str, method: str = GREEDY_METHOD) -> str:
+    """Default results/<model>/<experiment>/ name: native-mode rows never share a file with canvas rows, and a
+    method's rows never share one with plain logit rows (<base>_<method>)."""
+    name = f"{base}{NATIVE_SUFFIX}" if image_mode == "native" else base
+    return name if method == GREEDY_METHOD else f"{name}_{method}"
 
 
 def select_rows(manifest: pd.DataFrame, splits: Sequence[str], limit: int | None,
@@ -365,6 +457,30 @@ def visual_token_summary(df: pd.DataFrame) -> dict[str, dict[str, Any]]:
     for cond, g in df.groupby("condition", sort=False):
         n = pd.to_numeric(g["n_visual_tokens"])
         out[str(cond)] = {"n_rows": len(n), "min": int(n.min()), "max": int(n.max()), "mean": float(n.mean())}
+    return out
+
+
+def method_summary(df: pd.DataFrame) -> dict[str, dict[str, Any]]:
+    """Per method condition over the given rows: yes ratio, plausibility and fallback counts, forwards, seconds per
+    forward (summed runtime_s / summed n_forwards) and generated tokens (sampled rows)."""
+    out: dict[str, dict[str, Any]] = {}
+    if df.empty:
+        return out
+    for cond, g in df.groupby("condition", sort=False):
+        n_fwd = pd.to_numeric(g["n_forwards"])
+        runtime = pd.to_numeric(g["runtime_s"])
+        new = pd.to_numeric(g["n_new_tokens"], errors="coerce").dropna()  # "" (first-token rows) -> NaN
+        out[str(cond)] = {
+            "n_rows": len(g), "yes_ratio": float((g["pred_answer"] == "yes").mean()),
+            "n_yes_implausible": int((g["yes_plausible"].astype(str) == "0").sum()),
+            "n_no_implausible": int((g["no_plausible"].astype(str) == "0").sum()),
+            "n_two_way_fallback": int((g["two_way_fallback"].astype(str) == "1").sum()),
+            "mean_forwards": float(n_fwd.mean()),
+            "s_per_forward": float(runtime.sum() / n_fwd.sum()) if n_fwd.sum() > 0 else None,
+            "mean_s_per_row": float(runtime.mean()),
+            "mean_new_tokens": float(new.mean()) if len(new) else None,
+            "max_new_tokens_seen": int(new.max()) if len(new) else None,
+        }
     return out
 
 
@@ -547,6 +663,143 @@ def log_first_inputs(bundle: Any, record: Mapping[str, Any], conditions: Sequenc
                  span, extra, n_ids, inputs.prompt)
 
 
+@dataclass
+class GreedyScorer:
+    """Plain logit scoring of each condition (score_item); the default --method."""
+
+    conditions: list[str]
+    src: ImageSource
+
+    @property
+    def row_conditions(self) -> list[str]:
+        return list(self.conditions)
+
+    def probe_logits(self, bundle: Any, record: Mapping[str, Any]) -> list[torch.Tensor]:
+        return [bundle.next_token_logits(bundle.build_inputs(record["question"],
+                                                             show_image(bundle, record, cond, self.src)))
+                for cond in self.conditions]
+
+    def score(self, bundle: Any, record: Mapping[str, Any], missing: Sequence[str], gate: TimingGate,
+              greedy: bool) -> tuple[list[dict[str, Any]], list[str]]:
+        return score_item(bundle, record, missing, self.src, gate, greedy)
+
+
+@dataclass
+class MethodScorer:
+    """--method vcd | pai on condition original: rows per METHOD_CONDITIONS (see the module docstring)."""
+
+    method: str
+    params: Any  # vcd.VCDParams | pai.PAIParams
+    src: ImageSource
+    stats: dict[str, int] = field(default_factory=lambda: {"first_token_forwards": 0,
+                                                           "first_token_boosted_layer_calls": 0})
+
+    @property
+    def row_conditions(self) -> list[str]:
+        return list(METHOD_CONDITIONS[self.method])
+
+    def _inputs(self, bundle: Any, record: Mapping[str, Any]) -> Any:
+        return bundle.build_inputs(record["question"], show_image(bundle, record, METHOD_IMAGE_CONDITIONS[0], self.src))
+
+    def _first(self, bundle: Any, record: Mapping[str, Any], forward: decoding.Forwarder) -> Any:
+        inputs = self._inputs(bundle, record)
+        if self.method == "vcd":
+            noise = decoding.item_generator(self.src.seed, record, "vcd", "noise")
+            return vcd.first_token(bundle, inputs, self.params, noise, forward)
+        uncond = bundle.build_inputs(record["question"], None) if self.params.use_cfg else None
+        return pai.first_token(bundle, inputs, uncond, self.params, forward)
+
+    def probe_logits(self, bundle: Any, record: Mapping[str, Any]) -> list[torch.Tensor]:
+        """The raw forwards' logits (the method scores are -inf outside the plausibility set by design)."""
+        step = self._first(bundle, record, decoding.Forwarder(bundle))
+        if self.method == "vcd":
+            return [step.logits, step.logits_cd]
+        return [t for t in (step.cond_logits, step.uncond_logits) if t is not None]
+
+    def _generate(self, bundle: Any, step: Any, pick: Callable[[torch.Tensor], int], max_new_tokens: int,
+                  forward: decoding.Forwarder) -> decoding.DecodeResult:
+        module = vcd if self.method == "vcd" else pai
+        return module.generate(bundle, step, self.params, pick, max_new_tokens, forward)
+
+    def score(self, bundle: Any, record: Mapping[str, Any], missing: Sequence[str], gate: TimingGate,
+              greedy: bool) -> tuple[list[dict[str, Any]], list[str]]:
+        """Rows of the `missing` method conditions of one question -> (rows, conditions with NaN/inf logits; then no
+        rows, so the caller re-scores the question in the fallback dtype)."""
+        first = decoding.Forwarder(bundle, gate.measure)
+        step = self._first(bundle, record, first)
+        if first.nonfinite:
+            return [], list(missing)
+        self.stats["first_token_forwards"] += first.n
+        if self.method == "pai":
+            self.stats["first_token_boosted_layer_calls"] += step.n_boosted_calls
+            inputs, unmasked = step.cond_inputs, step.unmasked
+        else:
+            inputs, unmasked = step.inputs, step.diffs
+        yn = decoding.masked_yes_no(step.scores, unmasked, bundle.yes_ids, bundle.no_ids)
+        p = p_yes(yn.yes_logit, yn.no_logit)
+        top_id, top_tok = top_token(step.scores, bundle.tokenizer)
+        gt = str(record["answer"]).strip().lower()
+        where = f"{record['split']} q{record['question_id']}"
+        if yn.fallback:
+            log.warning("%s %s: no yes / no variant inside the plausibility set (top token %r); yes / no from the "
+                        "unmasked scores", self.method, where, top_tok)
+
+        def row(cond: str, pred: str, runtime: float, n_forwards: int, greedy_text: str = "",
+                generated_text: str = "", n_new_tokens: int | str = "") -> dict[str, Any]:
+            return {
+                "benchmark": record["benchmark"], "question_id": record["question_id"],
+                "image_id": record["image_id"], "split": record["split"], "condition": cond,
+                "question": record["question"], "gt_answer": gt, "pred_answer": pred, "yes_logit": yn.yes_logit,
+                "no_logit": yn.no_logit, "p_yes": p, "correct": int(pred == gt), "model": bundle.model_id,
+                "prompt_template": inputs.prompt, "dtype": bundle.dtype, "runtime_s": round(runtime, 5),
+                "yes_no_mass": yes_no_mass(step.scores, bundle.yes_ids, bundle.no_ids), "top_token": top_tok,
+                "n_visual_tokens": inputs.n_visual_tokens, "greedy_text": greedy_text, "method": self.method,
+                "yes_plausible": int(yn.yes_plausible), "no_plausible": int(yn.no_plausible),
+                "two_way_fallback": int(yn.fallback), "generated_text": generated_text, "n_new_tokens": n_new_tokens,
+                "n_forwards": n_forwards,
+            }
+
+        rows: list[dict[str, Any]] = []
+        logit_cond = self.row_conditions[0]
+        if logit_cond in missing:
+            pred = predict(p)
+            greedy_text = ""
+            if greedy:  # H5: greedy decoding under the method vs the logit answer
+                fwd = decoding.Forwarder(bundle, gate.measure)
+                res = self._generate(bundle, step, decoding.argmax_token, models.GREEDY_MAX_NEW_TOKENS, fwd)
+                if fwd.nonfinite:
+                    return [], list(missing)
+                text = bundle.tokenizer.decode(res.tokens, skip_special_tokens=True)
+                greedy_text = repr(text)
+                if first_word(text) != pred:
+                    log.warning("greedy check DISAGREES %s %s: generated %r, logit answer %s (p_yes=%.3f, top token "
+                                "%r)", where, logit_cond, text, pred, p, top_tok)
+                if res.tokens and res.tokens[0] != top_id:
+                    log.warning("greedy first token %r != the method scores' argmax %r (%s %s)",
+                                bundle.tokenizer.convert_ids_to_tokens(res.tokens[0]), top_tok, where, logit_cond)
+            rows.append(row(logit_cond, pred, first.seconds, first.n, greedy_text=greedy_text))
+        if self.method == "vcd" and "vcd_sample" in missing:
+            fwd = decoding.Forwarder(bundle, gate.measure)
+            sampler = decoding.item_generator(self.src.seed, record, "vcd", "sample")
+            res = self._generate(bundle, step, lambda s: decoding.sample_token(s, sampler),
+                                 self.params.max_new_tokens, fwd)
+            if fwd.nonfinite:
+                return [], list(missing)
+            text = decoding.decode_text(bundle, res.tokens)
+            if not res.stopped_on_eos:
+                log.warning("vcd_sample %s: no eos after %d tokens (cap)", where, res.n_new_tokens)
+            rows.append(row("vcd_sample", vcd.pope_answer(text, gt), first.seconds + fwd.seconds, first.n + fwd.n,
+                            generated_text=repr(text), n_new_tokens=res.n_new_tokens))
+        return rows, []
+
+
+def describe_method(method: str, params: Any, n_layers: int | None) -> dict[str, Any] | None:
+    """method_params for the meta (None for greedy)."""
+    if params is None:
+        return None
+    return vcd.describe(params) if method == "vcd" else pai.describe(params, n_layers)
+
+
 # --------------------------------------------------------------------------- run
 
 def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions: list[str], splits: list[str],
@@ -556,6 +809,14 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     t_run = time.perf_counter()
     log.info("command: %s", shlex.join(cmd))
     log.info("git at start: %s", git)
+    method = getattr(args, "method", GREEDY_METHOD)
+    mparams = method_params(args)
+    settings = method_settings(method, mparams, args.seed)
+    row_conditions = list(conditions) if mparams is None else list(METHOD_CONDITIONS[method])
+    columns = ROW_COLUMNS if mparams is None else METHOD_ROW_COLUMNS
+    if mparams is not None:
+        log.info("method %s: settings %s (published defaults: %s)", method, settings,
+                 (vcd.POPE if method == "vcd" else pai.POPE).settings())
     expected_model_id = models.model_id(args.model)
     manifest_file = M.manifest_path(args.manifest)
     selected = select_rows(M.load_manifest(manifest_file), splits, args.limit, args.limit_per_split)
@@ -588,6 +849,10 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     except ValueError as e:
         log.error("%s", e)
         return 1
+    if method == "pai" and "bfloat16" in (dtype, fallback):
+        log.error("--method pai modifies attention under eager attention, which this project never runs in bfloat16 "
+                  "(dtype %s, fallback %s); pass --dtype float16 or float32 (float32 on CPU)", dtype, fallback)
+        return 1
     env_start = env_info(device)
     gpus_start = gpu_devices() if device == "cuda" else []
     if env_start["gpu_name"] is not None:
@@ -601,15 +866,22 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     if previous_mode is not None and previous_mode != args.image_mode:
         raise ValueError(f"{paths.rows} holds image mode {previous_mode!r} rows (its meta), not {args.image_mode!r}; "
                          "one file per (model, experiment, image mode)")
+    previous_method = previous.get("method", GREEDY_METHOD) if previous else None
+    if previous_method is not None and previous_method != method:
+        raise ValueError(f"{paths.rows} holds --method {previous_method!r} rows (its meta), not {method!r}; one file "
+                         "per (model, experiment, method)")
+    if previous and settings is not None and previous.get("method_settings") != settings:
+        raise ValueError(f"{paths.rows} holds {method} rows with settings {previous.get('method_settings')}, not "
+                         f"{settings}; one file per method setting")
 
-    writer = ResumableCSV(paths.rows, ROW_COLUMNS, row_ok=finite_p_yes)
-    existing = read_results(paths.rows, ROW_COLUMNS, row_ok=finite_p_yes)
+    writer = ResumableCSV(paths.rows, columns, row_ok=finite_p_yes)
+    existing = read_results(paths.rows, columns, row_ok=finite_p_yes)
     other_models = sorted(set(existing["model"]) - {expected_model_id}) if not existing.empty else []
     if other_models:
         writer.close()
         raise ValueError(f"{paths.rows} holds rows of model(s) {other_models}, not {expected_model_id}; "
                          "one file per (model, experiment)")
-    todo = plan_todo(selected, conditions, writer.done_keys)
+    todo = plan_todo(selected, row_conditions, writer.done_keys)
     log.info("%d of %d questions need scoring", len(todo), len(selected))
 
     gate = TimingGate(device)
@@ -625,6 +897,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
     # During scoring: warn on reserved-memory growth, stop cleanly when free VRAM runs out (P1-9).
     guard = MemoryGuard(device, guarded_gpus(device_map) if device == "cuda" else [0], read=cuda_memory)
     aborted: str | None = None
+    scorer: Any = None  # GreedyScorer | MethodScorer, set once there is something to score
 
     def load(dt: str) -> Any:
         t0 = time.perf_counter()
@@ -655,11 +928,13 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
             todo_df = selected.iloc[[pos for pos, _ in todo]].reset_index(drop=True)
             provider = make_image_provider(ds, image_row_index(pool_df)) if pool_df is not None else None
             src = ImageSource(seed=args.seed, image_provider=provider, pool=pool)
+            scorer = GreedyScorer(list(conditions), src) if mparams is None else MethodScorer(method, mparams, src)
 
             # Warm-up forwards (all conditions, first N_PROBE questions to score) that double as the
             # fp16 finiteness probe; finite_probe reloads the model in the fallback dtype on NaN/inf.
             probe_records = list(pope.iter_records(todo_df.head(N_PROBE), ds))
             loaded: list[str] = []
+            n_probe_forwards: list[int] = []
 
             def probe(dt: str) -> list[torch.Tensor]:
                 nonlocal bundle
@@ -670,18 +945,21 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                     loaded.append(dt)
                 out = []
                 for rec in probe_records:
-                    for cond in conditions:
-                        shown = show_image(bundle, rec, cond, src)
-                        out.append(bundle.next_token_logits(bundle.build_inputs(rec["question"], shown)))
+                    out.extend(scorer.probe_logits(bundle, rec))
+                n_probe_forwards.append(len(out))
                 return out
 
             dtypes = [dtype] if dtype == fallback else [dtype, fallback]
             chosen = finite_probe(probe, dtypes)
             probe_info = {"dtypes_tried": dtypes[: dtypes.index(chosen) + 1], "chosen": chosen,
                           "n_probe_questions": len(probe_records),
-                          "n_probe_forwards_per_dtype": len(probe_records) * len(conditions), "loaded": loaded}
+                          "n_probe_forwards_per_dtype": n_probe_forwards[-1], "loaded": loaded}
             log.info("token ids: %s; %d LLM layers", bundle.token_report, bundle.n_layers)
             log_first_inputs(bundle, probe_records[0], conditions, src)
+            if mparams is not None:
+                log.info("method %s on %s: %s", method, args.model,
+                         {k: v for k, v in describe_method(method, mparams, bundle.n_layers).items()
+                          if k in ("settings", "boosted_layers", "first_boosted_step", "matches_published")})
             guard.set_baseline()
 
             t_start = time.perf_counter()
@@ -692,7 +970,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                     raise RuntimeError(f"record {record['split']} q{record['question_id']} != selected {want}")
                 where = f"{record['split']} q{record['question_id']}"
                 greedy = pos < N_GREEDY_CHECK
-                rows, nonfinite = score_item(bundle, record, missing, src, gate, greedy)
+                rows, nonfinite = scorer.score(bundle, record, missing, gate, greedy)
                 if nonfinite:
                     # Only this question is re-scored in the fallback dtype; the run then goes back to the
                     # primary dtype (P1-9: a whole-run fp32 fallback doubles the weights, e.g. qwen 7 -> 14 GiB,
@@ -707,7 +985,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                                       "scope": FALLBACK_SCOPE})
                     bundle.unload()
                     bundle = load(fallback)
-                    rows, nonfinite = score_item(bundle, record, missing, src, gate, greedy)
+                    rows, nonfinite = scorer.score(bundle, record, missing, gate, greedy)
                     if nonfinite:
                         raise RuntimeError(f"non-finite logits in {bundle.dtype} on {where} ({nonfinite})")
                     bundle.unload()
@@ -734,7 +1012,7 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
 
     max_alloc = peak_alloc_gib(device, bool(loads))
     max_alloc_devices = peak_alloc_per_device(device, bool(loads))
-    df = rows_for_selection(read_results(paths.rows, ROW_COLUMNS, row_ok=finite_p_yes), selected, conditions)
+    df = rows_for_selection(read_results(paths.rows, columns, row_ok=finite_p_yes), selected, row_conditions)
     greedy = greedy_summary(df)
     speed = forward_time_summary(df)
     rows_dtypes = sorted(set(df["dtype"])) if not df.empty else []
@@ -757,15 +1035,33 @@ def run(args: argparse.Namespace, cmd: list[str], paths: OutputPaths, conditions
                 "mean_s_text_forward": timing_run.get("text", {}).get("mean_s"), "model_loads": loads,
                 "max_memory_allocated_gib": max_alloc, "max_memory_allocated_gib_per_gpu": max_alloc_devices,
                 "fallbacks": fallbacks, "memory_guard": memory, "aborted": aborted}
+    method_meta: dict[str, Any] = {"method": method}
+    if mparams is not None:
+        stats = dict(scorer.stats) if isinstance(scorer, MethodScorer) else None
+        this_run["method_stats"] = stats
+        n_layers = model_info.get("n_layers") if model_info else None
+        summary = method_summary(df)
+        method_meta.update({
+            "image_conditions": list(conditions),
+            "method_settings": settings,
+            "method_params": describe_method(method, mparams, int(n_layers) if n_layers is not None else None),
+            "method_seed_rule": decoding.METHOD_SEED_RULE if method == "vcd" else None,
+            "method_columns": {"extra": list(METHOD_EXTRA_COLUMNS), "scores": "yes_logit, no_logit, p_yes, top_token "
+                               "and yes_no_mass are of the method scores at the first answer position"},
+            "method_summary": summary,
+            "method_stats_this_run": stats,
+        })
+        log.info("method %s summary: %s; this run: %s", method, summary, stats)
     runs = previous.get("runs") if isinstance(previous.get("runs"), list) else []
-    n_expected = len(selected) * len(conditions)
+    n_expected = len(selected) * len(row_conditions)
     meta = {
         "script": script,
         "experiment": paths.rows.parent.name,
         "benchmark": M.BENCHMARK,
         "model": args.model,
         "model_id": expected_model_id,
-        "conditions": conditions,
+        "conditions": row_conditions,
+        **method_meta,
         "splits": splits,
         "limit": args.limit,
         "limit_per_split": args.limit_per_split,
@@ -844,6 +1140,8 @@ def main(argv: Sequence[str] | None = None, *, loader: Loader | None = None, dat
         conditions = parse_conditions(args.conditions)
         splits = parse_splits(args.splits)
         check_image_mode(args.model, args.image_mode, conditions)
+        conditions = check_method(args.method, conditions, args.conditions, default_conditions, args.image_mode,
+                                  script)
     except ValueError as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
@@ -857,7 +1155,8 @@ def main(argv: Sequence[str] | None = None, *, loader: Loader | None = None, dat
         if not want.exists():
             print(f"ERROR: random_image pool manifest {want.as_posix()} not found", file=sys.stderr)
             return 1
-    paths = output_paths(args.out, args.model, default_experiment(experiment or manifest_file.stem, args.image_mode))
+    paths = output_paths(args.out, args.model, default_experiment(experiment or manifest_file.stem, args.image_mode,
+                                                                  args.method))
     paths.rows.parent.mkdir(parents=True, exist_ok=True)
     logger = setup_logging(paths.log)
     try:

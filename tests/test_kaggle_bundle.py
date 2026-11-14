@@ -1,9 +1,11 @@
 """scripts/make_kaggle_bundle.py and the kaggle/ files: file selection, a deterministic zip with only the listed
 files, LF shell scripts, the size limit, the pins, and that the run commands parse with the bundled CLIs.
 
-Two jobs: rq1 (R7, the original bundle, unchanged) and rq2 (R10: pope_rq2_300 + run_llava_rq2.sh; refused while the
-manifest is not frozen). Synthetic trees in tmp_path for the builder logic, with a fixture pope_rq2_300; the real
-project tree (read only, built into tmp_path) for the contents checks. No download, no network, no GPU.
+Three jobs: rq1 (R7, the original bundle, unchanged), rq2 (R10: pope_rq2_300 + run_llava_rq2.sh; refused while the
+manifest is not frozen) and rq4repro (R15, R16: pope_full_9000 + run_llava_rq4repro.sh, which runs run_pope.py
+--method vcd | pai per METHOD entry). Synthetic trees in tmp_path for the builder logic, with a fixture
+pope_rq2_300; the real project tree (read only, built into tmp_path) for the contents checks. No download, no
+network, no GPU.
 """
 
 from __future__ import annotations
@@ -27,11 +29,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 BUILDER = PROJECT_ROOT / "scripts" / "make_kaggle_bundle.py"
 RUN_SH = PROJECT_ROOT / "kaggle" / "run_llava_rq1.sh"
 RUN_SH_RQ2 = PROJECT_ROOT / "kaggle" / "run_llava_rq2.sh"
+RUN_SH_RQ4 = PROJECT_ROOT / "kaggle" / "run_llava_rq4repro.sh"
 REQS = PROJECT_ROOT / "kaggle" / "requirements-kaggle.txt"
 PINS = {"transformers": "5.17.0", "accelerate": "1.15.0", "datasets": "5.0.1", "huggingface-hub": "1.33.0",
         "hf-xet": "1.6.0", "tokenizers": "0.23.2", "safetensors": "0.8.0"}
 FULL_OUT = "/kaggle/working/results/llava/rq1/rows.csv"
 FULL_OUT_RQ2 = "/kaggle/working/results/llava/rq2/rows.csv"
+RQ4_METHODS = ("vcd", "pai", "pai_always")  # the METHOD entries of run_llava_rq4repro.sh
 RQ2_CSV = b"benchmark,split,question_id,image_id,item_key\r\npope,adversarial,7,img_7,k7\r\n"  # fixture manifest
 
 
@@ -108,6 +112,24 @@ EXPECTED_RQ2 = sorted([
 ])
 
 
+@pytest.fixture()
+def rq4_tree(rq2_tree: Path) -> Path:
+    """`rq2_tree` plus the decoding code and the rq4repro run script (pope_full_9000 is in `tree` already)."""
+    for rel in ("vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py", "vlmhall/decoding/pai.py"):
+        write(rq2_tree, rel, f"# {rel}\n")
+    write(rq2_tree, "kaggle/run_llava_rq4repro.sh", b"#!/usr/bin/env bash\r\nset -e\r\necho rq4\r\n")  # CRLF
+    return rq2_tree
+
+
+EXPECTED_RQ4 = sorted([
+    "kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_rq4repro.sh",
+    "manifests/pope_full_9000.csv", "manifests/pope_full_9000.meta.json",
+    "scripts/make_kaggle_bundle.py", "scripts/run_pope.py", "scripts/run_rq1.py", "scripts/run_rq2.py",
+    "vlmhall/__init__.py", "vlmhall/attention.py", "vlmhall/data/__init__.py", "vlmhall/data/pope.py",
+    "vlmhall/decoding/__init__.py", "vlmhall/decoding/pai.py", "vlmhall/decoding/vcd.py", "vlmhall/models.py",
+])
+
+
 # --------------------------------------------------------------------------- builder logic
 
 def test_is_bundled(mk: ModuleType) -> None:
@@ -166,17 +188,17 @@ def test_to_lf() -> None:
         sys.modules.pop("make_kaggle_bundle_lf", None)
 
 
-@pytest.mark.parametrize("job", ["rq1", "rq2"])
-def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, rq2_tree: Path, tmp_path: Path,
+@pytest.mark.parametrize("job", ["rq1", "rq2", "rq4repro"])
+def test_crlf_checkout_of_the_real_run_script_zips_as_lf(mk: ModuleType, rq4_tree: Path, tmp_path: Path,
                                                          job: str) -> None:
     """core.autocrlf=true can check run_llava_<job>.sh out with CRLF; the zip must still hold the LF script."""
     rel = f"kaggle/run_llava_{job}.sh"
     lf = (PROJECT_ROOT / rel).read_bytes().replace(b"\r\n", b"\n")
     assert b"\r" not in lf
-    write(rq2_tree, rel, lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
-    assert b"\r\n" in (rq2_tree / rel).read_bytes()
+    write(rq4_tree, rel, lf.replace(b"\n", b"\r\n"))  # a CRLF working copy
+    assert b"\r\n" in (rq4_tree / rel).read_bytes()
     out = tmp_path / "dist" / f"kaggle_llava_{job}.zip"
-    assert mk.main(["--job", job, "--out", str(out)], root=rq2_tree) == 0
+    assert mk.main(["--job", job, "--out", str(out)], root=rq4_tree) == 0
     with zipfile.ZipFile(out) as z:
         stored = z.read(rel)
     assert stored == lf and b"\r" not in stored
@@ -250,7 +272,7 @@ def test_main_writes_zip_meta_and_log(mk: ModuleType, tree: Path, tmp_path: Path
 # --------------------------------------------------------------------------- jobs: rq1 unchanged, rq2
 
 def test_jobs_rq1_is_the_original_bundle_and_rq2_runs_pope_rq2_300(mk: ModuleType) -> None:
-    assert set(mk.JOBS) == {"rq1", "rq2"} and mk.DEFAULT_JOB == "rq1"
+    assert set(mk.JOBS) == {"rq1", "rq2", "rq4repro"} and mk.DEFAULT_JOB == "rq1"
     rq1, rq2 = mk.JOBS["rq1"], mk.JOBS["rq2"]
     assert (rq1.default_out, rq1.manifest_files, rq1.kaggle_files, rq1.required_code, rq1.not_frozen_hint) == (
         "dist/kaggle_llava_rq1.zip", mk.MANIFEST_FILES, mk.KAGGLE_FILES, mk.REQUIRED_CODE, None)
@@ -266,6 +288,24 @@ def test_jobs_rq1_is_the_original_bundle_and_rq2_runs_pope_rq2_300(mk: ModuleTyp
     assert mk.parse_args(["--job", "rq2", "--out", "checks/x.zip"]).out == "checks/x.zip"
     with pytest.raises(SystemExit):
         mk.parse_args(["--job", "rq3"])
+
+
+def test_job_rq4repro_runs_pope_full_9000_with_the_decoding_code(mk: ModuleType) -> None:
+    job = mk.JOBS["rq4repro"]
+    assert job.manifest_names == (M.FULL_NAME,) and job.run_manifest == "manifests/pope_full_9000.csv"
+    assert job.manifest_files == ("manifests/pope_full_9000.csv", "manifests/pope_full_9000.meta.json")
+    assert job.kaggle_files == ("kaggle/README.md", "kaggle/run_llava_rq4repro.sh", "kaggle/requirements-kaggle.txt")
+    assert {"scripts/run_pope.py", "vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py", "vlmhall/decoding/pai.py",
+            "vlmhall/attention.py", "vlmhall/models.py"} <= set(job.required_code)
+    assert job.default_out == "dist/kaggle_llava_rq4repro.zip" and job.not_frozen_hint is None  # frozen since P0
+    assert mk.parse_args(["--job", "rq4repro"]).out == "dist/kaggle_llava_rq4repro.zip"
+    for ok in ("manifests/pope_full_9000.csv", "kaggle/run_llava_rq4repro.sh", "vlmhall/decoding/pai.py"):
+        assert mk.is_bundled(ok, job), ok
+    for bad in ("manifests/pope_analysis_1500.csv", "manifests/pope_rq2_300.csv", "kaggle/run_llava_rq1.sh",
+                "kaggle/run_llava_rq2.sh", "results/llava/rq4/vcd/rows.csv", "tests/test_decoding.py"):
+        assert not mk.is_bundled(bad, job), bad
+    for other in ("rq1", "rq2"):  # the other bundles stay as they were
+        assert not mk.is_bundled("kaggle/run_llava_rq4repro.sh", mk.JOBS[other])
 
 
 def test_is_bundled_per_job(mk: ModuleType) -> None:
@@ -344,6 +384,47 @@ def test_out_named_like_the_other_jobs_bundle_is_refused(mk: ModuleType, rq2_tre
     assert mk.foreign_bundle_name(Path("x/kaggle_llava_rq2.zip"), mk.JOBS["rq2"]) is None
 
 
+def test_select_files_rq4repro_keeps_only_its_files(mk: ModuleType, rq4_tree: Path) -> None:
+    entries = mk.select_files(rq4_tree, mk.JOBS["rq4repro"])
+    assert [e.arcname for e in entries] == EXPECTED_RQ4
+    assert all(e.path == rq4_tree / e.arcname for e in entries)
+
+
+@pytest.mark.parametrize("missing", ["kaggle/run_llava_rq4repro.sh", "manifests/pope_full_9000.csv",
+                                     "manifests/pope_full_9000.meta.json", "vlmhall/decoding/vcd.py",
+                                     "vlmhall/decoding/pai.py", "vlmhall/decoding/__init__.py"])
+def test_select_files_rq4repro_requires_every_listed_file(mk: ModuleType, rq4_tree: Path, missing: str) -> None:
+    (rq4_tree / missing).unlink()
+    with pytest.raises(FileNotFoundError, match=re.escape(missing)):
+        mk.select_files(rq4_tree, mk.JOBS["rq4repro"])
+
+
+def test_main_rq4repro_writes_the_rq4repro_bundle(mk: ModuleType, rq4_tree: Path, tmp_path: Path) -> None:
+    out = tmp_path / "dist" / "kaggle_llava_rq4repro.zip"
+    assert mk.main(["--job", "rq4repro", "--out", str(out)], root=rq4_tree) == 0
+    with zipfile.ZipFile(out) as z:
+        assert z.namelist() == EXPECTED_RQ4
+        assert z.read("kaggle/run_llava_rq4repro.sh") == b"#!/usr/bin/env bash\nset -e\necho rq4\n"
+        csv = "manifests/pope_full_9000.csv"
+        assert z.read(csv) == (rq4_tree / csv).read_bytes()  # byte exact (the manifest sha256 holds)
+        assert {i.filename: i.external_attr >> 16 for i in z.infolist()}["kaggle/run_llava_rq4repro.sh"] == 0o755
+    meta = json.loads(out.with_name("kaggle_llava_rq4repro.meta.json").read_text(encoding="utf-8"))
+    assert meta["job"] == "rq4repro" and meta["complete"] is True and meta["n_files"] == len(EXPECTED_RQ4)
+    assert meta["files_by_dir"] == {"kaggle": 3, "manifests": 2, "scripts": 4, "vlmhall": 8}
+    assert meta["manifest"]["name"] == "pope_full_9000" and meta["zip_sha256"] == mk.sha256_path(out)
+    mk.check_bundle(out, 50e6, EXPECTED_RQ4, mk.JOBS["rq4repro"])
+    with pytest.raises(ValueError, match="outside the bundle list"):  # an rq4repro zip is not an rq1 bundle
+        mk.check_bundle(out, 50e6)
+    again = tmp_path / "again" / "kaggle_llava_rq4repro.zip"
+    assert mk.main(["--job", "rq4repro", "--out", str(again)], root=rq4_tree) == 0
+    assert again.read_bytes() == out.read_bytes()  # deterministic
+    # an --out named like another job's bundle is refused, and nothing is written
+    for other in ("kaggle_llava_rq1.zip", "kaggle_llava_rq2.zip"):
+        assert mk.main(["--job", "rq4repro", "--out", str(tmp_path / "d3" / other)], root=rq4_tree) == 1
+    assert not (tmp_path / "d3").exists()
+    assert mk.main(["--job", "rq2", "--out", str(tmp_path / "d4" / "kaggle_llava_rq4repro.zip")], root=rq4_tree) == 1
+
+
 # --------------------------------------------------------------------------- the real bundle
 
 def test_real_bundle_has_only_the_listed_files_and_is_small(mk: ModuleType, tmp_path: Path) -> None:
@@ -396,6 +477,30 @@ def test_real_rq2_bundle_with_a_fixture_manifest(mk: ModuleType, tmp_path: Path)
         assert need in names, need
     assert stored_sh == RUN_SH_RQ2.read_bytes().replace(b"\r\n", b"\n") and b"\r" not in stored_sh
     assert stored_csv == RQ2_CSV and out.stat().st_size < 50e6
+
+
+def test_real_rq4repro_bundle_has_only_its_files_and_is_small(mk: ModuleType, tmp_path: Path) -> None:
+    job = mk.JOBS["rq4repro"]
+    out = tmp_path / "kaggle_llava_rq4repro.zip"
+    entries = mk.select_files(PROJECT_ROOT, job)
+    mk.write_bundle(entries, out, job=job)
+    info = mk.check_bundle(out, 50e6, [e.arcname for e in entries], job)
+    assert info["zip_bytes"] < 50e6
+    with zipfile.ZipFile(out) as z:
+        names = z.namelist()
+        stored_sh = z.read("kaggle/run_llava_rq4repro.sh")
+        stored_csv = z.read("manifests/pope_full_9000.csv")
+    assert {n for n in names if not n.endswith(".py")} == {
+        "kaggle/README.md", "kaggle/requirements-kaggle.txt", "kaggle/run_llava_rq4repro.sh",
+        "manifests/pope_full_9000.csv", "manifests/pope_full_9000.meta.json"}
+    assert {n.split("/", 1)[0] for n in names} == {"vlmhall", "scripts", "manifests", "kaggle"}
+    for need in ("vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py", "vlmhall/decoding/pai.py",
+                 "vlmhall/attention.py", "vlmhall/models.py", "vlmhall/conditions.py", "vlmhall/data/pope.py",
+                 "scripts/run_pope.py"):
+        assert need in names, need
+    assert stored_sh == RUN_SH_RQ4.read_bytes().replace(b"\r\n", b"\n") and b"\r" not in stored_sh
+    assert stored_csv == M.manifest_path(M.FULL_NAME).read_bytes()  # byte exact: the meta's sha256 holds
+    assert not [n for n in names if "__pycache__" in n or n.startswith(("tests/", "results/", "checks/"))]
 
 
 # --------------------------------------------------------------------------- kaggle/ files
@@ -499,3 +604,88 @@ def test_rq2_run_command_parses_with_the_bundled_cli() -> None:
     assert args.manifest == M.RQ2_NAME
     if sys.platform != "win32":  # /kaggle/... is only absolute on POSIX (Kaggle is Linux)
         assert rp.output_paths(args.out, "llava", "rq2").rows.as_posix() == FULL_OUT_RQ2
+
+
+# --------------------------------------------------------------------------- run_llava_rq4repro.sh
+
+def rq4_script() -> str:
+    raw = RUN_SH_RQ4.read_bytes()
+    assert b"\r" not in raw  # LF only in the working copy too (.gitattributes *.sh eol=lf)
+    return raw.decode("utf-8")
+
+
+def rq4_method_flags(text: str) -> dict[str, list[str]]:
+    """METHOD entry -> run_pope.py's method flags, from the script's method_args case."""
+    return {m: shlex.split(flags) for m, flags in re.findall(r"^\s+(\w+)\) MARGS=\((.*)\);;$", text, re.MULTILINE)}
+
+
+def rq4_full_out(method: str) -> str:
+    return f"/kaggle/working/results/llava/rq4/{method}/rows.csv"
+
+
+def rq4_command(method: str) -> list[str]:
+    """The run command of METHOD entry `method` for the full run (default $MIN_FREE_GB, no LIMIT)."""
+    text = rq4_script()
+    run = re.search(r"^  RUN=\((.*)\)$", text, re.MULTILINE)
+    extra = re.search(r"^  RUN\+=\(--min-free-gb (.*)\)$", text, re.MULTILINE)
+    assert run and extra and extra.group(1) == '"$MIN_FREE_GB"'
+    head, tail = run.group(1).split('"${MARGS[@]}"')
+    return [*shlex.split(head), *rq4_method_flags(text)[method],
+            *shlex.split(tail.replace('"$OUT"', rq4_full_out(method))), "--min-free-gb", "9"]
+
+
+def test_rq4_run_script_methods_and_output_folders() -> None:
+    text = rq4_script()
+    assert tuple(rq4_method_flags(text)) == RQ4_METHODS
+    assert rq4_method_flags(text) == {"vcd": ["--method", "vcd"],
+                                      "pai": ["--method", "pai", "--pai-first-token", "official"],
+                                      "pai_always": ["--method", "pai", "--pai-first-token", "always"]}
+    for needle in ('echo "$WORK/results/llava/rq4/$1/rows.csv"',  # one folder per METHOD entry
+                   'echo "$WORK/$RESULTS_NAME/llava/rq4_limit${LIMIT}/$1/rows.csv"',  # LIMIT check runs apart
+                   "RESULTS_NAME=results_check", '"*results/llava/rq4/$m/rows.csv"',
+                   '"$RESUME_FROM/results/llava/rq4/$m" "$RESUME_FROM/$m"', 'MAX_HOURS="${MAX_HOURS:-11}"',
+                   'MIN_FREE_GB="${MIN_FREE_GB:-9}"', 'WORK="${WORK:-/kaggle/working}"', "vlmhall_kaggle_rq4repro",
+                   '"$CODE/kaggle/run_llava_rq4repro.sh"', "manifests/pope_full_9000.csv",
+                   "pip install -q -r kaggle/requirements-kaggle.txt", "timeout --signal=INT", "get_arch_list",
+                   "/kaggle/input", "{name}.zip", 'RUN+=(--limit "$LIMIT")', "vcd|pai|pai_always"):
+        assert needle in text, needle
+    assert "run_rq1.py" not in text and "run_rq2.py" not in text
+    banned = re.compile(r"bitsandbytes|load_in_4bit|load_in_8bit|quantization_config|gptq|awq", re.IGNORECASE)
+    assert not banned.search(text)
+
+
+@pytest.mark.parametrize("method", RQ4_METHODS)
+def test_rq4_run_commands_parse_with_the_bundled_cli_in_fp16(method: str) -> None:
+    rp = load_script(PROJECT_ROOT / "scripts" / "run_pope.py", "run_pope_rq4_bundle_check")
+    try:
+        cmd = rq4_command(method)
+        assert cmd[:2] == ["python", "scripts/run_pope.py"]
+        args = rp.parse_args(cmd[2:])
+        settings = rp.method_settings(args.method, rp.method_params(args), args.seed)
+        published = rp.method_settings(args.method, (rp.vcd if args.method == "vcd" else rp.pai).POPE, args.seed)
+    finally:
+        sys.modules.pop("run_pope_rq4_bundle_check", None)
+    assert (args.model, args.manifest, args.device, args.device_map) == ("llava", M.FULL_NAME, "cuda", "auto")
+    assert (args.dtype, args.out, args.min_free_gb, args.limit) == ("float16", rq4_full_out(method), 9.0, None)
+    assert args.method == ("vcd" if method == "vcd" else "pai") and args.seed == 0
+    assert not re.search(r"bfloat16|\bbf16\b", " ".join(cmd))  # PAI modifies attention: never bf16 (CONTEXT.md)
+    if method == "pai_always":  # the ablation differs from the published PAI settings in first_token only
+        assert args.pai_first_token == "always"
+        assert {k: v for k, v in settings.items() if v != published[k]} == {"first_token": "always"}
+    else:  # vcd and pai: the published POPE settings (vlmhall/decoding, external/README.md)
+        assert settings == published
+        assert method == "vcd" or args.pai_first_token == "official"
+    if sys.platform != "win32":  # /kaggle/... is only absolute on POSIX (Kaggle is Linux)
+        assert rp.output_paths(args.out, "llava", "rq4").rows.as_posix() == rq4_full_out(method)
+
+
+def test_rq4_run_script_mirrors_the_rq1_environment_check_and_zip_step() -> None:
+    rq1, rq4 = heredocs(RUN_SH.read_text(encoding="utf-8")), heredocs(rq4_script())
+    assert len(rq1) == len(rq4) == 2
+    assert rq4[0] == rq1[0].replace("run_rq1.py", "run_pope.py")  # same pins printout, sm_75 / fp16 / VRAM checks
+
+    def zip_block(body: str) -> str:
+        return body[body.index("archive = work"):body.index('print(f"== wrote')]
+
+    assert zip_block(rq4[1]) == zip_block(rq1[1])  # the same results.zip
+    assert "for out in outs:" in rq4[1] and "method_settings" in rq4[1]  # one summary line per method

@@ -31,3 +31,10 @@ matplotlib==3.11.2
 # report tooling (P2-6a: scripts/build_report.py, scripts/build_slides.py); markdown-pdf brings PyMuPDF
 python-pptx==1.0.2
 markdown-pdf==1.13.3
+
+# benchmark scorers (P3-2: vlmhall/bench_metrics.py; the NLP of the official AMBER and CHAIR scorers).
+# nltk data is not pip-installable: punkt_tab, averaged_perceptron_tagger_eng, wordnet into .venv/nltk_data
+# (command in external/benchmarks.md "Scorers").
+nltk==3.10.4
+spacy==3.8.18
+en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl#sha256=293e9547a655b25499198ab15a525b05b9407a75f10255e405e8c3854329ab63

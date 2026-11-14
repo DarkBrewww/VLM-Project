@@ -1,0 +1,106 @@
+{
+  "name": "vqav2_1000",
+  "benchmark": "vqav2",
+  "seed": 0,
+  "rule": "pool = every VQAv2 val2014 question whose image is not a POPE image (image_ids of pope_full_9000), sorted by numeric question_id; quotas per answer_type proportional to the pool (n * count / pool size, floors, then the remaining rows one each to the largest remainders, ties in the order yes/no, number, other); one rng = numpy.random.default_rng(seed); per answer_type in that order rng.choice(pool positions of that type, quota, replace=False); concatenated; rng.shuffle; rows in sampled order; answer = multiple_choice_answer; answers = the 10 annotator answers as a JSON list in answer_id order",
+  "source": {
+    "kind": "url",
+    "files": [
+      {
+        "url": "https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Questions_Val_mscoco.zip",
+        "sha256": "e71f6c5c3e97a51d050f28243e262b28cd0c48d11a6b4632d769d30d3f93222a",
+        "member": "v2_OpenEnded_mscoco_val2014_questions.json"
+      },
+      {
+        "url": "https://cvmlp.s3.amazonaws.com/vqa/mscoco/vqa/v2_Annotations_Val_mscoco.zip",
+        "sha256": "0caae7c8d1dafd852727f5ac046bc1efca9b72026bd6ffa34fc489f3a7b3291e",
+        "member": "v2_mscoco_val2014_annotations.json"
+      }
+    ],
+    "n_source_rows": 214354,
+    "images": "http://images.cocodataset.org/val2014/{file_name}"
+  },
+  "quotas": {
+    "yes/no": 376,
+    "number": 131,
+    "other": 493
+  },
+  "exclusion": {
+    "pope_manifest": "manifests/pope_full_9000.csv",
+    "pope_manifest_sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+    "n_pope_images": 500,
+    "n_source_questions": 214354,
+    "n_pool": 211633,
+    "pool_by_answer_type": {
+      "number": 27817,
+      "other": 104290,
+      "yes/no": 79526
+    },
+    "n_overlap_with_pope": 0
+  },
+  "n": 1000,
+  "counts": {
+    "n_rows": 1000,
+    "n_images": 982,
+    "n_rows_without_image": 0,
+    "by_split": {
+      "val2014": {
+        "n": 1000
+      }
+    },
+    "by_answer_type": {
+      "number": 131,
+      "other": 493,
+      "yes/no": 376
+    }
+  },
+  "sha256": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090",
+  "columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "image_id",
+    "question",
+    "answer",
+    "answer_type",
+    "question_type",
+    "answers",
+    "coco_id",
+    "file_name"
+  ],
+  "builder": "scripts/build_bench_manifests.py",
+  "limit_per_split": null,
+  "dry_run": false,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/build_bench_manifests.py --out manifests",
+  "argv": [
+    "scripts/build_bench_manifests.py",
+    "--out",
+    "manifests"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "vqav2_1000",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/vqav2_1000.csv",
+    "sha256": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+  },
+  "git_commit": "4547e47a22a69a0c9b48caddc10136de65373462",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-13T23:55:41+00:00",
+  "written_at_utc": "2026-11-13T23:55:47+00:00"
+}

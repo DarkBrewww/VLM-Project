@@ -1,14 +1,17 @@
 """Build a self-contained Kaggle bundle for a llava run (kaggle/README.md): --job rq1 (default) for RQ1 (R7),
---job rq2 for RQ2 (R10).
+--job rq2 for RQ2 (R10), --job rq4repro for the VCD / PAI POPE reproduction (R15, R16).
 
 Contents (paths relative to the zip root, nothing else):
-- both jobs: vlmhall/**/*.py and scripts/**/*.py (no __pycache__, no other files), kaggle/README.md and
+- every job: vlmhall/**/*.py and scripts/**/*.py (no __pycache__, no other files), kaggle/README.md and
   kaggle/requirements-kaggle.txt
 - rq1 (dist/kaggle_llava_rq1.zip): manifests/pope_analysis_1500.csv + .meta.json, manifests/pope_full_9000.csv +
   .meta.json (the random_image pool) and kaggle/run_llava_rq1.sh
 - rq2 (dist/kaggle_llava_rq2.zip): manifests/pope_rq2_300.csv + .meta.json and kaggle/run_llava_rq2.sh. run_rq2.py
   shows only the RQ1 original condition, so no random_image pool and no other manifest. The build refuses to start
   (exit 1, nothing written) until pope_rq2_300 is frozen (P2-3b writes manifests/pope_rq2_300.csv).
+- rq4repro (dist/kaggle_llava_rq4repro.zip): manifests/pope_full_9000.csv + .meta.json (the run manifest; the
+  methods score condition original only, so no other manifest) and kaggle/run_llava_rq4repro.sh, which runs
+  scripts/run_pope.py --method vcd | pai (vlmhall/decoding/) on it.
 
 Files are stored byte for byte (the manifests keep their sha256), except that *.sh files are always stored with LF
 line endings (CRLF and lone CR -> LF), whatever the working copy has (git's core.autocrlf may check them out as
@@ -25,6 +28,7 @@ named like another job's bundle (e.g. --job rq2 --out .../kaggle_llava_rq1.zip) 
     .venv/Scripts/python scripts/make_kaggle_bundle.py
     .venv/Scripts/python scripts/make_kaggle_bundle.py --out checks/kaggle_bundle/kaggle_llava_rq1.zip
     .venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2
+    .venv/Scripts/python scripts/make_kaggle_bundle.py --job rq4repro
 """
 
 from __future__ import annotations
@@ -97,7 +101,15 @@ RQ2_JOB = Job(
     not_frozen_hint=(f"{RQ2_MANIFEST} is not frozen yet: P2-3b builds it with scripts/build_rq2_manifest.py once "
                      "the RQ1 rows of every model are complete (R4, R6, R7); build the rq2 bundle after that"),
 )
-JOBS: dict[str, Job] = {j.name: j for j in (RQ1_JOB, RQ2_JOB)}
+# rq4repro (R15, R16): llava POPE with VCD and PAI on pope_full_9000 (= vlmhall.manifests.FULL_NAME, frozen).
+RQ4REPRO_MANIFEST = "pope_full_9000"
+RQ4REPRO_JOB = Job(
+    "rq4repro", "dist/kaggle_llava_rq4repro.zip", (RQ4REPRO_MANIFEST,),
+    ("kaggle/README.md", "kaggle/run_llava_rq4repro.sh", "kaggle/requirements-kaggle.txt"),
+    ("vlmhall/__init__.py", "vlmhall/models.py", "vlmhall/data/pope.py", "vlmhall/attention.py",
+     "vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py", "vlmhall/decoding/pai.py", "scripts/run_pope.py"),
+)
+JOBS: dict[str, Job] = {j.name: j for j in (RQ1_JOB, RQ2_JOB, RQ4REPRO_JOB)}
 DEFAULT_JOB = RQ1_JOB.name
 
 

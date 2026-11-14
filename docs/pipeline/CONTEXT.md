@@ -1,47 +1,37 @@
-# CONTEXT: Phases 1 (harness + RQ1) and 2 (RQ2 + midterm) COMPLETE 2026-10-19. Next: Phase 3 (Oct 28 - Nov 3, may start early on the user's go); see TASKS.md STATE block.
-P1 goal: POPE baselines for 3 models, 7 conditions, RQ1 contrasts with CIs, H9 table. P2 goal: per-layer attention + image-key knockout, image-access band, midterm report/slides. Freeze Nov 10.
-Phase 0 done (HANDOFF.md; docs/pipeline/archive/phase0_*.md). Task IDs: P1-* and P2-* in TASKS.md.
+# CONTEXT: Phase 3 (benchmarks, detector v1, VCD/PAI reproduction). Planned 2026-11-13; dates pending the user (see TASKS.md "Dates").
+Goal: every benchmark loads, is scored and has greedy baselines for 3 models; VCD and PAI reproduced on llava POPE; R4.3 rebalancing matched to them; detector v1 stabilised; R4.7 scope decision. Phases 0-2 done (archive/phase0_*, archive/phase1_2_*).
 ## Documents
-HANDOFF.md · docs/PLAN.md (Phases 1, 2) · docs/SPEC.md (§0, §1, §2, §3 R1, §4 R2, §7 D1/D3/D4) · docs/CSE590_Project_Proposal.pdf
-smoke_test/: frozen. reference/lws_harness/: teammate's Mac harness + results, read-only, NOT reportable (I1); use only to cross-check.
-external/: published baseline numbers with citations (H9). These are not our results.
-State: docs/pipeline/{CONTEXT,TASKS,RUNS,RESULTS}.md · run logs: docs/pipeline/logs/
+HANDOFF.md · docs/PLAN.md (Phase 3, compute budget, risks) · docs/SPEC.md (§0, §1, H2, H3, H9, R3.1-R3.4, R4.1-R4.3, R4.7, A1) · docs/CSE590_Project_Proposal.pdf
+smoke_test/: frozen. reference/lws_harness/: read-only, not reportable. external/: published numbers and source data with citations (README per file).
+State: docs/pipeline/{CONTEXT,TASKS,RUNS,RESULTS}.md · logs: docs/pipeline/logs/
 ## Layout
-vlmhall/ · vlmhall/data/ · scripts/ · tests/ (+ fixtures/) · manifests/ (frozen; never rewrite) · external/ · kaggle/ · dist/ (built bundles, git-ignored)
-results/<model>/<experiment>/ (rows.csv, rows.meta.json, rows.log, summary.json; written by scripts only) · checks/ (scratch, never reported)
+vlmhall/ (+ data/, decoding/ new) · scripts/ · tests/ (+ fixtures/) · manifests/ (frozen; never rewrite) · external/ · kaggle/ · dist/ (git-ignored)
+results/<model>/<experiment>/ (rq1, rq2, rq3, rq4, bench) written by scripts only · checks/ (scratch, git-ignored) · reports/
 ## Conventions
-- Python 3.12 venv .venv; type hints; pathlib; no absolute paths in code; forward slashes in commands.
-- RNG: numpy default_rng; per-item seeds come from a stable hash of (split, question_id[, condition]), never Python hash() or row position.
-- A condition's output for a (split, question_id) must not depend on the manifest or on processing order.
-- Writers: vlmhall.io.ResumableCSV (append, fsync, torn-row drop). Key = (benchmark, split, question_id, condition).
-- Every script: --limit and --out; logs its command; root on sys.path. Tests: tiny fixtures, no downloads/network/GPU, < 60 s.
-- Conditions (SPEC R1.1): original, gray, blur_low, blur_high, shuffle4, random_image, no_image (`rq1` preset = all seven). Canvas 448 (qwen, internvl), 336 (llava).
-- No quantization anywhere (I6). fp16 default on CUDA; bf16 on CPU, except RQ2 (eager attention): fp16 on CUDA or fp32 on CPU, never bf16.
-- Git (from P1-1): the lead commits before every full run, so run meta records the commit. Builders do not run git commands that write.
-- Never write results/ by hand; never edit smoke_test/, reference/, manifests/, docs/PLAN.md, docs/SPEC.md.
-## Shared modules (DONE in Phase 0 unless marked)
-- vlmhall.device: resolve_device, resolve_dtype, finite_probe, TimingGate, env_info, check_free_vram (GiB)
-- vlmhall.io: ResumableCSV (KEY_COLS), read_results, write_meta, sha256_file, git_commit, setup_logging
-- vlmhall.stats: bootstrap_ci(groups=), paired_bootstrap_diff, bootstrap_indices, mcnemar (report p_exact), auroc, precision_at_recall, ece, pope_metrics; P1-5 adds unpaired_bootstrap_diff
-- vlmhall.scoring: single_token_ids, yes_no_logits, p_yes, kl_two_way, logit_gap, first_word, greedy_agreement
-- vlmhall.conditions: letterbox, CONDITIONS, ALIASES, parse_conditions (P1-2 implements the 5 stubs + rq1 preset)
-- vlmhall.manifests / vlmhall.data.pope: builders, RULES, rq4_exclusion_mask, load_pope_split, iter_records
-- vlmhall.models: load_model -> ModelBundle (qwen, internvl, llava DONE; device_map auto); vlmhall.rq1 (DONE); vlmhall.attention (P2-1); vlmhall.rq2 (P2-4)
+- Python 3.12 .venv; type hints; pathlib; no absolute paths in code; forward slashes in commands; pandas to_csv with lineterminator="\n".
+- RNG: numpy default_rng; per-item seeds from a stable hash of (benchmark, split, question_id[, method]); never Python hash().
+- Writers: vlmhall.io.ResumableCSV, key (benchmark, split, question_id, condition/method). Meta via write_meta(git=git_state() taken at start).
+- Every script: --limit and --out; logs its command; setup_logging. Tests: tiny fixtures, no downloads/network/GPU, < 60 s each file.
+- Yes/no benchmarks (POPE, MME, HallusionBench, AMBER discriminative) are scored from the yes/no logits (vlmhall.scoring), with the H5 greedy check. Generative ones (CHAIR-500, AMBER generative, VQAv2) use greedy decoding unless a method says otherwise.
+- No quantization (I6). fp16 on CUDA; fp32 on CPU; eager attention wherever attention is modified (PAI), never bf16 there.
+- Published settings (VCD alpha/beta/noise steps, PAI alpha/layers/gamma) come from the official repos and are cited in code and external/README.md. If a setting cannot be found, the builder reports it; it never guesses.
+- Never write results/ by hand; never edit smoke_test/, reference/, existing manifests/, docs/PLAN.md, docs/SPEC.md. Builders run no git commands that write.
+## Shared modules (existing)
+- vlmhall.device, io, stats (bootstrap_ci, paired/unpaired bootstrap, mcnemar, auroc, precision_at_recall, ece, pope_metrics), scoring, conditions (RandomImagePool), manifests, data.pope, models (load_model -> ModelBundle; qwen, internvl, llava; device_map auto), rq1, attention, rq2
+- vlmhall.features (31 RQ3 features from RQ1 rows), vlmhall.detector (fit/tune/evaluate), vlmhall.rebalance (shift_for_ratio, paired_metric_diffs)
+- scripts: run_pope, run_rq1, run_rq2, analyze_*, train_detector, rebalance_control (--match-rows for R4.3), analyze_confidence_matched, check_random_image_swaps, make_kaggle_bundle, import_kaggle_results, make_figures
 ## Verification
-.venv/Scripts/python -m pytest -q   (GPU tests opt-in: --run-gpu)
+.venv/Scripts/python -m pytest -q   (tests/test_layout.py needs checks/ to exist until P3-7 fixes it)
 .venv/Scripts/python -m ruff check vlmhall scripts tests
 ## Requirements this phase
-- H1: internvl (OpenGVLab/InternVL3-2B-hf) and llava (llava-hf/llava-1.5-7b-hf) bundles like qwen
-- H2 (POPE) uniform records · H5: greedy agreement ≥ 9/10 on 10 items per run, every model
-- H9: POPE acc/F1 within 3 points of published/lmms-eval under a matched protocol, or the gap explained in RESULTS.md
-- R1.1: seven condition variants as named above (blur radii fixed in code; shuffle4 112-px tiles on 448, seeded; random_image seeded)
-- R1.2: per counterfactual: flip rate, KL(original ‖ cf) on the 2-way softmax, shift in the yes−no logit gap
-- R1.3: FP vs TP primary; FP vs TN (S2 caveat) and correct vs incorrect secondary; bootstrap CIs; per model, per split
-- R1.4: qwen on pope_full_9000; internvl, llava on pope_analysis_1500; FP counts next to every FP statistic (S3)
-- R1.5: qwen native resolution vs 448 canvas on 300 questions; report the recall difference (S4)
-- Pooled-over-splits statistics resample by item_key (yes questions repeat across splits).
-- P2: R2.1 attention mass answer-position → image tokens per layer (mean over heads, eager); R2.2 knockout of image-token keys at one layer ℓ for the answer query, every ℓ, Δ log p(gt); R2.3 band = layers whose drop CI excludes 0 and ≥ 10% of max drop, consistency across ≥ 2 families; R2.4 split correct vs hallucinated, pope_rq2_300 = shared, union of all models' FPs (≤ 100) + TP/TN fill (user decision Oct 18); R2.5 attention descriptive, knockout causal; D1 midterm; D3 RESULTS.md; D4 figures only via scripts/make_figures.py from results/.
+- H2: uniform loaders {benchmark, split, question_id, image_id, image, question, answer, meta} for AMBER (disc + gen), HallusionBench, CHAIR-500, MME perception, VQAv2-1000
+- H3: frozen manifests chair_500, vqav2_1000 (+ full-list manifests for MME, HallusionBench, AMBER)
+- R3.1-R3.4: detector v1 DONE in PR #2 (31 features; partial: no attention/logit-lens, no AMBER test); P3-7 stabilises the fits
+- R4.1/R4.2: VCD and PAI on llava with the published POPE protocol; pass = within about 1 point of published acc/F1 on the matching split
+- R4.3: rebalancing control matched to each method's yes ratio (tool exists; needs VCD/PAI rows)
+- A1: api_500 with and without the image on GPT-4o-mini or Gemini 2.5 Flash, < $50 (needs a key from the user)
+- R4.7: scope decision (drop layer-targeted PAI if R4.1 fails by the scope check) written to HANDOFF.md
 ## Machines
-- Manush laptop, RTX 5070 Ti Laptop 12 GB: qwen (0.119 s/image forward) and internvl runs; abort if < 9 GiB free. One GPU job at a time.
-- While a full run uses the GPU, builder quick checks run on CPU (bf16). Hide the GPU with CUDA_VISIBLE_DEVICES=-1 (an empty value does not work on Windows).
-- Kaggle GPU T4 x2 (account manushpatel08, phone-verified): llava RQ1 (R7) and RQ2 (R10) done there; a committed run stuck in Queued can be cancelled and resubmitted. Adwait laptop: R2 deferred (optional).
+- Manush laptop, RTX 5070 Ti 12 GB: qwen and internvl (abort if < 9 GiB free); one GPU job at a time; builder GPU checks only when no run is active.
+- Kaggle GPU T4 x2 (account manushpatel08): every llava run (HUMAN). A committed run stuck in Queued can be cancelled and resubmitted.
+- CPU-only on Windows: CUDA_VISIBLE_DEVICES=-1 (empty value does not hide the GPU).

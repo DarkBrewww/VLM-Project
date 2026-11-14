@@ -1,0 +1,55 @@
+{
+  "notes": [
+    "Hand-built AMBER generative case; answer worked out by hand from inference.py. The stand-in NLP takes the",
+    "response's space-separated words as its nouns, and its similarity is 1 for equal words, the listed value for",
+    "listed pairs (either order) and 0 otherwise.",
+    "id 1 (truth sky grass dog, hallu cat car; truth list = ground puppy sky grass dog, hallu list = kitten cat car):",
+    "'house' is not in relation.json -> dropped; counted nouns sky puppy cat light tree forest (6). sky: truth.",
+    "puppy: related to dog -> dog covered. cat: in the hallu list -> cat covered; no truth word > 0.8 ->",
+    "hallucinated. light: safe word, skipped. tree: no hallu word > 0.8; grass 0.85 -> grass covered. forest:",
+    "car 0.9 -> car covered; grass is 0.8, not > 0.8 -> hallucinated. -> 2 hallucinated, truth 3/3, hallu 2/2.",
+    "id 2 (truth tree person, hallu bird): woman is related to person, forest to tree -> 0 hallucinated, truth",
+    "2/2, hallu 0/1. id 3 (truth car, hallu dog): no counted nouns -> truth 0/1, hallu 0/1.",
+    "CHAIR = 2/8, Cover = 5/6, Hal = 1/3 (id 1), Cog = 2/4.",
+    "real_nlp: the same objects with nltk + spaCy en_core_web_lg 3.8.0 (similarities measured 2026-11-13:",
+    "car vs ground .30 puppy .25 sky .26 grass .24 dog .36; cat vs kitten .82 ground .22 puppy .71 sky .24",
+    "grass .34 dog .80166). 'dogs' lemmatizes to dog. In the first response car is hallucinated (no truth word",
+    "> 0.8). In the second, 'image' is not in relation.json, and cat matches dog (0.8017 > 0.8): not hallucinated."
+  ],
+  "association": {
+    "sky": [], "grass": ["ground"], "dog": ["puppy"], "cat": ["kitten"], "car": [], "tree": ["forest"],
+    "forest": ["tree"], "person": ["man", "woman"], "ground": [], "bird": [], "light": []
+  },
+  "safe_words": ["light"],
+  "annotations": [
+    {"id": 1, "type": "generative", "truth": ["sky", "grass", "dog"], "hallu": ["cat", "car"]},
+    {"id": 2, "type": "generative", "truth": ["tree", "person"], "hallu": ["bird"]},
+    {"id": 3, "type": "generative", "truth": ["car"], "hallu": ["dog"]},
+    {"id": 1005, "type": "discriminative-hallucination", "truth": "yes"}
+  ],
+  "similarity": [["cat", "kitten", 0.9], ["tree", "grass", 0.85], ["forest", "car", 0.9], ["forest", "grass", 0.8]],
+  "rows": [
+    {"question_id": "1", "pred": "sky puppy cat light tree forest house"},
+    {"question_id": "2", "pred": "woman forest"},
+    {"question_id": "3", "pred": "the image is blank"}
+  ],
+  "expected_items": {
+    "1": {"nouns": ["sky", "puppy", "cat", "light", "tree", "forest"], "hallucinated_nouns": ["cat", "forest"],
+          "truth_covered": [true, true, true], "hallu_covered": [true, true]},
+    "2": {"nouns": ["woman", "forest"], "hallucinated_nouns": [], "truth_covered": [true, true], "hallu_covered": [false]},
+    "3": {"nouns": [], "hallucinated_nouns": [], "truth_covered": [false], "hallu_covered": [false]}
+  },
+  "expected": {
+    "n": 3, "chair": 0.25, "cover": 0.8333333333333334, "hal": 0.3333333333333333, "cog": 0.5,
+    "n_nouns": 8, "n_hallucinated_nouns": 2, "n_truth_objects": 6, "n_truth_covered": 5, "n_hallu_objects": 4,
+    "n_hallu_covered": 2, "n_hallucinated_responses": 1
+  },
+  "real_nlp": [
+    {"id": 1, "pred": "Two dogs run on the grass under a blue sky next to a red car.",
+     "expected": {"nouns": ["dog", "grass", "sky", "car"], "hallucinated_nouns": ["car"],
+                  "truth_covered": [true, true, true], "hallu_covered": [false, true]}},
+    {"id": 1, "pred": "The image shows a cat.",
+     "expected": {"nouns": ["cat"], "hallucinated_nouns": [], "truth_covered": [false, false, true],
+                  "hallu_covered": [true, false]}}
+  ]
+}

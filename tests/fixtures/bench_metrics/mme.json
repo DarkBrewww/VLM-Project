@@ -1,0 +1,33 @@
+{
+  "notes": [
+    "Hand-built MME perception rows (2 questions per image) with the answer worked out by hand from calculation.py.",
+    "existence: e1 both right; e2 'Yes, there is a dog.' parses to yes (first 4 chars 'yes,') on a no question;",
+    "e3 'Maybe' parses to other (wrong), 'No.' parses to no (right); e4 'There is no dog' parses to other (first 4",
+    "chars 'ther'), false = no (right). Right: 2+1+1+1 = 5 of 8 -> acc 0.625; images with both right: e1 -> 1/4;",
+    "score = 62.5 + 25 = 87.5. count: all 4 right (c2 lists the no question first) -> acc 1, acc+ 1, score 200.",
+    "perception_total = 87.5 + 200 = 287.5; the other 8 perception subtasks are missing."
+  ],
+  "rows": [
+    {"split": "existence", "image_id": "existence/e1.jpg", "answer": "yes", "pred": "Yes"},
+    {"split": "existence", "image_id": "existence/e1.jpg", "answer": "no", "pred": "no"},
+    {"split": "existence", "image_id": "existence/e2.jpg", "answer": "yes", "pred": "yes"},
+    {"split": "existence", "image_id": "existence/e2.jpg", "answer": "no", "pred": "Yes, there is a dog."},
+    {"split": "existence", "image_id": "existence/e3.jpg", "answer": "yes", "pred": "Maybe"},
+    {"split": "existence", "image_id": "existence/e3.jpg", "answer": "no", "pred": "No."},
+    {"split": "existence", "image_id": "existence/e4.jpg", "answer": "yes", "pred": "There is no dog"},
+    {"split": "existence", "image_id": "existence/e4.jpg", "answer": "no", "pred": false},
+    {"split": "count", "image_id": "count/c1.jpg", "answer": "yes", "pred": "yes"},
+    {"split": "count", "image_id": "count/c1.jpg", "answer": "no", "pred": "no"},
+    {"split": "count", "image_id": "count/c2.jpg", "answer": "no", "pred": "no"},
+    {"split": "count", "image_id": "count/c2.jpg", "answer": "yes", "pred": "yes"}
+  ],
+  "expected": {
+    "subtasks": {
+      "existence": {"n_questions": 8, "n_images": 4, "n_other": 2, "acc": 0.625, "acc_plus": 0.25, "score": 87.5},
+      "count": {"n_questions": 4, "n_images": 2, "n_other": 0, "acc": 1.0, "acc_plus": 1.0, "score": 200.0}
+    },
+    "perception_total": 287.5,
+    "n_subtasks": 2,
+    "missing_subtasks": ["position", "color", "posters", "celebrity", "scene", "landmark", "artwork", "OCR"]
+  }
+}

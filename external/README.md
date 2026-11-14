@@ -126,3 +126,70 @@ Our protocol, for reference:
 - **Source:** the POPE authors' repo, github.com/RUCAIBox/POPE, file `segmentation/coco_ground_truth_segmentation.json`, copied unchanged.
 - **sha256:** `724dfb21a68e29c2c753a66b29f972950f4283aedcc10bbc1d93221df9f2ed34`
 - **Check:** for every own image in our three RQ1 runs, this list agrees with the POPE yes/no label (agreement 1.0, recorded in each `rq1_random_image_clean_<m>.meta.json`).
+
+# VCD and PAI: published POPE settings (task P3-4; SPEC R4.1, R4.2)
+
+These are the settings `vlmhall/decoding/vcd.py` and `vlmhall/decoding/pai.py` use as defaults for `scripts/run_pope.py --method vcd | pai`. They were read from the official code. The values are not results. The same citations are in each module's `SOURCES` dict and in every run's `rows.meta.json` (`method_params`).
+
+- **When / how:** 2026-11-13. The raw files were downloaded at the pinned commits (the `master` HEAD of each repo on that date) and read by hand. Line numbers refer to those commits.
+- **VCD:** https://github.com/DAMO-NLP-SG/VCD, commit `d6568ff81b8fd306a49e630df44f2db5c2300191`.
+- **PAI:** https://github.com/LALBJ/PAI, commit `9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58`.
+
+## VCD (LLaVA-1.5 POPE script)
+
+| setting | value | source (file:line) |
+|---|---|---|
+| alpha (`cd_alpha`) | 1 | `experiments/cd_scripts/llava1.5_pope.bash:5`, passed at :20 |
+| beta (`cd_beta`) | 0.2 | `experiments/cd_scripts/llava1.5_pope.bash:6`, passed at :21. The eval script's own argparse default is 0.1 (`experiments/eval/object_hallucination_vqa_llava.py:118`). We use the bash value. |
+| noise step | 500 (of 1000) | `experiments/cd_scripts/llava1.5_pope.bash:7`, passed at :22 |
+| VCD on | `--use_cd` | `experiments/cd_scripts/llava1.5_pope.bash:19` |
+| decoding | sampling: `do_sample=True`, temperature 1.0, top_p 1, top_k None, `max_new_tokens=1024` | `experiments/eval/object_hallucination_vqa_llava.py:75-79`; defaults at :111-113 (the bash script passes none of them) |
+| seed | 55, one global `set_seed` | `llava1.5_pope.bash:1`; `object_hallucination_vqa_llava.py:121` |
+| noise schedule | betas = sigmoid(linspace(-6, 6, 1000)) * (0.5e-2 - 1e-5) + 1e-5; x_t = sqrt(abar_t) x_0 + sqrt(1 - abar_t) eps | `vcd_utils/vcd_add_noise.py:4-22` |
+| noise input | the processor's normalized `pixel_values` | `object_hallucination_vqa_llava.py:57-60` |
+| plausibility cutoff | log(beta) + max logit of the image stream ("version 2") | `vcd_utils/vcd_sample.py:150` |
+| contrast | (1 + alpha) * logits - alpha * logits_cd, then -inf below the cutoff | `vcd_utils/vcd_sample.py:152-153` |
+| token choice | logits processors / warpers, then softmax + multinomial | `vcd_utils/vcd_sample.py:156-161` |
+| prompt | question + " Please answer this question with one word.", conv `llava_v1` | `object_hallucination_vqa_llava.py:50, 108` |
+| image | `image_processor.preprocess`: CLIP shortest-edge resize + centre crop (no pad) | `object_hallucination_vqa_llava.py:57` |
+| answer parser | gt yes: "yes" substring -> TP, else FN; gt no: "no" substring -> TN, else FP | `experiments/eval/eval_pope.py:31-53` |
+
+With these settings the processor and warper lists are empty: temperature 1, top_p 1 and top_k None add no warper. The LLaVA-1.5 checkpoint's `generation_config.json` (`liuhaotian/llava-v1.5-7b`, HF revision `4481d270cc22fd5c4d1bb5df129622006ccd9234`) sets only bos/eos/pad/max_length.
+
+## PAI (POPE command in the README)
+
+| setting | value | source (file:line) |
+|---|---|---|
+| command | `pope_eval.py --pope-type random --use-attn --alpha 0.2 --use-cfg --gamma 1.1 --start-layer 2 --end-layer 32` | `README.md:65` |
+| alpha | 0.2 | `README.md:65`; argparse default 0.2 at `pope_eval.py:50` |
+| gamma (CFG) | 1.1 | `README.md:65`; the argparse default is 2 (`pope_eval.py:53`) |
+| layers | `range(2, 32)`, 0-based (LLaVA-1.5 has 32) | `README.md:65`; defaults at `pope_eval.py:54-55`; loop at `attention.py:122` |
+| decoding | greedy (`--sample` off, beam 1), `max_new_tokens` 512 | `pope_eval.py:47-48, 56, 134-143` |
+| boost | on the newest query row, image-key scores after the mask: w -> \|w\| * alpha + w, all heads, then a float32 softmax | `attention.py:57-75, 90-94, 97-99` |
+| CFG | c = log_softmax(cond), u = log_softmax(text-only), gamma * (c - u) + u, -inf where c < log(0.1) + max c (0.1 is hard-coded) | `CFG.py:29, 51, 53-57` |
+| text-only stream | bos + the prompt without the image, own KV cache, never boosted | `model_loader.py:253-294`; `CFG.py:32-49` |
+| prompt | SYSTEM_MESSAGE + "USER: \<image\> \<question\> ASSISTANT:" (no answer-format instruction) | `constants.py:14, 27`; `pope_eval.py:94-96` |
+| questions | `pope_coco/chat` files, 6 questions per image, each asked single-round | `pope_eval.py:65-70, 104-112`; `eval_data_loader.py:70-108` |
+| image | CLIP image processor: shortest-edge resize + centre crop | `pope_eval.py:69`; `model_loader.py:88` |
+| answer parser | drop "." and ","; split on spaces; No / not / no / NO or a word ending in "n't" -> no, else yes | `pope_ans.py:11-24` |
+| seed | 927 (irrelevant for greedy decoding) | `pope_eval.py:18-27` |
+
+**The first answer token is not boosted in the official code when CFG is on.**
+
+- `pope_eval.py:113-122` calls `llama_modify(..., use_cfg=True, ...)`, which stores `use_cfg=True` on the boosted layers (`attention.py:125`).
+- The boost runs only if `use_attn and not use_cfg` (`attention.py:90`).
+- `CFGLogits` sets `use_cfg=False` only after its first text-only forward (`CFG.py:48-49`). HF `generate` calls the logits processor after each step's conditional forward.
+- So with the published flags, the first generated token comes from CFG over **unboosted** conditional logits. The boost starts at the second token.
+- `--pai-first-token official` (default) reproduces this. `--pai-first-token always` boosts every step.
+
+## What differs from the published protocols, and what is not published
+
+- **Prompt.** We keep ours: "\<question\>\nAnswer the question using a single word." in each model's own chat template.
+- **Image.** We keep the letterbox canvas (llava: 336 px with LLaVA's pad fill). Both official POPE scripts centre-crop instead.
+- **Checkpoint.** We run `llava-hf/llava-1.5-7b-hf` in transformers 5.x, not `liuhaotian/llava-v1.5-7b` in the LLaVA code.
+- **Decoding.** Ours is cache-free: each step re-runs the prompt plus the tokens so far. The official code keeps a KV cache per stream. For PAI, every position from the first boosted step on is boosted, which equals the cached computation (`tests/test_decoding.py::test_cache_free_rows_match_cached_decoding`).
+- **VCD noise.** Drawn per question from a seeded `torch.Generator`, not from the global RNG after `set_seed(55)`. For Qwen2.5-VL's flattened patches, one noise draw per pixel is shared by both temporal copies.
+- **Scoring.** Both methods are also read from yes/no at the first answer position. VCD adds the sampled answer with VCD's parser (`vcd_sample` rows). PAI decodes greedily, so its first token is its answer token.
+- **Not published for qwen (Qwen2.5-VL-3B).**
+  - VCD: the LLaVA-1.5 POPE values are used. The repo's Qwen-VL script is for Qwen-VL v1 (defaults alpha 1, beta 0.1, noise 500, `max_new_tokens=20`).
+  - PAI: `--pai-end-layer` defaults to the model's layer count, so layers 2..35 of 36. For llava this is 32, the published value.

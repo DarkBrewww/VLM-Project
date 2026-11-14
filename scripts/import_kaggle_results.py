@@ -1,23 +1,34 @@
-"""Import a Kaggle run's outputs (R7 llava RQ1, R10 llava RQ2) into results/<model>/<experiment>/, validated and with
-provenance, so nobody copies run output by hand (SPEC I1, I2, I3, H4, H5; kaggle/README.md sections 4 and 5.4).
+"""Import a Kaggle run's outputs (R7 llava RQ1, R10 llava RQ2, R15 / R16 llava VCD / PAI on POPE) into
+results/<model>/<experiment>/, validated and with provenance, so nobody copies run output by hand (SPEC I1, I2, I3,
+H4, H5; kaggle/README.md sections 4, 5.4 and 6.4).
 
-Source: --zip <results.zip> (the archive kaggle/run_llava_rq1.sh / run_llava_rq2.sh write) or --dir <unzipped
-folder>. The run folder is found by its tail <model>/<experiment>/{rows.csv,rows.meta.json,rows.log} under any
-leading path (results/, kaggle/working/results/, none); exactly one such folder must hold a rows.csv, and all three
-files must be there. --limit K imports a Kaggle check run instead (LIMIT=K): folder <model>/<experiment>_limitK/
-(e.g. results_check/llava/rq1_limit5/), expected rows = the first K manifest questions, destination
-<out>/<model>/<experiment>_limitK/.
+Source: --zip <results.zip> (the archive kaggle/run_llava_rq1.sh / run_llava_rq2.sh / run_llava_rq4repro.sh write)
+or --dir <unzipped folder>. The run folder is found by its tail <model>/<experiment>/{rows.csv,rows.meta.json,
+rows.log} under any leading path (results/, kaggle/working/results/, none); exactly one such folder must hold a
+rows.csv, and all three files must be there. --limit K imports a Kaggle check run instead (LIMIT=K): folder
+<model>/<experiment>_limitK/ (e.g. results_check/llava/rq1_limit5/), expected rows = the first K manifest
+questions, destination <out>/<model>/<experiment>_limitK/.
+
+--experiment rq4 (scripts/run_pope.py --method rows; run_pope keeps one rows file per method and setting) needs
+--method vcd | pai | pai_always: the run folder is <model>/rq4/<method>/ (check runs <model>/rq4_limitK/<method>/),
+imported into <out>/<model>/rq4/<method>/. pai_always is run_pope.py --method pai --pai-first-token always (the
+R16 ablation), kept apart from the official pai rows.
 
 Validation (any failure: exit 1, nothing written):
-- rows.csv: the runner's exact header (scripts/run_pope.py ROW_COLUMNS for rq1, scripts/run_rq2.py for rq2), no torn
-  or malformed record; every (benchmark, split, question_id, condition) key of the manifest's questions x the
-  expected conditions present exactly once (rq1: the seven R1.1 conditions; rq2: rq2_unmasked + knockout_L00 ..
-  knockout_L<n_layers - 1>, n_layers from the meta), no extra key, no duplicate key; p_yes, yes_logit and no_logit
-  finite numbers on every row; n_visual_tokens = 576 (llava) on image rows and 0 on no_image rows; the model column
-  equal to the model id; for rq2 the n_layers column equal to the meta's.
+- rows.csv: the runner's exact header (scripts/run_pope.py ROW_COLUMNS for rq1, METHOD_ROW_COLUMNS for rq4,
+  scripts/run_rq2.py for rq2), no torn or malformed record; every (benchmark, split, question_id, condition) key of
+  the manifest's questions x the expected conditions present exactly once (rq1: the seven R1.1 conditions; rq2:
+  rq2_unmasked + knockout_L00 .. knockout_L<n_layers - 1>, n_layers from the meta; rq4: vcd + vcd_sample for vcd,
+  pai for pai and pai_always), no extra key, no duplicate key; p_yes, yes_logit and no_logit finite numbers on every
+  row (rq4: yes_logit / no_logit may be -inf where the method's plausibility set excludes every yes / no variant,
+  i.e. where yes_plausible / no_plausible is 0 outside a two-way fallback; that is the method's score, not a NaN);
+  n_visual_tokens = 576 (llava) on image rows and 0 on no_image rows; the model column equal to the model id; for
+  rq2 the n_layers column equal to the meta's; for rq4 the method column equal to run_pope's --method.
 - rows.meta.json: model and model_id match --model; manifest name = --manifest and its sha256 = the local
-  manifests/<name>.csv sha256 (I3); limit = --limit; greedy_check.passed is true (H5; required for rq1, checked when
-  present for rq2, whose runner records none); rq2: n_layers a positive integer.
+  manifests/<name>.csv sha256 (I3); limit = --limit; greedy_check.passed is true (H5; required for rq1 and rq4,
+  checked when present for rq2, whose runner records none); rq2: n_layers a positive integer; rq4: method = run_pope's
+  --method and method_settings = the published POPE settings for --method (RQ4_METHODS; pai_always differs from pai
+  in first_token only), with the meta's seed.
 
 Writing: refuses (exit 1, names the files) when the destination already holds rows.csv, rows.meta.json, rows.log or
 import.json; there is no --force (I2: reruns go through the run script). The three files are written byte for byte
@@ -33,6 +44,8 @@ failed, copy check failed); 2 bad arguments.
         --experiment rq1 --manifest pope_analysis_1500 --source-note "manushpatel08/notebooka58d48ea84 Version 1"
     .venv/Scripts/python scripts/import_kaggle_results.py --dir checks/kaggle_out --model llava --experiment rq1 \\
         --manifest pope_analysis_1500 --source-note "..." --dry-run
+    .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_rq4/results.zip --model llava \\
+        --experiment rq4 --method vcd --manifest pope_full_9000 --source-note "..."
 """
 
 from __future__ import annotations
@@ -49,7 +62,7 @@ import sys
 import zipfile
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -66,6 +79,7 @@ import run_rq2 as r2  # noqa: E402
 from vlmhall import conditions as C  # noqa: E402
 from vlmhall import manifests as M  # noqa: E402
 from vlmhall import models  # noqa: E402
+from vlmhall.decoding import pai, vcd  # noqa: E402
 from vlmhall.device import env_info  # noqa: E402
 from vlmhall.io import KEY_COLS, git_state, sha256_file, utc_now  # noqa: E402
 
@@ -76,14 +90,22 @@ IMPORT_NAME = "import.json"
 DEST_FILES: tuple[str, ...] = (*RUN_FILES, IMPORT_NAME)
 TMP_SUFFIX = ".import_tmp"
 LIMIT_SUFFIX = "_limit"  # Kaggle check runs (LIMIT=K) write <model>/<experiment>_limit<K>/
-EXPERIMENTS: tuple[str, ...] = ("rq1", "rq2")
-MANIFESTS: tuple[str, ...] = (M.ANALYSIS_NAME, M.RQ2_NAME)
+EXPERIMENTS: tuple[str, ...] = ("rq1", "rq2", "rq4")
+MANIFESTS: tuple[str, ...] = (M.ANALYSIS_NAME, M.RQ2_NAME, M.FULL_NAME)
+# rq4 (R15, R16; kaggle/run_llava_rq4repro.sh): --method -> (run_pope.py --method, the settings its rows must have):
+# the published POPE settings (vlmhall/decoding, external/README.md); pai_always is the first-token ablation.
+RQ4_METHODS: dict[str, tuple[str, vcd.VCDParams | pai.PAIParams]] = {
+    "vcd": ("vcd", vcd.POPE),
+    "pai": ("pai", replace(pai.POPE, first_token="official")),
+    "pai_always": ("pai", replace(pai.POPE, first_token="always")),
+}
 # Visual tokens of one image row; no_image rows have 0. Only llava runs on Kaggle.
 MODEL_VISUAL_TOKENS: dict[str, int] = {"llava": models.llava_visual_tokens()}
-ROW_COLUMNS: dict[str, tuple[str, ...]] = {"rq1": rp.ROW_COLUMNS, "rq2": r2.ROW_COLUMNS}
+ROW_COLUMNS: dict[str, tuple[str, ...]] = {"rq1": rp.ROW_COLUMNS, "rq2": r2.ROW_COLUMNS,
+                                         "rq4": rp.METHOD_ROW_COLUMNS}
 RQ1_CONDITIONS: tuple[str, ...] = C.PRESETS["rq1"]
 FINITE_COLUMNS: tuple[str, ...] = ("p_yes", "yes_logit", "no_logit")
-GREEDY_REQUIRED: dict[str, bool] = {"rq1": True, "rq2": False}  # run_rq2.py's meta has no greedy_check
+GREEDY_REQUIRED: dict[str, bool] = {"rq1": True, "rq2": False, "rq4": True}  # run_rq2.py's meta has none
 MAX_EXAMPLES = 5
 
 Key = tuple[str, str, str, str]  # (benchmark, split, question_id, condition) = vlmhall.io.KEY_COLS
@@ -95,22 +117,25 @@ class ImportRefused(Exception):
 
 # --------------------------------------------------------------------------- pure helpers
 
-def run_dir_name(experiment: str, limit: int | None) -> str:
-    """The run folder name: <experiment>, or <experiment>_limit<K> for a Kaggle LIMIT=K check run."""
-    return experiment if limit is None else f"{experiment}{LIMIT_SUFFIX}{int(limit)}"
+def run_dir_name(experiment: str, limit: int | None, method: str | None = None) -> str:
+    """The run folder below <model>/: <experiment>, or <experiment>_limit<K> for a Kaggle LIMIT=K check run; with
+    `method` (rq4) one more level, e.g. rq4/vcd or rq4_limit1/pai_always."""
+    base = experiment if limit is None else f"{experiment}{LIMIT_SUFFIX}{int(limit)}"
+    return base if method is None else f"{base}/{method}"
 
 
 def find_run_files(names: Sequence[str], model: str, run_dir: str) -> tuple[str, dict[str, str]]:
     """(run folder, {file name: member name}) of the one folder ending in <model>/<run_dir>/ that holds a rows.csv.
 
     `names` are the source's file paths (zip member names or paths relative to --dir; "\\" is read as "/"). Any
-    leading path is accepted. ImportRefused if no folder or several folders hold a rows.csv, or one of RUN_FILES is
-    missing next to it.
+    leading path is accepted. `run_dir` may have several levels ("rq4/vcd"). ImportRefused if no folder or several
+    folders hold a rows.csv, or one of RUN_FILES is missing next to it.
     """
+    tail = (model, *run_dir.split("/"))
     folders: dict[str, dict[str, str]] = {}
     for name in names:
         parts = PurePosixPath(str(name).replace("\\", "/")).parts
-        if len(parts) >= 3 and parts[-3:-1] == (model, run_dir) and parts[-1] in RUN_FILES:
+        if len(parts) > len(tail) and parts[-len(tail) - 1:-1] == tail and parts[-1] in RUN_FILES:
             folders.setdefault("/".join(parts[:-1]), {})[parts[-1]] = str(name)
     with_rows = sorted(f for f, files in folders.items() if ROWS in files)
     if not with_rows:
@@ -125,15 +150,33 @@ def find_run_files(names: Sequence[str], model: str, run_dir: str) -> tuple[str,
     return folder, {f: folders[folder][f] for f in RUN_FILES}
 
 
-def expected_conditions(experiment: str, n_layers: int | None = None) -> list[str]:
-    """rq1: the seven R1.1 conditions; rq2: rq2_unmasked + knockout_L00 .. knockout_L<n_layers - 1>."""
+def expected_conditions(experiment: str, n_layers: int | None = None, method: str | None = None) -> list[str]:
+    """rq1: the seven R1.1 conditions; rq2: rq2_unmasked + knockout_L00 .. knockout_L<n_layers - 1>; rq4: the
+    method's row conditions in run_pope.py (vcd: vcd, vcd_sample; pai and pai_always: pai)."""
     if experiment == "rq1":
         return list(RQ1_CONDITIONS)
     if experiment == "rq2":
         if n_layers is None:
             raise ValueError("rq2 needs n_layers")
         return r2.rq2_conditions(n_layers)
+    if experiment == "rq4":
+        return list(rp.METHOD_CONDITIONS[rq4_run_method(method)])
     raise ValueError(f"unknown experiment {experiment!r}; choose from {list(EXPERIMENTS)}")
+
+
+def rq4_run_method(method: str | None) -> str:
+    """run_pope.py's --method for an rq4 --method (pai_always -> pai); ValueError for anything else."""
+    if method not in RQ4_METHODS:
+        raise ValueError(f"rq4 needs a method from {sorted(RQ4_METHODS)}, got {method!r}")
+    return RQ4_METHODS[method][0]
+
+
+def expected_method_settings(method: str, seed: int) -> dict[str, Any]:
+    """The method_settings run_pope.py records for an rq4 --method run with the published settings and `seed`."""
+    run_method, params = RQ4_METHODS[method]
+    settings = rp.method_settings(run_method, params, seed)
+    assert settings is not None
+    return settings
 
 
 def expected_keys(manifest: pd.DataFrame, conditions: Sequence[str], limit: int | None) -> list[Key]:
@@ -156,6 +199,13 @@ def _finite(value: str) -> bool:
         return False
 
 
+def _neg_inf(value: str) -> bool:
+    try:
+        return float(value) == -math.inf
+    except ValueError:
+        return False
+
+
 def _int_or_none(value: str) -> int | None:
     try:
         return int(value)
@@ -174,11 +224,14 @@ def _examples(items: Sequence[Any]) -> str:
 
 
 def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], model_id: str,
-                  n_image_tokens: int, n_layers: int | None = None) -> dict[str, Any]:
+                  n_image_tokens: int, n_layers: int | None = None, method: str | None = None) -> dict[str, Any]:
     """Check a rows.csv (bytes) against the expected keys; returns counts plus "problems" (empty = valid).
 
     Torn or malformed records (wrong field count) are problems and are not counted as rows. Non-finite means NaN,
-    inf, empty or not a number. `n_layers` (rq2) also checks the rows' n_layers column.
+    inf, empty or not a number. `n_layers` (rq2) also checks the rows' n_layers column. `method` (rq4: run_pope's
+    --method) checks the rows' method column and accepts a yes_logit / no_logit of -inf where the row's
+    yes_plausible / no_plausible is 0 and two_way_fallback is not 1 (the method masked every variant of that answer;
+    counted in n_masked_neg_inf); p_yes must still be finite.
     """
     problems: list[str] = []
     out: dict[str, Any] = {"n_rows": 0, "n_expected_rows": len(keys)}
@@ -201,6 +254,9 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
     bad_tokens: list[str] = []
     wrong_model: list[Key] = []
     wrong_layers: list[Key] = []
+    wrong_method: list[Key] = []
+    masked = {"yes_logit": 0, "no_logit": 0}
+    plausible_col = {"yes_logit": "yes_plausible", "no_logit": "no_plausible"}
     for i, rec in enumerate(records, start=1):
         if len(rec) != len(header):
             malformed.append(i)
@@ -208,8 +264,15 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
         key: Key = (rec[idx[KEY_COLS[0]]], rec[idx[KEY_COLS[1]]], rec[idx[KEY_COLS[2]]], rec[idx[KEY_COLS[3]]])
         counts[key] += 1
         for c in FINITE_COLUMNS:
-            if not _finite(rec[idx[c]]):
-                nonfinite[c].append(key)
+            if _finite(rec[idx[c]]):
+                continue
+            if (method is not None and c in plausible_col and _neg_inf(rec[idx[c]])
+                    and rec[idx[plausible_col[c]]] == "0" and rec[idx["two_way_fallback"]] != "1"):
+                masked[c] += 1  # the method's score: every variant of this answer is outside the plausibility set
+                continue
+            nonfinite[c].append(key)
+        if method is not None and rec[idx["method"]] != method:
+            wrong_method.append(key)
         want = expected_visual_tokens(n_image_tokens, key[3])
         got = _int_or_none(rec[idx["n_visual_tokens"]])
         if got != want:
@@ -242,6 +305,8 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
         problems.append(f"{len(wrong_model)} row(s) whose model is not {model_id}: {_examples(wrong_model)}")
     if wrong_layers:
         problems.append(f"{len(wrong_layers)} row(s) whose n_layers is not {n_layers}: {_examples(wrong_layers)}")
+    if wrong_method:
+        problems.append(f"{len(wrong_method)} row(s) whose method is not {method}: {_examples(wrong_method)}")
     n_rows = sum(counts.values())
     out.update({
         "n_rows": n_rows,
@@ -259,13 +324,16 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
     })
     if n_layers is not None:
         out["n_wrong_n_layers"] = len(wrong_layers)
+    if method is not None:
+        out["n_wrong_method"] = len(wrong_method)
+        out["n_masked_neg_inf"] = masked
     return out
 
 
 def validate_meta(meta: Any, *, model: str, model_id: str, experiment: str, manifest_name: str,
-                  manifest_sha256: str, limit: int | None) -> dict[str, Any]:
+                  manifest_sha256: str, limit: int | None, method: str | None = None) -> dict[str, Any]:
     """Check a parsed rows.meta.json; returns what was checked plus "problems" (empty = valid) and, for rq2,
-    "n_layers" (None if unusable)."""
+    "n_layers" (None if unusable). rq4 needs `method` (a key of RQ4_METHODS)."""
     if not isinstance(meta, dict):
         return {"problems": [f"{META} is not a JSON object"], "n_layers": None}
     problems: list[str] = []
@@ -297,9 +365,28 @@ def validate_meta(meta: Any, *, model: str, model_id: str, experiment: str, mani
             n_layers = nl
         else:
             problems.append(f"meta n_layers is {nl!r}, not a positive integer; rq2 keys cannot be checked")
-    return {"model": meta.get("model"), "model_id": meta.get("model_id"),
-            "manifest": {"name": man.get("name"), "sha256": man.get("sha256")}, "limit": meta.get("limit"),
-            "greedy_check": greedy_out, "n_layers": n_layers, "problems": problems}
+    out: dict[str, Any] = {"model": meta.get("model"), "model_id": meta.get("model_id"),
+                           "manifest": {"name": man.get("name"), "sha256": man.get("sha256")},
+                           "limit": meta.get("limit"), "greedy_check": greedy_out, "n_layers": n_layers}
+    if experiment == "rq4":
+        run_method = rq4_run_method(method)
+        if meta.get("method") != run_method:
+            problems.append(f"meta method is {meta.get('method')!r}, not {run_method!r} (--method {method})")
+        seed = meta.get("seed")
+        got = meta.get("method_settings")
+        if not isinstance(seed, int) or isinstance(seed, bool):
+            problems.append(f"meta seed is {seed!r}, not an integer; the method settings cannot be checked")
+        elif not isinstance(got, dict):
+            problems.append(f"meta method_settings is {got!r}, not the {method} settings")
+        else:
+            want = expected_method_settings(str(method), seed)
+            diff = {k: {"meta": got.get(k), "expected": want.get(k)} for k in sorted(set(got) | set(want))
+                    if got.get(k) != want.get(k)}
+            if diff:
+                problems.append(f"meta method_settings differ from the published {method} settings: {diff}")
+        out.update({"method": meta.get("method"), "method_settings": got, "seed": seed})
+    out["problems"] = problems
+    return out
 
 
 def existing_outputs(dest: Path) -> list[Path]:
@@ -420,6 +507,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--model", required=True, choices=sorted(MODEL_VISUAL_TOKENS))
     p.add_argument("--experiment", required=True, choices=EXPERIMENTS)
     p.add_argument("--manifest", required=True, choices=MANIFESTS, help="the run's manifest (manifests/<name>.csv)")
+    p.add_argument("--method", default=None, choices=sorted(RQ4_METHODS),
+                   help="rq4 only (required there): the method folder <model>/rq4/<method>/ (pai_always = run_pope.py "
+                        "--method pai --pai-first-token always)")
     p.add_argument("--source-note", required=True,
                    help="where the zip came from, e.g. the Kaggle notebook and version (stored in import.json)")
     p.add_argument("--out", default="results", help="results root (default results; relative to the project root); "
@@ -432,6 +522,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         p.error(f"--limit must be >= 1, got {args.limit}")
     if not args.source_note.strip():
         p.error("--source-note must not be empty")
+    if args.experiment == "rq4" and args.method is None:
+        p.error(f"--experiment rq4 needs --method ({', '.join(sorted(RQ4_METHODS))})")
+    if args.experiment != "rq4" and args.method is not None:
+        p.error("--method is for --experiment rq4 only")
     return args
 
 
@@ -441,7 +535,7 @@ def _summary_line(status: str, args: argparse.Namespace, source: str, rows: Mapp
     greedy = (f"greedy {g.get('agree')}/{g.get('n')} {'PASS' if g.get('passed') is True else 'FAIL'}"
               if isinstance(g, dict) else "greedy n/a (not in the run's meta)")
     nonfinite = sum(rows.get("n_nonfinite", {}).values())
-    return (f"{status} {args.model}/{run_dir_name(args.experiment, args.limit)} <- {source}: "
+    return (f"{status} {args.model}/{run_dir_name(args.experiment, args.limit, args.method)} <- {source}: "
             f"{rows.get('n_rows')} rows of {rows.get('n_expected_rows')} expected "
             f"({rows.get('n_questions')} questions x {rows.get('n_conditions')} conditions); "
             f"missing {rows.get('n_missing_keys')}, extra {rows.get('n_extra_keys')}, duplicate "
@@ -457,7 +551,7 @@ def main(argv: Sequence[str] | None = None, *, manifest_dir: str | Path = M.MANI
     started = utc_now()
     git = git_state()  # the code's state when the import starts
     root = PROJECT_ROOT
-    run_dir = run_dir_name(args.experiment, args.limit)
+    run_dir = run_dir_name(args.experiment, args.limit, args.method)
     out = Path(args.out)
     dest = (out if out.is_absolute() else root / out) / args.model / run_dir
     label = f"{args.model}/{run_dir}"
@@ -486,7 +580,8 @@ def main(argv: Sequence[str] | None = None, *, manifest_dir: str | Path = M.MANI
     else:
         meta_problem = None
     meta_check = validate_meta(meta, model=args.model, model_id=model_id, experiment=args.experiment,
-                               manifest_name=args.manifest, manifest_sha256=manifest_sha, limit=args.limit)
+                               manifest_name=args.manifest, manifest_sha256=manifest_sha, limit=args.limit,
+                               method=args.method)
     if meta_problem is not None:
         meta_check["problems"] = [meta_problem]
     n_layers = meta_check.get("n_layers")
@@ -495,11 +590,12 @@ def main(argv: Sequence[str] | None = None, *, manifest_dir: str | Path = M.MANI
         rows_check = {"n_rows": None, "n_expected_rows": None,
                       "problems": [f"{ROWS} not checked: the expected rq2 conditions need the meta's n_layers"]}
     else:
-        conditions = expected_conditions(args.experiment, n_layers)
+        conditions = expected_conditions(args.experiment, n_layers, args.method)
         keys = expected_keys(M.load_manifest(manifest_file), conditions, args.limit)
         rows_check = validate_rows(data[ROWS], columns=ROW_COLUMNS[args.experiment], keys=keys, model_id=model_id,
                                    n_image_tokens=MODEL_VISUAL_TOKENS[args.model],
-                                   n_layers=n_layers if args.experiment == "rq2" else None)
+                                   n_layers=n_layers if args.experiment == "rq2" else None,
+                                   method=rq4_run_method(args.method) if args.experiment == "rq4" else None)
     problems = [*meta_check.pop("problems"), *rows_check.pop("problems")]
     source_name = source.path.name
     if problems:
@@ -509,7 +605,7 @@ def main(argv: Sequence[str] | None = None, *, manifest_dir: str | Path = M.MANI
                             f"{len(problems)} problem(s); nothing written"), file=sys.stderr)
         return 1
     validation = {"passed": True, "rows": rows_check, "meta": meta_check, "experiment": args.experiment,
-                  "run_folder": run_dir, "limit": args.limit}
+                  "method": args.method, "run_folder": run_dir, "limit": args.limit}
     if args.dry_run:
         print(_summary_line("DRY RUN OK", args, source_name, rows_check, meta_check,
                             f"nothing written (destination {_display(dest, root)}/)"))
@@ -528,6 +624,7 @@ def main(argv: Sequence[str] | None = None, *, manifest_dir: str | Path = M.MANI
             "model": args.model,
             "model_id": model_id,
             "experiment": args.experiment,
+            "method": args.method,
             "run_folder": run_dir,
             "limit": args.limit,
             "manifest": {"name": args.manifest, "path": _display(manifest_file, root), "sha256": manifest_sha},

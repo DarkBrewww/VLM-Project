@@ -1,0 +1,25 @@
+{
+  "notes": [
+    "Hand-built HallusionBench rows; answer worked out by hand from utils.py get_eval_all / get_eval_pair_all /",
+    "get_eval_fig. VD set 0: figure 0 (original) and figure 1 (edited), questions 0 and 1 on each. VS set 0:",
+    "figure 0 = no figure (visual_input 0), figure 1, questions 0 and 1 on each. Wrong: VD fig 1 q 0 and VS fig 0",
+    "q 1. aAcc = 6/8. Pairs (category, subcategory, set, question): VD q0 wrong, VD q1 right, VS q0 right, VS q1",
+    "wrong -> 2/4. Figures (category, subcategory, set, figure) without VS figure 0: VD fig0 right, VD fig1 wrong,",
+    "VS fig1 right -> 2/3 (counting VS figure 0, which has a wrong answer, would give 2/4)."
+  ],
+  "rows": [
+    {"category": "VD", "subcategory": "illusion", "set_id": "0", "figure_id": "0", "hb_question_id": "0", "visual_input": "1", "answer": "yes", "pred": "yes"},
+    {"category": "VD", "subcategory": "illusion", "set_id": "0", "figure_id": "0", "hb_question_id": "1", "visual_input": "1", "answer": "no", "pred": "no"},
+    {"category": "VD", "subcategory": "illusion", "set_id": "0", "figure_id": "1", "hb_question_id": "0", "visual_input": "2", "answer": "no", "pred": "yes"},
+    {"category": "VD", "subcategory": "illusion", "set_id": "0", "figure_id": "1", "hb_question_id": "1", "visual_input": "2", "answer": "yes", "pred": "Yes"},
+    {"category": "VS", "subcategory": "chart", "set_id": "0", "figure_id": "0", "hb_question_id": "0", "visual_input": "0", "answer": "yes", "pred": "yes"},
+    {"category": "VS", "subcategory": "chart", "set_id": "0", "figure_id": "0", "hb_question_id": "1", "visual_input": "0", "answer": "no", "pred": "yes"},
+    {"category": "VS", "subcategory": "chart", "set_id": "0", "figure_id": "1", "hb_question_id": "0", "visual_input": "1", "answer": "yes", "pred": "yes"},
+    {"category": "VS", "subcategory": "chart", "set_id": "0", "figure_id": "1", "hb_question_id": "1", "visual_input": "1", "answer": "no", "pred": "NO"}
+  ],
+  "expected": {
+    "n_questions": 8, "all_accuracy": 0.75,
+    "n_pairs": 4, "pair_accuracy": 0.5,
+    "n_figures": 3, "figure_accuracy": 0.6666666666666666
+  }
+}

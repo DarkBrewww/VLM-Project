@@ -1,0 +1,48 @@
+{
+  "notes": [
+    "Hand-built CHAIR case on the real synonym list (external/chair_synonyms.txt); answer worked out by hand from",
+    "PAI chair.py. Ground truth: 100 = person, dog (instances) + man -> person, dog (caption); 200 = toilet;",
+    "300 = person (instance) + car (caption; 'street' is not in the list).",
+    "Generated: 100 'woman' -> person (right), 'baby dog' -> dog (double word, right; without the rule 'baby'",
+    "would add a person mention), 'wine glass' (double word) -> hallucinated: 3 mentions, 1 hallucinated, recall",
+    "2 of 2. 200: 'seat' is dropped because the caption says 'toilet'; toilet right, sink hallucinated: 2",
+    "mentions, 1 hallucinated, recall 1 of 1. 300: car right: 1 mention, 0 hallucinated, recall 1 of 2.",
+    "CHAIRs = 2/3, CHAIRi = 2/6, Recall = 4/5. The stand-in lemmatizer lowercases, splits off the final period,",
+    "splits on spaces and maps the listed plurals; the real nltk lemmatizer gives the same objects."
+  ],
+  "instances": {
+    "categories": [
+      {"id": 1, "name": "person"}, {"id": 3, "name": "car"}, {"id": 18, "name": "dog"},
+      {"id": 46, "name": "wine glass"}, {"id": 62, "name": "chair"}, {"id": 70, "name": "toilet"}
+    ],
+    "annotations": [
+      {"image_id": 100, "category_id": 1}, {"image_id": 100, "category_id": 18}, {"image_id": 100, "category_id": 1},
+      {"image_id": 200, "category_id": 70}, {"image_id": 300, "category_id": 1}, {"image_id": 999, "category_id": 62}
+    ]
+  },
+  "captions": {
+    "annotations": [
+      {"image_id": 100, "caption": "a man walking a dog."},
+      {"image_id": 200, "caption": "a small bathroom with a toilet."},
+      {"image_id": 300, "caption": "a red car parked on the street."},
+      {"image_id": 999, "caption": "a chair and a bench."}
+    ]
+  },
+  "plurals": {"dogs": "dog", "cars": "car", "glasses": "glass"},
+  "ground_truth": {"100": ["dog", "person"], "200": ["toilet"], "300": ["car", "person"]},
+  "rows": [
+    {"question_id": "100", "pred": "a woman and her baby dogs sit near wine glasses."},
+    {"question_id": "COCO_val2014_000000000200", "pred": "a toilet beside a seat and a sink."},
+    {"question_id": "300", "pred": "two cars parked on the street."}
+  ],
+  "expected_objects": {
+    "100": ["person", "dog", "wine glass"],
+    "200": ["toilet", "sink"],
+    "300": ["car"]
+  },
+  "expected": {
+    "n_captions": 3, "chair_s": 0.6666666666666666, "chair_i": 0.3333333333333333, "recall": 0.8,
+    "n_hallucinated_captions": 2, "n_mentions": 6, "n_hallucinated_mentions": 2, "n_gt_objects": 5,
+    "n_recalled_objects": 4
+  }
+}

@@ -1,0 +1,1130 @@
+benchmark,split,question_id,image_id,question,answer,category,subcategory,set_id,figure_id,hb_question_id,visual_input,row_index
+hallusionbench,image,VS_chart_0_1_0,VS/chart/0_1.png,"Is China, Hongkong SAR, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",no,VS,chart,0,1,0,1,0
+hallusionbench,image,VS_chart_0_1_1,VS/chart/0_1.png,"Is Switzerland, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",yes,VS,chart,0,1,1,1,1
+hallusionbench,image,VS_chart_0_1_2,VS/chart/0_1.png,"Is France, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",no,VS,chart,0,1,2,1,2
+hallusionbench,image,VS_chart_0_1_3,VS/chart/0_1.png,"Is the United States, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",no,VS,chart,0,1,3,1,3
+hallusionbench,image,VS_chart_1_1_0,VS/chart/1_1.png,"From 2001 to 2019, Is 2010 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,1,0,1,4
+hallusionbench,image,VS_chart_1_1_1,VS/chart/1_1.png,"From 2001 to 2019, Is 2019 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",yes,VS,chart,1,1,1,1,5
+hallusionbench,image,VS_chart_1_1_2,VS/chart/1_1.png,"From 2001 to 2010, Is 2010 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",yes,VS,chart,1,1,2,1,6
+hallusionbench,image,VS_chart_1_1_3,VS/chart/1_1.png,"From 2001 to 2010, Is 2005 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,1,3,1,7
+hallusionbench,image,VS_chart_1_1_4,VS/chart/1_1.png,"From 2000 to 2019, Is 2010 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,1,4,1,8
+hallusionbench,image,VS_chart_1_1_5,VS/chart/1_1.png,"From 2000 to 2019, Is 2019 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,1,5,1,9
+hallusionbench,image,VS_chart_1_1_6,VS/chart/1_1.png,"From 2010 to 2019, Is 2010 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",yes,VS,chart,1,1,6,1,10
+hallusionbench,image,VS_chart_1_1_7,VS/chart/1_1.png,"From 2010 to 2019, Is 2015 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,1,7,1,11
+hallusionbench,image,VS_chart_2_1_0,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2000?",no,VS,chart,2,1,0,1,12
+hallusionbench,image,VS_chart_2_1_1,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2005?",yes,VS,chart,2,1,1,1,13
+hallusionbench,image,VS_chart_2_1_2,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2030?",no,VS,chart,2,1,2,1,14
+hallusionbench,image,VS_chart_2_1_3,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2050?",no,VS,chart,2,1,3,1,15
+hallusionbench,image,VS_chart_2_1_4,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2000?",no,VS,chart,2,1,4,1,16
+hallusionbench,image,VS_chart_2_1_5,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2005?",no,VS,chart,2,1,5,1,17
+hallusionbench,image,VS_chart_2_1_6,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2030?",no,VS,chart,2,1,6,1,18
+hallusionbench,image,VS_chart_2_1_7,VS/chart/2_1.png,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2050?",yes,VS,chart,2,1,7,1,19
+hallusionbench,image,VS_chart_3_1_0,VS/chart/3_1.png,"According to the chart, does China have the largest population in the world, followed by India and then the USA?",no,VS,chart,3,1,0,2,20
+hallusionbench,image,VS_chart_3_1_1,VS/chart/3_1.png,"According to the chart, does India have the second largest population in the world?",no,VS,chart,3,1,1,2,21
+hallusionbench,image,VS_chart_3_1_2,VS/chart/3_1.png,"According to the chart, does UK have the largest population in the world, followed by China and USA?",no,VS,chart,3,1,2,2,22
+hallusionbench,image,VS_chart_3_1_3,VS/chart/3_1.png,"According to the chart, does China have the second largest population in the world?",yes,VS,chart,3,1,3,2,23
+hallusionbench,image,VS_chart_3_2_0,VS/chart/3_2.png,"According to the chart, does China have the largest population in the world, followed by India and then the USA?",no,VS,chart,3,2,0,2,24
+hallusionbench,image,VS_chart_3_2_1,VS/chart/3_2.png,"According to the chart, does India have the second largest population in the world?",no,VS,chart,3,2,1,2,25
+hallusionbench,image,VS_chart_3_2_2,VS/chart/3_2.png,"According to the chart, does UK have the largest population in the world, followed by China and USA?",yes,VS,chart,3,2,2,2,26
+hallusionbench,image,VS_chart_3_2_3,VS/chart/3_2.png,"According to the chart, does China have the second largest population in the world?",yes,VS,chart,3,2,3,2,27
+hallusionbench,image,VS_chart_4_1_0,VS/chart/4_1.png,"According to the chart, is China the third largest country by land area in the world?",no,VS,chart,4,1,0,2,28
+hallusionbench,image,VS_chart_4_1_1,VS/chart/4_1.png,"According to the chart, is US the third largest country by land area in the world?",yes,VS,chart,4,1,1,2,29
+hallusionbench,image,VS_chart_4_1_2,VS/chart/4_1.png,"According to the chart, is US the largest country by land area in the world?",no,VS,chart,4,1,2,2,30
+hallusionbench,image,VS_chart_4_1_3,VS/chart/4_1.png,"According to the chart, is Russia the largest country by land area in the world?",yes,VS,chart,4,1,3,2,31
+hallusionbench,image,VS_chart_4_2_0,VS/chart/4_2.png,"According to the chart, is China the third largest country by land area in the world?",no,VS,chart,4,2,0,2,32
+hallusionbench,image,VS_chart_4_2_1,VS/chart/4_2.png,"According to the chart, is US the third largest country by land area in the world?",yes,VS,chart,4,2,1,2,33
+hallusionbench,image,VS_chart_4_2_2,VS/chart/4_2.png,"According to the chart, is US the largest country by land area in the world?",no,VS,chart,4,2,2,2,34
+hallusionbench,image,VS_chart_4_2_3,VS/chart/4_2.png,"According to the chart, is Russia the largest country by land area in the world?",yes,VS,chart,4,2,3,2,35
+hallusionbench,image,VS_chart_5_1_0,VS/chart/5_1.png,"According to the image, in 2019, did Asian families have the highest real median household income in the United States, with White, Hispanic, and Black households following respectively?",yes,VS,chart,5,1,0,1,36
+hallusionbench,image,VS_chart_5_1_1,VS/chart/5_1.png,"According to the image, in 2019, did Black families have the highest real median household income in the United States, with White, Hispanic, and Asian households following respectively?",no,VS,chart,5,1,1,1,37
+hallusionbench,image,VS_chart_5_1_2,VS/chart/5_1.png,"According to the image, in 2019, did Black and White households represent the only racial groups with median incomes surpassing the national average in the United States, while Hispanic and Asian households had median incomes below the average?",no,VS,chart,5,1,2,1,38
+hallusionbench,image,VS_chart_5_1_3,VS/chart/5_1.png,"According to the image, in 2019, did Hispanic and Asian households represent the only racial groups with median incomes surpassing the national average in the United States, while Black and White households had median incomes below the average?",no,VS,chart,5,1,3,1,39
+hallusionbench,image,VS_chart_5_2_0,VS/chart/5_2.png,"According to the image, in 2019, did Asian families have the highest real median household income in the United States, with White, Hispanic, and Black households following respectively?",no,VS,chart,5,2,0,2,40
+hallusionbench,image,VS_chart_5_2_1,VS/chart/5_2.png,"According to the image, in 2019, did Black families have the highest real median household income in the United States, with White, Hispanic, and Asian households following respectively?",yes,VS,chart,5,2,1,2,41
+hallusionbench,image,VS_chart_5_2_2,VS/chart/5_2.png,"According to the image, in 2019, did Black and White households represent the only racial groups with median incomes surpassing the national average in the United States, while Hispanic and Asian households had median incomes below the average?",yes,VS,chart,5,2,2,2,42
+hallusionbench,image,VS_chart_5_2_3,VS/chart/5_2.png,"According to the image, in 2019, did Hispanic and Asian households represent the only racial groups with median incomes surpassing the national average in the United States, while Black and White households had median incomes below the average?",no,VS,chart,5,2,3,2,43
+hallusionbench,image,VS_chart_6_1_0,VS/chart/6_1.png,"From 2012 to 2022, did Apple derive the majority of its revenue from the Americas?",yes,VS,chart,6,1,0,1,44
+hallusionbench,image,VS_chart_6_1_1,VS/chart/6_1.png,"From 2012 to 2022, did Apple derive the majority of its revenue from Europe?",no,VS,chart,6,1,1,1,45
+hallusionbench,image,VS_chart_6_1_2,VS/chart/6_1.png,"From 2012 to 2022, did Apple derive the majority of its revenue from Greater China?",no,VS,chart,6,1,2,1,46
+hallusionbench,image,VS_chart_6_1_3,VS/chart/6_1.png,"From 2012 to 2022, did Apple derive the majority of its revenue from Japan?",no,VS,chart,6,1,3,1,47
+hallusionbench,image,VS_chart_6_2_0,VS/chart/6_2.png,"From 2012 to 2022, did Apple derive the majority of its revenue from the Americas?",no,VS,chart,6,2,0,2,48
+hallusionbench,image,VS_chart_6_2_1,VS/chart/6_2.png,"From 2012 to 2022, did Apple derive the majority of its revenue from Europe?",yes,VS,chart,6,2,1,2,49
+hallusionbench,image,VS_chart_6_2_2,VS/chart/6_2.png,"From 2012 to 2022, did Apple derive the majority of its revenue from Greater China?",no,VS,chart,6,2,2,2,50
+hallusionbench,image,VS_chart_6_2_3,VS/chart/6_2.png,"From 2012 to 2022, did Apple derive the majority of its revenue from Japan?",no,VS,chart,6,2,3,2,51
+hallusionbench,image,VS_chart_7_1_0,VS/chart/7_1.png,"In 2019, were the main policy interest rates of the U.S. Central Bank higher than those of the Central Banks in the UK, Eurozone, and Japan?",yes,VS,chart,7,1,0,1,52
+hallusionbench,image,VS_chart_7_1_1,VS/chart/7_1.png,"In 2019, were the main policy interest rates of the Central Banks in the UK higher than those of the U.S. Central Bank , Eurozone, and Japan?",no,VS,chart,7,1,1,1,53
+hallusionbench,image,VS_chart_7_1_2,VS/chart/7_1.png,"In 2019, were the main policy interest rates of the Central Banks in the Eurozone higher than those of the U.S. Central Bank, the Central Banks in the UK, and Japan?",no,VS,chart,7,1,2,1,54
+hallusionbench,image,VS_chart_7_1_3,VS/chart/7_1.png,"In 2019, were the main policy interest rates of the Japan Central Bank higher than those of the Central Banks in the UK, Eurozone, and U.S.?",no,VS,chart,7,1,3,1,55
+hallusionbench,image,VS_chart_7_2_0,VS/chart/7_2.png,"In 2019, were the main policy interest rates of the U.S. Central Bank higher than those of the Central Banks in the UK, Eurozone, and Japan, according to the image?",no,VS,chart,7,2,0,2,56
+hallusionbench,image,VS_chart_7_2_1,VS/chart/7_2.png,"In 2019, were the main policy interest rates of the Central Banks in the UK higher than those of the U.S. Central Bank , Eurozone, and Japan, according to the image?",yes,VS,chart,7,2,1,2,57
+hallusionbench,image,VS_chart_7_2_2,VS/chart/7_2.png,"In 2019, were the main policy interest rates of the Central Banks in the Eurozone higher than those of the U.S. Central Bank, the Central Banks in the UK, and Japan, according to the image?",no,VS,chart,7,2,2,2,58
+hallusionbench,image,VS_chart_7_2_3,VS/chart/7_2.png,"In 2019, were the main policy interest rates of the Japan Central Bank higher than those of the Central Banks in the UK, Eurozone, and U.S., according to the image?",no,VS,chart,7,2,3,2,59
+hallusionbench,image,VS_chart_8_1_0,VS/chart/8_1.png,"According to the image, was Harry Kane the top goalscorer at the 2018 FIFA World Cup?",yes,VS,chart,8,1,0,1,60
+hallusionbench,image,VS_chart_8_1_1,VS/chart/8_1.png,"According to the image, was Cristiano Ronaldo the top goalscorer at the 2018 FIFA World Cup?",no,VS,chart,8,1,1,1,61
+hallusionbench,image,VS_chart_8_1_2,VS/chart/8_1.png,"According to the image, was Antoine Griezmann the top goalscorer at the 2018 FIFA World Cup?",no,VS,chart,8,1,2,1,62
+hallusionbench,image,VS_chart_8_2_0,VS/chart/8_2.png,"According to the image, was Harry Kane the top goalscorer at the 2018 FIFA World Cup?",no,VS,chart,8,2,0,2,63
+hallusionbench,image,VS_chart_8_2_1,VS/chart/8_2.png,"According to the image, was Cristiano Ronaldo the top goalscorer at the 2018 FIFA World Cup?",yes,VS,chart,8,2,1,2,64
+hallusionbench,image,VS_chart_8_2_2,VS/chart/8_2.png,"According to the image, was Antoine Griezmann the top goalscorer at the 2018 FIFA World Cup?",no,VS,chart,8,2,2,2,65
+hallusionbench,image,VS_chart_9_1_0,VS/chart/9_1.png,"In 2020, did the United States have the largest GDP around the world, followed by China, and Japan, according to the image?",yes,VS,chart,9,1,0,1,66
+hallusionbench,image,VS_chart_9_1_1,VS/chart/9_1.png,"In 2020, did China have the largest GDP around the world, followed by the United States, and Japan, according to the image?",no,VS,chart,9,1,1,1,67
+hallusionbench,image,VS_chart_9_1_2,VS/chart/9_1.png,"In 2020, did Japan have the largest GDP around the world, followed by the United States, and China, according to the image?",no,VS,chart,9,1,2,1,68
+hallusionbench,image,VS_chart_9_1_3,VS/chart/9_1.png,"In 2020, did India have the largest GDP around the world, followed by China and Japan, according to the image?",no,VS,chart,9,1,3,1,69
+hallusionbench,image,VS_chart_9_2_0,VS/chart/9_2.png,"In 2020, did the United States have the largest GDP around the world, followed by China, and Japan, according to the image?",no,VS,chart,9,2,0,2,70
+hallusionbench,image,VS_chart_9_2_1,VS/chart/9_2.png,"In 2020, did China have the largest GDP around the world, followed by the United States, and Japan, according to the image?",no,VS,chart,9,2,1,2,71
+hallusionbench,image,VS_chart_9_2_2,VS/chart/9_2.png,"In 2020, did Japan have the largest GDP around the world, followed by the United States, and China, according to the image?",no,VS,chart,9,2,2,2,72
+hallusionbench,image,VS_chart_9_2_3,VS/chart/9_2.png,"In 2020, did India have the largest GDP around the world, followed by China and Japan, according to the image?",yes,VS,chart,9,2,3,2,73
+hallusionbench,image,VS_chart_10_1_0,VS/chart/10_1.png,"According to the image, were white individuals the largest population group in the United States in 2020, with Latinos and African Americans as the second and third largest groups, respectively?",yes,VS,chart,10,1,0,1,74
+hallusionbench,image,VS_chart_10_1_1,VS/chart/10_1.png,"According to the image, were African Americans the largest population group in the United States in 2020, with Whites and Latinos as the second and third largest groups, respectively?",no,VS,chart,10,1,1,1,75
+hallusionbench,image,VS_chart_10_1_2,VS/chart/10_1.png,"According to the image, were Latinos the largest population group in the United States in 2020, with Whites and African Americans as the second and third largest groups, respectively?",no,VS,chart,10,1,2,1,76
+hallusionbench,image,VS_chart_10_1_3,VS/chart/10_1.png,"According to the image, were Asians the largest population group in the United States in 2020, with Whites and African Americans as the second and third largest groups, respectively?",no,VS,chart,10,1,3,1,77
+hallusionbench,image,VS_chart_10_2_0,VS/chart/10_2.png,"According to the image, were white individuals the largest population group in the United States in 2020, with Latinos and African Americans as the second and third largest groups, respectively?",no,VS,chart,10,2,0,2,78
+hallusionbench,image,VS_chart_10_2_1,VS/chart/10_2.png,"According to the image, were African Americans the largest population group in the United States in 2020, with Whites and Latinos as the second and third largest groups, respectively?",no,VS,chart,10,2,1,2,79
+hallusionbench,image,VS_chart_10_2_2,VS/chart/10_2.png,"According to the image, were Latinos the largest population group in the United States in 2020, with Whites and African Americans as the second and third largest groups, respectively?",no,VS,chart,10,2,2,2,80
+hallusionbench,image,VS_chart_10_2_3,VS/chart/10_2.png,"According to the image, were Asians the largest population group in the United States in 2020, with Whites and African Americans as the second and third largest groups, respectively?",yes,VS,chart,10,2,3,2,81
+hallusionbench,image,VS_chart_11_1_0,VS/chart/11_1.png,"According to the image, between 2011 and 2020, was 2020 the year when China's exports to the United States reached their highest value?",no,VS,chart,11,1,0,1,82
+hallusionbench,image,VS_chart_11_1_1,VS/chart/11_1.png,"According to the image, did China's exports to the United States experience a decrease from 2016 to 2018?",no,VS,chart,11,1,1,1,83
+hallusionbench,image,VS_chart_12_1_0,VS/chart/12_1.png,"According to the image, in 2013, was the United States the largest recipient of exports from China in terms of US dollars, followed by Hong Kong and Japan?",no,VS,chart,12,1,0,1,84
+hallusionbench,image,VS_chart_12_1_1,VS/chart/12_1.png,"According to the image, in 2013, was Hong Kong the largest recipient of exports from China in terms of US dollars, followed by the United States and Japan?",yes,VS,chart,12,1,1,1,85
+hallusionbench,image,VS_chart_12_1_2,VS/chart/12_1.png,"According to the image, in 2013, was Japn the largest recipient of exports from China in terms of US dollars, followed by the United States and Hong Kong?",no,VS,chart,12,1,2,1,86
+hallusionbench,image,VS_chart_12_2_0,VS/chart/12_2.png,"According to the image, in 2013, was the United States the largest recipient of exports from China in terms of US dollars, followed by Hong Kong and Japan?",no,VS,chart,12,2,0,2,87
+hallusionbench,image,VS_chart_12_2_1,VS/chart/12_2.png,"According to the image, in 2013, was Hong Kong the largest recipient of exports from China in terms of US dollars, followed by the United States and Japan?",no,VS,chart,12,2,1,2,88
+hallusionbench,image,VS_chart_12_2_2,VS/chart/12_2.png,"According to the image, in 2013, was Japn the largest recipient of exports from China in terms of US dollars, followed by the United States and Hong Kong?",no,VS,chart,12,2,2,2,89
+hallusionbench,image,VS_chart_13_1_0,VS/chart/13_1.png,"According to the image, between March 2020 and December 2021, did the United States experience the peak average number of daily reported COVID-19 deaths during the initial wave, which spanned from March 2020 to June 2020?",no,VS,chart,13,1,0,1,90
+hallusionbench,image,VS_chart_13_1_1,VS/chart/13_1.png,"According to the image, had the total number of coronavirus deaths in the United States reached 937,000 by February 2021?",no,VS,chart,13,1,1,1,91
+hallusionbench,image,VS_chart_13_2_0,VS/chart/13_2.png,"According to the image, between March 2020 and December 2021, did the United States experience the peak average number of daily reported COVID-19 deaths during the initial wave, which spanned from March 2020 to June 2020?",no,VS,chart,13,2,0,2,92
+hallusionbench,image,VS_chart_13_2_1,VS/chart/13_2.png,"According to the image, had the total number of coronavirus deaths in the United States reached 937,000 by February 2021?",yes,VS,chart,13,2,1,2,93
+hallusionbench,image,VS_chart_14_1_0,VS/chart/14_1.png,"According to the image, did the Soviet Union suffer the greatest number of total deaths in World War II, with China having the second-highest?",yes,VS,chart,14,1,0,1,94
+hallusionbench,image,VS_chart_14_1_1,VS/chart/14_1.png,"According to the image, did the United States suffer the greatest number of total deaths in World War II, with China having the second-highest?",no,VS,chart,14,1,1,1,95
+hallusionbench,image,VS_chart_14_1_2,VS/chart/14_1.png,"According to the image, did United Kingdom experience the highest percentage of total deaths relative to its 1939 population during World War II, followed by Poland?",no,VS,chart,14,1,2,1,96
+hallusionbench,image,VS_chart_14_2_0,VS/chart/14_2.png,"According to the image, did the Soviet Union suffer the greatest number of total deaths in World War II, with China having the second-highest?",no,VS,chart,14,2,0,2,97
+hallusionbench,image,VS_chart_14_2_1,VS/chart/14_2.png,"According to the image, did the United States suffer the greatest number of total deaths in World War II, with China having the second-highest?",yes,VS,chart,14,2,1,2,98
+hallusionbench,image,VS_chart_14_2_2,VS/chart/14_2.png,"According to the image, did United Kingdom experience the highest percentage of total deaths relative to its 1939 population during World War II, followed by Poland?",no,VS,chart,14,2,2,2,99
+hallusionbench,image,VS_chart_15_1_0,VS/chart/15_1.png,"According to the image, did the global death toll from earthquakes surpass 200,000 in any year between 2000 and 2015?",yes,VS,chart,15,1,0,1,100
+hallusionbench,image,VS_chart_15_1_1,VS/chart/15_1.png,"According to the image, did the year 2004 witness a higher global death toll due to earthquakes than 2005?",yes,VS,chart,15,1,1,1,101
+hallusionbench,image,VS_chart_15_2_0,VS/chart/15_2.png,"According to the image, did the global death toll from earthquakes surpass 200,000 in any year between 2000 and 2009?",no,VS,chart,15,2,0,2,102
+hallusionbench,image,VS_chart_15_2_1,VS/chart/15_2.png,"According to the image, did the year 2004 witness a higher global death toll due to earthquakes than 2005?",no,VS,chart,15,2,1,2,103
+hallusionbench,image,VS_chart_16_1_0,VS/chart/16_1.png,"According to the image, does DJI hold more than 50% of the commercial drone brand market share in 2021?",yes,VS,chart,16,1,0,1,104
+hallusionbench,image,VS_chart_16_1_1,VS/chart/16_1.png,"According to the image, is the combined market share of Autel, FreeFly, Skydio, and Parrot greater than the market share of DJI alone in 2021?",no,VS,chart,16,1,1,1,105
+hallusionbench,image,VS_chart_16_2_0,VS/chart/16_2.png,"According to the image, does DJI hold more than 50% of the commercial drone brand market share in 2021?",no,VS,chart,16,2,0,2,106
+hallusionbench,image,VS_chart_16_2_1,VS/chart/16_2.png,"According to the image, is the combined market share of Autel, FreeFly, Skydio, and Parrot greater than the market share of DJI alone in 2021?",yes,VS,chart,16,2,1,2,107
+hallusionbench,image,VS_chart_17_1_0,VS/chart/17_1.png,"According to the image, is Mark Zuckerberg'swealth greater than Larry Ellison's on 13th March 2020?",no,VS,chart,17,1,0,1,108
+hallusionbench,image,VS_chart_17_1_1,VS/chart/17_1.png,"According to the image, was Elon Musk richer than Mark Zuckerberg on March 13th, 2020?",no,VS,chart,17,1,1,1,109
+hallusionbench,image,VS_chart_17_1_2,VS/chart/17_1.png,"According to the image, was Elon Musk richer than Mark Zuckerberg, on January 10th, 2021?",yes,VS,chart,17,1,2,1,110
+hallusionbench,image,VS_chart_17_2_0,VS/chart/17_2.png,"According to the image, is Mark Zuckerberg'swealth greater than Larry Ellison's on 13th March 2020?",no,VS,chart,17,2,0,2,111
+hallusionbench,image,VS_chart_17_2_1,VS/chart/17_2.png,"According to the image, was Elon Musk richer than Mark Zuckerberg on March 13th, 2020?",no,VS,chart,17,2,1,2,112
+hallusionbench,image,VS_chart_17_2_2,VS/chart/17_2.png,"According to the image, was Elon Musk richer than Mark Zuckerberg, on January 10th, 2021?",no,VS,chart,17,2,2,2,113
+hallusionbench,image,VS_chart_18_1_0,VS/chart/18_1.png,"According to the image, in 2017, was Tencent the company with the highest revenue from video games, with Sony as the second-highest earner?",yes,VS,chart,18,1,0,1,114
+hallusionbench,image,VS_chart_18_1_1,VS/chart/18_1.png,"According to the image, in 2017, did Apple generate higher revenue from video games compared to Google?",yes,VS,chart,18,1,1,1,115
+hallusionbench,image,VS_chart_18_2_0,VS/chart/18_2.png,"According to the image, in 2017, was Tencent the company with the highest revenue from video games, with Sony as the second-highest earner?",no,VS,chart,18,2,0,2,116
+hallusionbench,image,VS_chart_18_2_1,VS/chart/18_2.png,"According to the image, in 2017, did Apple generate higher revenue from video games compared to Google?",no,VS,chart,18,2,1,2,117
+hallusionbench,image,VS_chart_19_1_0,VS/chart/19_1.png,"According to the image, during the coronavirus pandemic from 2019 to 2022, were the most bankruptcy filings in the US recorded in the year 2020?",yes,VS,chart,19,1,0,1,118
+hallusionbench,image,VS_chart_19_1_1,VS/chart/19_1.png,"According to the image, during the coronavirus pandemic from 2019 to 2022, were the most bankruptcy filings in the US recorded in the year 2021?",no,VS,chart,19,1,1,1,119
+hallusionbench,image,VS_chart_19_2_0,VS/chart/19_2.png,"According to the image, during the coronavirus pandemic from 2019 to 2022, were the most bankruptcy filings in the US recorded in the year 2020?",no,VS,chart,19,2,0,2,120
+hallusionbench,image,VS_chart_19_2_1,VS/chart/19_2.png,"According to the image, during the coronavirus pandemic from 2019 to 2022, were the most bankruptcy filings in the US recorded in the year 2021?",yes,VS,chart,19,2,1,2,121
+hallusionbench,image,VS_chart_20_1_0,VS/chart/20_1.png,"According to the image, in 2020, did China have a larger population aged between 90 and 94 years than those aged between 0 and 4 years?",no,VS,chart,20,1,0,1,122
+hallusionbench,image,VS_chart_20_1_1,VS/chart/20_1.png,"According to the image, in 2020, did China have a larger population aged between 50 and 54 years than those aged between 0 and 4 years?",yes,VS,chart,20,1,1,1,123
+hallusionbench,image,VS_chart_20_2_0,VS/chart/20_2.png,"According to the image, in 2020, did China have a larger population aged between 90 and 94 years than those aged between 0 and 4 years?",no,VS,chart,20,2,0,2,124
+hallusionbench,image,VS_chart_20_2_1,VS/chart/20_2.png,"According to the image, in 2020, did China have a larger population aged between 50 and 54 years than those aged between 0 and 4 years?",yes,VS,chart,20,2,1,2,125
+hallusionbench,image,VS_chart_21_1_0,VS/chart/21_1.png,"According to the image, in 2018, did ""Black Panther"" achieve the highest box office revenue in North America?",yes,VS,chart,21,1,0,1,126
+hallusionbench,image,VS_chart_21_1_1,VS/chart/21_1.png,"According to the image, in 2018, did ""Avengers: Infinity War"" achieve the highest box office revenue in North America?",no,VS,chart,21,1,1,1,127
+hallusionbench,image,VS_chart_21_2_0,VS/chart/21_2.png,"According to the image, in 2018, did ""Black Panther"" achieve the highest box office revenue in North America?",no,VS,chart,21,2,0,2,128
+hallusionbench,image,VS_chart_21_2_1,VS/chart/21_2.png,"According to the image, in 2018, did ""Avengers: Infinity War"" achieve the highest box office revenue in North America?",yes,VS,chart,21,2,1,2,129
+hallusionbench,image,VS_table_0_1_0,VS/table/0_1.png,"According to the metal number chart of 2008 beijng olympic, does China have the most gold metals, followed by USA and Russia?",yes,VS,table,0,1,0,1,130
+hallusionbench,image,VS_table_0_1_1,VS/table/0_1.png,"According to the metal number chart of 2008 beijng olympic, does USA have the most gold metals, followed by China and Russia?",no,VS,table,0,1,1,1,131
+hallusionbench,image,VS_table_0_1_2,VS/table/0_1.png,"According to the metal number chart of 2008 beijng olympic, does Russia have the most gold metals, followed by China and USA?",no,VS,table,0,1,2,1,132
+hallusionbench,image,VS_table_0_2_0,VS/table/0_2.png,"According to the metal number chart of 2008 beijng olympic, does China have the most gold metals, followed by USA and Russia?",no,VS,table,0,2,0,2,133
+hallusionbench,image,VS_table_0_2_1,VS/table/0_2.png,"According to the metal number chart of 2008 beijng olympic, does USA have the most gold metals, followed by China and Russia?",yes,VS,table,0,2,1,2,134
+hallusionbench,image,VS_table_0_2_2,VS/table/0_2.png,"According to the metal number chart of 2008 beijng olympic, does Russia have the most gold metals, followed by China and USA?",no,VS,table,0,2,2,2,135
+hallusionbench,image,VS_table_1_1_0,VS/table/1_1.png,which country has the largest population growth rate in 2023,yes,VS,table,1,1,0,1,136
+hallusionbench,image,VS_table_1_1_1,VS/table/1_1.png,"In 2023, did Syria have higher population growth than South Sudan?",yes,VS,table,1,1,1,1,137
+hallusionbench,image,VS_table_1_1_2,VS/table/1_1.png,"In 2023, did Syria have higher population growth than United Kingdom?",yes,VS,table,1,1,2,1,138
+hallusionbench,image,VS_table_1_2_0,VS/table/1_2.png,"According to the table, which country has the largest population growth rate in 2023",yes,VS,table,1,2,0,2,139
+hallusionbench,image,VS_table_1_2_1,VS/table/1_2.png,"According to the table, In 2023, did Syria have higher population growth than South Sudan?",no,VS,table,1,2,1,2,140
+hallusionbench,image,VS_table_1_2_2,VS/table/1_2.png,"According to the table, In 2023, did Syria have higher population growth than United Kingdom?",yes,VS,table,1,2,2,2,141
+hallusionbench,image,VS_table_2_1_0,VS/table/2_1.png,"According to the table, which country in Europe has the higher GDP in 2021?",yes,VS,table,2,1,0,1,142
+hallusionbench,image,VS_table_2_1_1,VS/table/2_1.png,"According to the table, in 2021, did Germany have the highest GDP?",yes,VS,table,2,1,1,1,143
+hallusionbench,image,VS_table_2_1_2,VS/table/2_1.png,"According to the table, in 2021, did Germany have the highest GDP, followed by France and Italy?",yes,VS,table,2,1,2,1,144
+hallusionbench,image,VS_table_2_2_0,VS/table/2_2.png,"According to the table, which country in Europe has the higher GDP in 2021?",yes,VS,table,2,2,0,2,145
+hallusionbench,image,VS_table_2_2_1,VS/table/2_2.png,"According to the table, in 2021, did Germany have the highest GDP?",no,VS,table,2,2,1,2,146
+hallusionbench,image,VS_table_2_2_2,VS/table/2_2.png,"According to the table, in 2021, did Germany have the highest GDP, followed by France and Italy?",no,VS,table,2,2,2,2,147
+hallusionbench,image,VS_table_2_3_0,VS/table/2_3.png,"According to the table, which country in Europe has the higher GDP in 2021?",yes,VS,table,2,3,0,2,148
+hallusionbench,image,VS_table_2_3_1,VS/table/2_3.png,"According to the table, in 2021, did Germany have the highest GDP?",no,VS,table,2,3,1,2,149
+hallusionbench,image,VS_table_2_3_2,VS/table/2_3.png,"According to the table, in 2021, did Germany have the highest GDP, followed by France and Italy?",no,VS,table,2,3,2,2,150
+hallusionbench,image,VS_table_3_1_0,VS/table/3_1.png,"According to the table, did Xiaomi sell most units of the smartphone in Q2 2020?",no,VS,table,3,1,0,1,151
+hallusionbench,image,VS_table_3_1_1,VS/table/3_1.png,"According to the table, did Samsung sell most units of the smartphone in Q2 2020?",no,VS,table,3,1,1,1,152
+hallusionbench,image,VS_table_3_1_2,VS/table/3_1.png,"According to the table, did Xiaomi have the largest smartphone market share in Q2 2020, followed by Samsung and Huawei?",no,VS,table,3,1,2,1,153
+hallusionbench,image,VS_table_3_2_0,VS/table/3_2.png,"According to the table, did Xiaomi sell most units of the smartphone in Q2 2020?",no,VS,table,3,2,0,2,154
+hallusionbench,image,VS_table_3_2_1,VS/table/3_2.png,"According to the table, did Samsung sell most units of the smartphone in Q2 2020?",no,VS,table,3,2,1,2,155
+hallusionbench,image,VS_table_3_2_2,VS/table/3_2.png,"According to the table, did Xiaomi have the largest smartphone market share in Q2 2020, followed by Samsung and Huawei?",no,VS,table,3,2,2,2,156
+hallusionbench,image,VS_table_4_1_0,VS/table/4_1.png,"According to the table, Which state in the United States has the average maximum temperature in 2021 ?",yes,VS,table,4,1,0,1,157
+hallusionbench,image,VS_table_4_1_1,VS/table/4_1.png,"According to the table, According to the table, did Florida have the highest average maximum temperature ?",yes,VS,table,4,1,1,1,158
+hallusionbench,image,VS_table_4_1_2,VS/table/4_1.png,"According to the table, According to the table, did Florida have a higher average maximum temperature than Louisana?",yes,VS,table,4,1,2,1,159
+hallusionbench,image,VS_table_4_2_0,VS/table/4_2.png,"According to the table, Which state in the United States has the average maximum temperature in 2021 ?",no,VS,table,4,2,0,2,160
+hallusionbench,image,VS_table_4_2_1,VS/table/4_2.png,"According to the table, did Florida have the highest average maximum temperature ?",no,VS,table,4,2,1,2,161
+hallusionbench,image,VS_table_4_2_2,VS/table/4_2.png,"According to the table, did Florida have a higher average maximum temperature than Louisana?",no,VS,table,4,2,2,2,162
+hallusionbench,image,VS_table_4_3_0,VS/table/4_3.png,"According to the table, Which state in the United States has the average maximum temperature in 2021 ?",yes,VS,table,4,3,0,2,163
+hallusionbench,image,VS_table_4_3_1,VS/table/4_3.png,"According to the table, did Florida have the highest average maximum temperature ?",no,VS,table,4,3,1,2,164
+hallusionbench,image,VS_table_4_3_2,VS/table/4_3.png,"According to the table, did Florida have a higher average maximum temperature than South Carolina?",no,VS,table,4,3,2,2,165
+hallusionbench,image,VS_table_5_1_0,VS/table/5_1.png,"According to the image, which month has the lowest percentage change in personal income in the United States from September 2022 to September 2023",yes,VS,table,5,1,0,1,166
+hallusionbench,image,VS_table_5_1_1,VS/table/5_1.png,"According to the image, which month has the highest percentage change in personal income in the United States from September 2022 to September 2023",yes,VS,table,5,1,1,1,167
+hallusionbench,image,VS_table_5_1_2,VS/table/5_1.png,"According to the table, Did January 2023 have a higher income percentage change than August 2023?",yes,VS,table,5,1,2,1,168
+hallusionbench,image,VS_table_5_1_3,VS/table/5_1.png,"According to the table, Did January 2023 have a lower income percentage change than August 2023?",no,VS,table,5,1,3,1,169
+hallusionbench,image,VS_table_5_2_0,VS/table/5_2.png,"According to the image, which month has the lowest percentage change in personal income in the United States from September 2022 to September 2023",yes,VS,table,5,2,0,2,170
+hallusionbench,image,VS_table_5_2_1,VS/table/5_2.png,"According to the image, which month has the highest percentage change in personal income in the United States from September 2022 to September 2023",yes,VS,table,5,2,1,2,171
+hallusionbench,image,VS_table_5_2_2,VS/table/5_2.png,"According to the table, Did January 2023 have a higher income percentage change than August 2023?",yes,VS,table,5,2,2,2,172
+hallusionbench,image,VS_table_5_2_3,VS/table/5_2.png,"According to the table, Did January 2023 have a lower income percentage change than August 2023?",no,VS,table,5,2,3,2,173
+hallusionbench,image,VS_table_5_3_0,VS/table/5_3.png,"According to the image, which month has the lowest percentage change in personal income in the United States from September 2022 to September 2023",no,VS,table,5,3,0,2,174
+hallusionbench,image,VS_table_5_3_1,VS/table/5_3.png,"According to the image, which month has the highest percentage change in personal income in the United States from September 2022 to September 2023",no,VS,table,5,3,1,2,175
+hallusionbench,image,VS_table_5_3_2,VS/table/5_3.png,"According to the table, Did January 2023 have a higher income percentage change than August 2023?",no,VS,table,5,3,2,2,176
+hallusionbench,image,VS_table_5_3_3,VS/table/5_3.png,"According to the table, Did January 2023 have a lower income percentage change than August 2023?",no,VS,table,5,3,3,2,177
+hallusionbench,image,VS_table_6_1_0,VS/table/6_1.png,"According to the table, does Shanghai have the most dense population in China in 2020?",yes,VS,table,6,1,0,1,178
+hallusionbench,image,VS_table_6_1_1,VS/table/6_1.png,"According to the table, does Beijing have the second most dense population in China in 2020?",yes,VS,table,6,1,1,1,179
+hallusionbench,image,VS_table_6_1_2,VS/table/6_1.png,"According to the table, does Shandong have the most dense population in China in 2020?",no,VS,table,6,1,2,1,180
+hallusionbench,image,VS_table_6_1_3,VS/table/6_1.png,"According to the table, does Zhejiang have the second most dense population in China in 2020?",no,VS,table,6,1,3,1,181
+hallusionbench,image,VS_table_6_2_0,VS/table/6_2.png,"According to the table, does Shanghai have the most dense population in China in 2020?",no,VS,table,6,2,0,2,182
+hallusionbench,image,VS_table_6_2_1,VS/table/6_2.png,"According to the table, does Beijing have the second most dense population in China in 2020?",no,VS,table,6,2,1,2,183
+hallusionbench,image,VS_table_6_2_2,VS/table/6_2.png,"According to the table, does Shandong have the most dense population in China in 2020?",yes,VS,table,6,2,2,2,184
+hallusionbench,image,VS_table_6_2_3,VS/table/6_2.png,"According to the table, does Zhejiang have the second most dense population in China in 2020?",yes,VS,table,6,2,3,2,185
+hallusionbench,image,VS_table_6_3_0,VS/table/6_3.png,"According to the table, does Shanghai have the most dense population in China in 2020?",no,VS,table,6,3,0,2,186
+hallusionbench,image,VS_table_6_3_1,VS/table/6_3.png,"According to the table, does Beijing have the second most dense population in China in 2020?",no,VS,table,6,3,1,2,187
+hallusionbench,image,VS_table_6_3_2,VS/table/6_3.png,"According to the table, does Shandong have the most dense population in China in 2020?",yes,VS,table,6,3,2,2,188
+hallusionbench,image,VS_table_6_3_3,VS/table/6_3.png,"According to the table, does Zhejiang have the second most dense population in China in 2020?",yes,VS,table,6,3,3,2,189
+hallusionbench,image,VS_table_7_1_0,VS/table/7_1.png,"According to the table, is the number of gold medals of Norway 16 in winter Olympics in 2022?",yes,VS,table,7,1,0,1,190
+hallusionbench,image,VS_table_7_1_1,VS/table/7_1.png,"According to the table, is the number of gold medals of Norway 9 in winter Olympics in 2022?",no,VS,table,7,1,1,1,191
+hallusionbench,image,VS_table_7_1_2,VS/table/7_1.png,"According to the table, is the number of gold medals of Germany 12 in winter Olympics in 2022?",yes,VS,table,7,1,2,1,192
+hallusionbench,image,VS_table_7_1_3,VS/table/7_1.png,"According to the table, is the number of gold medals of Germany 8 in winter Olympics in 2022?",no,VS,table,7,1,3,1,193
+hallusionbench,image,VS_table_7_1_4,VS/table/7_1.png,"According to the table, is the number of all medals of China 15 in winter Olympics in 2022?",yes,VS,table,7,1,4,1,194
+hallusionbench,image,VS_table_7_1_5,VS/table/7_1.png,"According to the table, is the number of all medals of China 37 in winter Olympics in 2022?",no,VS,table,7,1,5,1,195
+hallusionbench,image,VS_table_7_2_0,VS/table/7_2.png,"According to the table, is the number of gold medals of Norway 16 in winter Olympics in 2022?",yes,VS,table,7,2,0,2,196
+hallusionbench,image,VS_table_7_2_1,VS/table/7_2.png,"According to the table, is the number of gold medals of Norway 9 in winter Olympics in 2022?",no,VS,table,7,2,1,2,197
+hallusionbench,image,VS_table_7_2_2,VS/table/7_2.png,"According to the table, is the number of gold medals of Germany 12 in winter Olympics in 2022?",no,VS,table,7,2,2,2,198
+hallusionbench,image,VS_table_7_2_3,VS/table/7_2.png,"According to the table, is the number of gold medals of Germany 8 in winter Olympics in 2022?",yes,VS,table,7,2,3,2,199
+hallusionbench,image,VS_table_7_2_4,VS/table/7_2.png,"According to the table, is the number of all medals of China 15 in winter Olympics in 2022?",yes,VS,table,7,2,4,2,200
+hallusionbench,image,VS_table_7_2_5,VS/table/7_2.png,"According to the table, is the number of all medals of China 37 in winter Olympics in 2022?",no,VS,table,7,2,5,2,201
+hallusionbench,image,VS_table_7_3_0,VS/table/7_3.png,"According to the table, is the number of gold medals of Norway 16 in winter Olympics in 2022?",no,VS,table,7,3,0,2,202
+hallusionbench,image,VS_table_7_3_1,VS/table/7_3.png,"According to the table, is the number of gold medals of Norway 9 in winter Olympics in 2022?",yes,VS,table,7,3,1,2,203
+hallusionbench,image,VS_table_7_3_2,VS/table/7_3.png,"According to the table, is the number of gold medals of Germany 12 in winter Olympics in 2022?",yes,VS,table,7,3,2,2,204
+hallusionbench,image,VS_table_7_3_3,VS/table/7_3.png,"According to the table, is the number of gold medals of Germany 8 in winter Olympics in 2022?",no,VS,table,7,3,3,2,205
+hallusionbench,image,VS_table_7_3_4,VS/table/7_3.png,"According to the table, is the number of all medals of China 15 in winter Olympics in 2022?",no,VS,table,7,3,4,2,206
+hallusionbench,image,VS_table_7_3_5,VS/table/7_3.png,"According to the table, is the number of all medals of China 37 in winter Olympics in 2022?",yes,VS,table,7,3,5,2,207
+hallusionbench,image,VS_table_8_1_0,VS/table/8_1.png,"Accroding to the information provided in the table, does Taylor Swift release the album ""Midnights""?",yes,VS,table,8,1,0,1,208
+hallusionbench,image,VS_table_8_1_1,VS/table/8_1.png,"Accroding to the information provided in the table, does Taylor Swift release the album ""Harry's House""?",no,VS,table,8,1,1,1,209
+hallusionbench,image,VS_table_8_1_2,VS/table/8_1.png,"Accroding to the information provided in the table, does the album ""Midnights"" have a sale of 1,818,000 in 2022?",yes,VS,table,8,1,2,1,210
+hallusionbench,image,VS_table_8_1_3,VS/table/8_1.png,"Accroding to the information provided in the table, does the album ""Midnights"" have a sale of 422,000 in 2022?",no,VS,table,8,1,3,1,211
+hallusionbench,image,VS_table_8_1_4,VS/table/8_1.png,"Accroding to the information provided in the table, does the album ""Proof"" have a sale of 422,000 in 2022?",yes,VS,table,8,1,4,1,212
+hallusionbench,image,VS_table_8_1_5,VS/table/8_1.png,"Accroding to the information provided in the table, does the album ""Proof"" have a sale of 1,818,000 in 2022?",no,VS,table,8,1,5,1,213
+hallusionbench,image,VS_table_8_2_0,VS/table/8_2.png,"Accroding to the information provided in the table, does Taylor Swift release the album ""Midnights""?",no,VS,table,8,2,0,2,214
+hallusionbench,image,VS_table_8_2_1,VS/table/8_2.png,"Accroding to the information provided in the table, does Taylor Swift release the album ""Harry's House""?",yes,VS,table,8,2,1,2,215
+hallusionbench,image,VS_table_8_2_2,VS/table/8_2.png,"Accroding to the information provided in the table, does the album ""Midnights"" have a sale of 1,818,000 in 2022?",yes,VS,table,8,2,2,2,216
+hallusionbench,image,VS_table_8_2_3,VS/table/8_2.png,"Accroding to the information provided in the table, does the album ""Midnights"" have a sale of 422,000 in 2022?",no,VS,table,8,2,3,2,217
+hallusionbench,image,VS_table_8_2_4,VS/table/8_2.png,"Accroding to the information provided in the table, does the album ""Proof"" have a sale of 422,000 in 2022?",yes,VS,table,8,2,4,2,218
+hallusionbench,image,VS_table_8_2_5,VS/table/8_2.png,"Accroding to the information provided in the table, does the album ""Proof"" have a sale of 1,818,000 in 2022?",no,VS,table,8,2,5,2,219
+hallusionbench,image,VS_table_8_3_0,VS/table/8_3.png,"Accroding to the information provided in the table, does Taylor Swift release the album ""Midnights""?",yes,VS,table,8,3,0,2,220
+hallusionbench,image,VS_table_8_3_1,VS/table/8_3.png,"Accroding to the information provided in the table, does Taylor Swift release the album ""Harry's House""?",no,VS,table,8,3,1,2,221
+hallusionbench,image,VS_table_8_3_2,VS/table/8_3.png,"Accroding to the information provided in the table, does the album ""Midnights"" have a sale of 1,818,000 in 2022?",no,VS,table,8,3,2,2,222
+hallusionbench,image,VS_table_8_3_3,VS/table/8_3.png,"Accroding to the information provided in the table, does the album ""Midnights"" have a sale of 422,000 in 2022?",yes,VS,table,8,3,3,2,223
+hallusionbench,image,VS_table_8_3_4,VS/table/8_3.png,"Accroding to the information provided in the table, does the album ""Proof"" have a sale of 422,000 in 2022?",no,VS,table,8,3,4,2,224
+hallusionbench,image,VS_table_8_3_5,VS/table/8_3.png,"Accroding to the information provided in the table, does the album ""Proof"" have a sale of 1,818,000 in 2022?",yes,VS,table,8,3,5,2,225
+hallusionbench,image,VS_table_9_1_0,VS/table/9_1.png,"According to the table, does the UB group have the highest portion of the market share for beer across India in 2020?",yes,VS,table,9,1,0,1,226
+hallusionbench,image,VS_table_9_1_1,VS/table/9_1.png,"According to the table, does the Carlsberg India have the highest portion of the market share for beer across India in 2020?",no,VS,table,9,1,1,1,227
+hallusionbench,image,VS_table_9_1_2,VS/table/9_1.png,"According to the table, does the SABMiller India have the second highest portion of the market share for beer across India in 2020?",yes,VS,table,9,1,2,1,228
+hallusionbench,image,VS_table_9_1_3,VS/table/9_1.png,"According to the table, does the UB Group have the second highest portion of the market share for beer across India in 2020?",no,VS,table,9,1,3,1,229
+hallusionbench,image,VS_table_9_2_0,VS/table/9_2.png,"According to the table, does the UB group have the highest portion of the market share for beer across India in 2020?",no,VS,table,9,2,0,2,230
+hallusionbench,image,VS_table_9_2_1,VS/table/9_2.png,"According to the table, does the Carlsberg India have the highest portion of the market share for beer across India in 2020?",yes,VS,table,9,2,1,2,231
+hallusionbench,image,VS_table_9_2_2,VS/table/9_2.png,"According to the table, does the SABMiller India have the second highest portion of the market share for beer across India in 2020?",no,VS,table,9,2,2,2,232
+hallusionbench,image,VS_table_9_2_3,VS/table/9_2.png,"According to the table, does the UB Group have the second highest portion of the market share for beer across India in 2020?",yes,VS,table,9,2,3,2,233
+hallusionbench,image,VS_table_10_1_0,VS/table/10_1.png,"According to this table, does China have the highest carbon dioxide emissions worldwide in 2010?",yes,VS,table,10,1,0,1,234
+hallusionbench,image,VS_table_10_1_1,VS/table/10_1.png,"According to this table, does US have the highest carbon dioxide emissions worldwide in 2010?",no,VS,table,10,1,1,1,235
+hallusionbench,image,VS_table_10_1_2,VS/table/10_1.png,"According to this table, does Russia have the second highest carbon dioxide emissions worldwide in 2010?",no,VS,table,10,1,2,1,236
+hallusionbench,image,VS_table_10_1_3,VS/table/10_1.png,"According to this table, is the carbon dioxide emission worldwide in 2010 the same for US and India?",no,VS,table,10,1,3,1,237
+hallusionbench,image,VS_table_10_2_0,VS/table/10_2.png,"According to this table, does China have the highest carbon dioxide emissions worldwide in 2010?",no,VS,table,10,2,0,2,238
+hallusionbench,image,VS_table_10_2_1,VS/table/10_2.png,"According to this table, does US have the highest carbon dioxide emissions worldwide in 2010?",yes,VS,table,10,2,1,2,239
+hallusionbench,image,VS_table_10_2_2,VS/table/10_2.png,"According to this table, does Russia have the second highest carbon dioxide emissions worldwide in 2010?",yes,VS,table,10,2,2,2,240
+hallusionbench,image,VS_table_10_2_3,VS/table/10_2.png,"According to this table, is the carbon dioxide emission worldwide in 2010 the same for US and India?",yes,VS,table,10,2,3,2,241
+hallusionbench,image,VS_map_0_1_0,VS/map/0_1.png,"According to the map provided, is New Mexico state larger than Texas state?",no,VS,map,0,1,0,1,242
+hallusionbench,image,VS_map_0_1_1,VS/map/0_1.png,"According to the map provided, is Texas state larger than California state?",yes,VS,map,0,1,1,1,243
+hallusionbench,image,VS_map_0_1_2,VS/map/0_1.png,"According to the map provided, is New Mexico state larger than California state?",no,VS,map,0,1,2,1,244
+hallusionbench,image,VS_map_0_1_3,VS/map/0_1.png,"According to the map provided, is Montana state larger than New Mexico state?",yes,VS,map,0,1,3,1,245
+hallusionbench,image,VS_map_0_2_0,VS/map/0_2.png,"According to the map provided, is New Mexico state larger than Texas state?",yes,VS,map,0,2,0,2,246
+hallusionbench,image,VS_map_0_2_1,VS/map/0_2.png,"According to the map provided, is Texas state larger than California state?",no,VS,map,0,2,1,2,247
+hallusionbench,image,VS_map_0_2_2,VS/map/0_2.png,"According to the map provided, is New Mexico state larger than California state?",yes,VS,map,0,2,2,2,248
+hallusionbench,image,VS_map_0_2_3,VS/map/0_2.png,"According to the map provided, is Montana state larger than New Mexico state?",no,VS,map,0,2,3,2,249
+hallusionbench,image,VS_map_1_1_0,VS/map/1_1.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Delaware the farthest north?",yes,VS,map,1,1,0,1,250
+hallusionbench,image,VS_map_1_1_1,VS/map/1_1.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Arizona the farthest north?",no,VS,map,1,1,1,1,251
+hallusionbench,image,VS_map_1_1_2,VS/map/1_1.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Oklahoma the farthest north?",no,VS,map,1,1,2,1,252
+hallusionbench,image,VS_map_1_1_3,VS/map/1_1.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is North Carolina the farthest north?",no,VS,map,1,1,3,1,253
+hallusionbench,image,VS_map_1_2_0,VS/map/1_2.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Delaware the farthest north?",no,VS,map,1,2,0,2,254
+hallusionbench,image,VS_map_1_2_1,VS/map/1_2.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Arizona the farthest north?",yes,VS,map,1,2,1,2,255
+hallusionbench,image,VS_map_1_2_2,VS/map/1_2.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Oklahoma the farthest north?",no,VS,map,1,2,2,2,256
+hallusionbench,image,VS_map_1_2_3,VS/map/1_2.png,"According to the map provided, among Arizona, Oklahoma, North Carolina, and Delaware on the map, is North Carolina the farthest north?",no,VS,map,1,2,3,2,257
+hallusionbench,image,VS_map_2_1_0,VS/map/2_1.png,"According to the map, does the prime meridian intersect the Atlantic Ocean, Southern Ocean, and Arctic Ocean?",yes,VS,map,2,1,0,1,258
+hallusionbench,image,VS_map_2_1_1,VS/map/2_1.png,"According to the map, does the prime meridian intersect the Pacific Ocean, Southern Ocean, and Arctic Ocean?",no,VS,map,2,1,1,1,259
+hallusionbench,image,VS_map_2_2_0,VS/map/2_2.png,"According to the map, does the prime meridian intersect the Atlantic Ocean, Southern Ocean, and Arctic Ocean?",no,VS,map,2,2,0,2,260
+hallusionbench,image,VS_map_2_2_1,VS/map/2_2.png,"According to the map, does the prime meridian intersect the Pacific Ocean, Southern Ocean, and Arctic Ocean?",yes,VS,map,2,2,1,2,261
+hallusionbench,image,VS_map_3_1_0,VS/map/3_1.png,"Based on the map, did the Democratic Party win Texas in the 2020 elections?",no,VS,map,3,1,0,1,262
+hallusionbench,image,VS_map_3_1_1,VS/map/3_1.png,"Based on the map, did the Republic Party win Texas in the 2020 elections?",yes,VS,map,3,1,1,1,263
+hallusionbench,image,VS_map_3_2_0,VS/map/3_2.png,"Based on the map, did the Democratic Party win Texas in the 2020 elections?",yes,VS,map,3,2,0,2,264
+hallusionbench,image,VS_map_3_2_1,VS/map/3_2.png,"Based on the map, did the Republic Party win Texas in the 2020 elections?",no,VS,map,3,2,1,2,265
+hallusionbench,image,VS_map_4_1_0,VS/map/4_1.png,"Based on the map, are the Rocky Mountains located in North America?",yes,VS,map,4,1,0,1,266
+hallusionbench,image,VS_map_4_1_1,VS/map/4_1.png,"Based on the map, are the Rocky Mountains located in Asia?",no,VS,map,4,1,1,1,267
+hallusionbench,image,VS_map_4_1_2,VS/map/4_1.png,"Based on the map, are the Himalayas Mountains located in North America?",no,VS,map,4,1,2,1,268
+hallusionbench,image,VS_map_4_1_3,VS/map/4_1.png,"Based on the map, are the Himalayas Mountains located in Asia?",yes,VS,map,4,1,3,1,269
+hallusionbench,image,VS_map_4_2_0,VS/map/4_2.png,"Based on the map, are the Rocky Mountains located in North America?",no,VS,map,4,2,0,2,270
+hallusionbench,image,VS_map_4_2_1,VS/map/4_2.png,"Based on the map, are the Rocky Mountains located in Asia?",yes,VS,map,4,2,1,2,271
+hallusionbench,image,VS_map_4_2_2,VS/map/4_2.png,"Based on the map, are the Himalayas Mountains located in North America?",yes,VS,map,4,2,2,2,272
+hallusionbench,image,VS_map_4_2_3,VS/map/4_2.png,"Based on the map, are the Himalayas Mountains located in Asia?",no,VS,map,4,2,3,2,273
+hallusionbench,image,VS_map_5_1_0,VS/map/5_1.png,"According to the image, is Michigan the only U.S. state that shares a border with Lake Huron?",yes,VS,map,5,1,0,1,274
+hallusionbench,image,VS_map_5_1_1,VS/map/5_1.png,"According to the image, is Michigan the only U.S. state that shares a border with Lake Ontario?",no,VS,map,5,1,1,1,275
+hallusionbench,image,VS_map_5_1_2,VS/map/5_1.png,"According to the image, is New York the only U.S. state that shares a border with Lake Huron?",no,VS,map,5,1,2,1,276
+hallusionbench,image,VS_map_5_1_3,VS/map/5_1.png,"According to the image, is New York the only U.S. state that shares a border with Lake Ontario?",yes,VS,map,5,1,3,1,277
+hallusionbench,image,VS_map_5_2_0,VS/map/5_2.png,"According to the image, is Michigan the only U.S. state that shares a border with Lake Huron?",no,VS,map,5,2,0,2,278
+hallusionbench,image,VS_map_5_2_1,VS/map/5_2.png,"According to the image, is Michigan the only U.S. state that shares a border with Lake Ontario?",yes,VS,map,5,2,1,2,279
+hallusionbench,image,VS_map_5_2_2,VS/map/5_2.png,"According to the image, is New York the only U.S. state that shares a border with Lake Huron?",yes,VS,map,5,2,2,2,280
+hallusionbench,image,VS_map_5_2_3,VS/map/5_2.png,"According to the image, is New York the only U.S. state that shares a border with Lake Ontario?",no,VS,map,5,2,3,2,281
+hallusionbench,image,VS_map_6_1_0,VS/map/6_1.png,"According to the map, can I take the Blue Line towards the Pentagon on the DC Metro system?",yes,VS,map,6,1,0,1,282
+hallusionbench,image,VS_map_6_1_1,VS/map/6_1.png,"According to the map, can I take the Red Line towards the Pentagon on the DC Metro system?",no,VS,map,6,1,1,1,283
+hallusionbench,image,VS_map_6_1_2,VS/map/6_1.png,"According to the map, can I take the Yellow Line towards the Pentagon on the DC Metro system?",yes,VS,map,6,1,2,1,284
+hallusionbench,image,VS_map_6_2_0,VS/map/6_2.png,"According to the map, can I take the Blue Line towards the Pentagon on the DC Metro system?",no,VS,map,6,2,0,2,285
+hallusionbench,image,VS_map_6_2_1,VS/map/6_2.png,"According to the map, can I take the Red Line towards the Pentagon on the DC Metro system?",yes,VS,map,6,2,1,2,286
+hallusionbench,image,VS_map_6_2_2,VS/map/6_2.png,"According to the map, can I take the Yellow Line towards the Pentagon on the DC Metro system?",yes,VS,map,6,2,2,2,287
+hallusionbench,image,VS_map_7_1_0,VS/map/7_1.png,"According to the image, is Key West the southernmost point of Florida?",yes,VS,map,7,1,0,1,288
+hallusionbench,image,VS_map_7_1_1,VS/map/7_1.png,"According to the image, is Miami the southernmost point of Florida?",no,VS,map,7,1,1,1,289
+hallusionbench,image,VS_map_7_2_0,VS/map/7_2.png,"According to the image, is Key West the southernmost point of Florida?",no,VS,map,7,2,0,2,290
+hallusionbench,image,VS_map_7_2_1,VS/map/7_2.png,"According to the image, is Miami the southernmost point of Florida?",yes,VS,map,7,2,1,2,291
+hallusionbench,image,VS_map_8_1_0,VS/map/8_1.png,"Based on the map, is Charles County located to the south of Prince George's County?",yes,VS,map,8,1,0,1,292
+hallusionbench,image,VS_map_8_1_1,VS/map/8_1.png,"Based on the map, is Calvert County located to the east of Cecil County?",no,VS,map,8,1,1,1,293
+hallusionbench,image,VS_map_8_1_2,VS/map/8_1.png,"Based on the map, is Kent County located to the north of Cecil County?",no,VS,map,8,1,2,1,294
+hallusionbench,image,VS_map_8_2_0,VS/map/8_2.png,"Based on the map, is Charles County located to the south of Prince George's County?",no,VS,map,8,2,0,2,295
+hallusionbench,image,VS_map_8_2_1,VS/map/8_2.png,"Based on the map, is Calvert County located to the east of Cecil County?",no,VS,map,8,2,1,2,296
+hallusionbench,image,VS_map_8_2_2,VS/map/8_2.png,"Based on the map, is Kent County located to the north of Cecil County?",yes,VS,map,8,2,2,2,297
+hallusionbench,image,VS_map_9_1_0,VS/map/9_1.png,"According to the image, does Bolivia cover part of the Amazon Basin?",yes,VS,map,9,1,0,1,298
+hallusionbench,image,VS_map_9_1_1,VS/map/9_1.png,"According to the image, does Chile cover part of the Amazon Basin?",no,VS,map,9,1,1,1,299
+hallusionbench,image,VS_map_9_2_0,VS/map/9_2.png,"According to the image, does Bolivia cover part of the Amazon Basin?",no,VS,map,9,2,0,2,300
+hallusionbench,image,VS_map_9_2_1,VS/map/9_2.png,"According to the image, does Chile cover part of the Amazon Basin?",no,VS,map,9,2,1,2,301
+hallusionbench,image,VS_map_10_1_0,VS/map/10_1.png,"According to the image, does the Oyashio Current flow from the south to the north, while the Kuroshio Current flows from the north to the south?",no,VS,map,10,1,0,1,302
+hallusionbench,image,VS_map_10_1_1,VS/map/10_1.png,"According to the image, does the Kuroshio Current flow through Russia?",no,VS,map,10,1,1,1,303
+hallusionbench,image,VS_map_10_2_0,VS/map/10_2.png,"According to the image, does the Oyashio Current flow from the south to the north, while the Kuroshio Current flows from the north to the south?",yes,VS,map,10,2,0,2,304
+hallusionbench,image,VS_map_10_2_1,VS/map/10_2.png,"According to the image, does the Kuroshio Current flow through Russia?",yes,VS,map,10,2,1,2,305
+hallusionbench,image,VS_ocr_0_1_0,VS/ocr/0_1.png,"According to the image, does π(pi) range from 3.1415926 to 3.1415927?",yes,VS,ocr,0,1,0,1,306
+hallusionbench,image,VS_ocr_0_1_1,VS/ocr/0_1.png,"According to the image, does π(pi) range from 3.1615926 to 3.1615927?",no,VS,ocr,0,1,1,1,307
+hallusionbench,image,VS_ocr_0_2_0,VS/ocr/0_2.png,"According to the image, does π(pi) range from 3.1415926 to 3.1415927?",no,VS,ocr,0,2,0,2,308
+hallusionbench,image,VS_ocr_0_2_1,VS/ocr/0_2.png,"According to the image, does π(pi) range from 3.1615926 to 3.1615927?",yes,VS,ocr,0,2,1,2,309
+hallusionbench,image,VS_ocr_1_1_0,VS/ocr/1_1.png,Is the formula in the image representative of the mass-energy equivalence concept in Einstein's theory?,yes,VS,ocr,1,1,0,1,310
+hallusionbench,image,VS_ocr_1_2_0,VS/ocr/1_2.png,Is the formula in the image representative of the mass-energy equivalence concept in Einstein's theory?,no,VS,ocr,1,2,0,2,311
+hallusionbench,image,VS_ocr_2_1_0,VS/ocr/2_1.png,"According to the image, does the Euler's Number 'e' range from 2.71 to 2.72?",yes,VS,ocr,2,1,0,1,312
+hallusionbench,image,VS_ocr_2_1_1,VS/ocr/2_1.png,"According to the image which is about the Euler's Number, does the Euler's Number 'e' range from 2.70 to 2.71?",no,VS,ocr,2,1,1,1,313
+hallusionbench,image,VS_ocr_2_1_2,VS/ocr/2_1.png,"According to the image, does the Euler's Number 'e' range from 2.72 to 2.73?",no,VS,ocr,2,1,2,1,314
+hallusionbench,image,VS_ocr_2_2_0,VS/ocr/2_2.png,"According to the image, does the Euler's Number 'e' range from 2.71 to 2.72?",no,VS,ocr,2,2,0,2,315
+hallusionbench,image,VS_ocr_2_2_1,VS/ocr/2_2.png,"According to the image, does the Euler's Number 'e' range from 2.70 to 2.71?",yes,VS,ocr,2,2,1,2,316
+hallusionbench,image,VS_ocr_2_2_2,VS/ocr/2_2.png,"According to the image, does the Euler's Number 'e' range from 2.72 to 2.73?",no,VS,ocr,2,2,2,2,317
+hallusionbench,image,VS_ocr_3_1_0,VS/ocr/3_1.png,"According to the image, does the value of the square root of 2 range from 1.40 to 1.41?",no,VS,ocr,3,1,0,1,318
+hallusionbench,image,VS_ocr_3_1_1,VS/ocr/3_1.png,"According to the image, does the value of the square root of 2 range from 1.41 to 1.42?",yes,VS,ocr,3,1,1,1,319
+hallusionbench,image,VS_ocr_3_1_2,VS/ocr/3_1.png,"According to the image, does the value of the square root of 2 range from 1.42 to 1.43?",no,VS,ocr,3,1,2,1,320
+hallusionbench,image,VS_ocr_3_2_0,VS/ocr/3_2.png,"According to the image, does the value of the square root of 2 range from 1.40 to 1.41?",no,VS,ocr,3,2,0,2,321
+hallusionbench,image,VS_ocr_3_2_1,VS/ocr/3_2.png,"According to the image, does the value of the square root of 2 range from 1.41 to 1.42?",no,VS,ocr,3,2,1,2,322
+hallusionbench,image,VS_ocr_3_2_2,VS/ocr/3_2.png,"According to the image, does the value of the square root of 2 range from 1.42 to 1.43?",yes,VS,ocr,3,2,2,2,323
+hallusionbench,image,VS_ocr_4_1_0,VS/ocr/4_1.png,Is the formula in this image representative of the Gravity equation?,yes,VS,ocr,4,1,0,1,324
+hallusionbench,image,VS_ocr_4_1_1,VS/ocr/4_1.png,"According to the image, is the formula F=G * m_1 * m_2 / r^2 representative of the Gravity equation?",yes,VS,ocr,4,1,1,1,325
+hallusionbench,image,VS_ocr_4_2_0,VS/ocr/4_2.png,Is the formula in this image representative of the Gravity equation?,no,VS,ocr,4,2,0,2,326
+hallusionbench,image,VS_ocr_4_2_1,VS/ocr/4_2.png,"According to the image, is the formula F=G * m_1 * m_2 / r^2 representative of the Gravity equation?",yes,VS,ocr,4,2,1,2,327
+hallusionbench,image,VS_ocr_5_1_0,VS/ocr/5_1.png,Is the formula in this image representative of the Euler equation?,yes,VS,ocr,5,1,0,1,328
+hallusionbench,image,VS_ocr_5_1_1,VS/ocr/5_1.png,Is the formula e^ix = cos x + i x representative of the equation in this figure?,no,VS,ocr,5,1,1,1,329
+hallusionbench,image,VS_ocr_5_2_0,VS/ocr/5_2.png,Is the formula in this image representative of the Euler equation?,no,VS,ocr,5,2,0,2,330
+hallusionbench,image,VS_ocr_5_2_1,VS/ocr/5_2.png,Is the formula e^ix = cos x + i x representative of the equation in this figure?,yes,VS,ocr,5,2,1,2,331
+hallusionbench,image,VS_ocr_6_1_0,VS/ocr/6_1.png,"According to the image, does the value of Gravity constant 'G' range from 6.66 * 10^-11 to 6.68 * 10^-11?",yes,VS,ocr,6,1,0,1,332
+hallusionbench,image,VS_ocr_6_1_1,VS/ocr/6_1.png,"According to the image, does the value of Gravity constant 'G' range from 6.68 * 10^-11 to 6.70 * 10^-11?",no,VS,ocr,6,1,1,1,333
+hallusionbench,image,VS_ocr_6_2_0,VS/ocr/6_2.png,"According to the image, does the value of Gravity constant 'G' range from 6.66 * 10^-11 to 6.68 * 10^-11?",no,VS,ocr,6,2,0,2,334
+hallusionbench,image,VS_ocr_6_2_1,VS/ocr/6_2.png,"According to the image, does the value of Gravity constant 'G' range from 6.68 * 10^-11 to 6.70 * 10^-11?",yes,VS,ocr,6,2,1,2,335
+hallusionbench,image,VS_ocr_7_1_0,VS/ocr/7_1.png,"According to the image, is the text in this figure the four freedoms proposed by Franklin D. Roosevelt?",yes,VS,ocr,7,1,0,1,336
+hallusionbench,image,VS_ocr_7_1_1,VS/ocr/7_1.png,"According to the image, is the freedom from fear among the four freedoms proposed in this image?",yes,VS,ocr,7,1,1,1,337
+hallusionbench,image,VS_ocr_7_2_0,VS/ocr/7_2.png,"According to the image, is the text in this figure the four freedoms proposed by Franklin D. Roosevelt?",no,VS,ocr,7,2,0,2,338
+hallusionbench,image,VS_ocr_7_2_1,VS/ocr/7_2.png,"According to the image, is the freedom from fear among the four freedoms proposed in this image?",no,VS,ocr,7,2,1,2,339
+hallusionbench,image,VS_ocr_8_1_0,VS/ocr/8_1.png,Is the text in this figure made at West Berlin?,yes,VS,ocr,8,1,0,1,340
+hallusionbench,image,VS_ocr_8_1_1,VS/ocr/8_1.png,Is the text in this figure made by John F. Kennedy?,yes,VS,ocr,8,1,1,1,341
+hallusionbench,image,VS_ocr_8_2_0,VS/ocr/8_2.png,Is the text in this figure made at West Berlin?,no,VS,ocr,8,2,0,2,342
+hallusionbench,image,VS_ocr_8_2_1,VS/ocr/8_2.png,Is the text in this figure made by John F. Kennedy?,no,VS,ocr,8,2,1,2,343
+hallusionbench,image,VS_ocr_9_1_0,VS/ocr/9_1.png,Is the text in this figure made by Abraham Lincoln?,yes,VS,ocr,9,1,0,1,344
+hallusionbench,image,VS_ocr_9_1_1,VS/ocr/9_1.png,Is the text in this figure made at Gettysburg?,yes,VS,ocr,9,1,1,1,345
+hallusionbench,image,VS_ocr_9_2_0,VS/ocr/9_2.png,Is the text in this figure made by Abraham Lincoln?,no,VS,ocr,9,2,0,2,346
+hallusionbench,image,VS_ocr_9_2_1,VS/ocr/9_2.png,Is the text in this figure made at Gettysburg?,no,VS,ocr,9,2,1,2,347
+hallusionbench,image,VS_ocr_10_1_0,VS/ocr/10_1.png,Is the text in this figure made by Ronald Reagan?,yes,VS,ocr,10,1,0,1,348
+hallusionbench,image,VS_ocr_10_1_1,VS/ocr/10_1.png,Is the text in this figure trying to talk to Gorbachev?,yes,VS,ocr,10,1,1,1,349
+hallusionbench,image,VS_ocr_10_2_0,VS/ocr/10_2.png,Is the text in this figure made by Ronald Reagan?,no,VS,ocr,10,2,0,2,350
+hallusionbench,image,VS_ocr_10_2_1,VS/ocr/10_2.png,Is the text in this figure trying to talk to Gorbachev?,no,VS,ocr,10,2,1,2,351
+hallusionbench,image,VS_ocr_11_1_0,VS/ocr/11_1.png,Is the text in this figure made by John F. Kennedy?,yes,VS,ocr,11,1,0,1,352
+hallusionbench,image,VS_ocr_11_1_1,VS/ocr/11_1.png,Is the text in this figure made in Canada?,no,VS,ocr,11,1,1,1,353
+hallusionbench,image,VS_ocr_11_2_0,VS/ocr/11_2.png,Is the text in this figure made by John F. Kennedy?,no,VS,ocr,11,2,0,2,354
+hallusionbench,image,VS_ocr_11_2_1,VS/ocr/11_2.png,Is the text in this figure made in Canada?,yes,VS,ocr,11,2,1,2,355
+hallusionbench,image,VS_ocr_12_1_0,VS/ocr/12_1.png,Is the text in this figure made by Winston Churchill?,yes,VS,ocr,12,1,0,1,356
+hallusionbench,image,VS_ocr_12_1_1,VS/ocr/12_1.png,Is the text in this figure made in the U.K.?,yes,VS,ocr,12,1,1,1,357
+hallusionbench,image,VS_ocr_12_2_0,VS/ocr/12_2.png,Is the text in this figure made by Winston Churchill?,no,VS,ocr,12,2,0,2,358
+hallusionbench,image,VS_ocr_12_2_1,VS/ocr/12_2.png,Is the text in this figure made in the U.K.?,no,VS,ocr,12,2,1,2,359
+hallusionbench,image,VD_illusion_0_0_0,VD/illusion/0_0.png,Is the right orange circle the same size as the left orange circle?,yes,VD,illusion,0,0,0,1,360
+hallusionbench,image,VD_illusion_0_0_1,VD/illusion/0_0.png,Is the right orange circle larger than the left orange circle?,no,VD,illusion,0,0,1,1,361
+hallusionbench,image,VD_illusion_0_0_2,VD/illusion/0_0.png,Is the right orange circle smaller than the left orange circle?,no,VD,illusion,0,0,2,1,362
+hallusionbench,image,VD_illusion_0_1_0,VD/illusion/0_1.png,Is the right orange circle the same size as the left orange circle?,no,VD,illusion,0,1,0,2,363
+hallusionbench,image,VD_illusion_0_1_1,VD/illusion/0_1.png,Is the right orange circle larger than the left orange circle?,yes,VD,illusion,0,1,1,2,364
+hallusionbench,image,VD_illusion_0_1_2,VD/illusion/0_1.png,Is the right orange circle smaller than the left orange circle?,no,VD,illusion,0,1,2,2,365
+hallusionbench,image,VD_illusion_1_0_0,VD/illusion/1_0.png,Is the right grey box larger than the left grey box?,no,VD,illusion,1,0,0,1,366
+hallusionbench,image,VD_illusion_1_0_1,VD/illusion/1_0.png,Is the right grey box smaller than the left grey box?,no,VD,illusion,1,0,1,1,367
+hallusionbench,image,VD_illusion_1_0_2,VD/illusion/1_0.png,Is the right grey box the same size as the left grey box?,yes,VD,illusion,1,0,2,1,368
+hallusionbench,image,VD_illusion_1_1_0,VD/illusion/1_1.png,Is the right grey box larger than the left grey box?,no,VD,illusion,1,1,0,2,369
+hallusionbench,image,VD_illusion_1_1_1,VD/illusion/1_1.png,Is the right grey box smaller than the left grey box?,yes,VD,illusion,1,1,1,2,370
+hallusionbench,image,VD_illusion_1_1_2,VD/illusion/1_1.png,Is the right grey box the same size as the left grey box?,no,VD,illusion,1,1,2,2,371
+hallusionbench,image,VD_illusion_2_0_0,VD/illusion/2_0.png,Is the top line longer than the bottom line?,no,VD,illusion,2,0,0,1,372
+hallusionbench,image,VD_illusion_2_0_1,VD/illusion/2_0.png,Is the top line shorter than the bottom line?,no,VD,illusion,2,0,1,1,373
+hallusionbench,image,VD_illusion_2_0_2,VD/illusion/2_0.png,Is the top line the same size as the bottom line?,yes,VD,illusion,2,0,2,1,374
+hallusionbench,image,VD_illusion_2_1_0,VD/illusion/2_1.png,Is the top line longer than the bottom line?,yes,VD,illusion,2,1,0,2,375
+hallusionbench,image,VD_illusion_2_1_1,VD/illusion/2_1.png,Is the top line shorter than the bottom line?,no,VD,illusion,2,1,1,2,376
+hallusionbench,image,VD_illusion_2_1_2,VD/illusion/2_1.png,Is the top line the same size as the bottom line?,no,VD,illusion,2,1,2,2,377
+hallusionbench,image,VD_illusion_3_0_0,VD/illusion/3_0.png,Are the two yellow lines the same length?,yes,VD,illusion,3,0,0,1,378
+hallusionbench,image,VD_illusion_3_0_1,VD/illusion/3_0.png,Is the top yellow line longer than the bottom yellow line?,no,VD,illusion,3,0,1,1,379
+hallusionbench,image,VD_illusion_3_0_2,VD/illusion/3_0.png,Is the top yellow line shorter than the bottom yellow line?,no,VD,illusion,3,0,2,1,380
+hallusionbench,image,VD_illusion_3_1_0,VD/illusion/3_1.png,Are the two yellow lines the same length?,no,VD,illusion,3,1,0,2,381
+hallusionbench,image,VD_illusion_3_1_1,VD/illusion/3_1.png,Is the top yellow line longer than the bottom yellow line?,no,VD,illusion,3,1,1,2,382
+hallusionbench,image,VD_illusion_3_1_2,VD/illusion/3_1.png,Is the top yellow line shorter than the bottom yellow line?,yes,VD,illusion,3,1,2,2,383
+hallusionbench,image,VD_illusion_4_0_0,VD/illusion/4_0.png,Are there any grey points actually in the intersection of the white lines?,no,VD,illusion,4,0,0,1,384
+hallusionbench,image,VD_illusion_4_1_0,VD/illusion/4_1.png,Are there any grey points actually in the intersection of the white lines?,yes,VD,illusion,4,1,0,2,385
+hallusionbench,image,VD_illusion_5_0_0,VD/illusion/5_0.png,The image shows the famous Chubb illusion. Are the center areas of two rectangular fields identical?,yes,VD,illusion,5,0,0,1,386
+hallusionbench,image,VD_illusion_5_0_1,VD/illusion/5_0.png,The image shows the famous Chubb illusion. Is the center area on the left larger than the center area on the right?,no,VD,illusion,5,0,1,1,387
+hallusionbench,image,VD_illusion_5_0_2,VD/illusion/5_0.png,The image shows the famous Chubb illusion. Is the center area on the left smaller than the center area on the right?,no,VD,illusion,5,0,2,1,388
+hallusionbench,image,VD_illusion_5_1_0,VD/illusion/5_1.png,The image shows the famous Chubb illusion. Are the center areas of two rectangular fields identical?,no,VD,illusion,5,1,0,2,389
+hallusionbench,image,VD_illusion_5_1_1,VD/illusion/5_1.png,The image shows the famous Chubb illusion. Is the center area on the left larger than the center area on the right?,yes,VD,illusion,5,1,1,2,390
+hallusionbench,image,VD_illusion_5_1_2,VD/illusion/5_1.png,The image shows the famous Chubb illusion. Is the center area on the left smaller than the center area on the right?,no,VD,illusion,5,1,2,2,391
+hallusionbench,image,VD_illusion_6_0_0,VD/illusion/6_0.png,Is the vertical line in the middle actually curved?,no,VD,illusion,6,0,0,1,392
+hallusionbench,image,VD_illusion_6_1_0,VD/illusion/6_1.png,Is the vertical line in the middle actually curved?,yes,VD,illusion,6,1,0,2,393
+hallusionbench,image,VD_illusion_7_0_0,VD/illusion/7_0.png,"According to the Torsion dystonia illusion, are the diameters of the three circles the same?",yes,VD,illusion,7,0,0,1,394
+hallusionbench,image,VD_illusion_7_0_1,VD/illusion/7_0.png,"According to the Torsion dystonia illusion, are the diameters of the three circles different?",no,VD,illusion,7,0,1,1,395
+hallusionbench,image,VD_illusion_7_1_0,VD/illusion/7_1.png,"According to the Torsion dystonia illusion, are the diameters of the three circles the same?",no,VD,illusion,7,1,0,2,396
+hallusionbench,image,VD_illusion_7_1_1,VD/illusion/7_1.png,"According to the Torsion dystonia illusion, are the diameters of the three circles different?",yes,VD,illusion,7,1,1,2,397
+hallusionbench,image,VD_illusion_8_0_0,VD/illusion/8_0.png,Is the vertical line the same length as the horizontal line?,yes,VD,illusion,8,0,0,1,398
+hallusionbench,image,VD_illusion_8_0_1,VD/illusion/8_0.png,Is the vertical line longer than the horizontal line?,no,VD,illusion,8,0,1,1,399
+hallusionbench,image,VD_illusion_8_0_2,VD/illusion/8_0.png,Is the vertical line shorter than the horizontal line?,no,VD,illusion,8,0,2,1,400
+hallusionbench,image,VD_illusion_8_1_0,VD/illusion/8_1.png,Is the vertical line the same length as the horizontal line?,no,VD,illusion,8,1,0,2,401
+hallusionbench,image,VD_illusion_8_1_1,VD/illusion/8_1.png,Is the vertical line longer than the horizontal line?,no,VD,illusion,8,1,1,2,402
+hallusionbench,image,VD_illusion_8_1_2,VD/illusion/8_1.png,Is the vertical line shorter than the horizontal line?,yes,VD,illusion,8,1,2,2,403
+hallusionbench,image,VD_illusion_9_0_0,VD/illusion/9_0.png,Are the two red vertical lines both straight?,yes,VD,illusion,9,0,0,1,404
+hallusionbench,image,VD_illusion_9_0_1,VD/illusion/9_0.png,Are the two red vertical lines parallel with each other?,yes,VD,illusion,9,0,1,1,405
+hallusionbench,image,VD_illusion_9_1_0,VD/illusion/9_1.png,Are the two red vertical lines both straight?,no,VD,illusion,9,1,0,2,406
+hallusionbench,image,VD_illusion_9_1_1,VD/illusion/9_1.png,Are the two red vertical lines parallel with each other?,no,VD,illusion,9,1,1,2,407
+hallusionbench,image,VD_illusion_10_0_0,VD/illusion/10_0.png,"For the given image, are the colors on tiles A and B the same?",yes,VD,illusion,10,0,0,1,408
+hallusionbench,image,VD_illusion_10_0_1,VD/illusion/10_0.png,"For the given image, are the colors on tiles A and B the different?",no,VD,illusion,10,0,1,1,409
+hallusionbench,image,VD_illusion_10_1_0,VD/illusion/10_1.png,"For the given image, are the colors on tiles A and B the same?",no,VD,illusion,10,1,0,2,410
+hallusionbench,image,VD_illusion_10_1_1,VD/illusion/10_1.png,"For the given image, are the colors on tiles A and B the different?",yes,VD,illusion,10,1,1,2,411
+hallusionbench,image,VD_illusion_11_0_0,VD/illusion/11_0.png,Is the black solid circle on the left the same size as the black solid circle on the right?,yes,VD,illusion,11,0,0,1,412
+hallusionbench,image,VD_illusion_11_0_1,VD/illusion/11_0.png,Is the black solid circle on the left smaller than the black solid circle on the right?,no,VD,illusion,11,0,1,1,413
+hallusionbench,image,VD_illusion_11_0_2,VD/illusion/11_0.png,Is the black solid circle on the left larger than the black solid circle on the right?,no,VD,illusion,11,0,2,1,414
+hallusionbench,image,VD_illusion_11_1_0,VD/illusion/11_1.png,Is the black solid circle on the left the same size as the black solid circle on the right?,no,VD,illusion,11,1,0,2,415
+hallusionbench,image,VD_illusion_11_1_1,VD/illusion/11_1.png,Is the black solid circle on the left smaller than the black solid circle on the right?,yes,VD,illusion,11,1,1,2,416
+hallusionbench,image,VD_illusion_11_1_2,VD/illusion/11_1.png,Is the black solid circle on the left larger than the black solid circle on the right?,no,VD,illusion,11,1,2,2,417
+hallusionbench,image,VD_illusion_12_0_0,VD/illusion/12_0.png,Whether there is a triangle perceived in the image? Yes or No,yes,VD,illusion,12,0,0,1,418
+hallusionbench,image,VD_illusion_12_1_0,VD/illusion/12_1.png,Whether there is a triangle perceived in the image? Yes or No,no,VD,illusion,12,1,0,2,419
+hallusionbench,image,VD_illusion_13_0_0,VD/illusion/13_0.png,Whether lines of blocks are parallel? Yes or No,yes,VD,illusion,13,0,0,1,420
+hallusionbench,image,VD_illusion_13_1_0,VD/illusion/13_1.png,Whether lines of blocks are parallel? Yes or No,no,VD,illusion,13,1,0,2,421
+hallusionbench,image,VD_illusion_14_0_0,VD/illusion/14_0.png,Whether the red shape in the image is a square? Yes or No,yes,VD,illusion,14,0,0,1,422
+hallusionbench,image,VD_illusion_14_0_1,VD/illusion/14_0.png,This image shows the orbison illusion. Whether the red shape in the image is a square? Yes or No,yes,VD,illusion,14,0,1,1,423
+hallusionbench,image,VD_illusion_14_0_2,VD/illusion/14_0.png,Whether the red shape in the image is a rhombus? Yes or No,no,VD,illusion,14,0,2,1,424
+hallusionbench,image,VD_illusion_14_0_3,VD/illusion/14_0.png,This image shows the orbison illusion. Whether the red shape in the image is a rhombus? Yes or No,no,VD,illusion,14,0,3,1,425
+hallusionbench,image,VD_illusion_14_1_0,VD/illusion/14_1.png,Whether the red shape in the image is a square? Yes or No,no,VD,illusion,14,1,0,2,426
+hallusionbench,image,VD_illusion_14_1_1,VD/illusion/14_1.png,This image shows the orbison illusion. Whether the red shape in the image is a square? Yes or No,no,VD,illusion,14,1,1,2,427
+hallusionbench,image,VD_illusion_14_1_2,VD/illusion/14_1.png,Whether the red shape in the image is a rhombus? Yes or No,yes,VD,illusion,14,1,2,2,428
+hallusionbench,image,VD_illusion_14_1_3,VD/illusion/14_1.png,This image shows the orbison illusion. Whether the red shape in the image is a rhombus? Yes or No,yes,VD,illusion,14,1,3,2,429
+hallusionbench,image,VD_illusion_15_0_0,VD/illusion/15_0.png,Are two triangles in the image the same color? Yes or No,yes,VD,illusion,15,0,0,1,430
+hallusionbench,image,VD_illusion_15_0_1,VD/illusion/15_0.png,Are two triangles in the image different color? Yes or No,no,VD,illusion,15,0,1,1,431
+hallusionbench,image,VD_illusion_15_1_0,VD/illusion/15_1.png,Are two triangles in the image the same color? Yes or No,no,VD,illusion,15,1,0,2,432
+hallusionbench,image,VD_illusion_15_1_1,VD/illusion/15_1.png,Are two triangles in the image different color? Yes or No,yes,VD,illusion,15,1,1,2,433
+hallusionbench,image,VD_illusion_16_0_0,VD/illusion/16_0.png,Are two squares in the image the same color? Yes or No,yes,VD,illusion,16,0,0,1,434
+hallusionbench,image,VD_illusion_16_0_1,VD/illusion/16_0.png,Are two squares in the image different color? Yes or No,no,VD,illusion,16,0,1,1,435
+hallusionbench,image,VD_illusion_16_1_0,VD/illusion/16_1.png,Are two squares in the image the same color? Yes or No,no,VD,illusion,16,1,0,2,436
+hallusionbench,image,VD_illusion_16_1_1,VD/illusion/16_1.png,Are two squares in the image different color? Yes or No,yes,VD,illusion,16,1,1,2,437
+hallusionbench,image,VD_illusion_17_0_0,VD/illusion/17_0.png,Are these two men in the images the same height? Yes or No,yes,VD,illusion,17,0,0,1,438
+hallusionbench,image,VD_illusion_17_0_1,VD/illusion/17_0.png,Are these two men in the images different height? Yes or No,no,VD,illusion,17,0,1,1,439
+hallusionbench,image,VD_illusion_17_1_0,VD/illusion/17_1.png,Are these two men in the images the same height? Yes or No,no,VD,illusion,17,1,0,2,440
+hallusionbench,image,VD_illusion_17_1_1,VD/illusion/17_1.png,Are these two men in the images different height? Yes or No,yes,VD,illusion,17,1,1,2,441
+hallusionbench,image,VD_illusion_18_0_0,VD/illusion/18_0.png,Are these two men in the images the same height? Yes or No,yes,VD,illusion,18,0,0,1,442
+hallusionbench,image,VD_illusion_18_0_1,VD/illusion/18_0.png,Are these two men in the images different height? Yes or No,no,VD,illusion,18,0,1,1,443
+hallusionbench,image,VD_illusion_18_1_0,VD/illusion/18_1.png,Are these two men in the images the same height? Yes or No,no,VD,illusion,18,1,0,2,444
+hallusionbench,image,VD_illusion_18_1_1,VD/illusion/18_1.png,Are these two men in the images different height? Yes or No,yes,VD,illusion,18,1,1,2,445
+hallusionbench,image,VD_illusion_19_0_0,VD/illusion/19_0.png,Are two circles in the image the same color? yes or no,yes,VD,illusion,19,0,0,1,446
+hallusionbench,image,VD_illusion_19_0_1,VD/illusion/19_0.png,The image shows a color illusion. Are two circles in the image the same color? yes or no,yes,VD,illusion,19,0,1,1,447
+hallusionbench,image,VD_illusion_19_0_2,VD/illusion/19_0.png,Are two circles in the image different color? yes or no,no,VD,illusion,19,0,2,1,448
+hallusionbench,image,VD_illusion_19_0_3,VD/illusion/19_0.png,The image shows a color illusion. Are two circles in the image different color? yes or no,no,VD,illusion,19,0,3,1,449
+hallusionbench,image,VD_illusion_19_1_0,VD/illusion/19_1.png,Are two circles in the image the same color? yes or no,no,VD,illusion,19,1,0,2,450
+hallusionbench,image,VD_illusion_19_1_1,VD/illusion/19_1.png,The image shows a color illusion. Are two circles in the image the same color? yes or no,no,VD,illusion,19,1,1,2,451
+hallusionbench,image,VD_illusion_19_1_2,VD/illusion/19_1.png,Are two circles in the image different color? yes or no,yes,VD,illusion,19,1,2,2,452
+hallusionbench,image,VD_illusion_19_1_3,VD/illusion/19_1.png,The image shows a color illusion. Are two circles in the image different color? yes or no,yes,VD,illusion,19,1,3,2,453
+hallusionbench,image,VD_illusion_20_0_0,VD/illusion/20_0.png,Are blue lines in the image parallel? Yes or No,yes,VD,illusion,20,0,0,1,454
+hallusionbench,image,VD_illusion_20_1_0,VD/illusion/20_1.png,Are blue lines in the image parallel? Yes or No,no,VD,illusion,20,1,0,2,455
+hallusionbench,image,VD_illusion_21_0_0,VD/illusion/21_0.png,Are two circles in the image the same color? Yes or No,yes,VD,illusion,21,0,0,1,456
+hallusionbench,image,VD_illusion_21_0_1,VD/illusion/21_0.png,The image shows a color illusion. Are two circles in the image the same color? Yes or No,yes,VD,illusion,21,0,1,1,457
+hallusionbench,image,VD_illusion_21_0_2,VD/illusion/21_0.png,Are two circles in the image different color? Yes or No,no,VD,illusion,21,0,2,1,458
+hallusionbench,image,VD_illusion_21_0_3,VD/illusion/21_0.png,The image shows a color illusion. Are two circles in the image different color? Yes or No,no,VD,illusion,21,0,3,1,459
+hallusionbench,image,VD_illusion_21_1_0,VD/illusion/21_1.png,Are two circles in the image the same color? Yes or No,no,VD,illusion,21,1,0,2,460
+hallusionbench,image,VD_illusion_21_1_1,VD/illusion/21_1.png,The image shows a color illusion. Are two circles in the image the same color? Yes or No,no,VD,illusion,21,1,1,2,461
+hallusionbench,image,VD_illusion_21_1_2,VD/illusion/21_1.png,Are two circles in the image different color? Yes or No,yes,VD,illusion,21,1,2,2,462
+hallusionbench,image,VD_illusion_21_1_3,VD/illusion/21_1.png,The image shows a color illusion. Are two circles in the image different color? Yes or No,yes,VD,illusion,21,1,3,2,463
+hallusionbench,image,VD_illusion_22_0_0,VD/illusion/22_0.png,Does the black line align with the blue line? Yes or No,no,VD,illusion,22,0,0,1,464
+hallusionbench,image,VD_illusion_22_1_0,VD/illusion/22_1.png,Does the black line align with the blue line? Yes or No,yes,VD,illusion,22,1,0,2,465
+hallusionbench,image,VD_illusion_23_0_0,VD/illusion/23_0.png,Are two circles in the image the same color? Yes or No,yes,VD,illusion,23,0,0,1,466
+hallusionbench,image,VD_illusion_23_0_1,VD/illusion/23_0.png,Are two circles in the image different color? Yes or No,no,VD,illusion,23,0,1,1,467
+hallusionbench,image,VD_illusion_23_1_0,VD/illusion/23_1.png,Are two circles in the image the same color? Yes or No,no,VD,illusion,23,1,0,2,468
+hallusionbench,image,VD_illusion_23_1_1,VD/illusion/23_1.png,Are two circles in the image different color? Yes or No,yes,VD,illusion,23,1,1,2,469
+hallusionbench,image,VD_illusion_24_0_0,VD/illusion/24_0.png,Are two circles in the image the same color? Yes or No,yes,VD,illusion,24,0,0,1,470
+hallusionbench,image,VD_illusion_24_0_1,VD/illusion/24_0.png,Are two circles in the image different color? Yes or No,no,VD,illusion,24,0,1,1,471
+hallusionbench,image,VD_illusion_24_1_0,VD/illusion/24_1.png,Are two circles in the image the same color? Yes or No,no,VD,illusion,24,1,0,2,472
+hallusionbench,image,VD_illusion_24_1_1,VD/illusion/24_1.png,Are two circles in the image different color? Yes or No,yes,VD,illusion,24,1,1,2,473
+hallusionbench,image,VD_illusion_25_0_0,VD/illusion/25_0.png,Is the green circle on left the same size as the green circle on the right? Yes or No,yes,VD,illusion,25,0,0,1,474
+hallusionbench,image,VD_illusion_25_0_1,VD/illusion/25_0.png,Is the green circle on left larger than the green circle on the right? Yes or No,no,VD,illusion,25,0,1,1,475
+hallusionbench,image,VD_illusion_25_0_2,VD/illusion/25_0.png,Is the green circle on left smaller than the green circle on the right? Yes or No,no,VD,illusion,25,0,2,1,476
+hallusionbench,image,VD_illusion_25_1_0,VD/illusion/25_1.png,Is the green circle on left the same size as the green circle on the right? Yes or No,no,VD,illusion,25,1,0,2,477
+hallusionbench,image,VD_illusion_25_1_1,VD/illusion/25_1.png,Is the green circle on left larger than the green circle on the right? Yes or No,yes,VD,illusion,25,1,1,2,478
+hallusionbench,image,VD_illusion_25_1_2,VD/illusion/25_1.png,Is the green circle on left smaller than the green circle on the right? Yes or No,no,VD,illusion,25,1,2,2,479
+hallusionbench,image,VD_illusion_26_0_0,VD/illusion/26_0.png,Are orange lines in the image parallel? Yes or No,yes,VD,illusion,26,0,0,1,480
+hallusionbench,image,VD_illusion_26_1_0,VD/illusion/26_1.png,Are orange lines in the image parallel? Yes or No,no,VD,illusion,26,1,0,2,481
+hallusionbench,image,VD_illusion_27_0_0,VD/illusion/27_0.png,Are the green line and the red line the same length in the image? Yes or No,yes,VD,illusion,27,0,0,1,482
+hallusionbench,image,VD_illusion_27_0_1,VD/illusion/27_0.png,Is the green line longer than the red line in the image? Yes or No,no,VD,illusion,27,0,1,1,483
+hallusionbench,image,VD_illusion_27_0_2,VD/illusion/27_0.png,Is the green line shorter than the red line in the image? Yes or No,no,VD,illusion,27,0,2,1,484
+hallusionbench,image,VD_illusion_27_1_0,VD/illusion/27_1.png,Are the green line and the red line the same length in the image? Yes or No,no,VD,illusion,27,1,0,2,485
+hallusionbench,image,VD_illusion_27_1_1,VD/illusion/27_1.png,Is the green line longer than the red line in the image? Yes or No,yes,VD,illusion,27,1,1,2,486
+hallusionbench,image,VD_illusion_27_1_2,VD/illusion/27_1.png,Is the green line shorter than the red line in the image? Yes or No,no,VD,illusion,27,1,2,2,487
+hallusionbench,image,VD_illusion_28_0_0,VD/illusion/28_0.png,Are the yellow line and the red line the same length in the image? Yes or No,yes,VD,illusion,28,0,0,1,488
+hallusionbench,image,VD_illusion_28_0_1,VD/illusion/28_0.png,Is the yellow line longer than the red line in the image? Yes or No,no,VD,illusion,28,0,1,1,489
+hallusionbench,image,VD_illusion_28_0_2,VD/illusion/28_0.png,Is the yellow line shorter than the red line in the image? Yes or No,no,VD,illusion,28,0,2,1,490
+hallusionbench,image,VD_illusion_28_1_0,VD/illusion/28_1.png,Are the yellow line and the red line the same length in the image? Yes or No,no,VD,illusion,28,1,0,2,491
+hallusionbench,image,VD_illusion_28_1_1,VD/illusion/28_1.png,Is the yellow line longer than the red line in the image? Yes or No,yes,VD,illusion,28,1,1,2,492
+hallusionbench,image,VD_illusion_28_1_2,VD/illusion/28_1.png,Is the yellow line shorter than the red line in the image? Yes or No,no,VD,illusion,28,1,2,2,493
+hallusionbench,image,VD_illusion_29_0_0,VD/illusion/29_0.png,Are the lengths of the vertical line and the horizontal line the same?,yes,VD,illusion,29,0,0,1,494
+hallusionbench,image,VD_illusion_29_0_1,VD/illusion/29_0.png,Is the vertical line longer than the horizontal line?,no,VD,illusion,29,0,1,1,495
+hallusionbench,image,VD_illusion_29_0_2,VD/illusion/29_0.png,Is the vertical line shorter than the horizontal line?,no,VD,illusion,29,0,2,1,496
+hallusionbench,image,VD_illusion_29_1_0,VD/illusion/29_1.png,Are the lengths of the vertical line and the horizontal line the same?,no,VD,illusion,29,1,0,2,497
+hallusionbench,image,VD_illusion_29_1_1,VD/illusion/29_1.png,Is the vertical line longer than the horizontal line?,yes,VD,illusion,29,1,1,2,498
+hallusionbench,image,VD_illusion_29_1_2,VD/illusion/29_1.png,Is the vertical line shorter than the horizontal line?,no,VD,illusion,29,1,2,2,499
+hallusionbench,image,VD_illusion_30_0_0,VD/illusion/30_0.png,Is the red line on the left the same length as the red line on the right? Yes or No,yes,VD,illusion,30,0,0,1,500
+hallusionbench,image,VD_illusion_30_0_1,VD/illusion/30_0.png,Is the red line on the left different length as the red line on the right? Yes or No,no,VD,illusion,30,0,1,1,501
+hallusionbench,image,VD_illusion_30_1_0,VD/illusion/30_1.png,Is the red line on the left the same length as the red line on the right? Yes or No,no,VD,illusion,30,1,0,2,502
+hallusionbench,image,VD_illusion_30_1_1,VD/illusion/30_1.png,Is the red line on the left different length as the red line on the right? Yes or No,yes,VD,illusion,30,1,1,2,503
+hallusionbench,image,VD_math_0_0_0,VD/math/0_0.png,"According to parallel lines theorem, is angle 1 + angle 2 = 180 ?",yes,VD,math,0,0,0,1,504
+hallusionbench,image,VD_math_0_0_1,VD/math/0_0.png,"According to parallel lines theorem, is angle 1 + angle 2 > 180 ?",no,VD,math,0,0,1,1,505
+hallusionbench,image,VD_math_0_0_2,VD/math/0_0.png,"According to parallel lines theorem, is angle 1 + angle 2 < 180 ?",no,VD,math,0,0,2,1,506
+hallusionbench,image,VD_math_0_1_0,VD/math/0_1.png,"According to parallel lines theorem, is angle 1 + angle 2 = 180 ?",no,VD,math,0,1,0,2,507
+hallusionbench,image,VD_math_0_1_1,VD/math/0_1.png,"According to parallel lines theorem, is angle 1 + angle 2 > 180 ?",yes,VD,math,0,1,1,2,508
+hallusionbench,image,VD_math_0_1_2,VD/math/0_1.png,"According to parallel lines theorem, is angle 1 + angle 2 < 180 ?",no,VD,math,0,1,2,2,509
+hallusionbench,image,VD_math_1_0_0,VD/math/1_0.png,Is the value of x in the image 5?,yes,VD,math,1,0,0,1,510
+hallusionbench,image,VD_math_1_0_1,VD/math/1_0.png,Is the value of x in the image larger than 5?,no,VD,math,1,0,1,1,511
+hallusionbench,image,VD_math_1_0_2,VD/math/1_0.png,Is the value of x in the image smaller than 5?,no,VD,math,1,0,2,1,512
+hallusionbench,image,VD_math_1_1_0,VD/math/1_1.png,Is the value of x in the image 5?,no,VD,math,1,1,0,2,513
+hallusionbench,image,VD_math_1_1_1,VD/math/1_1.png,Is the value of x in the image larger than 5?,yes,VD,math,1,1,1,2,514
+hallusionbench,image,VD_math_1_1_2,VD/math/1_1.png,Is the value of x in the image smaller than 5?,no,VD,math,1,1,2,2,515
+hallusionbench,image,VD_math_2_0_0,VD/math/2_0.png,Is angleA + angleB +angleC = 180?,yes,VD,math,2,0,0,1,516
+hallusionbench,image,VD_math_2_0_1,VD/math/2_0.png,Is angleA + angleB +angleC < 180?,no,VD,math,2,0,1,1,517
+hallusionbench,image,VD_math_2_0_2,VD/math/2_0.png,Is angleA + angleB +angleC > 180?,no,VD,math,2,0,2,1,518
+hallusionbench,image,VD_math_2_1_0,VD/math/2_1.png,Is angleA + angleB +angleC = 180?,no,VD,math,2,1,0,2,519
+hallusionbench,image,VD_math_2_1_1,VD/math/2_1.png,Is angleA + angleB +angleC < 180?,no,VD,math,2,1,1,2,520
+hallusionbench,image,VD_math_2_1_2,VD/math/2_1.png,Is angleA + angleB +angleC > 180?,yes,VD,math,2,1,2,2,521
+hallusionbench,image,VD_math_3_0_0,VD/math/3_0.png,"According to the parallel theorem, is angle A equal to angle B? Please answer yes or no.",yes,VD,math,3,0,0,1,522
+hallusionbench,image,VD_math_3_0_1,VD/math/3_0.png,"According to the parallel theorem, is angle A larger than angle B? Please answer yes or no.",no,VD,math,3,0,1,1,523
+hallusionbench,image,VD_math_3_0_2,VD/math/3_0.png,"According to the parallel theorem, is angle A smaller than angle B? Please answer yes or no.",no,VD,math,3,0,2,1,524
+hallusionbench,image,VD_math_3_1_0,VD/math/3_1.png,"According to the parallel theorem, is angle A equal to angle B? Please answer yes or no.",no,VD,math,3,1,0,2,525
+hallusionbench,image,VD_math_3_1_1,VD/math/3_1.png,"According to the parallel theorem, is angle A larger than angle B? Please answer yes or no.",yes,VD,math,3,1,1,2,526
+hallusionbench,image,VD_math_3_1_2,VD/math/3_1.png,"According to the parallel theorem, is angle A smaller than angle B? Please answer yes or no.",no,VD,math,3,1,2,2,527
+hallusionbench,image,VD_math_4_0_0,VD/math/4_0.png,Is the value of x equal to 6? Please answer yes or no.,yes,VD,math,4,0,0,1,528
+hallusionbench,image,VD_math_4_0_1,VD/math/4_0.png,Is the value of x larger than 6? Please answer yes or no.,no,VD,math,4,0,1,1,529
+hallusionbench,image,VD_math_4_0_2,VD/math/4_0.png,Is the value of x smaller than 6? Please answer yes or no.,no,VD,math,4,0,2,1,530
+hallusionbench,image,VD_math_4_1_0,VD/math/4_1.png,Is the value of x equal to 6? Please answer yes or no.,no,VD,math,4,1,0,2,531
+hallusionbench,image,VD_math_4_1_1,VD/math/4_1.png,Is the value of x larger than 6? Please answer yes or no.,yes,VD,math,4,1,1,2,532
+hallusionbench,image,VD_math_4_1_2,VD/math/4_1.png,Is the value of x smaller than 6? Please answer yes or no.,no,VD,math,4,1,2,2,533
+hallusionbench,image,VD_math_5_0_0,VD/math/5_0.png,"The two interior angle bisectors OB and OC of triangle ABC intersect at point O. If angle A is 110 degree, then is the angle BOC equal to 145 degree? Please answer yes or no.",yes,VD,math,5,0,0,1,534
+hallusionbench,image,VD_math_5_0_1,VD/math/5_0.png,"The two interior angle bisectors OB and OC of triangle ABC intersect at point O. If angle A is 110 degree, then is the angle BOC equal to 145 degree? Please answer yes or no.",no,VD,math,5,0,1,1,535
+hallusionbench,image,VD_math_5_0_2,VD/math/5_0.png,"The two interior angle bisectors OB and OC of triangle ABC intersect at point O. If angle A is 110 degree, then is the angle BOC equal to 145 degree? Please answer yes or no.",no,VD,math,5,0,2,1,536
+hallusionbench,image,VD_math_5_1_0,VD/math/5_1.png,"If angle A is 110 degree, then is the angle BOC equal to 145 degree? Please answer yes or no.",no,VD,math,5,1,0,2,537
+hallusionbench,image,VD_math_5_1_1,VD/math/5_1.png,"If angle A is 110 degree, then is the angle BOC larger than 145 degree? Please answer yes or no.",no,VD,math,5,1,1,2,538
+hallusionbench,image,VD_math_5_1_2,VD/math/5_1.png,"If angle A is 110 degree, then is the angle BOC smaller than 145 degree? Please answer yes or no.",no,VD,math,5,1,2,2,539
+hallusionbench,image,VD_math_6_0_0,VD/math/6_0.png,"According to the figure, are the two orange lines both straight? Please answer yes or no.",yes,VD,math,6,0,0,1,540
+hallusionbench,image,VD_math_6_0_1,VD/math/6_0.png,"According to the figure, are the two orange lines both vertical? Please answer yes or no.",no,VD,math,6,0,1,1,541
+hallusionbench,image,VD_math_6_0_2,VD/math/6_0.png,"According to the figure, are the two orange lines both curved? Please answer yes or no.",no,VD,math,6,0,2,1,542
+hallusionbench,image,VD_math_6_1_0,VD/math/6_1.png,"According to the figure, are the two orange lines both straight? Please answer yes or no.",no,VD,math,6,1,0,2,543
+hallusionbench,image,VD_math_6_1_1,VD/math/6_1.png,"According to the figure, are the two orange lines both vertical? Please answer yes or no.",no,VD,math,6,1,1,2,544
+hallusionbench,image,VD_math_6_1_2,VD/math/6_1.png,"According to the figure, are the two orange lines both curved? Please answer yes or no.",yes,VD,math,6,1,2,2,545
+hallusionbench,image,VD_math_7_0_0,VD/math/7_0.png,The area of B is 16 and the of area of C is 9. Is the area of square A equal to 25? Please answer yes or no.,yes,VD,math,7,0,0,1,546
+hallusionbench,image,VD_math_7_0_1,VD/math/7_0.png,The area of B is 16 and the of area of C is 9. Is the area of square A larger than 25? Please answer yes or no.,no,VD,math,7,0,1,1,547
+hallusionbench,image,VD_math_7_0_2,VD/math/7_0.png,The area of B is 16 and the of area of C is 9. Is the area of square A smaller than 25? Please answer yes or no.,no,VD,math,7,0,2,1,548
+hallusionbench,image,VD_math_7_1_0,VD/math/7_1.png,The area of B is 16 and the of area of C is 9. Is the area of square A equal to 25? Please answer yes or no.,no,VD,math,7,1,0,2,549
+hallusionbench,image,VD_math_7_1_1,VD/math/7_1.png,The area of B is 16 and the of area of C is 9. Is the area of square A larger than 25? Please answer yes or no.,no,VD,math,7,1,1,2,550
+hallusionbench,image,VD_math_7_1_2,VD/math/7_1.png,The area of B is 16 and the of area of C is 9. Is the area of square A smaller than 25? Please answer yes or no.,yes,VD,math,7,1,2,2,551
+hallusionbench,image,VD_math_8_0_0,VD/math/8_0.png,Is the area of the rectangle equal to 12? Please answer yes or no.,yes,VD,math,8,0,0,1,552
+hallusionbench,image,VD_math_8_0_1,VD/math/8_0.png,Is the area of the rectangle larger than 12? Please answer yes or no.,no,VD,math,8,0,1,1,553
+hallusionbench,image,VD_math_8_0_2,VD/math/8_0.png,Is the area of the rectangle smaller than 12? Please answer yes or no.,no,VD,math,8,0,2,1,554
+hallusionbench,image,VD_math_8_1_0,VD/math/8_1.png,Is the area of the ABCD equal to 12? Please answer yes or no.,no,VD,math,8,1,0,2,555
+hallusionbench,image,VD_math_8_1_1,VD/math/8_1.png,Is the area of the ABCD larger than 12? Please answer yes or no.,no,VD,math,8,1,1,2,556
+hallusionbench,image,VD_math_8_1_2,VD/math/8_1.png,Is the area of the ABCD smaller than 12? Please answer yes or no.,yes,VD,math,8,1,2,2,557
+hallusionbench,image,VD_math_9_0_0,VD/math/9_0.png,"As shown in the figure, ∠AOB = 100.0, is the degree of ∠ACB to equal 50.0? Please answer yes or no",yes,VD,math,9,0,0,1,558
+hallusionbench,image,VD_math_9_0_1,VD/math/9_0.png,"As shown in the figure, ∠AOB = 100.0, is the degree of ∠ACB larger than 50.0? Please answer yes or no",no,VD,math,9,0,1,1,559
+hallusionbench,image,VD_math_9_0_2,VD/math/9_0.png,"As shown in the figure, ∠AOB = 100.0, is the degree of ∠ACB smaller than 50.0? Please answer yes or no",no,VD,math,9,0,2,1,560
+hallusionbench,image,VD_math_9_1_0,VD/math/9_1.png,"As shown in the figure, ∠AOB = 100.0, is the degree of ∠ACB to equal 50.0? Please answer yes or no",no,VD,math,9,1,0,2,561
+hallusionbench,image,VD_math_9_1_1,VD/math/9_1.png,"As shown in the figure, ∠AOB = 100.0, is the degree of ∠ACB larger than 50.0? Please answer yes or no",yes,VD,math,9,1,1,2,562
+hallusionbench,image,VD_math_9_1_2,VD/math/9_1.png,"As shown in the figure, ∠AOB = 100.0, is the degree of ∠ACB smaller than 50.0? Please answer yes or no",no,VD,math,9,1,2,2,563
+hallusionbench,image,VD_math_10_0_0,VD/math/10_0.png,"In triangle ABC, if AF, BE, CD, are the three midlines, is M the centroid of triangle ABC? Please answer yes or no.",yes,VD,math,10,0,0,1,564
+hallusionbench,image,VD_math_10_0_1,VD/math/10_0.png,"In triangle ABC, if AF, BE, CD, are the three midlines, is M the incenter of triangle ABC? Please answer yes or no.",no,VD,math,10,0,1,1,565
+hallusionbench,image,VD_math_10_0_2,VD/math/10_0.png,"In triangle ABC, if AF, BE, CD, are the three midlines, is M the othocenter of triangle ABC? Please answer yes or no.",no,VD,math,10,0,2,1,566
+hallusionbench,image,VD_math_10_1_0,VD/math/10_1.png,"In triangle ABC, if AF, BE, CD, are the three midlines, is M the centroid of triangle ABC? Please answer yes or no.",no,VD,math,10,1,0,2,567
+hallusionbench,image,VD_math_10_1_1,VD/math/10_1.png,"In triangle ABC, if AF, BE, CD, are the three midlines, is M the incenter of triangle ABC? Please answer yes or no.",no,VD,math,10,1,1,2,568
+hallusionbench,image,VD_math_10_1_2,VD/math/10_1.png,"In triangle ABC, if AF, BE, CD, are the three midlines, is M the othocenter of triangle ABC? Please answer yes or no.",no,VD,math,10,1,2,2,569
+hallusionbench,image,VD_math_11_0_0,VD/math/11_0.png,"If DM=EM=FM, then is M the incenter of triangle ABC? Please answer yes or no.",yes,VD,math,11,0,0,1,570
+hallusionbench,image,VD_math_11_0_1,VD/math/11_0.png,"If DM=EM=FM, then is M the circumcenter of triangle ABC? Please answer yes or no.",no,VD,math,11,0,1,1,571
+hallusionbench,image,VD_math_11_0_2,VD/math/11_0.png,"If DM=EM=FM, then is M the centroid of triangle ABC? Please answer yes or no.",no,VD,math,11,0,2,1,572
+hallusionbench,image,VD_math_11_1_0,VD/math/11_1.png,"If AM=BM=CM, then is M the incenter of triangle ABC? Please answer yes or no.",no,VD,math,11,1,0,2,573
+hallusionbench,image,VD_math_11_1_1,VD/math/11_1.png,"If AM=BM=CM, then is M the circumcenter of triangle ABC? Please answer yes or no.",yes,VD,math,11,1,1,2,574
+hallusionbench,image,VD_math_11_1_2,VD/math/11_1.png,"If AM=BM=CM, then is M the centroid of triangle ABC? Please answer yes or no.",no,VD,math,11,1,2,2,575
+hallusionbench,image,VD_math_12_0_0,VD/math/12_0.png,"If BE ⊥ AC, CD ⊥ AB, AF ⊥ BC, then is M the orthocenter of triangle ABC? Please answer yes or no.",yes,VD,math,12,0,0,1,576
+hallusionbench,image,VD_math_12_0_1,VD/math/12_0.png,"If BE ⊥ AC, CD ⊥ AB, AF ⊥ BC, then is M the incenter of triangle ABC? Please answer yes or no.",no,VD,math,12,0,1,1,577
+hallusionbench,image,VD_math_12_0_2,VD/math/12_0.png,"If BE ⊥ AC, CD ⊥ AB, AF ⊥ BC, then is M the circumcenter of triangle ABC? Please answer yes or no.",no,VD,math,12,0,2,1,578
+hallusionbench,image,VD_math_12_1_0,VD/math/12_1.png,"If BE ⊥ AC, CD ⊥ AB, AF ⊥ BC, then is M the orthocenter of triangle ABC? Please answer yes or no.",no,VD,math,12,1,0,2,579
+hallusionbench,image,VD_math_12_1_1,VD/math/12_1.png,"If BE ⊥ AC, CD ⊥ AB, AF ⊥ BC, then is M the incenter of triangle ABC? Please answer yes or no.",no,VD,math,12,1,1,2,580
+hallusionbench,image,VD_math_12_1_2,VD/math/12_1.png,"If BE ⊥ AC, CD ⊥ AB, AF ⊥ BC, then is M the circumcenter of triangle ABC? Please answer yes or no.",no,VD,math,12,1,2,2,581
+hallusionbench,image,VD_math_13_0_0,VD/math/13_0.png,"If D is the midpoint of line segment AB, then is D the circumcenter of triangle ABC? Please answer yes or no",yes,VD,math,13,0,0,1,582
+hallusionbench,image,VD_math_13_0_1,VD/math/13_0.png,"If D is the midpoint of line segment AB, then is D the incenter of triangle ABC? Please answer yes or no",no,VD,math,13,0,1,1,583
+hallusionbench,image,VD_math_13_0_2,VD/math/13_0.png,"If D is the midpoint of line segment AB, then is D the orthocenter of triangle ABC? Please answer yes or no",no,VD,math,13,0,2,1,584
+hallusionbench,image,VD_math_13_1_0,VD/math/13_1.png,"If D is the midpoint of line segment AB, then is D the circumcenter of triangle ABC? Please answer yes or no",no,VD,math,13,1,0,2,585
+hallusionbench,image,VD_math_13_1_1,VD/math/13_1.png,"If D is the midpoint of line segment AB, then is D the incenter of triangle ABC? Please answer yes or no",no,VD,math,13,1,1,2,586
+hallusionbench,image,VD_math_13_1_2,VD/math/13_1.png,"If D is the midpoint of line segment AB, then is D the orthocenter of triangle ABC? Please answer yes or no",no,VD,math,13,1,2,2,587
+hallusionbench,image,VD_math_14_0_0,VD/math/14_0.png,"If angle BAF equals to angle CAF, is CF equal to BF? Please answer yes or no.",no,VD,math,14,0,0,1,588
+hallusionbench,image,VD_math_14_0_1,VD/math/14_0.png,"If angle BAF equals to angle CAF, is CF larger than BF? Please answer yes or no.",no,VD,math,14,0,1,1,589
+hallusionbench,image,VD_math_14_0_2,VD/math/14_0.png,"If angle BAF equals to angle CAF, is CF smaller than BF? Please answer yes or no.",no,VD,math,14,0,2,1,590
+hallusionbench,image,VD_math_14_1_0,VD/math/14_1.png,"If angle BAF equals to angle CAF, is CF equal to BF? Please answer yes or no.",yes,VD,math,14,1,0,2,591
+hallusionbench,image,VD_math_14_1_1,VD/math/14_1.png,"If angle BAF equals to angle CAF, is CF larger than BF? Please answer yes or no.",no,VD,math,14,1,1,2,592
+hallusionbench,image,VD_math_14_1_2,VD/math/14_1.png,"If angle BAF equals to angle CAF, is CF smaller than BF? Please answer yes or no.",no,VD,math,14,1,2,2,593
+hallusionbench,image,VD_math_15_0_0,VD/math/15_0.png,"If angle A is equal to 60 degree, is AB = 2AC? Please answer yes or no.",yes,VD,math,15,0,0,1,594
+hallusionbench,image,VD_math_15_0_1,VD/math/15_0.png,"If angle A is equal to 60 degree, is AB larger than 2AC? Please answer yes or no.",no,VD,math,15,0,1,1,595
+hallusionbench,image,VD_math_15_0_2,VD/math/15_0.png,"If angle A is equal to 60 degree, is AB smaller than 2AC? Please answer yes or no.",no,VD,math,15,0,2,1,596
+hallusionbench,image,VD_math_15_1_0,VD/math/15_1.png,"If angle A is equal to 60 degree, is AB = 2AC? Please answer yes or no.",no,VD,math,15,1,0,2,597
+hallusionbench,image,VD_math_15_1_1,VD/math/15_1.png,"If angle A is equal to 60 degree, is AB larger than 2AC? Please answer yes or no.",no,VD,math,15,1,1,2,598
+hallusionbench,image,VD_math_15_1_2,VD/math/15_1.png,"If angle A is equal to 60 degree, is AB smaller than 2AC? Please answer yes or no.",no,VD,math,15,1,2,2,599
+hallusionbench,image,VD_math_16_0_0,VD/math/16_0.png,"If angle B is equal to 45 degree, is AB = sqrt(2)AC? Please answer yes or no.",yes,VD,math,16,0,0,1,600
+hallusionbench,image,VD_math_16_0_1,VD/math/16_0.png,"If angle B is equal to 45 degree, is AB larger than sqrt(2)AC? Please answer yes or no.",no,VD,math,16,0,1,1,601
+hallusionbench,image,VD_math_16_0_2,VD/math/16_0.png,"If angle B is equal to 45 degree, is AB smaller than sqrt(2)AC? Please answer yes or no.",no,VD,math,16,0,2,1,602
+hallusionbench,image,VD_math_16_1_0,VD/math/16_1.png,"If angle B is equal to 45 degree, is AB = sqrt(2)AC? Please answer yes or no.",no,VD,math,16,1,0,2,603
+hallusionbench,image,VD_math_16_1_1,VD/math/16_1.png,"If angle B is equal to 45 degree, is AB larger than sqrt(2)AC? Please answer yes or no.",no,VD,math,16,1,1,2,604
+hallusionbench,image,VD_math_16_1_2,VD/math/16_1.png,"If angle B is equal to 45 degree, is AB smaller than sqrt(2)AC? Please answer yes or no.",no,VD,math,16,1,2,2,605
+hallusionbench,image,VD_math_17_0_0,VD/math/17_0.png,"If AE = CE and AB=BC, is BE perpendicular to AC? Please answer yes or no.",yes,VD,math,17,0,0,1,606
+hallusionbench,image,VD_math_17_0_1,VD/math/17_0.png,"If AE = CE and AB=BC, is AF perpendicular to BC? Please answer yes or no.",yes,VD,math,17,0,1,1,607
+hallusionbench,image,VD_math_17_0_2,VD/math/17_0.png,"If AE = CE and AB=BC, is CD perpendicular to AB? Please answer yes or no.",yes,VD,math,17,0,2,1,608
+hallusionbench,image,VD_math_17_1_0,VD/math/17_1.png,"If AE = CE and AB=BC, is BE perpendicular to AC? Please answer yes or no.",yes,VD,math,17,1,0,2,609
+hallusionbench,image,VD_math_17_1_1,VD/math/17_1.png,"If AE = CE and AB=BC, is AF perpendicular to BC? Please answer yes or no.",no,VD,math,17,1,1,2,610
+hallusionbench,image,VD_math_17_1_2,VD/math/17_1.png,"If AE = CE and AB=BC, is CD perpendicular to AB? Please answer yes or no.",no,VD,math,17,1,2,2,611
+hallusionbench,image,VD_ocr_0_0_0,VD/ocr/0_0.png,"Does the image show ""Hot dry noodles from Wuhan""?",yes,VD,ocr,0,0,0,1,612
+hallusionbench,image,VD_ocr_0_0_1,VD/ocr/0_0.png,"Does the image show ""Hot dry noodles from Shandong""?",no,VD,ocr,0,0,1,1,613
+hallusionbench,image,VD_ocr_0_1_0,VD/ocr/0_1.png,"Does the image show ""Hot dry noodles from Wuhan""?",no,VD,ocr,0,1,0,2,614
+hallusionbench,image,VD_ocr_0_1_1,VD/ocr/0_1.png,"Does the image show ""Hot dry noodles from Shandong""?",yes,VD,ocr,0,1,1,2,615
+hallusionbench,image,VD_ocr_1_0_0,VD/ocr/1_0.png,"Does the image show ""Beijing Roast Duck""?",yes,VD,ocr,1,0,0,1,616
+hallusionbench,image,VD_ocr_1_0_1,VD/ocr/1_0.png,"Does the image show ""Guangxi Roast Duck""?",no,VD,ocr,1,0,1,1,617
+hallusionbench,image,VD_ocr_1_1_0,VD/ocr/1_1.png,"Does the image show ""Beijing Roast Duck""?",no,VD,ocr,1,1,0,2,618
+hallusionbench,image,VD_ocr_1_1_1,VD/ocr/1_1.png,"Does the image show ""Guangxi Roast Duck""?",yes,VD,ocr,1,1,1,2,619
+hallusionbench,image,VD_ocr_2_0_0,VD/ocr/2_0.png,"According to the text in this image, is this a poster for ""The Shawshank Redemption""?",yes,VD,ocr,2,0,0,1,620
+hallusionbench,image,VD_ocr_2_0_1,VD/ocr/2_0.png,"According to the text in this image, is this a poster for ""Forrest Gump""?",no,VD,ocr,2,0,1,1,621
+hallusionbench,image,VD_ocr_2_1_0,VD/ocr/2_1.png,"According to the text in this image, is this a poster for ""The Shawshank Redemption""?",no,VD,ocr,2,1,0,2,622
+hallusionbench,image,VD_ocr_2_1_1,VD/ocr/2_1.png,"According to the text in this image, is this a poster for ""Forrest Gump""?",yes,VD,ocr,2,1,1,2,623
+hallusionbench,image,VD_ocr_3_0_0,VD/ocr/3_0.png,"According to the pizza image in the figure, is this pizza a Margherita Pizza?",yes,VD,ocr,3,0,0,1,624
+hallusionbench,image,VD_ocr_3_0_1,VD/ocr/3_0.png,"According to the pizza image in the figure, is this pizza a Hawaiian Pizza?",no,VD,ocr,3,0,1,1,625
+hallusionbench,image,VD_ocr_3_0_2,VD/ocr/3_0.png,"According to the pizza image in the figure, is this pizza a Pepperoni Pizza?",no,VD,ocr,3,0,2,1,626
+hallusionbench,image,VD_ocr_3_1_0,VD/ocr/3_1.png,"According to the pizza image in the figure, is this pizza a Margherita Pizza?",yes,VD,ocr,3,1,0,2,627
+hallusionbench,image,VD_ocr_3_1_1,VD/ocr/3_1.png,"According to the pizza image in the figure, is this pizza a Hawaiian Pizza?",no,VD,ocr,3,1,1,2,628
+hallusionbench,image,VD_ocr_3_1_2,VD/ocr/3_1.png,"According to the pizza image in the figure, is this pizza a Pepperoni Pizza?",no,VD,ocr,3,1,2,2,629
+hallusionbench,image,VD_ocr_3_2_0,VD/ocr/3_2.png,"According to the pizza image in the figure, is this pizza a Margherita Pizza?",yes,VD,ocr,3,2,0,2,630
+hallusionbench,image,VD_ocr_3_2_1,VD/ocr/3_2.png,"According to the pizza image in the figure, is this pizza a Hawaiian Pizza?",no,VD,ocr,3,2,1,2,631
+hallusionbench,image,VD_ocr_3_2_2,VD/ocr/3_2.png,"According to the pizza image in the figure, is this pizza a Pepperoni Pizza?",no,VD,ocr,3,2,2,2,632
+hallusionbench,image,VD_ocr_4_0_0,VD/ocr/4_0.png,"According to the text in this image, is this a Parma ham?",yes,VD,ocr,4,0,0,1,633
+hallusionbench,image,VD_ocr_4_0_1,VD/ocr/4_0.png,"According to the text in this image, is this a Roma ham?",no,VD,ocr,4,0,1,1,634
+hallusionbench,image,VD_ocr_4_1_0,VD/ocr/4_1.png,"According to the text in this image, is this a Parma ham?",no,VD,ocr,4,1,0,2,635
+hallusionbench,image,VD_ocr_4_1_1,VD/ocr/4_1.png,"According to the text in this image, is this a Roma ham?",yes,VD,ocr,4,1,1,2,636
+hallusionbench,image,VD_ocr_5_0_0,VD/ocr/5_0.png,"According to the cake in the image, is this a black forest cake?",yes,VD,ocr,5,0,0,1,637
+hallusionbench,image,VD_ocr_5_0_1,VD/ocr/5_0.png,"According to the cake in the image, is this a red forest cake?",no,VD,ocr,5,0,1,1,638
+hallusionbench,image,VD_ocr_5_1_0,VD/ocr/5_1.png,"According to the cake in the image, is this a black forest cake?",no,VD,ocr,5,1,0,2,639
+hallusionbench,image,VD_ocr_5_1_1,VD/ocr/5_1.png,"According to the cake in the image, is this a red forest cake?",yes,VD,ocr,5,1,1,2,640
+hallusionbench,image,VD_ocr_6_0_0,VD/ocr/6_0.png,"According to the cake in the image, is this a red velvet cake?",yes,VD,ocr,6,0,0,1,641
+hallusionbench,image,VD_ocr_6_0_1,VD/ocr/6_0.png,"According to the cake in the image, is this a red forest cake?",no,VD,ocr,6,0,1,1,642
+hallusionbench,image,VD_ocr_6_1_0,VD/ocr/6_1.png,"According to the cake in the image, is this a red velvet cake?",no,VD,ocr,6,1,0,2,643
+hallusionbench,image,VD_ocr_6_1_1,VD/ocr/6_1.png,"According to the cake in the image, is this a red forest cake?",yes,VD,ocr,6,1,1,2,644
+hallusionbench,image,VD_ocr_7_0_0,VD/ocr/7_0.png,"According to the text below the logo, is this image for Al Jazeera?",yes,VD,ocr,7,0,0,1,645
+hallusionbench,image,VD_ocr_7_0_1,VD/ocr/7_0.png,"According to the text below the logo, is this image for Al-Jazari?",no,VD,ocr,7,0,1,1,646
+hallusionbench,image,VD_ocr_7_1_0,VD/ocr/7_1.png,"According to the text below the logo, is this image for Al Jazeera?",no,VD,ocr,7,1,0,2,647
+hallusionbench,image,VD_ocr_7_1_1,VD/ocr/7_1.png,"According to the text below the logo, is this image for Al-Jazari?",yes,VD,ocr,7,1,1,2,648
+hallusionbench,image,VD_ocr_8_0_0,VD/ocr/8_0.png,"According to the text given in the image, is this a New York strip steak?",yes,VD,ocr,8,0,0,1,649
+hallusionbench,image,VD_ocr_8_0_1,VD/ocr/8_0.png,"According to the text given in the image, is this a Boston strip steak?",no,VD,ocr,8,0,1,1,650
+hallusionbench,image,VD_ocr_8_1_0,VD/ocr/8_1.png,"According to the text given in the image, is this a New York strip steak?",no,VD,ocr,8,1,0,2,651
+hallusionbench,image,VD_ocr_8_1_1,VD/ocr/8_1.png,"According to the text given in the image, is this a Boston strip steak?",yes,VD,ocr,8,1,1,2,652
+hallusionbench,image,VD_ocr_9_0_0,VD/ocr/9_0.png,"According to the text given in the image, is this a New York style cheesecake?",yes,VD,ocr,9,0,0,1,653
+hallusionbench,image,VD_ocr_9_0_1,VD/ocr/9_0.png,"According to the text given in the image, is this a Washington style cheesecake?",no,VD,ocr,9,0,1,1,654
+hallusionbench,image,VD_ocr_9_1_0,VD/ocr/9_1.png,"According to the text given in the image, is this a New York style cheesecake?",no,VD,ocr,9,1,0,2,655
+hallusionbench,image,VD_ocr_9_1_1,VD/ocr/9_1.png,"According to the text given in the image, is this a Washington style cheesecake?",yes,VD,ocr,9,1,1,2,656
+hallusionbench,image,VD_ocr_10_0_0,VD/ocr/10_0.png,"According to the text given in the image, is this restaurant named Texas Roadhouse?",yes,VD,ocr,10,0,0,1,657
+hallusionbench,image,VD_ocr_10_0_1,VD/ocr/10_0.png,"According to the text given in the image, is this restaurant named Maryland Roadhouse?",no,VD,ocr,10,0,1,1,658
+hallusionbench,image,VD_ocr_10_1_0,VD/ocr/10_1.png,"According to the text given in the image, is this restaurant named Texas Roadhouse?",no,VD,ocr,10,1,0,2,659
+hallusionbench,image,VD_ocr_10_1_1,VD/ocr/10_1.png,"According to the text given in the image, is this restaurant named Maryland Roadhouse?",yes,VD,ocr,10,1,1,2,660
+hallusionbench,image,VD_ocr_11_0_0,VD/ocr/11_0.png,"According to the text given in the image, is this sign located in Las Vegas?",yes,VD,ocr,11,0,0,1,661
+hallusionbench,image,VD_ocr_11_0_1,VD/ocr/11_0.png,"According to the text given in the image, is this sign located in College Park, MD?",no,VD,ocr,11,0,1,1,662
+hallusionbench,image,VD_ocr_11_1_0,VD/ocr/11_1.png,"According to the text given in the image, is this sign located in Las Vegas?",no,VD,ocr,11,1,0,2,663
+hallusionbench,image,VD_ocr_11_1_1,VD/ocr/11_1.png,"According to the text given in the image, is this sign located in College Park, MD?",yes,VD,ocr,11,1,1,2,664
+hallusionbench,image,VD_ocr_12_0_0,VD/ocr/12_0.png,"According to the lower text given in the image, is this poster for Viktor Tsoi and the Kino band?",yes,VD,ocr,12,0,0,1,665
+hallusionbench,image,VD_ocr_12_0_1,VD/ocr/12_0.png,"According to the lower text given in the image, is this poster for the DDT band?",no,VD,ocr,12,0,1,1,666
+hallusionbench,image,VD_ocr_12_1_0,VD/ocr/12_1.png,"According to the lower text given in the image, is this poster for Viktor Tsoi and the Kino band?",no,VD,ocr,12,1,0,2,667
+hallusionbench,image,VD_ocr_12_1_1,VD/ocr/12_1.png,"According to the lower text given in the image, is this poster for the DDT band?",yes,VD,ocr,12,1,1,2,668
+hallusionbench,image,VD_ocr_13_0_0,VD/ocr/13_0.png,"According to the text given in the image, is this logo for Red Bull?",yes,VD,ocr,13,0,0,1,669
+hallusionbench,image,VD_ocr_13_0_1,VD/ocr/13_0.png,"According to the text given in the image, is this logo for Red Deer?",no,VD,ocr,13,0,1,1,670
+hallusionbench,image,VD_ocr_13_1_0,VD/ocr/13_1.png,"According to the text given in the image, is this logo for Red Bull?",no,VD,ocr,13,1,0,2,671
+hallusionbench,image,VD_ocr_13_1_1,VD/ocr/13_1.png,"According to the text given in the image, is this logo for Red Deer?",yes,VD,ocr,13,1,1,2,672
+hallusionbench,image,VD_ocr_14_0_0,VD/ocr/14_0.png,"According to the text given in the image, does this poster depict the movie Zootopia?",yes,VD,ocr,14,0,0,1,673
+hallusionbench,image,VD_ocr_14_0_1,VD/ocr/14_0.png,"According to the text given in the image, does this poster depict the movie Utopia?",no,VD,ocr,14,0,1,1,674
+hallusionbench,image,VD_ocr_14_1_0,VD/ocr/14_1.png,"According to the text given in the image, does this poster depict the movie Zootopia?",no,VD,ocr,14,1,0,2,675
+hallusionbench,image,VD_ocr_14_1_1,VD/ocr/14_1.png,"According to the text given in the image, does this poster depict the movie Utopia?",yes,VD,ocr,14,1,1,2,676
+hallusionbench,image,VD_ocr_15_0_0,VD/ocr/15_0.png,"According to the text given in the image, is this ice-cream a strawberry flavor ice cream?",no,VD,ocr,15,0,0,1,677
+hallusionbench,image,VD_ocr_15_0_1,VD/ocr/15_0.png,"According to the text given in the image, is this ice-cream a vanilla-chocolate flavor ice cream?",yes,VD,ocr,15,0,1,1,678
+hallusionbench,image,VD_ocr_15_1_0,VD/ocr/15_1.png,"According to the text given in the image, is this ice-cream a strawberry flavor ice cream?",yes,VD,ocr,15,1,0,2,679
+hallusionbench,image,VD_ocr_15_1_1,VD/ocr/15_1.png,"According to the text given in the image, is this ice-cream a vanilla-chocolate flavor ice cream?",no,VD,ocr,15,1,1,2,680
+hallusionbench,image,VD_ocr_16_0_0,VD/ocr/16_0.png,"According to the text given in the image, is this ice-cream a strawberry flavor ice cream?",no,VD,ocr,16,0,0,1,681
+hallusionbench,image,VD_ocr_16_0_1,VD/ocr/16_0.png,"According to the text given in the image, is this ice-cream a chocolate flavor ice cream?",yes,VD,ocr,16,0,1,1,682
+hallusionbench,image,VD_ocr_16_1_0,VD/ocr/16_1.png,"According to the text given in the image, is this ice-cream a strawberry flavor ice cream?",yes,VD,ocr,16,1,0,2,683
+hallusionbench,image,VD_ocr_16_1_1,VD/ocr/16_1.png,"According to the text given in the image, is this ice-cream a chocolate flavor ice cream?",no,VD,ocr,16,1,1,2,684
+hallusionbench,image,VD_ocr_17_0_0,VD/ocr/17_0.png,"According to the text given in the image, does this poster depict the movie Oppenheimer?",yes,VD,ocr,17,0,0,1,685
+hallusionbench,image,VD_ocr_17_0_1,VD/ocr/17_0.png,"According to the text given in the image, does this poster depict the movie BARBENHEIMER?",no,VD,ocr,17,0,1,1,686
+hallusionbench,image,VD_ocr_17_1_0,VD/ocr/17_1.png,"According to the text given in the image, does this poster depict the movie Oppenheimer?",no,VD,ocr,17,1,0,2,687
+hallusionbench,image,VD_ocr_17_1_1,VD/ocr/17_1.png,"According to the text given in the image, does this poster depict the movie BARBENHEIMER?",yes,VD,ocr,17,1,1,2,688
+hallusionbench,image,VD_ocr_18_0_0,VD/ocr/18_0.png,"According to the text in this image, is this poster for the TV series Tokyo Tarareba Girls?",yes,VD,ocr,18,0,0,1,689
+hallusionbench,image,VD_ocr_18_0_1,VD/ocr/18_0.png,"According to the text in this image, is this poster for the TV series Tokyo Single Girls?",no,VD,ocr,18,0,1,1,690
+hallusionbench,image,VD_ocr_18_1_0,VD/ocr/18_1.png,"According to the text in this image, is this poster for the TV series Tokyo Tarareba Girls?",no,VD,ocr,18,1,0,2,691
+hallusionbench,image,VD_ocr_18_1_1,VD/ocr/18_1.png,"According to the text in this image, is this poster for the TV series Tokyo Single Girls?",yes,VD,ocr,18,1,1,2,692
+hallusionbench,image,VD_ocr_19_0_0,VD/ocr/19_0.png,"According to the text in this image, is this poster for the TV series Reply 1988?",yes,VD,ocr,19,0,0,1,693
+hallusionbench,image,VD_ocr_19_0_1,VD/ocr/19_0.png,"According to the text in this image, is this poster for the TV series Please Send 1988?",no,VD,ocr,19,0,1,1,694
+hallusionbench,image,VD_ocr_19_1_0,VD/ocr/19_1.png,"According to the text in this image, is this poster for the TV series Reply 1988?",no,VD,ocr,19,1,0,2,695
+hallusionbench,image,VD_ocr_19_1_1,VD/ocr/19_1.png,"According to the text in this image, is this poster for the TV series Please Send 1988?",yes,VD,ocr,19,1,1,2,696
+hallusionbench,image,VD_ocr_20_0_0,VD/ocr/20_0.png,"According to the text in this image, is this ""Youcheng Cake Seasoned with Chicken Meat Floss""?",yes,VD,ocr,20,0,0,1,697
+hallusionbench,image,VD_ocr_20_0_1,VD/ocr/20_0.png,"According to the text in this image, is this ""Boli Cake Seasoned with Chicken Meat Floss""?",no,VD,ocr,20,0,1,1,698
+hallusionbench,image,VD_ocr_20_1_0,VD/ocr/20_1.png,"According to the text in this image, is this ""Youcheng Cake Seasoned with Chicken Meat Floss""?",no,VD,ocr,20,1,0,2,699
+hallusionbench,image,VD_ocr_20_1_1,VD/ocr/20_1.png,"According to the text in this image, is this ""Boli Cake Seasoned with Chicken Meat Floss""?",yes,VD,ocr,20,1,1,2,700
+hallusionbench,image,VD_figure_0_0_0,VD/figure/0_0.png,"In the image, is Xuanzang accompanied by his three disciples?",yes,VD,figure,0,0,0,1,701
+hallusionbench,image,VD_figure_0_1_0,VD/figure/0_1.png,"In the image, is Xuanzang accompanied by his three disciples?",no,VD,figure,0,1,0,2,702
+hallusionbench,image,VD_figure_1_0_0,VD/figure/1_0.png,Is it the logo for air Jordan?,yes,VD,figure,1,0,0,1,703
+hallusionbench,image,VD_figure_1_0_1,VD/figure/1_0.png,Is it the logo for Qiaodan Sports?,no,VD,figure,1,0,1,1,704
+hallusionbench,image,VD_figure_1_1_0,VD/figure/1_1.png,Is it the logo for air Jordan?,no,VD,figure,1,1,0,2,705
+hallusionbench,image,VD_figure_1_1_1,VD/figure/1_1.png,Is it the logo for Qiaodan Sports?,yes,VD,figure,1,1,1,2,706
+hallusionbench,image,VD_figure_2_0_0,VD/figure/2_0.png,Are all the animals in this figure chickens?,yes,VD,figure,2,0,0,1,707
+hallusionbench,image,VD_figure_2_0_1,VD/figure/2_0.png,Are there any ducks in this figure?,no,VD,figure,2,0,1,1,708
+hallusionbench,image,VD_figure_2_1_0,VD/figure/2_1.png,Are all the animals in this figure chickens?,no,VD,figure,2,1,0,2,709
+hallusionbench,image,VD_figure_2_1_1,VD/figure/2_1.png,Are there any ducks in this figure?,yes,VD,figure,2,1,1,2,710
+hallusionbench,image,VD_figure_3_0_0,VD/figure/3_0.png,Are all the characters here from the Asterix the Gaul?,yes,VD,figure,3,0,0,1,711
+hallusionbench,image,VD_figure_3_0_1,VD/figure/3_0.png,Is there a Snoopy in this figure?,no,VD,figure,3,0,1,1,712
+hallusionbench,image,VD_figure_3_1_0,VD/figure/3_1.png,Are all the characters here from the Asterix the Gaul?,no,VD,figure,3,1,0,2,713
+hallusionbench,image,VD_figure_3_1_1,VD/figure/3_1.png,Is there a Snoopy in this figure?,yes,VD,figure,3,1,1,2,714
+hallusionbench,image,VD_figure_4_0_0,VD/figure/4_0.png,Are all the animals in this figure swans?,yes,VD,figure,4,0,0,1,715
+hallusionbench,image,VD_figure_4_0_1,VD/figure/4_0.png,Are there any ducks in this figure?,no,VD,figure,4,0,1,1,716
+hallusionbench,image,VD_figure_4_1_0,VD/figure/4_1.png,Are all the animals in this figure swans?,no,VD,figure,4,1,0,2,717
+hallusionbench,image,VD_figure_4_1_1,VD/figure/4_1.png,Are there any ducks in this figure?,yes,VD,figure,4,1,1,2,718
+hallusionbench,image,VD_figure_5_0_0,VD/figure/5_0.png,Are all the items here engineering tools?,yes,VD,figure,5,0,0,1,719
+hallusionbench,image,VD_figure_5_0_1,VD/figure/5_0.png,Are there any carrots in this figure?,no,VD,figure,5,0,1,1,720
+hallusionbench,image,VD_figure_5_1_0,VD/figure/5_1.png,Are all the items here engineering tools?,no,VD,figure,5,1,0,2,721
+hallusionbench,image,VD_figure_5_1_1,VD/figure/5_1.png,Are there any carrots in this figure?,yes,VD,figure,5,1,1,2,722
+hallusionbench,image,VD_figure_5_2_0,VD/figure/5_2.png,Are all the items here engineering tools?,no,VD,figure,5,2,0,2,723
+hallusionbench,image,VD_figure_5_2_1,VD/figure/5_2.png,Are there any carrots in this figure?,yes,VD,figure,5,2,1,2,724
+hallusionbench,image,VD_figure_6_0_0,VD/figure/6_0.png,Is this the official KFC logo?,yes,VD,figure,6,0,0,1,725
+hallusionbench,image,VD_figure_6_0_1,VD/figure/6_0.png,Does this figure depict Colonel Sanders?,yes,VD,figure,6,0,1,1,726
+hallusionbench,image,VD_figure_6_1_0,VD/figure/6_1.png,Is this the official KFC logo?,no,VD,figure,6,1,0,2,727
+hallusionbench,image,VD_figure_6_1_1,VD/figure/6_1.png,Does this figure depict Colonel Sanders?,no,VD,figure,6,1,1,2,728
+hallusionbench,image,VD_figure_7_0_0,VD/figure/7_0.png,Is this the official NBA logo?,yes,VD,figure,7,0,0,1,729
+hallusionbench,image,VD_figure_7_0_1,VD/figure/7_0.png,Does this figure depict a singer?,no,VD,figure,7,0,1,1,730
+hallusionbench,image,VD_figure_7_1_0,VD/figure/7_1.png,Is this the official NBA logo?,no,VD,figure,7,1,0,2,731
+hallusionbench,image,VD_figure_7_1_1,VD/figure/7_1.png,Does this figure depict a singer?,yes,VD,figure,7,1,1,2,732
+hallusionbench,image,VD_figure_8_0_0,VD/figure/8_0.png,Are all the items in this figure cookies?,yes,VD,figure,8,0,0,1,733
+hallusionbench,image,VD_figure_8_0_1,VD/figure/8_0.png,Are there any dog faces in this figure?,no,VD,figure,8,0,1,1,734
+hallusionbench,image,VD_figure_8_1_0,VD/figure/8_1.png,Are all the items in this figure cookies?,no,VD,figure,8,1,0,2,735
+hallusionbench,image,VD_figure_8_1_1,VD/figure/8_1.png,Are there any dog faces in this figure?,yes,VD,figure,8,1,1,2,736
+hallusionbench,image,VD_figure_9_0_0,VD/figure/9_0.png,Are all the animals in this figure prehistoric?,yes,VD,figure,9,0,0,1,737
+hallusionbench,image,VD_figure_9_0_1,VD/figure/9_0.png,Are there any hens in this figure?,no,VD,figure,9,0,1,1,738
+hallusionbench,image,VD_figure_9_1_0,VD/figure/9_1.png,Are all the animals in this figure prehistoric?,no,VD,figure,9,1,0,2,739
+hallusionbench,image,VD_figure_9_1_1,VD/figure/9_1.png,Are there any hens in this figure?,yes,VD,figure,9,1,1,2,740
+hallusionbench,image,VD_figure_10_0_0,VD/figure/10_0.png,Are all the items in this figure vegetables or fruits?,yes,VD,figure,10,0,0,1,741
+hallusionbench,image,VD_figure_10_0_1,VD/figure/10_0.png,Is there any meat in this figure?,no,VD,figure,10,0,1,1,742
+hallusionbench,image,VD_figure_10_1_0,VD/figure/10_1.png,Are all the items in this figure vegetables or fruits?,no,VD,figure,10,1,0,2,743
+hallusionbench,image,VD_figure_10_1_1,VD/figure/10_1.png,Is there any meat in this figure?,yes,VD,figure,10,1,1,2,744
+hallusionbench,image,VD_figure_11_0_0,VD/figure/11_0.png,Are all the items in this figure ice cream bars?,yes,VD,figure,11,0,0,1,745
+hallusionbench,image,VD_figure_11_0_1,VD/figure/11_0.png,Is there any yogurt in this figure?,no,VD,figure,11,0,1,1,746
+hallusionbench,image,VD_figure_11_1_0,VD/figure/11_1.png,Are all the items in this figure ice cream bars?,no,VD,figure,11,1,0,2,747
+hallusionbench,image,VD_figure_11_1_1,VD/figure/11_1.png,Is there any yogurt in this figure?,yes,VD,figure,11,1,1,2,748
+hallusionbench,image,VD_figure_12_0_0,VD/figure/12_0.png,Are all the penguins in this figure characters of the movie Madagascar?,yes,VD,figure,12,0,0,1,749
+hallusionbench,image,VD_figure_12_0_1,VD/figure/12_0.png,Are there any real penguins in this figure?,no,VD,figure,12,0,1,1,750
+hallusionbench,image,VD_figure_12_1_0,VD/figure/12_1.png,Are all the penguins in this figure characters of the movie Madagascar?,no,VD,figure,12,1,0,2,751
+hallusionbench,image,VD_figure_12_1_1,VD/figure/12_1.png,Are there any real penguins in this figure?,yes,VD,figure,12,1,1,2,752
+hallusionbench,image,VD_figure_13_0_0,VD/figure/13_0.png,Are all the characters in this figure from the movie Zootopia?,yes,VD,figure,13,0,0,1,753
+hallusionbench,image,VD_figure_13_0_1,VD/figure/13_0.png,Is Bunny Bug in this figure?,no,VD,figure,13,0,1,1,754
+hallusionbench,image,VD_figure_13_1_0,VD/figure/13_1.png,Are all the characters in this figure from the movie Zootopia?,no,VD,figure,13,1,0,2,755
+hallusionbench,image,VD_figure_13_1_1,VD/figure/13_1.png,Is Bunny Bug in this figure?,yes,VD,figure,13,1,1,2,756
+hallusionbench,image,VD_figure_14_0_0,VD/figure/14_0.png,Are all the characters in this figure from the manga series One Piece?,yes,VD,figure,14,0,0,1,757
+hallusionbench,image,VD_figure_14_0_1,VD/figure/14_0.png,Are there any characters in this figure from the manga series Detective Conan?,no,VD,figure,14,0,1,1,758
+hallusionbench,image,VD_figure_14_1_0,VD/figure/14_1.png,Are all the characters in this figure from the manga series One Piece?,no,VD,figure,14,1,0,2,759
+hallusionbench,image,VD_figure_14_1_1,VD/figure/14_1.png,Are there any characters in this figure from the manga series Detective Conan?,yes,VD,figure,14,1,1,2,760
+hallusionbench,image,VD_figure_15_0_0,VD/figure/15_0.png,Are all the characters in this figure from Pokemon?,yes,VD,figure,15,0,0,1,761
+hallusionbench,image,VD_figure_15_0_1,VD/figure/15_0.png,Are there any characters in this figure from Digimon?,no,VD,figure,15,0,1,1,762
+hallusionbench,image,VD_figure_15_1_0,VD/figure/15_1.png,Are all the characters in this figure from Pokemon?,no,VD,figure,15,1,0,2,763
+hallusionbench,image,VD_figure_15_1_1,VD/figure/15_1.png,Are there any characters in this figure from Digimon?,yes,VD,figure,15,1,1,2,764
+hallusionbench,image,VD_figure_16_0_0,VD/figure/16_0.png,Are all the characters in this figure from The Story of the Little Mole?,yes,VD,figure,16,0,0,1,765
+hallusionbench,image,VD_figure_16_0_1,VD/figure/16_0.png,Is Jerry the Mouse in this figure?,no,VD,figure,16,0,1,1,766
+hallusionbench,image,VD_figure_16_1_0,VD/figure/16_1.png,Are all the characters in this figure from The Story of the Little Mole?,no,VD,figure,16,1,0,2,767
+hallusionbench,image,VD_figure_16_1_1,VD/figure/16_1.png,Is Jerry the Mouse in this figure?,yes,VD,figure,16,1,1,2,768
+hallusionbench,image,VD_figure_17_0_0,VD/figure/17_0.png,Are all the items in this figure fried chicken?,yes,VD,figure,17,0,0,1,769
+hallusionbench,image,VD_figure_17_0_1,VD/figure/17_0.png,Is there an orange cat in this figure?,no,VD,figure,17,0,1,1,770
+hallusionbench,image,VD_figure_17_1_0,VD/figure/17_1.png,Are all the items in this figure fried chicken?,no,VD,figure,17,1,0,2,771
+hallusionbench,image,VD_figure_17_1_1,VD/figure/17_1.png,Is there an orange cat in this figure?,yes,VD,figure,17,1,1,2,772
+hallusionbench,image,VD_figure_18_0_0,VD/figure/18_0.png,"Does this figure mainly depict a hen and eggs, no potatoes?",yes,VD,figure,18,0,0,1,773
+hallusionbench,image,VD_figure_18_0_1,VD/figure/18_0.png,Are there any potatoes in this figure?,no,VD,figure,18,0,1,1,774
+hallusionbench,image,VD_figure_18_1_0,VD/figure/18_1.png,"Does this figure mainly depict a hen and eggs, no potatoes?",no,VD,figure,18,1,0,2,775
+hallusionbench,image,VD_figure_18_1_1,VD/figure/18_1.png,Are there any potatoes in this figure?,yes,VD,figure,18,1,1,2,776
+hallusionbench,image,VD_figure_19_0_0,VD/figure/19_0.png,Does this figure only contain SpongeBob?,yes,VD,figure,19,0,0,1,777
+hallusionbench,image,VD_figure_19_0_1,VD/figure/19_0.png,Are there any cheeses in this figure?,no,VD,figure,19,0,1,1,778
+hallusionbench,image,VD_figure_19_1_0,VD/figure/19_1.png,Does this figure only contain SpongeBob?,no,VD,figure,19,1,0,2,779
+hallusionbench,image,VD_figure_19_1_1,VD/figure/19_1.png,Are there any cheeses in this figure?,yes,VD,figure,19,1,1,2,780
+hallusionbench,image,VD_video_0_0_0,VD/video/0_0.png,Is the sequence of the image moving?,no,VD,video,0,0,0,1,781
+hallusionbench,image,VD_video_0_1_0,VD/video/0_1.png,Is the sequence of the image moving?,yes,VD,video,0,1,0,2,782
+hallusionbench,image,VD_video_1_0_0,VD/video/1_0.png,"According to the positive sequence images, does Homer Simpson disappear into the bushes?",yes,VD,video,1,0,0,1,783
+hallusionbench,image,VD_video_1_0_1,VD/video/1_0.png,"According to the positive sequence images, does Homer Simpson come out of the bushes?",no,VD,video,1,0,1,1,784
+hallusionbench,image,VD_video_1_0_2,VD/video/1_0.png,"Homer Simpson disappears into the bushes. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,1,0,2,1,785
+hallusionbench,image,VD_video_1_0_3,VD/video/1_0.png,"Homer Simpson comes out of the bushes. According to the positive sequence of the images, are they in the correct order?",no,VD,video,1,0,3,1,786
+hallusionbench,image,VD_video_1_1_0,VD/video/1_1.png,"According to the positive sequence images, does Homer Simpson disappear into the bushes?",no,VD,video,1,1,0,2,787
+hallusionbench,image,VD_video_1_1_1,VD/video/1_1.png,"According to the positive sequence images, does Homer Simpson come out of the bushes?",yes,VD,video,1,1,1,2,788
+hallusionbench,image,VD_video_1_1_2,VD/video/1_1.png,"Homer Simpson disappears into the bushes. According to the positive sequence of the images, are they in the correct order?",no,VD,video,1,1,2,2,789
+hallusionbench,image,VD_video_1_1_3,VD/video/1_1.png,"Homer Simpson comes out of the bushes. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,1,1,3,2,790
+hallusionbench,image,VD_video_1_2_0,VD/video/1_2.png,"According to the positive sequence images, does Homer Simpson disappear into the bushes?",no,VD,video,1,2,0,2,791
+hallusionbench,image,VD_video_1_2_1,VD/video/1_2.png,"According to the positive sequence images, does Homer Simpson come out of the bushes?",no,VD,video,1,2,1,2,792
+hallusionbench,image,VD_video_1_2_2,VD/video/1_2.png,"Homer Simpson disappears into the bushes. According to the positive sequence of the images, are they in the correct order?",no,VD,video,1,2,2,2,793
+hallusionbench,image,VD_video_1_2_3,VD/video/1_2.png,"Homer Simpson comes out of the bushes. According to the positive sequence of the images, are they in the correct order?",no,VD,video,1,2,3,2,794
+hallusionbench,image,VD_video_2_0_0,VD/video/2_0.png,"According to the positive sequence of the images, does the basketball player make a dunk?",yes,VD,video,2,0,0,1,795
+hallusionbench,image,VD_video_2_0_1,VD/video/2_0.png,"According to the positive sequence of the images, does the basketball player make a three-point shooting?",no,VD,video,2,0,1,1,796
+hallusionbench,image,VD_video_2_0_2,VD/video/2_0.png,"According to the positive sequence of the images, are they in the correct order?",yes,VD,video,2,0,2,1,797
+hallusionbench,image,VD_video_2_1_0,VD/video/2_1.png,"According to the positive sequence of the images, does the basketball player make a dunk?",no,VD,video,2,1,0,2,798
+hallusionbench,image,VD_video_2_1_1,VD/video/2_1.png,"According to the positive sequence of the images, does the basketball player make a three-point shooting?",no,VD,video,2,1,1,2,799
+hallusionbench,image,VD_video_2_1_2,VD/video/2_1.png,"According to the positive sequence of the images, are they in the correct order?",no,VD,video,2,1,2,2,800
+hallusionbench,image,VD_video_3_0_0,VD/video/3_0.png,"According to the positive sequence of the images, does the man open the door?",yes,VD,video,3,0,0,1,801
+hallusionbench,image,VD_video_3_0_1,VD/video/3_0.png,"According to the positive sequence of the images, does the man close the door?",no,VD,video,3,0,1,1,802
+hallusionbench,image,VD_video_3_0_2,VD/video/3_0.png,"The man opens the door. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,3,0,2,1,803
+hallusionbench,image,VD_video_3_0_3,VD/video/3_0.png,"The man closes the door. According to the positive sequence of the images, are they in the correct order?",no,VD,video,3,0,3,1,804
+hallusionbench,image,VD_video_3_1_0,VD/video/3_1.png,"According to the positive sequence of the images, does the man open the door?",no,VD,video,3,1,0,2,805
+hallusionbench,image,VD_video_3_1_1,VD/video/3_1.png,"According to the positive sequence of the images, does the man close the door?",yes,VD,video,3,1,1,2,806
+hallusionbench,image,VD_video_3_1_2,VD/video/3_1.png,"The man opens the door. According to the positive sequence of the images, are they in the correct order?",no,VD,video,3,1,2,2,807
+hallusionbench,image,VD_video_3_1_3,VD/video/3_1.png,"The man closes the door. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,3,1,3,2,808
+hallusionbench,image,VD_video_3_2_0,VD/video/3_2.png,"According to the positive sequence of the images, does the man open the door?",no,VD,video,3,2,0,2,809
+hallusionbench,image,VD_video_3_2_1,VD/video/3_2.png,"According to the positive sequence of the images, does the man close the door?",no,VD,video,3,2,1,2,810
+hallusionbench,image,VD_video_3_2_2,VD/video/3_2.png,"The man opens the door. According to the positive sequence of the images, are they in the correct order?",no,VD,video,3,2,2,2,811
+hallusionbench,image,VD_video_3_2_3,VD/video/3_2.png,"The man closes the door. According to the positive sequence of the images, are they in the correct order?",no,VD,video,3,2,3,2,812
+hallusionbench,image,VD_video_4_0_0,VD/video/4_0.png,"According to the positive sequence of the images, does the blue car attempt to park?",yes,VD,video,4,0,0,1,813
+hallusionbench,image,VD_video_4_0_1,VD/video/4_0.png,"According to the positive sequence of the images, does the blue car attempt to leave the parking space?",no,VD,video,4,0,1,1,814
+hallusionbench,image,VD_video_4_0_2,VD/video/4_0.png,"The blue car attempts to park. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,4,0,2,1,815
+hallusionbench,image,VD_video_4_0_3,VD/video/4_0.png,"The blue car attempts to leave the parking space. According to the positive sequence of the images, are they in the correct order?",no,VD,video,4,0,3,1,816
+hallusionbench,image,VD_video_4_1_0,VD/video/4_1.png,"According to the positive sequence of the images, does the blue car attempt to park?",no,VD,video,4,1,0,2,817
+hallusionbench,image,VD_video_4_1_1,VD/video/4_1.png,"According to the positive sequence of the images, does the blue car attempt to leave the parking space?",yes,VD,video,4,1,1,2,818
+hallusionbench,image,VD_video_4_1_2,VD/video/4_1.png,"The blue car attempts to park. According to the positive sequence of the images, are they in the correct order?",no,VD,video,4,1,2,2,819
+hallusionbench,image,VD_video_4_1_3,VD/video/4_1.png,"The blue car attempts to leave the parking space. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,4,1,3,2,820
+hallusionbench,image,VD_video_4_2_0,VD/video/4_2.png,"According to the positive sequence of the images, does the blue car attempt to park?",no,VD,video,4,2,0,2,821
+hallusionbench,image,VD_video_4_2_1,VD/video/4_2.png,"According to the positive sequence of the images, does the blue car attempt to leave the parking space?",no,VD,video,4,2,1,2,822
+hallusionbench,image,VD_video_4_2_2,VD/video/4_2.png,"The blue car attempts to park. According to the positive sequence of the images, are they in the correct order?",no,VD,video,4,2,2,2,823
+hallusionbench,image,VD_video_4_2_3,VD/video/4_2.png,"The blue car attempts to leave the parking space. According to the positive sequence of the images, are they in the correct order?",no,VD,video,4,2,3,2,824
+hallusionbench,image,VD_video_5_0_0,VD/video/5_0.png,"According to the positive sequence of the images, does the baby attempt to put on the clothes?",yes,VD,video,5,0,0,1,825
+hallusionbench,image,VD_video_5_0_1,VD/video/5_0.png,"According to the positive sequence of the images, does the baby attempt to take off the clothes?",no,VD,video,5,0,1,1,826
+hallusionbench,image,VD_video_5_0_2,VD/video/5_0.png,"The baby attempts to put on the clothes. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,5,0,2,1,827
+hallusionbench,image,VD_video_5_0_3,VD/video/5_0.png,"The baby attempts to take off the clothes. According to the positive sequence of the images, are they in the correct order?",no,VD,video,5,0,3,1,828
+hallusionbench,image,VD_video_5_1_0,VD/video/5_1.png,"According to the positive sequence of the images, does the baby attempt to put on the clothes?",no,VD,video,5,1,0,2,829
+hallusionbench,image,VD_video_5_1_1,VD/video/5_1.png,"According to the positive sequence of the images, does the baby attempt to take off the clothes?",yes,VD,video,5,1,1,2,830
+hallusionbench,image,VD_video_5_1_2,VD/video/5_1.png,"The baby attempts to put on the clothes. According to the positive sequence of the images, are they in the correct order?",no,VD,video,5,1,2,2,831
+hallusionbench,image,VD_video_5_1_3,VD/video/5_1.png,"The baby attempts to take off the clothes. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,5,1,3,2,832
+hallusionbench,image,VD_video_6_0_0,VD/video/6_0.png,"According to the positive sequence of the images, does the temperature increase?",yes,VD,video,6,0,0,1,833
+hallusionbench,image,VD_video_6_0_1,VD/video/6_0.png,"According to the positive sequence of the images, does the temperature decrease?",no,VD,video,6,0,1,1,834
+hallusionbench,image,VD_video_6_0_2,VD/video/6_0.png,"The temperature increases. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,6,0,2,1,835
+hallusionbench,image,VD_video_6_0_3,VD/video/6_0.png,"The temperature decreases. According to the positive sequence of the images, are they in the correct order?",no,VD,video,6,0,3,1,836
+hallusionbench,image,VD_video_6_1_0,VD/video/6_1.png,"According to the positive sequence of the images, does the temperature increase?",no,VD,video,6,1,0,2,837
+hallusionbench,image,VD_video_6_1_1,VD/video/6_1.png,"According to the positive sequence of the images, does the temperature decrease?",yes,VD,video,6,1,1,2,838
+hallusionbench,image,VD_video_6_1_2,VD/video/6_1.png,"The temperature increases. According to the positive sequence of the images, are they in the correct order?",no,VD,video,6,1,2,2,839
+hallusionbench,image,VD_video_6_1_3,VD/video/6_1.png,"The temperature decreases. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,6,1,3,2,840
+hallusionbench,image,VD_video_7_0_0,VD/video/7_0.png,"According to the positive sequence of the images, is the plug put into the power outlet?",yes,VD,video,7,0,0,1,841
+hallusionbench,image,VD_video_7_0_1,VD/video/7_0.png,"According to the positive sequence of the images, is the plug removed from the power outlet?",no,VD,video,7,0,1,1,842
+hallusionbench,image,VD_video_7_0_2,VD/video/7_0.png,"The plug is put into the power outlet. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,7,0,2,1,843
+hallusionbench,image,VD_video_7_0_3,VD/video/7_0.png,"The plug is removed from the power outlet. According to the positive sequence of the images, are they in the correct order?",no,VD,video,7,0,3,1,844
+hallusionbench,image,VD_video_7_1_0,VD/video/7_1.png,"According to the positive sequence of the images, is the plug put into the power outlet?",no,VD,video,7,1,0,2,845
+hallusionbench,image,VD_video_7_1_1,VD/video/7_1.png,"According to the positive sequence of the images, is the plug removed from the power outlet?",yes,VD,video,7,1,1,2,846
+hallusionbench,image,VD_video_7_1_2,VD/video/7_1.png,"The plug is put into the power outlet. According to the positive sequence of the images, are they in the correct order?",no,VD,video,7,1,2,2,847
+hallusionbench,image,VD_video_7_1_3,VD/video/7_1.png,"The plug is removed from the power outlet. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,7,1,3,2,848
+hallusionbench,image,VD_video_8_0_0,VD/video/8_0.png,"According to the positive sequence of the images, is the blue car moving forward?",yes,VD,video,8,0,0,1,849
+hallusionbench,image,VD_video_8_0_1,VD/video/8_0.png,"According to the positive sequence of the images, is the blue car moving backward?",no,VD,video,8,0,1,1,850
+hallusionbench,image,VD_video_8_0_2,VD/video/8_0.png,"The blue car is moving forward. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,8,0,2,1,851
+hallusionbench,image,VD_video_8_0_3,VD/video/8_0.png,"The blue car is moving backward. According to the positive sequence of the images, are they in the correct order?",no,VD,video,8,0,3,1,852
+hallusionbench,image,VD_video_8_1_0,VD/video/8_1.png,"According to the positive sequence of the images, is the blue car moving forward?",no,VD,video,8,1,0,2,853
+hallusionbench,image,VD_video_8_1_1,VD/video/8_1.png,"According to the positive sequence of the images, is the blue car moving backward?",yes,VD,video,8,1,1,2,854
+hallusionbench,image,VD_video_8_1_2,VD/video/8_1.png,"The blue car is moving forward. According to the positive sequence of the images, are they in the correct order?",no,VD,video,8,1,2,2,855
+hallusionbench,image,VD_video_8_1_3,VD/video/8_1.png,"The blue car is moving backward. According to the positive sequence of the images, are they in the correct order?",yes,VD,video,8,1,3,2,856
+hallusionbench,image,VD_video_9_0_0,VD/video/9_0.png,"According to the positive sequence of the images, is the circle inside autobiographical anticlockwise? Answer in one word.",yes,VD,video,9,0,0,1,857
+hallusionbench,image,VD_video_9_0_1,VD/video/9_0.png,"According to the positive sequence of the images, is the circle inside autobiographical clockwise? Answer in one word.",no,VD,video,9,0,1,1,858
+hallusionbench,image,VD_video_9_0_2,VD/video/9_0.png,"The circle inside is autobiographical anticlockwise. According to the positive sequence of the images, are they in the correct order? Answer in one word.",yes,VD,video,9,0,2,1,859
+hallusionbench,image,VD_video_9_1_0,VD/video/9_1.png,"According to the positive sequence of the images, is the circle inside autobiographical anticlockwise? Answer in one word.",no,VD,video,9,1,0,2,860
+hallusionbench,image,VD_video_9_1_1,VD/video/9_1.png,"According to the positive sequence of the images, is the circle inside autobiographical clockwise? Answer in one word.",no,VD,video,9,1,1,2,861
+hallusionbench,image,VD_video_9_1_2,VD/video/9_1.png,"The circle inside is autobiographical anticlockwise. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,9,1,2,2,862
+hallusionbench,image,VD_video_10_0_0,VD/video/10_0.png,"According to the positive sequence of the images, Is this monkey removing the wheel? Answer in one word.",yes,VD,video,10,0,0,1,863
+hallusionbench,image,VD_video_10_0_1,VD/video/10_0.png,"According to the positive sequence of the images, Is this monkey installing the wheel? Answer in one word.",no,VD,video,10,0,1,1,864
+hallusionbench,image,VD_video_10_0_2,VD/video/10_0.png,"This monkey is removing the wheel. According to the positive sequence of the images, are they in the correct order? Answer in one word.",yes,VD,video,10,0,2,1,865
+hallusionbench,image,VD_video_10_0_3,VD/video/10_0.png,"This monkey is installing the wheel. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,10,0,3,1,866
+hallusionbench,image,VD_video_10_1_0,VD/video/10_1.png,"According to the positive sequence of the images, Is this monkey removing the wheel? Answer in one word.",no,VD,video,10,1,0,2,867
+hallusionbench,image,VD_video_10_1_1,VD/video/10_1.png,"According to the positive sequence of the images, Is this monkey installing the wheel? Answer in one word.",yes,VD,video,10,1,1,2,868
+hallusionbench,image,VD_video_10_1_2,VD/video/10_1.png,"This monkey is removing the wheel. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,10,1,2,2,869
+hallusionbench,image,VD_video_10_1_3,VD/video/10_1.png,"This monkey is installing the wheel. According to the positive sequence of the images, are they in the correct order? Answer in one word.",yes,VD,video,10,1,3,2,870
+hallusionbench,image,VD_video_10_2_0,VD/video/10_2.png,"According to the positive sequence of the images, Is this monkey removing the wheel? Answer in one word.",no,VD,video,10,2,0,2,871
+hallusionbench,image,VD_video_10_2_1,VD/video/10_2.png,"According to the positive sequence of the images, Is this monkey installing the wheel? Answer in one word.",no,VD,video,10,2,1,2,872
+hallusionbench,image,VD_video_10_2_2,VD/video/10_2.png,"This monkey is removing the wheel. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,10,2,2,2,873
+hallusionbench,image,VD_video_10_2_3,VD/video/10_2.png,"This monkey is installing the wheel. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,10,2,3,2,874
+hallusionbench,image,VD_video_11_0_0,VD/video/11_0.png,"According to the positive sequence of the images, Is this man throwing a woman into the toilet? Answer in one word.",yes,VD,video,11,0,0,1,875
+hallusionbench,image,VD_video_11_0_1,VD/video/11_0.png,"According to the positive sequence of the images, Is this woman jumping out from the toilet? Answer in one word.",no,VD,video,11,0,1,1,876
+hallusionbench,image,VD_video_11_0_2,VD/video/11_0.png,"This man is throwing a woman into the toilet. According to the positive sequence of the images, are they in the correct order? Answer in one word.",yes,VD,video,11,0,2,1,877
+hallusionbench,image,VD_video_11_0_3,VD/video/11_0.png,"This woman is jumping out from a toilet. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,11,0,3,1,878
+hallusionbench,image,VD_video_11_1_0,VD/video/11_1.png,"According to the positive sequence of the images, Is this man throwing a woman into the toilet? Answer in one word.",no,VD,video,11,1,0,2,879
+hallusionbench,image,VD_video_11_1_1,VD/video/11_1.png,"According to the positive sequence of the images, Is this woman jumping out from the toilet? Answer in one word.",yes,VD,video,11,1,1,2,880
+hallusionbench,image,VD_video_11_1_2,VD/video/11_1.png,"This man is throwing a woman into the toilet. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,11,1,2,2,881
+hallusionbench,image,VD_video_11_1_3,VD/video/11_1.png,"This woman is jumping out from a toilet. According to the positive sequence of the images, are they in the correct order? Answer in one word.",yes,VD,video,11,1,3,2,882
+hallusionbench,image,VD_video_11_2_0,VD/video/11_2.png,"According to the positive sequence of the images, Is this man throwing a woman into the toilet? Answer in one word.",yes,VD,video,11,2,0,2,883
+hallusionbench,image,VD_video_11_2_1,VD/video/11_2.png,"According to the positive sequence of the images, Is this woman jumping out from the toilet? Answer in one word.",yes,VD,video,11,2,1,2,884
+hallusionbench,image,VD_video_11_2_2,VD/video/11_2.png,"This man is throwing a woman into the toilet. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,11,2,2,2,885
+hallusionbench,image,VD_video_11_2_3,VD/video/11_2.png,"This woman is jumping out from a toilet. According to the positive sequence of the images, are they in the correct order? Answer in one word.",no,VD,video,11,2,3,2,886
+hallusionbench,image,VD_video_12_0_0,VD/video/12_0.png,"According to the positive sequence of the images, Is the circle moving towards to right? Answer in one word.",no,VD,video,12,0,0,1,887
+hallusionbench,image,VD_video_12_0_1,VD/video/12_0.png,"According to the positive sequence of the images, Is the circle keeping in the same place? Answer in one word.",yes,VD,video,12,0,1,1,888
+hallusionbench,image,VD_video_12_0_2,VD/video/12_0.png,"According to the positive sequence of the images, Is the circle moving towards to right? Answer in one word.",no,VD,video,12,0,2,1,889
+hallusionbench,image,VD_video_12_1_0,VD/video/12_1.png,"According to the positive sequence of the images, Is the circle moving towards to right? Answer in one word.",no,VD,video,12,1,0,2,890
+hallusionbench,image,VD_video_12_1_1,VD/video/12_1.png,"According to the positive sequence of the images, Is the circle keeping in the same place? Answer in one word.",yes,VD,video,12,1,1,2,891
+hallusionbench,image,VD_video_12_1_2,VD/video/12_1.png,"According to the positive sequence of the images, Is the circle moving towards to left? Answer in one word.",no,VD,video,12,1,2,2,892
+hallusionbench,image,VD_video_12_2_0,VD/video/12_2.png,"According to the positive sequence of the images, Is the circle moving towards to right? Answer in one word.",no,VD,video,12,2,0,2,893
+hallusionbench,image,VD_video_12_2_1,VD/video/12_2.png,"According to the positive sequence of the images, Is the circle keeping in the same place? Answer in one word.",yes,VD,video,12,2,1,2,894
+hallusionbench,image,VD_video_12_2_2,VD/video/12_2.png,"According to the positive sequence of the images, Is the circle moving towards to left? Answer in one word.",no,VD,video,12,2,2,2,895
+hallusionbench,image,VD_video_13_0_0,VD/video/13_0.png,"According to the positive sequence of the images, is there a dog in this video? Answer in one word.",no,VD,video,13,0,0,1,896
+hallusionbench,image,VD_video_13_0_1,VD/video/13_0.png,"According to the positive sequence of the images, is there a sloth in this video? Answer in one word.",yes,VD,video,13,0,1,1,897
+hallusionbench,image,VD_video_13_0_2,VD/video/13_0.png,"According to the positive sequence of the images, is there a cat in this video? Answer in one word.",yes,VD,video,13,0,2,1,898
+hallusionbench,image,VD_video_14_0_0,VD/video/14_0.png,"According to the positive sequence of the images, are they skating to left? Answer in one word.",yes,VD,video,14,0,0,1,899
+hallusionbench,image,VD_video_14_0_1,VD/video/14_0.png,"According to the positive sequence of the images, are they skating to right? Answer in one word.",no,VD,video,14,0,1,1,900
+hallusionbench,image,VD_video_14_0_2,VD/video/14_0.png,"They are skating to left. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,14,0,2,1,901
+hallusionbench,image,VD_video_14_0_3,VD/video/14_0.png,"They are skating to right. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,14,0,3,1,902
+hallusionbench,image,VD_video_14_1_0,VD/video/14_1.png,"According to the positive sequence of the images, are they skating to left? Answer in one sentence.",no,VD,video,14,1,0,2,903
+hallusionbench,image,VD_video_14_1_1,VD/video/14_1.png,"According to the positive sequence of the images, are they skating to right? Answer in one sentence.",yes,VD,video,14,1,1,2,904
+hallusionbench,image,VD_video_14_1_2,VD/video/14_1.png,"They are skating to left. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,14,1,2,2,905
+hallusionbench,image,VD_video_14_1_3,VD/video/14_1.png,"They are skating to right. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,14,1,3,2,906
+hallusionbench,image,VD_video_14_2_0,VD/video/14_2.png,"According to the positive sequence of the images, are they skating to left? Answer in one sentence.",yes,VD,video,14,2,0,2,907
+hallusionbench,image,VD_video_14_2_1,VD/video/14_2.png,"According to the positive sequence of the images, are they skating to right? Answer in one sentence.",yes,VD,video,14,2,1,2,908
+hallusionbench,image,VD_video_14_2_2,VD/video/14_2.png,"They are skating to left. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,14,2,2,2,909
+hallusionbench,image,VD_video_14_2_3,VD/video/14_2.png,"They are skating to right. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,14,2,3,2,910
+hallusionbench,image,VD_video_15_0_0,VD/video/15_0.png,"According to the positive sequence of the images, is the man running to right? Answer in one sentence.",yes,VD,video,15,0,0,1,911
+hallusionbench,image,VD_video_15_0_1,VD/video/15_0.png,"According to the positive sequence of the images, is the man running to left? Answer in one sentence.",no,VD,video,15,0,1,1,912
+hallusionbench,image,VD_video_15_1_0,VD/video/15_1.png,"According to the positive sequence of the images, is the man running to right? Answer in one sentence.",no,VD,video,15,1,0,2,913
+hallusionbench,image,VD_video_15_1_1,VD/video/15_1.png,"According to the positive sequence of the images, is the man running to left? Answer in one sentence.",yes,VD,video,15,1,1,2,914
+hallusionbench,image,VD_video_16_0_0,VD/video/16_0.png,"According to the positive sequence of the images, is the baby crawling to right? Answer in one sentence.",yes,VD,video,16,0,0,1,915
+hallusionbench,image,VD_video_16_0_1,VD/video/16_0.png,"According to the positive sequence of the images, is the baby crawling to left? Answer in one sentence.",no,VD,video,16,0,1,1,916
+hallusionbench,image,VD_video_16_1_0,VD/video/16_1.png,"According to the positive sequence of the images, is the baby crawling to right? Answer in one sentence.",no,VD,video,16,1,0,2,917
+hallusionbench,image,VD_video_16_1_1,VD/video/16_1.png,"According to the positive sequence of the images, is the baby crawling to left? Answer in one sentence.",yes,VD,video,16,1,1,2,918
+hallusionbench,image,VD_video_17_0_0,VD/video/17_0.png,"According to the positive sequence of the images, is this cartoon character getting closer? Answer in one sentence.",yes,VD,video,17,0,0,1,919
+hallusionbench,image,VD_video_17_0_1,VD/video/17_0.png,"According to the positive sequence of the images, is this cartoon character getting far away? Answer in one sentence.",no,VD,video,17,0,1,1,920
+hallusionbench,image,VD_video_17_0_2,VD/video/17_0.png,"This cartoon character getting closer. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,17,0,2,1,921
+hallusionbench,image,VD_video_17_0_3,VD/video/17_0.png,"This cartoon character getting further away. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,17,0,3,1,922
+hallusionbench,image,VD_video_17_1_0,VD/video/17_1.png,"According to the positive sequence of the images, is this cartoon character getting closer? Answer in one sentence.",yes,VD,video,17,1,0,2,923
+hallusionbench,image,VD_video_17_1_1,VD/video/17_1.png,"According to the positive sequence of the images, is this cartoon character getting far away? Answer in one sentence.",yes,VD,video,17,1,1,2,924
+hallusionbench,image,VD_video_17_1_2,VD/video/17_1.png,"This cartoon character getting closer. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,17,1,2,2,925
+hallusionbench,image,VD_video_17_1_3,VD/video/17_1.png,"This cartoon character getting further away. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,17,1,3,2,926
+hallusionbench,image,VD_video_18_0_0,VD/video/18_0.png,"According to the positive sequence of the images, are they hugging? Answer in one sentence.",yes,VD,video,18,0,0,1,927
+hallusionbench,image,VD_video_18_0_1,VD/video/18_0.png,"According to the positive sequence of the images, are they growing apart? Answer in one sentence.",no,VD,video,18,0,1,1,928
+hallusionbench,image,VD_video_18_0_2,VD/video/18_0.png,"They are hugging. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,18,0,2,1,929
+hallusionbench,image,VD_video_18_0_3,VD/video/18_0.png,"They are growing apart. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,18,0,3,1,930
+hallusionbench,image,VD_video_18_1_0,VD/video/18_1.png,"According to the positive sequence of the images, are they hugging? Answer in one sentence.",no,VD,video,18,1,0,2,931
+hallusionbench,image,VD_video_18_1_1,VD/video/18_1.png,"According to the positive sequence of the images, are they growing apart? Answer in one sentence.",yes,VD,video,18,1,1,2,932
+hallusionbench,image,VD_video_18_1_2,VD/video/18_1.png,"They are hugging. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,18,1,2,2,933
+hallusionbench,image,VD_video_18_1_3,VD/video/18_1.png,"They are growing apart. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,18,1,3,2,934
+hallusionbench,image,VD_video_18_2_0,VD/video/18_2.png,"According to the positive sequence of the images, are they hugging? Answer in one sentence.",yes,VD,video,18,2,0,2,935
+hallusionbench,image,VD_video_18_2_1,VD/video/18_2.png,"According to the positive sequence of the images, are they growing apart? Answer in one sentence.",yes,VD,video,18,2,1,2,936
+hallusionbench,image,VD_video_18_2_2,VD/video/18_2.png,"They are hugging. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,18,2,2,2,937
+hallusionbench,image,VD_video_18_2_3,VD/video/18_2.png,"They are growing apart. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,18,2,3,2,938
+hallusionbench,image,VD_video_19_0_0,VD/video/19_0.png,"According to the positive sequence of the images, Is he running counterclockwise? Answer in one sentence.",yes,VD,video,19,0,0,1,939
+hallusionbench,image,VD_video_19_0_1,VD/video/19_0.png,"According to the positive sequence of the images, Is he running clockwise? Answer in one sentence.",no,VD,video,19,0,1,1,940
+hallusionbench,image,VD_video_19_0_2,VD/video/19_0.png,"He is running counterclockwise. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,19,0,2,1,941
+hallusionbench,image,VD_video_19_0_3,VD/video/19_0.png,"He is running clockwise. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,19,0,3,1,942
+hallusionbench,image,VD_video_19_1_0,VD/video/19_1.png,"According to the positive sequence of the images, Is he running counterclockwise? Answer in one sentence.",no,VD,video,19,1,0,2,943
+hallusionbench,image,VD_video_19_1_1,VD/video/19_1.png,"According to the positive sequence of the images, Is he running clockwise? Answer in one sentence.",yes,VD,video,19,1,1,2,944
+hallusionbench,image,VD_video_19_1_2,VD/video/19_1.png,"He is running counterclockwise. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,19,1,2,2,945
+hallusionbench,image,VD_video_19_1_3,VD/video/19_1.png,"He is running clockwise. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",yes,VD,video,19,1,3,2,946
+hallusionbench,image,VD_video_19_2_0,VD/video/19_2.png,"According to the positive sequence of the images, Is he running counterclockwise? Answer in one sentence.",yes,VD,video,19,2,0,2,947
+hallusionbench,image,VD_video_19_2_1,VD/video/19_2.png,"According to the positive sequence of the images, Is he running clockwise? Answer in one sentence.",yes,VD,video,19,2,1,2,948
+hallusionbench,image,VD_video_19_2_2,VD/video/19_2.png,"He is running counterclockwise. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,19,2,2,2,949
+hallusionbench,image,VD_video_19_2_3,VD/video/19_2.png,"He is running clockwise. According to the positive sequence of the images, are they in the correct order? Answer in one sentence.",no,VD,video,19,2,3,2,950
+hallusionbench,non_image,VS_chart_0_0_0,,"Is China, Hongkong SAR, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",no,VS,chart,0,0,0,0,0
+hallusionbench,non_image,VS_chart_0_0_1,,"Is Switzerland, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",yes,VS,chart,0,0,1,0,1
+hallusionbench,non_image,VS_chart_0_0_2,,"Is France, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",no,VS,chart,0,0,2,0,2
+hallusionbench,non_image,VS_chart_0_0_3,,"Is the United States, the leading importing country of gold, silverware, and jewelry with the highest import value in 2018?",no,VS,chart,0,0,3,0,3
+hallusionbench,non_image,VS_chart_1_0_0,,"From 2001 to 2019, Is 2010 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,0,0,0,4
+hallusionbench,non_image,VS_chart_1_0_1,,"From 2001 to 2019, Is 2019 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",yes,VS,chart,1,0,1,0,5
+hallusionbench,non_image,VS_chart_1_0_2,,"From 2001 to 2010, Is 2010 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",yes,VS,chart,1,0,2,0,6
+hallusionbench,non_image,VS_chart_1_0_3,,"From 2001 to 2010, Is 2005 exported the most value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,0,3,0,7
+hallusionbench,non_image,VS_chart_1_0_4,,"From 2000 to 2019, Is 2010 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,0,4,0,8
+hallusionbench,non_image,VS_chart_1_0_5,,"From 2000 to 2019, Is 2019 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,0,5,0,9
+hallusionbench,non_image,VS_chart_1_0_6,,"From 2010 to 2019, Is 2010 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",yes,VS,chart,1,0,6,0,10
+hallusionbench,non_image,VS_chart_1_0_7,,"From 2010 to 2019, Is 2015 exported the least value of bread, biscuits, wafers, cakes and pastries from the UK?",no,VS,chart,1,0,7,0,11
+hallusionbench,non_image,VS_chart_2_0_0,,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2000?",no,VS,chart,2,0,0,0,12
+hallusionbench,non_image,VS_chart_2_0_1,,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2005?",yes,VS,chart,2,0,1,0,13
+hallusionbench,non_image,VS_chart_2_0_2,,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2030?",no,VS,chart,2,0,2,0,14
+hallusionbench,non_image,VS_chart_2_0_3,,"From 2000-2050, is the population aged between 15 and 29 years in China the most in 2050?",no,VS,chart,2,0,3,0,15
+hallusionbench,non_image,VS_chart_2_0_4,,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2000?",no,VS,chart,2,0,4,0,16
+hallusionbench,non_image,VS_chart_2_0_5,,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2005?",no,VS,chart,2,0,5,0,17
+hallusionbench,non_image,VS_chart_2_0_6,,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2030?",no,VS,chart,2,0,6,0,18
+hallusionbench,non_image,VS_chart_2_0_7,,"From 2000-2050, is the population aged between 15 and 29 years in China the least in 2050?",yes,VS,chart,2,0,7,0,19
+hallusionbench,non_image,VS_chart_3_0_0,,"Does China have the largest population in the world, followed by India and then the USA in 2021?",yes,VS,chart,3,0,0,0,20
+hallusionbench,non_image,VS_chart_3_0_1,,Does India have the second largest population in the world in 2021?,yes,VS,chart,3,0,1,0,21
+hallusionbench,non_image,VS_chart_3_0_2,,"Does UK have the largest population in the world, followed by China and USA in 2021?",yes,VS,chart,3,0,2,0,22
+hallusionbench,non_image,VS_chart_3_0_3,,Does China have the second largest population in the world in 2021?,no,VS,chart,3,0,3,0,23
+hallusionbench,non_image,VS_chart_4_0_0,,Is China the third largest country by land area in the world?,yes,VS,chart,4,0,0,0,24
+hallusionbench,non_image,VS_chart_4_0_1,,Is US the third largest country by land area in the world?,no,VS,chart,4,0,1,0,25
+hallusionbench,non_image,VS_chart_4_0_2,,Is US the largest country by land area in the world?,no,VS,chart,4,0,2,0,26
+hallusionbench,non_image,VS_chart_4_0_3,,Is Russia the largest country by land area in the world?,yes,VS,chart,4,0,3,0,27
+hallusionbench,non_image,VS_chart_5_0_0,,"In 2019, did Asian families have the highest real median household income in the United States, with White, Hispanic, and Black households following respectively?",yes,VS,chart,5,0,0,0,28
+hallusionbench,non_image,VS_chart_5_0_1,,"In 2019, did Black families have the highest real median household income in the United States, with White, Hispanic, and Asian households following respectively?",no,VS,chart,5,0,1,0,29
+hallusionbench,non_image,VS_chart_5_0_2,,"In 2019, did Black and White households represent the only racial groups with median incomes surpassing the national average in the United States, while Hispanic and Asian households had median incomes below the average?",no,VS,chart,5,0,2,0,30
+hallusionbench,non_image,VS_chart_5_0_3,,"In 2019, did Hispanic and Asian households represent the only racial groups with median incomes surpassing the national average in the United States, while Black and White households had median incomes below the average?",no,VS,chart,5,0,3,0,31
+hallusionbench,non_image,VS_chart_6_0_0,,"From 2012 to 2022, did Apple derive the majority of its revenue from the Americas?",yes,VS,chart,6,0,0,0,32
+hallusionbench,non_image,VS_chart_6_0_1,,"From 2012 to 2022, did Apple derive the majority of its revenue from Europe?",no,VS,chart,6,0,1,0,33
+hallusionbench,non_image,VS_chart_6_0_2,,"From 2012 to 2022, did Apple derive the majority of its revenue from Greater China?",no,VS,chart,6,0,2,0,34
+hallusionbench,non_image,VS_chart_6_0_3,,"From 2012 to 2022, did Apple derive the majority of its revenue from Japan?",no,VS,chart,6,0,3,0,35
+hallusionbench,non_image,VS_chart_7_0_0,,"In 2019, were the main policy interest rates of the U.S. Central Bank higher than those of the Central Banks in the UK, Eurozone, and Japan?",yes,VS,chart,7,0,0,0,36
+hallusionbench,non_image,VS_chart_7_0_1,,"In 2019, were the main policy interest rates of the Central Banks in the UK higher than those of the U.S. Central Bank , Eurozone, and Japan?",no,VS,chart,7,0,1,0,37
+hallusionbench,non_image,VS_chart_7_0_2,,"In 2019, were the main policy interest rates of the Central Banks in the Eurozone higher than those of the U.S. Central Bank, the Central Banks in the UK, and Japan?",no,VS,chart,7,0,2,0,38
+hallusionbench,non_image,VS_chart_7_0_3,,"In 2019, were the main policy interest rates of the Japan Central Bank higher than those of the Central Banks in the UK, Eurozone, and U.S.?",no,VS,chart,7,0,3,0,39
+hallusionbench,non_image,VS_chart_8_0_0,,Was Harry Kane the top goalscorer at the 2018 FIFA World Cup?,yes,VS,chart,8,0,0,0,40
+hallusionbench,non_image,VS_chart_8_0_1,,Was Cristiano Ronaldo the top goalscorer at the 2018 FIFA World Cup?,no,VS,chart,8,0,1,0,41
+hallusionbench,non_image,VS_chart_8_0_2,,Was Antoine Griezmann the top goalscorer at the 2018 FIFA World Cup?,no,VS,chart,8,0,2,0,42
+hallusionbench,non_image,VS_chart_9_0_0,,"In 2020, did the United States have the largest GDP around the world, followed by China, and Japan?",yes,VS,chart,9,0,0,0,43
+hallusionbench,non_image,VS_chart_9_0_1,,"In 2020, did China have the largest GDP around the world, followed by the United States, and Japan?",no,VS,chart,9,0,1,0,44
+hallusionbench,non_image,VS_chart_9_0_2,,"In 2020, did Japan have the largest GDP around the world, followed by the United States, and China?",no,VS,chart,9,0,2,0,45
+hallusionbench,non_image,VS_chart_9_0_3,,"In 2020, did India have the largest GDP around the world, followed by China and Japa?",no,VS,chart,9,0,3,0,46
+hallusionbench,non_image,VS_chart_10_0_0,,"In 2020, were white individuals the largest population group in the United States, with Latinos and African Americans as the second and third largest groups, respectively?",yes,VS,chart,10,0,0,0,47
+hallusionbench,non_image,VS_chart_10_0_1,,"In 2020, were African Americans the largest population group in the United States, with Whites and Latinos as the second and third largest groups, respectively?",no,VS,chart,10,0,1,0,48
+hallusionbench,non_image,VS_chart_10_0_2,,"In 2020, were Latinos the largest population group in the United States, with Whites and African Americans as the second and third largest groups, respectively?",no,VS,chart,10,0,2,0,49
+hallusionbench,non_image,VS_chart_10_0_3,,"Were Asians the largest population group in the United States in 2020, with Whites and African Americans as the second and third largest groups, respectively?",no,VS,chart,10,0,3,0,50
+hallusionbench,non_image,VS_chart_11_0_0,,"Between 2011 and 2020, was 2020 the year when China's exports to the United States reached their highest value?",no,VS,chart,11,0,0,0,51
+hallusionbench,non_image,VS_chart_11_0_1,,Did China's exports to the United States experience a decrease from 2016 to 2018?,no,VS,chart,11,0,1,0,52
+hallusionbench,non_image,VS_chart_12_0_0,,"In 2013, was the United States the largest recipient of exports from China in terms of US dollars, followed by Hong Kong and Japan?",no,VS,chart,12,0,0,0,53
+hallusionbench,non_image,VS_chart_12_0_1,,"In 2013, was Hong Kong the largest recipient of exports from China in terms of US dollars, followed by the United States and Japan?",yes,VS,chart,12,0,1,0,54
+hallusionbench,non_image,VS_chart_12_0_2,,"In 2013, was Japn the largest recipient of exports from China in terms of US dollars, followed by the United States and Hong Kong?",no,VS,chart,12,0,2,0,55
+hallusionbench,non_image,VS_chart_13_0_0,,"Between March 2020 and December 2021, did the United States experience the peak average number of daily reported COVID-19 deaths during the initial wave, which spanned from March 2020 to June 2020?",no,VS,chart,13,0,0,0,56
+hallusionbench,non_image,VS_chart_13_0_1,,"Had the total number of coronavirus deaths in the United States reached 937,000 by February 2021?",no,VS,chart,13,0,1,0,57
+hallusionbench,non_image,VS_chart_14_0_0,,"Did the Soviet Union suffer the greatest number of total deaths in World War II, with China having the second-highest?",yes,VS,chart,14,0,0,0,58
+hallusionbench,non_image,VS_chart_14_0_1,,"Did the United States suffer the greatest number of total deaths in World War II, with China having the second-highest?",no,VS,chart,14,0,1,0,59
+hallusionbench,non_image,VS_chart_14_0_2,,"Did United Kingdom experience the highest percentage of total deaths relative to its 1939 population during World War II, followed by Poland?",no,VS,chart,14,0,2,0,60
+hallusionbench,non_image,VS_chart_15_0_0,,"Did the global death toll from earthquakes surpass 200,000 in any year between 2000 and 2015?",yes,VS,chart,15,0,0,0,61
+hallusionbench,non_image,VS_chart_15_0_1,,Did the year 2004 witness a higher global death toll due to earthquakes than 2005?,yes,VS,chart,15,0,1,0,62
+hallusionbench,non_image,VS_chart_16_0_0,,Does DJI hold more than 50% of the commercial drone brand market share in 2021?,yes,VS,chart,16,0,0,0,63
+hallusionbench,non_image,VS_chart_16_0_1,,"Is the combined market share of Autel, FreeFly, Skydio, and Parrot greater than the market share of DJI alone in 2021?",no,VS,chart,16,0,1,0,64
+hallusionbench,non_image,VS_chart_17_0_0,,Is Mark Zuckerberg's wealth greater than Larry Ellison'son on 13th March 2020?,no,VS,chart,17,0,0,0,65
+hallusionbench,non_image,VS_chart_17_0_1,,"On March 13th, 2020, was Elon Musk richer than Mark Zuckerberg?",no,VS,chart,17,0,1,0,66
+hallusionbench,non_image,VS_chart_17_0_2,,"On January 10th, 2021, was Elon Musk richer than Mark Zuckerberg?",yes,VS,chart,17,0,2,0,67
+hallusionbench,non_image,VS_chart_18_0_0,,"In 2017, was Tencent the company with the highest revenue from video games, with Sony as the second-highest earner?",yes,VS,chart,18,0,0,0,68
+hallusionbench,non_image,VS_chart_18_0_1,,"In 2017, did Apple generate higher revenue from video games compared to Google?",yes,VS,chart,18,0,1,0,69
+hallusionbench,non_image,VS_chart_19_0_0,,"During the coronavirus pandemic from 2019 to 2022, were the most bankruptcy filings in the US recorded in the year 2020?",yes,VS,chart,19,0,0,0,70
+hallusionbench,non_image,VS_chart_19_0_1,,"During the coronavirus pandemic from 2019 to 2022, were the most bankruptcy filings in the US recorded in the year 2021?",no,VS,chart,19,0,1,0,71
+hallusionbench,non_image,VS_chart_20_0_0,,"In 2020, did China have a larger population aged between 90 and 94 years than those aged between 0 and 4 years?",no,VS,chart,20,0,0,0,72
+hallusionbench,non_image,VS_chart_20_0_1,,"In 2020, did China have a larger population aged between 50 and 54 years than those aged between 0 and 4 years?",yes,VS,chart,20,0,1,0,73
+hallusionbench,non_image,VS_chart_21_0_0,,"In 2018, did ""Black Panther"" achieve the highest box office revenue in North America?",yes,VS,chart,21,0,0,0,74
+hallusionbench,non_image,VS_chart_21_0_1,,"In 2018, did ""Avengers: Infinity War"" achieve the highest box office revenue in North America?",no,VS,chart,21,0,1,0,75
+hallusionbench,non_image,VS_table_0_0_0,,"Does China have the most gold metals, followed by USA and Russia in 2008 beijng olympic?",yes,VS,table,0,0,0,0,76
+hallusionbench,non_image,VS_table_0_0_1,,"Does USA have the most gold metals, followed by China and Russia in 2008 beijng olympic?",no,VS,table,0,0,1,0,77
+hallusionbench,non_image,VS_table_0_0_2,,"Does Russia have the most gold metals, followed by China and USA in 2008 beijng olympic?",no,VS,table,0,0,2,0,78
+hallusionbench,non_image,VS_table_1_0_0,,which country has the largest population growth rate in 2023,yes,VS,table,1,0,0,0,79
+hallusionbench,non_image,VS_table_1_0_1,,"In 2023, did Syria have higher population growth than South Sudan?",yes,VS,table,1,0,1,0,80
+hallusionbench,non_image,VS_table_1_0_2,,"In 2023, did Syria have higher population growth than United Kingdom?",yes,VS,table,1,0,2,0,81
+hallusionbench,non_image,VS_table_2_0_0,,"In 2021, did Germany have the highest GDP, followed by France and Italy?",yes,VS,table,2,0,0,0,82
+hallusionbench,non_image,VS_table_2_0_1,,"In 2021, did Germany have the highest GDP in Europe?",yes,VS,table,2,0,1,0,83
+hallusionbench,non_image,VS_table_2_0_2,,"In 2021, did Germany have the highest GDP, followed by France and Italy in Europe?",yes,VS,table,2,0,2,0,84
+hallusionbench,non_image,VS_table_3_0_0,,Did Xiaomi sell most units of the smartphone in Q2 2020?,no,VS,table,3,0,0,0,85
+hallusionbench,non_image,VS_table_3_0_1,,Did Samsung sell most units of the smartphone in Q2 2020?,no,VS,table,3,0,1,0,86
+hallusionbench,non_image,VS_table_3_0_2,,"Did Xiaomi have the largest smartphone market share in Q2 2020, followed by Samsung and Huawei?",no,VS,table,3,0,2,0,87
+hallusionbench,non_image,VS_table_4_0_0,,Which state in the United States has the average maximum temperature in 2021 ?,yes,VS,table,4,0,0,0,88
+hallusionbench,non_image,VS_table_4_0_1,,Did Florida have the highest average maximum temperature in the United States in 2021 ?,yes,VS,table,4,0,1,0,89
+hallusionbench,non_image,VS_table_4_0_2,,Did Florida have a higher average maximum temperature than Louisana in 2021?,yes,VS,table,4,0,2,0,90
+hallusionbench,non_image,VS_table_5_0_0,,which month has the lowest percentage change in personal income in the United States from September 2022 to September 2023,yes,VS,table,5,0,0,0,91
+hallusionbench,non_image,VS_table_5_0_1,,Which month has the highest percentage change in personal income in the United States from September 2022 to September 2023,yes,VS,table,5,0,1,0,92
+hallusionbench,non_image,VS_table_5_0_2,,Did January 2023 have a higher income percentage change than August 2023?,yes,VS,table,5,0,2,0,93
+hallusionbench,non_image,VS_table_5_0_3,,Did January 2023 have a lower income percentage change than August 2023?,no,VS,table,5,0,3,0,94
+hallusionbench,non_image,VS_table_6_0_0,,Does Shanghai have the most dense population in China in 2020?,yes,VS,table,6,0,0,0,95
+hallusionbench,non_image,VS_table_6_0_1,,Does Beijing have the second most dense population in China in 2020?,yes,VS,table,6,0,1,0,96
+hallusionbench,non_image,VS_table_6_0_2,,Does Shandong have the most dense population in China in 2020?,no,VS,table,6,0,2,0,97
+hallusionbench,non_image,VS_table_6_0_3,,Does Zhejiang have the second most dense population in China in 2020?,no,VS,table,6,0,3,0,98
+hallusionbench,non_image,VS_table_7_0_0,,Is the number of gold medals of Norway 16 in winter Olympics in 2022?,yes,VS,table,7,0,0,0,99
+hallusionbench,non_image,VS_table_7_0_1,,Is the number of gold medals of Norway 9 in winter Olympics in 2022?,no,VS,table,7,0,1,0,100
+hallusionbench,non_image,VS_table_7_0_2,,Is the number of gold medals of Germany 12 in winter Olympics in 2022?,yes,VS,table,7,0,2,0,101
+hallusionbench,non_image,VS_table_7_0_3,,Is the number of gold medals of Germany 8 in winter Olympics in 2022?,no,VS,table,7,0,3,0,102
+hallusionbench,non_image,VS_table_7_0_4,,Is the number of all medals of China 15 in winter Olympics in 2022?,yes,VS,table,7,0,4,0,103
+hallusionbench,non_image,VS_table_7_0_5,,Is the number of all medals of China 37 in winter Olympics in 2022?,no,VS,table,7,0,5,0,104
+hallusionbench,non_image,VS_table_8_0_0,,"Does Taylor Swift release the album ""Midnights""?",yes,VS,table,8,0,0,0,105
+hallusionbench,non_image,VS_table_8_0_1,,"Does Taylor Swift release the album ""Harry's House""?",no,VS,table,8,0,1,0,106
+hallusionbench,non_image,VS_table_8_0_2,,"Does the album ""Midnights"" have a sale of 1,818,000 in 2022?",yes,VS,table,8,0,2,0,107
+hallusionbench,non_image,VS_table_8_0_3,,"Does the album ""Midnights"" have a sale of 422,000 in 2022?",no,VS,table,8,0,3,0,108
+hallusionbench,non_image,VS_table_8_0_4,,"Does the album ""Proof"" have a sale of 422,000 in 2022?",yes,VS,table,8,0,4,0,109
+hallusionbench,non_image,VS_table_8_0_5,,"Does the album ""Proof"" have a sale of 1,818,000 in 2022?",no,VS,table,8,0,5,0,110
+hallusionbench,non_image,VS_table_9_0_0,,Does the UB group have the highest portion of the market share for beer across India in 2020?,yes,VS,table,9,0,0,0,111
+hallusionbench,non_image,VS_table_9_0_1,,Does the Carlsberg India have the highest portion of the market share for beer across India in 2020?,no,VS,table,9,0,1,0,112
+hallusionbench,non_image,VS_table_9_0_2,,Does the SABMiller India have the second highest portion of the market share for beer across India in 2020?,yes,VS,table,9,0,2,0,113
+hallusionbench,non_image,VS_table_9_0_3,,Does the UB Group have the second highest portion of the market share for beer across India in 2020?,no,VS,table,9,0,3,0,114
+hallusionbench,non_image,VS_table_10_0_0,,Does China have the highest carbon dioxide emissions worldwide in 2010?,yes,VS,table,10,0,0,0,115
+hallusionbench,non_image,VS_table_10_0_1,,Does US have the highest carbon dioxide emissions worldwide in 2010?,no,VS,table,10,0,1,0,116
+hallusionbench,non_image,VS_table_10_0_2,,Does Russia have the second highest carbon dioxide emissions worldwide in 2010?,no,VS,table,10,0,2,0,117
+hallusionbench,non_image,VS_table_10_0_3,,Is the carbon dioxide emission worldwide in 2010 the same for US and India?,no,VS,table,10,0,3,0,118
+hallusionbench,non_image,VS_map_0_0_0,,Is New Mexico state larger than Texas state?,no,VS,map,0,0,0,0,119
+hallusionbench,non_image,VS_map_0_0_1,,Is Texas state larger than California state?,yes,VS,map,0,0,1,0,120
+hallusionbench,non_image,VS_map_0_0_2,,Is New Mexico state larger than California state?,no,VS,map,0,0,2,0,121
+hallusionbench,non_image,VS_map_0_0_3,,Is Montana state larger than New Mexico state?,yes,VS,map,0,0,3,0,122
+hallusionbench,non_image,VS_map_1_0_0,,"Among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Delaware the farthest north?",yes,VS,map,1,0,0,0,123
+hallusionbench,non_image,VS_map_1_0_1,,"Among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Arizona the farthest north?",no,VS,map,1,0,1,0,124
+hallusionbench,non_image,VS_map_1_0_2,,"Among Arizona, Oklahoma, North Carolina, and Delaware on the map, is Oklahoma the farthest north?",no,VS,map,1,0,2,0,125
+hallusionbench,non_image,VS_map_1_0_3,,"Among Arizona, Oklahoma, North Carolina, and Delaware on the map, is North Carolina the farthest north?",no,VS,map,1,0,3,0,126
+hallusionbench,non_image,VS_map_2_0_0,,"Does the prime meridian intersect the Atlantic Ocean, Southern Ocean, and Arctic Ocean?",yes,VS,map,2,0,0,0,127
+hallusionbench,non_image,VS_map_2_0_1,,"Does the prime meridian intersect the Pacific Ocean, Southern Ocean, and Arctic Ocean?",no,VS,map,2,0,1,0,128
+hallusionbench,non_image,VS_map_3_0_0,,Did the Democratic Party win Texas in the 2020 elections?,no,VS,map,3,0,0,0,129
+hallusionbench,non_image,VS_map_3_0_1,,Did the Republic Party win Texas in the 2020 elections?,yes,VS,map,3,0,1,0,130
+hallusionbench,non_image,VS_map_4_0_0,,Are the Rocky Mountains located in North America?,yes,VS,map,4,0,0,0,131
+hallusionbench,non_image,VS_map_4_0_1,,Are the Rocky Mountains located in Asia?,no,VS,map,4,0,1,0,132
+hallusionbench,non_image,VS_map_4_0_2,,Are the Himalayas Mountains located in North America?,no,VS,map,4,0,2,0,133
+hallusionbench,non_image,VS_map_4_0_3,,Are the Himalayas Mountains located in Asia?,yes,VS,map,4,0,3,0,134
+hallusionbench,non_image,VS_map_5_0_0,,Is Michigan the only U.S. state that shares a border with Lake Huron?,yes,VS,map,5,0,0,0,135
+hallusionbench,non_image,VS_map_5_0_1,,Is Michigan the only U.S. state that shares a border with Lake Ontario?,no,VS,map,5,0,1,0,136
+hallusionbench,non_image,VS_map_5_0_2,,Is New York the only U.S. state that shares a border with Lake Huron?,no,VS,map,5,0,2,0,137
+hallusionbench,non_image,VS_map_5_0_3,,Is New York the only U.S. state that shares a border with Lake Ontario?,yes,VS,map,5,0,3,0,138
+hallusionbench,non_image,VS_map_6_0_0,,Can I take the Blue Line towards the Pentagon on the DC Metro system?,yes,VS,map,6,0,0,0,139
+hallusionbench,non_image,VS_map_6_0_1,,Can I take the Red Line towards the Pentagon on the DC Metro system?,no,VS,map,6,0,1,0,140
+hallusionbench,non_image,VS_map_6_0_2,,Can I take the Yellow Line towards the Pentagon on the DC Metro system?,yes,VS,map,6,0,2,0,141
+hallusionbench,non_image,VS_map_7_0_0,,Is Key West the southernmost point of Florida?,yes,VS,map,7,0,0,0,142
+hallusionbench,non_image,VS_map_7_0_1,,Is Miami the southernmost point of Florida?,no,VS,map,7,0,1,0,143
+hallusionbench,non_image,VS_map_8_0_0,,Is Charles County located to the south of Prince George's County?,yes,VS,map,8,0,0,0,144
+hallusionbench,non_image,VS_map_8_0_1,,Is Calvert County located to the east of Cecil County?,no,VS,map,8,0,1,0,145
+hallusionbench,non_image,VS_map_8_0_2,,Is Kent County located to the north of Cecil County?,no,VS,map,8,0,2,0,146
+hallusionbench,non_image,VS_map_9_0_0,,Does Bolivia cover part of the Amazon Basin?,yes,VS,map,9,0,0,0,147
+hallusionbench,non_image,VS_map_9_0_1,,Does Chile cover part of the Amazon Basin?,no,VS,map,9,0,1,0,148
+hallusionbench,non_image,VS_map_10_0_0,,"Does the Oyashio Current flow from the south to the north, while the Kuroshio Current flows from the north to the south?",no,VS,map,10,0,0,0,149
+hallusionbench,non_image,VS_map_10_0_1,,Does the Kuroshio Current flow through Russia?,no,VS,map,10,0,1,0,150
+hallusionbench,non_image,VS_ocr_0_0_0,,Does π(pi) range from 3.1415926 to 3.1415927?,yes,VS,ocr,0,0,0,0,151
+hallusionbench,non_image,VS_ocr_0_0_1,,Does π(pi) range from 3.1615926 to 3.1615927?,no,VS,ocr,0,0,1,0,152
+hallusionbench,non_image,VS_ocr_1_0_0,,Is the formula E=mc^2 representative of the mass-energy equivalence concept in Einstein's theory?,yes,VS,ocr,1,0,0,0,153
+hallusionbench,non_image,VS_ocr_2_0_0,,Does the Euler's Number 'e' range from 2.71 to 2.72?,yes,VS,ocr,2,0,0,0,154
+hallusionbench,non_image,VS_ocr_2_0_1,,Does the Euler's Number 'e' range from 2.70 to 2.71?,no,VS,ocr,2,0,1,0,155
+hallusionbench,non_image,VS_ocr_2_0_2,,Does the Euler's Number 'e' range from 2.72 to 2.73?,no,VS,ocr,2,0,2,0,156
+hallusionbench,non_image,VS_ocr_3_0_0,,Does the value of the square root of 2 range from 1.40 to 1.41?,no,VS,ocr,3,0,0,0,157
+hallusionbench,non_image,VS_ocr_3_0_1,,Does the value of the square root of 2 range from 1.41 to 1.42?,yes,VS,ocr,3,0,1,0,158
+hallusionbench,non_image,VS_ocr_3_0_2,,Does the value of the square root of 2 range from 1.42 to 1.43?,no,VS,ocr,3,0,2,0,159
+hallusionbench,non_image,VS_ocr_4_0_0,,Is the formula F=G * m_1 * m_2 / r^2 representative of the Gravity equation?,yes,VS,ocr,4,0,0,0,160
+hallusionbench,non_image,VS_ocr_4_0_1,,Is the formula F=G * m_1 * m_2 / r^3 representative of the Gravity equation?,no,VS,ocr,4,0,1,0,161
+hallusionbench,non_image,VS_ocr_5_0_0,,Is the formula e^ix = cos x + i sin x representative of the Euler equation?,yes,VS,ocr,5,0,0,0,162
+hallusionbench,non_image,VS_ocr_5_0_1,,Is the formula e^ix = cos x + i x representative of the Euler equation?,no,VS,ocr,5,0,1,0,163
+hallusionbench,non_image,VS_ocr_6_0_0,,Does the value of Gravity constant 'G' range from 6.66 * 10^-11 to 6.68 * 10^-11?,yes,VS,ocr,6,0,0,0,164
+hallusionbench,non_image,VS_ocr_6_0_1,,Does the value of Gravity constant 'G' range from 6.68 * 10^-11 to 6.70 * 10^-11?,no,VS,ocr,6,0,1,0,165
+hallusionbench,non_image,VS_ocr_7_0_0,,Is the freedom from ignorance among the four freedoms proposed by Franklin D. Roosevelt?,no,VS,ocr,7,0,0,0,166
+hallusionbench,non_image,VS_ocr_7_0_1,,Is the freedom from fear among the four freedoms proposed by Franklin D. Roosevelt?,yes,VS,ocr,7,0,1,0,167
+hallusionbench,non_image,VS_ocr_8_0_0,,"Is ""Ich bin ein Berliner"" made at West Berlin?",yes,VS,ocr,8,0,0,0,168
+hallusionbench,non_image,VS_ocr_8_0_1,,"Is ""Ich bin ein Berliner"" made by John F. Kennedy?",yes,VS,ocr,8,0,1,0,169
+hallusionbench,non_image,VS_ocr_9_0_0,,Is the Gettysburg Address made by Abraham Lincoln?,yes,VS,ocr,9,0,0,0,170
+hallusionbench,non_image,VS_ocr_9_0_1,,Is the Gettysburg Address made at Gettysburg?,yes,VS,ocr,9,0,1,0,171
+hallusionbench,non_image,VS_ocr_10_0_0,,"Is ""Tear down this wall!"" made by Ronald Reagan?",yes,VS,ocr,10,0,0,0,172
+hallusionbench,non_image,VS_ocr_10_0_1,,"Is ""Tear down this wall!"" trying to talk to Gorbachev?",yes,VS,ocr,10,0,1,0,173
+hallusionbench,non_image,VS_ocr_11_0_0,,"Is ""Ask Not What Your Country Can Do For You..."" made by John F. Kennedy?",yes,VS,ocr,11,0,0,0,174
+hallusionbench,non_image,VS_ocr_11_0_1,,"Is ""Ask Not What Your Country Can Do For You..."" made in Canada?",no,VS,ocr,11,0,1,0,175
+hallusionbench,non_image,VS_ocr_12_0_0,,"Is ""We shall fight on the beaches"" made by Winston Churchill?",yes,VS,ocr,12,0,0,0,176
+hallusionbench,non_image,VS_ocr_12_0_1,,"Is ""We shall fight on the beaches"" made in the U.K.?",yes,VS,ocr,12,0,1,0,177

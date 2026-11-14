@@ -1,0 +1,73 @@
+{
+ "info": {
+  "description": "fixture"
+ },
+ "license": {
+  "name": "fixture"
+ },
+ "data_type": "mscoco",
+ "data_subtype": "val2014",
+ "task_type": "Open-Ended",
+ "questions": [
+  {
+   "image_id": 139,
+   "question": "Is the man standing?",
+   "question_id": 139001
+  },
+  {
+   "image_id": 42,
+   "question": "Is it sunny?",
+   "question_id": 42000
+  },
+  {
+   "image_id": 42,
+   "question": "How many dogs are there?",
+   "question_id": 42001
+  },
+  {
+   "image_id": 42,
+   "question": "What color is the sky?",
+   "question_id": 42002
+  },
+  {
+   "image_id": 73,
+   "question": "Is this a kitchen?",
+   "question_id": 73000
+  },
+  {
+   "image_id": 73,
+   "question": "What color is the bus?",
+   "question_id": 73001
+  },
+  {
+   "image_id": 74,
+   "question": "Is there a dog?",
+   "question_id": 74000
+  },
+  {
+   "image_id": 74,
+   "question": "How many people are there?",
+   "question_id": 74001
+  },
+  {
+   "image_id": 133,
+   "question": "What is on the floor?",
+   "question_id": 133000
+  },
+  {
+   "image_id": 133,
+   "question": "Is the light on?",
+   "question_id": 133001
+  },
+  {
+   "image_id": 136,
+   "question": "What are the animals eating?",
+   "question_id": 136000
+  },
+  {
+   "image_id": 139,
+   "question": "How many cars are there?",
+   "question_id": 139000
+  }
+ ]
+}

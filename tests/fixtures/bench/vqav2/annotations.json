@@ -1,0 +1,720 @@
+{
+ "info": {
+  "description": "fixture"
+ },
+ "license": {
+  "name": "fixture"
+ },
+ "data_type": "mscoco",
+ "data_subtype": "val2014",
+ "annotations": [
+  {
+   "question_type": "is the",
+   "multiple_choice_answer": "yes",
+   "answers": [
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 139,
+   "answer_type": "yes/no",
+   "question_id": 139001
+  },
+  {
+   "question_type": "is it",
+   "multiple_choice_answer": "yes",
+   "answers": [
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 42,
+   "answer_type": "yes/no",
+   "question_id": 42000
+  },
+  {
+   "question_type": "how many",
+   "multiple_choice_answer": "2",
+   "answers": [
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "2",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    }
+   ],
+   "image_id": 42,
+   "answer_type": "number",
+   "question_id": 42001
+  },
+  {
+   "question_type": "what color is the",
+   "multiple_choice_answer": "blue",
+   "answers": [
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "blue",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 42,
+   "answer_type": "other",
+   "question_id": 42002
+  },
+  {
+   "question_type": "is this a",
+   "multiple_choice_answer": "no",
+   "answers": [
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 73,
+   "answer_type": "yes/no",
+   "question_id": 73000
+  },
+  {
+   "question_type": "what color is the",
+   "multiple_choice_answer": "red",
+   "answers": [
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "red",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 73,
+   "answer_type": "other",
+   "question_id": 73001
+  },
+  {
+   "question_type": "is there a",
+   "multiple_choice_answer": "yes",
+   "answers": [
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "yes",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 74,
+   "answer_type": "yes/no",
+   "question_id": 74000
+  },
+  {
+   "question_type": "how many",
+   "multiple_choice_answer": "3",
+   "answers": [
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "3",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 74,
+   "answer_type": "number",
+   "question_id": 74001
+  },
+  {
+   "question_type": "what is on the",
+   "multiple_choice_answer": "table",
+   "answers": [
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "table",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 133,
+   "answer_type": "other",
+   "question_id": 133000
+  },
+  {
+   "question_type": "is the",
+   "multiple_choice_answer": "no",
+   "answers": [
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "no",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 133,
+   "answer_type": "yes/no",
+   "question_id": 133001
+  },
+  {
+   "question_type": "what are the",
+   "multiple_choice_answer": "grass",
+   "answers": [
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "grass",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 136,
+   "answer_type": "other",
+   "question_id": 136000
+  },
+  {
+   "question_type": "how many",
+   "multiple_choice_answer": "1",
+   "answers": [
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 1
+    },
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 2
+    },
+    {
+     "answer": "alt3",
+     "answer_confidence": "yes",
+     "answer_id": 3
+    },
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 4
+    },
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 5
+    },
+    {
+     "answer": "alt6",
+     "answer_confidence": "yes",
+     "answer_id": 6
+    },
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 7
+    },
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 8
+    },
+    {
+     "answer": "alt9",
+     "answer_confidence": "yes",
+     "answer_id": 9
+    },
+    {
+     "answer": "1",
+     "answer_confidence": "yes",
+     "answer_id": 10
+    }
+   ],
+   "image_id": 139,
+   "answer_type": "number",
+   "question_id": 139000
+  }
+ ]
+}

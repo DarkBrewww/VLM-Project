@@ -1,0 +1,38 @@
+{
+  "notes": [
+    "Hand-built VQAv2 cases; answers worked out by hand from vqaEval.py. acc = mean over the 10 held-out answers",
+    "of min(1, matches among the other 9 / 3). Normalisation runs only when the 10 answers differ",
+    "(expected_normalized: also when they agree). c1: 9 matches each -> 1. c2: unanimous 'yes', 'Yes' is not",
+    "normalised -> 0 (1 when normalised). c3: 'Two.' -> '2' and 'two' -> '2'; answers 2,2,2 + 3 x7 -> (3 x 2/3 +",
+    "7 x 1) / 10 = 0.9. c4: 'The red car!' -> 'red car', 'a red car' -> 'red car'; red car x2 + red x8 -> (2 x",
+    "1/3 + 8 x 2/3) / 10 = 0.6. c5: '1,000' -> '1000' (digit comma: every punctuation mark is removed) -> 1.",
+    "c6: 'Black/White' -> 'black white'; 1 such answer -> (0 + 9 x 1/3) / 10 = 0.3. c7: 'dont' -> \"don't\"",
+    "(contraction); 2 of 10 -> 0.6. c8: the period of '2.5' is kept; 3 of 10 -> 0.9. c9: ' yes\\n' is stripped -> 1.",
+    "Overall = 6.3 / 9 = 0.7 (normalised: 7.3 / 9); yes/no 2/3 (1), number 2.8/3, other 1.5/3."
+  ],
+  "cases": [
+    {"id": "c1", "answer_type": "yes/no", "pred": "yes", "answers": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "expected": 1.0, "expected_normalized": 1.0},
+    {"id": "c2", "answer_type": "yes/no", "pred": "Yes", "answers": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "expected": 0.0, "expected_normalized": 1.0},
+    {"id": "c3", "answer_type": "number", "pred": "Two.", "answers": ["two", "2", "2", "3", "3", "3", "3", "3", "3", "3"], "expected": 0.9, "expected_normalized": 0.9},
+    {"id": "c4", "answer_type": "other", "pred": "The red car!", "answers": ["a red car", "red car", "red", "red", "red", "red", "red", "red", "red", "red"], "expected": 0.6, "expected_normalized": 0.6},
+    {"id": "c5", "answer_type": "number", "pred": "1,000", "answers": ["1,000", "1000", "1000", "1000", "1000", "1000", "1000", "1000", "1000", "1000"], "expected": 1.0, "expected_normalized": 1.0},
+    {"id": "c6", "answer_type": "other", "pred": "Black/White", "answers": ["black and white", "black and white", "black and white", "black and white", "black and white", "black and white", "black and white", "black white", "gray", "gray"], "expected": 0.3, "expected_normalized": 0.3},
+    {"id": "c7", "answer_type": "other", "pred": "don't know", "answers": ["dont know", "dont know", "no", "no", "no", "no", "no", "no", "no", "no"], "expected": 0.6, "expected_normalized": 0.6},
+    {"id": "c8", "answer_type": "number", "pred": "2.5", "answers": ["2.5", "2.5", "2.5", "3", "3", "3", "3", "3", "3", "3"], "expected": 0.9, "expected_normalized": 0.9},
+    {"id": "c9", "answer_type": "yes/no", "pred": " yes\n", "answers": ["yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes"], "expected": 1.0, "expected_normalized": 1.0}
+  ],
+  "normalize": [
+    ["Two.", "2"], ["The red car!", "red car"], ["1,000", "1000"], ["Black/White", "black white"],
+    ["dont know", "don't know"], ["2.5", "2.5"], ["a, b", "b"], ["(left)", "left"], ["none", "0"]
+  ],
+  "expected": {
+    "n": 9, "accuracy": 0.7,
+    "by_answer_type": {"number": {"n": 3, "accuracy": 0.9333333333333333}, "other": {"n": 3, "accuracy": 0.5},
+                       "yes/no": {"n": 3, "accuracy": 0.6666666666666666}}
+  },
+  "expected_normalized": {
+    "n": 9, "accuracy": 0.8111111111111111,
+    "by_answer_type": {"number": {"n": 3, "accuracy": 0.9333333333333333}, "other": {"n": 3, "accuracy": 0.5},
+                       "yes/no": {"n": 3, "accuracy": 1.0}}
+  }
+}

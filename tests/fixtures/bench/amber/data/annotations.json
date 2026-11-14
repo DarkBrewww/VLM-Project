@@ -1,0 +1,69 @@
+[
+ {
+  "id": 1,
+  "type": "generative",
+  "truth": [
+   "sky",
+   "tree"
+  ],
+  "hallu": [
+   "dog"
+  ]
+ },
+ {
+  "id": 2,
+  "type": "generative",
+  "truth": [
+   "car",
+   "road"
+  ],
+  "hallu": [
+   "cat"
+  ]
+ },
+ {
+  "id": 3,
+  "type": "discriminative-attribute-state",
+  "truth": "yes"
+ },
+ {
+  "id": 4,
+  "type": "discriminative-attribute-number",
+  "truth": "no"
+ },
+ {
+  "id": 5,
+  "type": "discriminative-attribute-action",
+  "truth": "yes"
+ },
+ {
+  "id": 6,
+  "type": "discriminative-hallucination",
+  "truth": "no"
+ },
+ {
+  "id": 7,
+  "type": "discriminative-hallucination",
+  "truth": "yes"
+ },
+ {
+  "id": 8,
+  "type": "discriminative-hallucination",
+  "truth": "no"
+ },
+ {
+  "id": 9,
+  "type": "discriminative-relation",
+  "truth": "yes"
+ },
+ {
+  "id": 10,
+  "type": "relation",
+  "truth": "no"
+ },
+ {
+  "id": 11,
+  "type": "discriminative-relation",
+  "truth": "no"
+ }
+]

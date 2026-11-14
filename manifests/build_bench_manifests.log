@@ -1,0 +1,14 @@
+2026-11-13 18:55:41 INFO vlmhall.build_bench_manifests: command: scripts/build_bench_manifests.py --out manifests
+2026-11-13 18:55:41 INFO vlmhall.build_bench_manifests: manifests: ['mme_perception', 'hallusionbench', 'amber_disc', 'amber_gen', 'chair_500', 'vqav2_1000']; limit None; seed 0; data cache C:/Users/Manush/Desktop/VLM Project/checks/data_cache
+2026-11-13 18:55:42 INFO vlmhall.build_bench_manifests: building ['mme_perception']
+2026-11-13 18:55:43 INFO vlmhall.build_bench_manifests: building ['hallusionbench']
+2026-11-13 18:55:43 INFO vlmhall.build_bench_manifests: building ['amber_disc', 'amber_gen']
+2026-11-13 18:55:43 INFO vlmhall.build_bench_manifests: building ['chair_500']
+2026-11-13 18:55:43 INFO vlmhall.build_bench_manifests: building ['vqav2_1000']
+2026-11-13 18:56:01 INFO vlmhall.build_bench_manifests: command: scripts/build_bench_manifests.py --out manifests
+2026-11-13 18:56:01 INFO vlmhall.build_bench_manifests: manifests: ['mme_perception', 'hallusionbench', 'amber_disc', 'amber_gen', 'chair_500', 'vqav2_1000']; limit None; seed 0; data cache C:/Users/Manush/Desktop/VLM Project/checks/data_cache
+2026-11-13 18:56:01 INFO vlmhall.build_bench_manifests: building ['mme_perception']
+2026-11-13 18:56:02 INFO vlmhall.build_bench_manifests: building ['hallusionbench']
+2026-11-13 18:56:02 INFO vlmhall.build_bench_manifests: building ['amber_disc', 'amber_gen']
+2026-11-13 18:56:02 INFO vlmhall.build_bench_manifests: building ['chair_500']
+2026-11-13 18:56:03 INFO vlmhall.build_bench_manifests: building ['vqav2_1000']

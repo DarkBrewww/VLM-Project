@@ -1,10 +1,13 @@
 """scripts/import_kaggle_results.py on synthetic Kaggle results zips in tmp_path (P1-10).
 
-Each case builds a tiny manifest (tmp_path/manifests/<name>.csv), a rows.csv in the runner's format (ROW_COLUMNS of
-scripts/run_pope.py or scripts/run_rq2.py, a multi-line prompt_template field as in the real files), a rows.meta.json
-with the keys the importer reads, and a rows.log, zipped like kaggle/run_llava_rq1.sh does (no directory entries,
-kaggle_env.txt at the root). The last test lays out the real pope_analysis_1500 manifest (read only) x 7 conditions
-like the real R7 zip and dry-runs it. Nothing is written outside tmp_path; no model, no GPU, no network.
+Each case builds a tiny manifest (tmp_path/manifests/<name>.csv), a rows.csv in the runner's format (ROW_COLUMNS /
+METHOD_ROW_COLUMNS of scripts/run_pope.py or ROW_COLUMNS of scripts/run_rq2.py, a multi-line prompt_template field
+as in the real files), a rows.meta.json with the keys the importer reads, and a rows.log, zipped like
+kaggle/run_llava_rq1.sh does (no directory entries, kaggle_env.txt at the root). rq4 (VCD / PAI, R15 / R16) metas
+carry the method_settings run_pope.py records for the method flags in kaggle/run_llava_rq4repro.sh, so the Kaggle
+script and the importer cannot drift apart. The real-layout tests lay out the real pope_analysis_1500 (x 7 conditions,
+like the R7 zip) and pope_full_9000 (x vcd, vcd_sample) manifests, read only, and dry-run them. Nothing is written
+outside tmp_path; no model, no GPU, no network.
 """
 
 from __future__ import annotations
@@ -14,6 +17,8 @@ import csv
 import importlib.util
 import io
 import json
+import re
+import shlex
 import sys
 import zipfile
 from collections.abc import Callable, Iterator
@@ -33,6 +38,8 @@ LLAVA_ID = "llava-hf/llava-1.5-7b-hf"
 SOURCE_NOTE = "test notebook, Version 1"
 ENV_TXT = b"python 3.11 | Linux\nGPU 0: Tesla T4\n"
 N_LAYERS = 3  # rq2 fixtures: rq2_unmasked + 3 knockout layers
+RUN_SH_RQ4 = PROJECT_ROOT / "kaggle" / "run_llava_rq4repro.sh"
+MANIFEST_OF = {"rq1": M.ANALYSIS_NAME, "rq2": M.RQ2_NAME, "rq4": M.FULL_NAME}
 
 
 @pytest.fixture(scope="module")
@@ -109,6 +116,45 @@ def rq2_rows(cli: ModuleType, manifest: pd.DataFrame, n_layers: int = N_LAYERS) 
     return out
 
 
+def rq4_rows(cli: ModuleType, manifest: pd.DataFrame, method: str, limit: int | None = None) -> list[dict[str, Any]]:
+    """run_pope.py --method rows: every other question has no_logit = -inf because the method's plausibility set holds
+    no "no" variant (no_plausible 0), as VCD / PAI scores do."""
+    run_method = cli.RQ4_METHODS[method][0]
+    sel = manifest if limit is None else manifest.head(limit)
+    out = []
+    for i, r in enumerate(sel.itertuples(index=False)):
+        masked = i % 2 == 0
+        for k, cond in enumerate(cli.rp.METHOD_CONDITIONS[run_method]):
+            sampled = cond == "vcd_sample"
+            out.append({
+                "benchmark": r.benchmark, "question_id": r.question_id, "image_id": r.image_id, "split": r.split,
+                "condition": cond, "question": r.question, "gt_answer": r.answer, "pred_answer": "yes",
+                "yes_logit": "3.5", "no_logit": "-inf" if masked else "1.25", "p_yes": "1.0" if masked else "0.92",
+                "correct": "1" if r.answer == "yes" else "0", "model": LLAVA_ID,
+                "prompt_template": f"USER: <image>\n{r.question} ASSISTANT:", "dtype": "float16",
+                "runtime_s": "1.2", "yes_no_mass": "0.97", "top_token": "Yes", "n_visual_tokens": "576",
+                "greedy_text": repr("Yes") if k == 0 else "", "method": run_method, "yes_plausible": "1",
+                "no_plausible": "0" if masked else "1", "two_way_fallback": "0",
+                "generated_text": repr("Yes") if sampled else "", "n_new_tokens": "2" if sampled else "",
+                "n_forwards": "4" if sampled else "2",
+            })
+    return out
+
+
+def kaggle_rq4_flags() -> dict[str, list[str]]:
+    """METHOD entry -> run_pope.py's method flags, read from kaggle/run_llava_rq4repro.sh (method_args)."""
+    text = RUN_SH_RQ4.read_text(encoding="utf-8")
+    return {m: shlex.split(f) for m, f in re.findall(r"^\s+(\w+)\) MARGS=\((.*)\);;$", text, re.MULTILINE)}
+
+
+def run_pope_settings(cli: ModuleType, method: str, seed: int = 0) -> tuple[str, dict[str, Any]]:
+    """(--method, method_settings) that run_pope.py records for the Kaggle script's flags of METHOD entry `method`."""
+    rp = cli.rp
+    args = rp.parse_args(["--model", "llava", "--manifest", M.FULL_NAME, "--seed", str(seed),
+                          *kaggle_rq4_flags()[method]])
+    return args.method, rp.method_settings(args.method, rp.method_params(args), args.seed)
+
+
 def csv_bytes(rows: list[dict[str, Any]], columns: tuple[str, ...]) -> bytes:
     buf = io.StringIO(newline="")
     w = csv.DictWriter(buf, fieldnames=list(columns), lineterminator="\n")  # as vlmhall.io.ResumableCSV
@@ -117,19 +163,24 @@ def csv_bytes(rows: list[dict[str, Any]], columns: tuple[str, ...]) -> bytes:
     return buf.getvalue().encode("utf-8")
 
 
-def meta_dict(name: str, manifest_file: Path, experiment: str = "rq1", limit: int | None = None) -> dict[str, Any]:
+def meta_dict(name: str, manifest_file: Path, experiment: str = "rq1", limit: int | None = None,
+              rq4: tuple[str, dict[str, Any]] | None = None) -> dict[str, Any]:
+    """`rq4`: (--method, method_settings) of a run_pope.py method run (rq4 only)."""
     meta: dict[str, Any] = {
-        "script": "scripts/run_rq1.py" if experiment == "rq1" else "scripts/run_rq2.py",
+        "script": {"rq1": "scripts/run_rq1.py", "rq2": "scripts/run_rq2.py", "rq4": "scripts/run_pope.py"}[experiment],
         "experiment": experiment if limit is None else f"{experiment}_limit{limit}",
         "model": "llava", "model_id": LLAVA_ID, "limit": limit,
         "manifest": {"name": name, "path": f"/tmp/vlmhall_kaggle/manifests/{name}.csv",
                      "sha256": sha256_file(manifest_file)},
         "counts": {"complete": True},
     }
-    if experiment == "rq1":
+    if experiment in ("rq1", "rq4"):
         meta["greedy_check"] = {"n": 10, "agree": 10, "passed": True, "rule": ">= 9/10 agree", "n_items": 10}
     else:
         meta["n_layers"] = N_LAYERS
+    if experiment == "rq4":
+        assert rq4 is not None
+        meta.update({"method": rq4[0], "method_settings": rq4[1], "seed": 0, "image_mode": "letterbox"})
     return meta
 
 
@@ -154,21 +205,33 @@ class Case:
     def __init__(self, cli: ModuleType, tmp_path: Path, experiment: str = "rq1",
                  mutate_rows: Callable[[list[dict[str, Any]]], None] | None = None,
                  mutate_meta: Callable[[dict[str, Any]], None] | None = None,
-                 folder: str | None = None, limit: int | None = None) -> None:
+                 folder: str | None = None, limit: int | None = None, method: str | None = None,
+                 run_as: str | None = None) -> None:
+        """rq4: `method` is the importer's --method; `run_as` the METHOD entry whose Kaggle flags made the rows
+        (default `method`)."""
         self.tmp = tmp_path
         self.experiment = experiment
-        self.name = M.ANALYSIS_NAME if experiment == "rq1" else M.RQ2_NAME
+        self.method = method
+        self.name = MANIFEST_OF[experiment]
         self.manifest_dir = tmp_path / "manifests"
         self.manifest = tiny_manifest()
         manifest_file = write_manifest(self.manifest_dir, self.name, self.manifest)
-        rows = rq1_rows(cli, self.manifest, limit) if experiment == "rq1" else rq2_rows(cli, self.manifest)
+        rq4 = None
+        if experiment == "rq1":
+            rows = rq1_rows(cli, self.manifest, limit)
+        elif experiment == "rq2":
+            rows = rq2_rows(cli, self.manifest)
+        else:
+            assert method is not None
+            rows = rq4_rows(cli, self.manifest, run_as or method, limit)
+            rq4 = run_pope_settings(cli, run_as or method)
         if mutate_rows is not None:
             mutate_rows(rows)
-        meta = meta_dict(self.name, manifest_file, experiment, limit)
+        meta = meta_dict(self.name, manifest_file, experiment, limit, rq4)
         if mutate_meta is not None:
             mutate_meta(meta)
         self.files = run_files(csv_bytes(rows, cli.ROW_COLUMNS[experiment]), meta)
-        run_dir = cli.run_dir_name(experiment, limit)
+        run_dir = cli.run_dir_name(experiment, limit, method)
         self.folder = folder or f"results/llava/{run_dir}"
         self.zip = make_zip(tmp_path / "results.zip", self.folder, self.files)
         self.out = tmp_path / "results"
@@ -178,6 +241,8 @@ class Case:
     def argv(self, *extra: str, source: list[str] | None = None) -> list[str]:
         argv = [*(source or ["--zip", str(self.zip)]), "--model", "llava", "--experiment", self.experiment,
                 "--manifest", self.name, "--source-note", SOURCE_NOTE, "--out", str(self.out)]
+        if self.method is not None:
+            argv += ["--method", self.method]
         if self.limit is not None:
             argv += ["--limit", str(self.limit)]
         return [*argv, *extra]
@@ -472,6 +537,176 @@ def test_cli_args(cli: ModuleType) -> None:
         cli.parse_args(base[:-2])  # --source-note is required
 
 
+# --------------------------------------------------------------------------- rq4: VCD / PAI (R15, R16)
+
+def test_rq4_helpers(cli: ModuleType) -> None:
+    assert cli.run_dir_name("rq4", None, "vcd") == "rq4/vcd"
+    assert cli.run_dir_name("rq4", 1, "pai_always") == "rq4_limit1/pai_always"
+    assert cli.expected_conditions("rq4", method="vcd") == ["vcd", "vcd_sample"]
+    for method in ("pai", "pai_always"):
+        assert cli.expected_conditions("rq4", method=method) == ["pai"]
+    for bad in (None, "greedy", "pai_official"):
+        with pytest.raises(ValueError, match="rq4 needs a method"):
+            cli.expected_conditions("rq4", method=bad)
+    assert cli.rq4_run_method("pai_always") == "pai" and cli.rq4_run_method("vcd") == "vcd"
+    assert cli.expected_visual_tokens(576, "vcd_sample") == 576 and cli.expected_visual_tokens(576, "pai") == 576
+    # the published settings; pai_always differs from pai in first_token only
+    vcd, pai, always = (cli.expected_method_settings(m, 0) for m in ("vcd", "pai", "pai_always"))
+    assert vcd == {"method": "vcd", **cli.vcd.POPE.settings(), "seed": 0} and vcd["alpha"] == 1.0
+    assert pai == {"method": "pai", **cli.pai.POPE.settings()} and pai["first_token"] == "official"
+    assert {k: v for k, v in always.items() if v != pai[k]} == {"first_token": "always"}
+    assert cli.expected_method_settings("vcd", 7)["seed"] == 7
+
+
+def test_find_run_files_one_folder_per_method(cli: ModuleType) -> None:
+    names = [f"results/llava/rq4/{m}/{f}" for m in ("pai", "pai_always", "vcd") for f in cli.RUN_FILES]
+    names += ["results_check/llava/rq4_limit1/pai/rows.csv", "kaggle_env.txt"]
+    for m in ("pai", "pai_always", "vcd"):
+        folder, members = cli.find_run_files(names, "llava", cli.run_dir_name("rq4", None, m))
+        assert folder == f"results/llava/rq4/{m}"
+        assert members == {f: f"results/llava/rq4/{m}/{f}" for f in cli.RUN_FILES}
+    with pytest.raises(cli.ImportRefused, match="no llava/rq4/rows.csv"):  # rows sit one level below rq4/
+        cli.find_run_files(names, "llava", "rq4")
+    with pytest.raises(cli.ImportRefused, match="rows.meta.json"):
+        cli.find_run_files(names, "llava", "rq4_limit1/pai")
+
+
+@pytest.mark.parametrize("method", ["vcd", "pai", "pai_always"])
+def test_valid_rq4_imports_into_its_method_folder(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture,
+                                                 method: str) -> None:
+    case = Case(cli, tmp_path, experiment="rq4", method=method, folder=f"kaggle/working/results/llava/rq4/{method}")
+    assert case.run(cli) == 0
+    n_cond = 2 if method == "vcd" else 1
+    line = capsys.readouterr().out
+    assert line.startswith(f"IMPORTED llava/rq4/{method} <- results.zip: {6 * n_cond} rows of {6 * n_cond} expected "
+                           f"(6 questions x {n_cond} conditions)")
+    assert "non-finite 0" in line and "greedy 10/10 PASS" in line
+    assert case.dest == tmp_path / "results" / "llava" / "rq4" / method
+    for name, data in case.files.items():
+        assert (case.dest / name).read_bytes() == data
+    rec = json.loads((case.dest / "import.json").read_text(encoding="utf-8"))
+    assert (rec["experiment"], rec["method"], rec["run_folder"]) == ("rq4", method, f"rq4/{method}")
+    assert rec["manifest"]["name"] == M.FULL_NAME
+    v = rec["validation"]
+    assert v["method"] == method and v["rows"]["n_wrong_method"] == 0
+    assert v["rows"]["n_masked_neg_inf"] == {"yes_logit": 0, "no_logit": 3 * n_cond}  # -inf = masked, not NaN
+    assert v["meta"]["method"] == ("vcd" if method == "vcd" else "pai")
+    assert v["meta"]["method_settings"] == cli.expected_method_settings(method, 0)
+
+
+def test_rq4_limit_check_run(cli: ModuleType, tmp_path: Path) -> None:
+    case = Case(cli, tmp_path, experiment="rq4", method="vcd", limit=1,
+                folder="results_check/llava/rq4_limit1/vcd")
+    assert case.run(cli) == 0
+    assert case.dest == tmp_path / "results" / "llava" / "rq4_limit1" / "vcd"
+    rec = json.loads((case.dest / "import.json").read_text(encoding="utf-8"))
+    assert rec["validation"]["rows"]["n_rows"] == 2 and rec["limit"] == 1
+
+
+def test_rq4_official_pai_rows_are_refused_as_pai_always(cli: ModuleType, tmp_path: Path,
+                                                         capsys: pytest.CaptureFixture) -> None:
+    """The ablation folder must hold --pai-first-token always rows, and the official folder official rows."""
+    for method, run_as in (("pai_always", "pai"), ("pai", "pai_always")):
+        case = Case(cli, tmp_path / method, experiment="rq4", method=method, run_as=run_as)
+        assert case.run(cli) == 1
+        err = capsys.readouterr().err
+        assert f"meta method_settings differ from the published {method} settings" in err and "first_token" in err
+        assert f"REFUSED llava/rq4/{method}" in err
+        assert not case.out.exists()
+
+
+def _vcd_neg_inf_while_plausible(rows: list[dict[str, Any]]) -> None:
+    rows[2]["yes_logit"] = "-inf"  # yes_plausible is 1: a -inf here is not the method's mask
+
+
+def _vcd_neg_inf_in_fallback(rows: list[dict[str, Any]]) -> None:
+    rows[0]["two_way_fallback"] = "1"  # a two-way fallback row takes both logits from the unmasked scores
+
+
+def _vcd_nan_masked(rows: list[dict[str, Any]]) -> None:
+    rows[0]["no_logit"] = "nan"  # NaN is never a masked score
+
+
+def _vcd_plus_inf(rows: list[dict[str, Any]]) -> None:
+    rows[0]["no_logit"] = "inf"
+
+
+def _vcd_nan_p_yes(rows: list[dict[str, Any]]) -> None:
+    rows[1]["p_yes"] = "nan"
+
+
+def _vcd_drop_sample(rows: list[dict[str, Any]]) -> None:
+    del rows[1]  # the first question's vcd_sample row
+
+
+def _vcd_row_method(rows: list[dict[str, Any]]) -> None:
+    rows[3]["method"] = "pai"
+
+
+def _vcd_alpha(meta: dict[str, Any]) -> None:
+    meta["method_settings"]["alpha"] = 0.5
+
+
+def _vcd_greedy_method(meta: dict[str, Any]) -> None:
+    meta["method"] = "greedy"
+
+
+def _vcd_no_seed(meta: dict[str, Any]) -> None:
+    del meta["seed"]
+
+
+def _vcd_no_settings(meta: dict[str, Any]) -> None:
+    meta["method_settings"] = None
+
+
+@pytest.mark.parametrize(("mutate_rows", "mutate_meta", "message"), [
+    (_vcd_neg_inf_while_plausible, None, "1 non-finite (NaN, inf, empty or not a number) yes_logit"),
+    (_vcd_neg_inf_in_fallback, None, "1 non-finite (NaN, inf, empty or not a number) no_logit"),
+    (_vcd_nan_masked, None, "1 non-finite (NaN, inf, empty or not a number) no_logit"),
+    (_vcd_plus_inf, None, "1 non-finite (NaN, inf, empty or not a number) no_logit"),
+    (_vcd_nan_p_yes, None, "non-finite (NaN, inf, empty or not a number) p_yes: pope/adversarial/100/vcd_sample"),
+    (_vcd_drop_sample, None, "1 missing key(s): pope/adversarial/100/vcd_sample"),
+    (_vcd_row_method, None, "1 row(s) whose method is not vcd: pope/adversarial/101/vcd_sample"),
+    (None, _greedy_missing, "no greedy_check (H5; required for rq4)"),
+    (None, _vcd_alpha, "meta method_settings differ from the published vcd settings: {'alpha'"),
+    (None, _vcd_greedy_method, "meta method is 'greedy', not 'vcd' (--method vcd)"),
+    (None, _vcd_no_seed, "meta seed is None, not an integer"),
+    (None, _vcd_no_settings, "meta method_settings is None, not the vcd settings"),
+    (None, _manifest_sha, "differs from the local manifests/pope_full_9000.csv"),
+], ids=["neg_inf_plausible", "neg_inf_fallback", "nan_masked", "plus_inf", "nan_p_yes", "missing_sample",
+        "row_method", "greedy_missing", "alpha", "meta_method", "seed", "settings_none", "manifest_sha"])
+def test_rq4_validation_refuses(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture,
+                                mutate_rows: Any, mutate_meta: Any, message: str) -> None:
+    case = Case(cli, tmp_path, experiment="rq4", method="vcd", mutate_rows=mutate_rows, mutate_meta=mutate_meta)
+    assert case.run(cli) == 1
+    captured = capsys.readouterr()
+    assert message in captured.err
+    assert "REFUSED llava/rq4/vcd" in captured.err and captured.out == ""
+    assert not case.out.exists()
+
+
+def test_rq4_cli_args(cli: ModuleType) -> None:
+    base = ["--zip", "x.zip", "--model", "llava", "--manifest", M.FULL_NAME, "--source-note", "n"]
+    args = cli.parse_args([*base, "--experiment", "rq4", "--method", "pai_always"])
+    assert (args.experiment, args.method, args.manifest) == ("rq4", "pai_always", M.FULL_NAME)
+    assert cli.parse_args([*base, "--experiment", "rq1"]).method is None
+    for bad in (["--experiment", "rq4"], ["--experiment", "rq4", "--method", "greedy"],
+                ["--experiment", "rq1", "--method", "vcd"], ["--experiment", "rq2", "--method", "pai"]):
+        with pytest.raises(SystemExit):
+            cli.parse_args([*base, *bad])
+
+
+def test_rq4_methods_match_the_kaggle_script(cli: ModuleType) -> None:
+    """Every METHOD entry of run_llava_rq4repro.sh is an importer --method, and the settings run_pope.py records for
+    its flags are the ones the importer requires."""
+    flags = kaggle_rq4_flags()
+    assert set(flags) == set(cli.RQ4_METHODS)
+    for method in flags:
+        run_method, settings = run_pope_settings(cli, method)
+        assert run_method == cli.rq4_run_method(method)
+        assert settings == cli.expected_method_settings(method, 0)
+
+
 # --------------------------------------------------------------------------- real-layout dry run
 
 def test_real_layout_dry_run(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
@@ -487,4 +722,22 @@ def test_real_layout_dry_run(cli: ModuleType, tmp_path: Path, capsys: pytest.Cap
     assert cli.main(argv) == 0
     line = capsys.readouterr().out
     assert "10500 rows of 10500 expected (1500 questions x 7 conditions)" in line
+    assert not out.exists()
+
+
+def test_real_layout_rq4_vcd_dry_run(cli: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture) -> None:
+    """The real pope_full_9000 manifest (read only) x vcd, vcd_sample, zipped like run_llava_rq4repro.sh's
+    results.zip."""
+    manifest_file = M.manifest_path(M.FULL_NAME)
+    rows = rq4_rows(cli, M.load_manifest(manifest_file), "vcd")
+    meta = meta_dict(M.FULL_NAME, manifest_file, "rq4", rq4=run_pope_settings(cli, "vcd"))
+    files = run_files(csv_bytes(rows, cli.ROW_COLUMNS["rq4"]), meta)
+    zpath = make_zip(tmp_path / "results.zip", "results/llava/rq4/vcd", files)
+    out = tmp_path / "results"
+    argv = ["--zip", str(zpath), "--model", "llava", "--experiment", "rq4", "--method", "vcd", "--manifest",
+            M.FULL_NAME, "--source-note", SOURCE_NOTE, "--out", str(out), "--dry-run"]
+    assert cli.main(argv) == 0
+    line = capsys.readouterr().out
+    assert line.startswith("DRY RUN OK llava/rq4/vcd")
+    assert "18000 rows of 18000 expected (9000 questions x 2 conditions)" in line
     assert not out.exists()
