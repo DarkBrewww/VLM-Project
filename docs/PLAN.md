@@ -1,63 +1,59 @@
 # PLAN: Oct 15 → Dec 10, 2026
 
-Goal: experiments frozen **Sat Nov 21**, a complete final-report draft by **Tue Dec 1**, slides on Brightspace by **Tue Dec 8**, final presentation, report and code on **Thu Dec 10**. The original one-month plan (freeze Nov 10, draft Nov 14) is kept below for the record; **"Revision 2026-11-14" supersedes its Phase 3-5 dates, requirement lists and deliverables.**
+Goal: the full SPEC scope, with slides on Brightspace by **Tue Dec 8** and the final presentation, report and code on **Thu Dec 10** (the only fixed dates). Targets: experiments frozen Sat Nov 21, final-report draft Tue Dec 1. The original one-month plan (freeze Nov 10, draft Nov 14) is kept below for the record; **"Revision 2026-11-14" supersedes its Phase 3-5 dates, requirement lists and deliverables.**
 
 Requirement IDs refer to `docs/SPEC.md`. The rules in SPEC §1 (I1–I6) apply to every phase.
 
 ## Revision 2026-11-14 (approved by Adwait; supersedes Phases 3-5 below)
 
+**Scope rule (user, 2026-11-14):** nothing is dropped because a self-set date slips. Only the course deadlines are fixed: slides on Brightspace Tue Dec 8, final presentation, report and code Thu Dec 10. Everything in SPEC that can be done in reasonable scope and reported with verifiable results gets done. If something is not going as planned, debug it, rescope it or move the date; do not cut it. A result that comes out null or negative is still run and reported (I5). This overrides SPEC R4.7: layer-targeted PAI (R4.4) runs whether or not the VCD/PAI reproduction passes by the scope check.
+
 ### Where we stand (Nov 14)
 - Done: Phases 0-2 (harness, POPE baselines, RQ1, RQ2, midterm; midterm graded 98/100). PR #1 (confidence-matched contrasts, random-image swap check) and PR #2 (RQ3 detector v1, R4.3 rebalancing control; main = 4547e47).
 - Results that shape the rest (all in RESULTS.md): 80-84% of the RQ1 FP vs TP reliance gap is a confidence effect; the RQ2 band meets the R2.3 rule only on drops of a few thousandths of a nat; on FP vs TP among "yes" answers, confidence alone reaches AUROC 0.883 / 0.805 / 0.825 (qwen / internvl / llava) and the six counterfactual passes add nothing significant; rebalancing to a 50% yes ratio alone raises pooled POPE F1 by 1.2-2.7 points.
-- So the RQ4 question that matters most is whether VCD and PAI beat the rebalancing control on the same questions (R4.3, R4.6). Layer targeting (R4.4) rests on the thin RQ2 band.
+- So every RQ4 method is compared with the rebalancing control on the same questions (R4.3, R4.6), and generative benchmarks (CHAIR-500, AMBER generative), where a yes/no shift cannot explain a gain, carry weight. Layer-PAI rests on the thin RQ2 band; it runs and is reported either way.
 - Not started: every Phase 3 item except features.py, train_detector.py and the rebalancing control.
 
-### Dates
+### Dates (targets except the last two rows)
 | Date | Milestone |
 |---|---|
-| Sun Nov 15 | Scope check: the user decides R4.7 (VCD/PAI have not run, so R4.1 cannot pass by then) |
-| Sat Nov 21 | Experiments frozen. Afterwards only reruns a reviewer asks for |
-| Tue Dec 1 | Complete final-report draft with every figure and table |
-| Tue Dec 8 | Slides on Brightspace (48 h before the talk) |
-| Thu Dec 10 | Final presentation; final report (6-8 pages, CVPR/NeurIPS format, submitted as .docx) and code |
+| Sun Nov 15 | Scope check: status of the VCD/PAI reproduction. A miss means debugging against the published code, not dropping anything |
+| Sat Nov 21 | Target experiment freeze. Moves if work remains |
+| Tue Dec 1 | Target final-report draft with every figure and table |
+| **Tue Dec 8** | **Slides on Brightspace (48 h before the talk); fixed** |
+| **Thu Dec 10** | **Final presentation; final report (6-8 pages, CVPR/NeurIPS format, submitted as .docx) and code; fixed** |
 
-### Dropped (state each in the final report, I5)
-HallusionBench, CHAIR-500 captions, AMBER generative (so R4.5 loses CHAIRs/CHAIRi, HallusionBench pair accuracy and AMBER Cog), the logit-lens feature (R3.1), per-layer attention features outside `pope_rq2_300` (R3.1), and the A1 API reference. Each needs a new pipeline or many generation runs, and none would change a conclusion above. SPEC still lists them; the lead reports them as "dropped by the user, 2026-11-14", not as open.
-
-### Phase 3' (Sat Nov 14 – Sat Nov 21): benchmarks, RQ4, detector test
-**Requirements:** H2 (AMBER discriminative, MME perception, VQAv2-1000 only), R4.1, R4.2, R4.3 (matched to each method), R4.4 only if R4.7 keeps it, R4.5 (reduced: POPE accuracy/F1/yes-ratio, AMBER discriminative, MME perception, VQAv2-1000, latency), R4.6, R3.2 (AMBER test), H9 recheck for llava.
+### Phase 3' (from Sat Nov 14): benchmarks, RQ3 final, RQ4, API reference
+**Requirements:** the full SPEC set: H2 (AMBER discriminative + generative, HallusionBench, CHAIR-500, MME perception, VQAv2-1000), H9 recheck, R3.1-R3.4 (final), R4.1-R4.6, A1.
 **Deliverables:**
-- Loaders and scorers for AMBER discriminative (existence questions for the detector), MME perception and VQAv2-1000, ported from Vignesh's lws_harness loaders where they exist; each checked on a tiny fixture with a known answer.
-- `vlmhall/decoding/{vcd,pai}.py` and a runner. VCD and PAI on llava with their published POPE settings, plus llava greedy on the same manifest (needed for the paired tests). With 500 questions per split, the 95% CI on POPE accuracy is about ±3 points, so R4.1/R4.2 use `pope_full_9000` minus `pope_tune_500` if Kaggle quota allows; otherwise `pope_analysis_1500`, with the CI stated next to the published number.
-- `scripts/rebalance_control.py --match-rows` for each method: method vs greedy rebalanced to the method's yes ratio, per split and pooled, with paired CIs and McNemar (R4.3, R4.6).
-- MME perception and VQAv2-1000 for greedy, VCD and PAI on llava (regression check: ≤ 1 point).
-- AMBER discriminative: greedy and no_image for all three models; detector v1 (trained on POPE as now) tested on AMBER with the confidence, cheap and cheap_text feature sets. The full set only if the other four AMBER conditions fit the budget.
-- Added latency per sample for each method.
-- Only if R4.7 keeps R4.4: tune α on `pope_tune_500`, one final layer-PAI run per model (qwen, llava) at the R2.3 band.
-**Acceptance:** fixture tests pass; VCD and PAI POPE numbers sit next to the published ones with CIs; the method-vs-rebalanced table exists with paired CIs; MME/VQAv2 deltas reported pass or fail; detector AUROC on AMBER vs confidence alone with a CI; every number in RESULTS.md.
+- Loaders and scorers for every H2 benchmark: AMBER (official scorer, discriminative and generative), HallusionBench (pair metrics), CHAIR-500 (standard synonym list), MME perception, VQAv2-1000. Port Vignesh's lws_harness loaders where they exist. Each scorer is checked on a tiny fixture with a known answer.
+- Greedy baselines for all three models on every benchmark.
+- `vlmhall/decoding/{vcd,pai}.py` and a runner. VCD and PAI on llava with their published settings (R4.1, R4.2), compared with the published POPE numbers with CIs.
+- Layer-targeted PAI (R4.4): α tuned on `pope_tune_500`, one final run per model (qwen, llava; internvl stretch) at the R2.3 band.
+- R4.5 full evaluation for greedy, VCD, PAI, layer-PAI and rebalancing on qwen and llava: POPE on the 8,500 non-tuning questions, CHAIRs/CHAIRi on CHAIR-500, AMBER Hal/Cog, HallusionBench pair accuracy, MME perception, VQAv2-1000, added latency per sample.
+- R4.3/R4.6: `scripts/rebalance_control.py --match-rows` for each method on POPE and AMBER discriminative (method vs greedy rebalanced to the method's yes ratio), plus paired tests layer-PAI vs PAI, vs rebalancing, vs greedy; MME/VQAv2 regression (≤ 1 point).
+- RQ3 final (R3.1): add the logit-lens feature and per-layer image-attention mass. Both need a pass with hooks; record them on `pope_analysis_1500` and `pope_full_9000` (qwen) during the RQ4 greedy runs where possible, so no separate sweep is needed. Retrain detector v1 with them; test on POPE adversarial (as now) and AMBER discriminative (R3.2), against confidence alone and the cheap set.
+- A1: `api_500` with and without the image on GPT-4o-mini or Gemini 2.5 Flash (confirm the model is still served; otherwise its current successor). Cost < $50, logged. Needs an API key from a team member.
+**Acceptance:** fixture tests pass for every scorer; VCD and PAI POPE numbers sit next to the published ones with CIs; the method-vs-rebalanced table exists with paired CIs; every R4.5 metric exists for every method on qwen and llava; MME/VQAv2 deltas reported pass or fail; detector final AUROC on POPE and AMBER vs confidence alone with CIs; A1 table; every number in RESULTS.md.
+**Order:** by dependency, not by importance. VCD/PAI on POPE and the H2 loaders first (in parallel), then the generative runs and layer-PAI, then the detector retrain and A1.
 
-### Phase 5' (Sun Nov 22 – Tue Dec 8): report, figures, qualitative examples, demo
+### Phase 5' (report, figures, qualitative examples, demo; target Nov 22 – Dec 1, final polish to Dec 8)
 **Requirements:** D2, D3, D4, D5, R2.5.
 **Deliverables:**
 - `reports/final/`: 6-8 pages, CVPR/NeurIPS template, delivered as .docx. Every number from RESULTS.md.
 - `scripts/make_figures.py` regenerates every figure from `results/`.
-- Qualitative examples (midterm feedback: slides were too text-heavy). A script renders example panels from `results/` and the POPE/COCO images: image, question, answer and p_yes under each RQ1 condition, the detector score, and each RQ4 method's answer. Examples are picked by a stated rule (e.g. the FP and TP closest to the median of each group, a leaked random-image swap, the detector's top-ranked FPs and its worst miss), not hand-picked for effect.
+- Qualitative examples (midterm feedback: slides were too text-heavy). A script renders example panels from `results/` and the benchmark images: image, question, answer and p_yes under each RQ1 condition, the detector score, each RQ4 method's answer or caption with hallucinated objects marked (CHAIR, AMBER). Examples are picked by a stated rule (e.g. the FP and TP closest to the median of each group, a leaked random-image swap, the detector's top-ranked FPs and its worst miss), not hand-picked for effect.
 - Slides: one figure or example per slide, a one-line takeaway as the title, numbers and caveats in the speaker notes.
-- `demo/` (image + question → answer, reliance under counterfactuals, detector score) and README.
+- `demo/` (image + question → answer, reliance under counterfactuals, detector score, layer-PAI toggle) and README.
 **Acceptance:** fresh-clone check (README install, `pytest`, `make_figures.py` regenerates every figure); every report and slide number in RESULTS.md; slides uploaded by Dec 8.
 
-### Compute (llava ≈ 0.6 s per pass on a T4)
-| Workload | Passes | Est. time |
-|---|---|---|
-| llava greedy + VCD (2 passes) + PAI on `pope_analysis_1500` | ≈ 6k | ≈ 1 h |
-| same on `pope_full_9000` minus `pope_tune_500` | ≈ 34k | ≈ 6 h |
-| llava MME perception + VQAv2-1000 × 3 methods | ≈ 13k | ≈ 2-3 h |
-| AMBER discriminative existence, original + no_image × 3 models | 2 per question | lead sizes the manifest to ≤ 2 GPU-h per model |
+### Compute
+The budget table at the top still holds for RQ4 (POPE 9,000 × 5 methods ≈ 4-8 h per model; CHAIR-500 × 5 methods ≈ 2-3 h per model; MME + VQAv2 × 5 methods ≈ 1.5-3 h per model). Add AMBER (discriminative + generative) and HallusionBench baselines for three models, layer-PAI α tuning on 500 questions, and the hook passes for attention and logit lens. Spread llava over the three Kaggle accounts and qwen/internvl over Manush's laptop; if the quota binds, move the target dates, not the scope.
 
 ### Suggested ownership (Nov 14; teammates to confirm)
-- **Manush**: runs `/lead`; VCD/PAI on llava (Kaggle); RQ4 analysis.
-- **Vignesh**: AMBER, MME and VQAv2 loaders and baselines.
-- **Adwait**: AMBER detector test; independent recompute of every RQ4 headline number before it goes in the report; figures and qualitative examples.
+- **Manush**: runs `/lead`; VCD/PAI and layer-PAI; RQ4 analysis.
+- **Vignesh**: H2 loaders and scorers (AMBER, HallusionBench, CHAIR, MME, VQAv2) and their baselines.
+- **Adwait**: RQ3 final (logit lens, attention features, AMBER test); A1; independent recompute of every RQ4 headline number before it goes in the report; figures and qualitative examples.
 - Everyone: report sections and their slides.
 
 ---
@@ -209,8 +205,8 @@ Team review of the draft, rerunning anything a reviewer questions, rehearsal. Fi
 | S1 not fixable | > 1 s per image forward after Day 1 | Move qwen to Manush's laptop (backup runner) if it has ≥ 12 GB; else Kaggle; else shrink qwen RQ1 to 1,500 |
 | llava 7B won't fit with attention outputs | OOM on T4 | Manush's laptop if ≥ 20 GB; else batch size 1, eager attention only for R2 passes, reduce to 200 samples |
 | Kaggle quota runs out | < 5 GPU-h left in the week | Move the remaining llava answer-only runs to Manush's laptop if ≥ 16 GB |
-| VCD/PAI don't reproduce | > 1 pt off at the scope check (Nov 15, user's R4.7 call) | R4.7: drop layer-PAI, report reproductions + analysis |
-| Kaggle quota too small for llava RQ4 on 8,500 questions | < 8 GPU-h left in the week | Run RQ4 on `pope_analysis_1500` and state the wider CI |
+| VCD/PAI don't reproduce | > 1 pt off at the scope check (Nov 15) | Debug against the authors' code and settings; report the gap with CIs. Layer-PAI still runs (scope rule overrides R4.7) |
+| Kaggle quota too small for llava RQ4 | < 8 GPU-h left in the week | Use the other two Kaggle accounts and Manush's laptop; move the target dates. Shrink a manifest only if Dec 10 itself is at risk, and say so in the report |
 | Too few FPs for R2.4/R3 | < 50 FPs per model | Add POPE questions from `pope_full_9000` and AMBER; report CIs |
 | transformers 5.x lacks the needed internals | InternVL3 has no HF-native class | Use `trust_remote_code` with a pinned revision |
 | Behind schedule at the midterm | RQ2 incomplete Oct 24 | Midterm reports qwen + one other model; finish the third in Phase 3 |

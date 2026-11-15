@@ -15,9 +15,9 @@ User (2026-10-17): GPU is free; finish the small tasks first. So P1-3 runs its q
 - Settled by the user (2026-10-27 to 2026-11-14; these replace the old waiting list):
   1. Midterm page limit, authors, slides and the margin question are closed (see above; margin control = PR #1, confidence-matched contrasts).
   2. Dates: RQ4 scope check Sun Nov 15, experiment freeze Sat Nov 21 (as in the proposal), final presentation and report Thu Dec 10; slides go on Brightspace by Tue Dec 8 (48 h before the talk). Final report: 6-8 pages, CVPR/NeurIPS format, submitted as .docx.
-  3. Scope cuts (approved 2026-11-14, recorded in PLAN "Revision 2026-11-14"): HallusionBench, CHAIR-500 captions, AMBER generative, the logit-lens feature and the A1 API reference are dropped. Say so in the final report (I5); do not plan tasks for them.
+  3. Scope rule (2026-11-14): nothing is cut because a self-set date slips; only Dec 8 (slides) and Dec 10 (final) are fixed. The full SPEC scope stays, including HallusionBench, CHAIR-500, AMBER generative, the logit-lens and attention features, A1 and layer-targeted PAI (R4.4 runs regardless of R4.7). See PLAN "Revision 2026-11-14".
 - Waiting on the user (do not decide these yourself):
-  1. R4.7 at the scope check (Nov 15): VCD/PAI have not run yet, so R4.1 cannot pass by Nov 15. Either apply R4.7 now (drop R4.4 layer-targeted PAI; the RQ2 band is thin and built on drops of a few thousandths of a nat) or move the scope check to a date the user names.
+  1. An API key and account for A1 (cost < $50, logged).
   2. Which machine/Kaggle account runs each RQ4 job.
 - NEXT for /lead: post the 5-line update. On the user's go for Phase 3: move CONTEXT/TASKS/RUNS of Phases 1-2 to docs/pipeline/archive/phase1_2_*.md (as done for Phase 0), then plan from PLAN "Revision 2026-11-14" (it supersedes the old Phase 3-5 dates and requirement lists). RESULTS.md stays (append only).
 
