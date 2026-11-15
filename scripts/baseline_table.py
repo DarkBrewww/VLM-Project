@@ -29,6 +29,13 @@ the mean of splits is computed in float64 and written unrounded. Gaps and flags 
 --limit K processes only the first K models (qwen, internvl, llava order). Exit codes: 0 done (also when every
 model is pending); 1 bad input (unreadable published CSV, malformed analyze_rq1 output).
 
+Other greedy rows (optional; without it the outputs are as above): --greedy-rows MODEL=ROWS (repeatable) takes that
+model's values from a POPE rows file (e.g. results/llava/rq4/greedy/rows.csv, condition --greedy-condition) instead
+of its analyze_rq1 outputs, on --greedy-manifest MODEL=MANIFEST (default manifests/pope_full_9000.csv). The values
+come from analyze_rq1's own functions (vlmhall.rq1.prepare, pope_baseline, pope_mean_of_splits; --n-boot, --seed),
+so a rows file and its analyze_rq1 outputs give the same table (baseline_from_rows). Rows covering only part of the
+manifest are compared with status partial; a missing rows file is pending.
+
     .venv/Scripts/python scripts/baseline_table.py --out results/baselines/
 """
 
@@ -53,9 +60,13 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+import pandas as pd  # noqa: E402
+
+from vlmhall import rq1  # noqa: E402
 from vlmhall.device import env_info  # noqa: E402
-from vlmhall.io import git_state, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
-from vlmhall.manifests import POPE_SPLITS  # noqa: E402
+from vlmhall.io import git_state, read_results, setup_logging, sha256_file, utc_now, write_meta  # noqa: E402
+from vlmhall.manifests import POPE_SPLITS, load_manifest  # noqa: E402
+from vlmhall.stats import MIN_N_BOOT, N_BOOT  # noqa: E402
 
 log = logging.getLogger("vlmhall.baseline_table")
 
@@ -288,6 +299,7 @@ class OurBaseline:
     notes: list[str] = field(default_factory=list)
     # summary 'pope_mean_of_splits' records keyed by metric; None when the summary predates that block
     mean_of_splits: dict[str, dict[str, Any]] | None = None
+    source: str = "analyze_rq1"  # ANALYZE_RQ1_SOURCE | ROWS_SOURCE (baseline_from_rows)
 
 
 def baseline_paths(results_root: Path, model: str, manifest: str) -> dict[str, Path]:
@@ -377,6 +389,80 @@ def load_our_baseline(results_root: Path, model: str, manifest: str,
         base.frozen_manifest_sha256 = sha256_file(frozen)
         if base.manifest_sha256 != base.frozen_manifest_sha256:
             base.notes.append(f"summary manifest sha256 differs from {_display(frozen)}")
+    return base
+
+
+ANALYZE_RQ1_SOURCE, ROWS_SOURCE = "analyze_rq1", "greedy rows"
+DEFAULT_ROWS_MANIFEST = "pope_full_9000"
+ROWS_NOTE = ("values computed by this script from the greedy rows {rows} (condition {condition}) on {manifest} with "
+             "analyze_rq1's functions (vlmhall.rq1.prepare, pope_baseline, pope_mean_of_splits; n_boot={n_boot}, "
+             "seed={seed}); 'analyze_rq1' in the CI labels names those functions")
+
+
+def _csv_records(df: pd.DataFrame) -> list[dict[str, str]]:
+    """The rows as analyze_rq1 writes them (to_csv) and read_baseline_csv reads them back (stripped strings)."""
+    text = df.to_csv(index=False, lineterminator="\n")
+    return [{k: (v or "").strip() for k, v in r.items() if k is not None} for r in csv.DictReader(io.StringIO(text))]
+
+
+def baseline_from_rows(model: str, rows_path: Path, manifest_path: Path, *, condition: str = rq1.ORIGINAL,
+                       n_boot: int = N_BOOT, seed: int = 0, limit: int | None = None,
+                       manifests_dir: Path | None = None) -> OurBaseline:
+    """One model's OurBaseline from a POPE rows file: the condition's rows on the manifest (its first `limit`
+    questions), scored with analyze_rq1's functions, so the cells equal what analyze_rq1 would write for them.
+    pending when the rows file or the condition's rows are missing; partial when the rows cover only part of the
+    manifest or `limit` is set. Raises BaselineInputError on malformed rows (e.g. gt differs from the manifest)."""
+    rows_path, manifest_path = Path(rows_path), Path(manifest_path)
+    manifest = manifest_path.stem
+    base = OurBaseline(model=model, manifest=manifest, status=PENDING, checkpoint=OUR_CHECKPOINTS.get(model, ""),
+                       files={"rows": _display(rows_path), "manifest": _display(manifest_path)}, source=ROWS_SOURCE)
+    if not rows_path.is_file():
+        base.notes.append(f"pending: greedy rows {_display(rows_path)} not found")
+        return base
+    if not manifest_path.is_file():
+        raise BaselineInputError(f"manifest {_display(manifest_path)} not found")
+    rows = read_results(rows_path)
+    if "condition" not in rows.columns:
+        raise BaselineInputError(f"{_display(rows_path)} has no condition column")
+    if condition != rq1.ORIGINAL:  # prepare scores the condition named original
+        rows = rows[rows["condition"] == condition].assign(condition=rq1.ORIGINAL)
+    try:
+        data = rq1.prepare(rows, load_manifest(manifest_path), conditions=[rq1.ORIGINAL], allow_partial=True,
+                           limit=limit)
+    except rq1.MissingDataError as e:
+        base.notes.append(f"pending: {_display(rows_path)} condition {condition!r}: {e}")
+        return base
+    except ValueError as e:
+        raise BaselineInputError(f"{_display(rows_path)}: {e}") from e
+    allow_small = limit is not None
+    pb = rq1.pope_baseline(data.base, n_boot=n_boot, seed=seed, allow_small=allow_small)
+    pm = rq1.pope_mean_of_splits(data.base, n_boot=n_boot, seed=seed, allow_small=allow_small)
+    pb = pb.assign(model=data.model, manifest=manifest, partial=data.partial)
+    base.scopes = {r["split"]: r for r in _csv_records(pb)}
+    where = f"{_display(rows_path)} (pope_mean_of_splits)"
+    base.mean_of_splits = parse_mean_of_splits(
+        {MEAN_BLOCK: json.loads(json.dumps(rq1.json_clean(pm.to_dict(orient="records"))))}, where)
+    base.checkpoint = data.model
+    base.sha256 = {"rows": sha256_file(rows_path), "manifest": sha256_file(manifest_path)}
+    base.notes.append(ROWS_NOTE.format(rows=_display(rows_path), condition=condition, manifest=manifest,
+                                       n_boot=n_boot, seed=seed))
+    if base.checkpoint != OUR_CHECKPOINTS.get(model):
+        base.notes.append(f"rows are for checkpoint {base.checkpoint!r}, expected {OUR_CHECKPOINTS.get(model)!r}")
+    cov = data.coverage
+    reasons = []
+    if data.partial:
+        reasons.append(f"greedy rows cover {cov['n_keys_analysed']} of {cov['n_expected_keys']} {manifest} "
+                       "questions")
+    if limit is not None:
+        reasons.append(f"first {limit} manifest questions only (--limit)")
+    base.status = PARTIAL if reasons else OK
+    base.notes.extend(reasons)
+    base.manifest_sha256 = base.sha256["manifest"]
+    frozen = (manifests_dir or PROJECT_ROOT / "manifests") / f"{manifest}.csv"
+    if frozen.exists():
+        base.frozen_manifest_sha256 = sha256_file(frozen)
+        if base.manifest_sha256 != base.frozen_manifest_sha256:
+            base.notes.append(f"manifest {_display(manifest_path)} differs from {_display(frozen)}")
     return base
 
 
@@ -600,7 +686,7 @@ def render_markdown(rows: Sequence[Mapping[str, Any]], bases: Sequence[OurBaseli
     lines = [
         "# H9: our POPE accuracy and F1 vs published numbers",
         "",
-        f"Written by `{SCRIPT}` at {info['written_at']} (UTC). Command: `{info['command']}`.",
+        f"Written by `{info.get('script', SCRIPT)}` at {info['written_at']} (UTC). Command: `{info['command']}`.",
         f"Published values: `{info['published']}` (sha256 {info['published_sha256'][:12]}). They are external "
         "numbers copied from their sources, not project results; cite the source row (S<n> below) when quoting one.",
         f"Protocol differences: `{info['readme']}`.",
@@ -679,6 +765,20 @@ def render_markdown(rows: Sequence[Mapping[str, Any]], bases: Sequence[OurBaseli
 
 # --------------------------------------------------------------------------- CLI
 
+def parse_assignments(specs: Sequence[str], flag: str) -> dict[str, Path]:
+    """MODEL=PATH values -> {model: path} (order kept; a model may appear once)."""
+    out: dict[str, Path] = {}
+    for s in specs:
+        model, sep, path = s.partition("=")
+        model, path = model.strip(), path.strip()
+        if not sep or not model or not path:
+            raise ValueError(f"{flag} wants MODEL=PATH, got {s!r}")
+        if model in out:
+            raise ValueError(f"{flag} given twice for model {model!r}")
+        out[model] = Path(path)
+    return out
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     p.add_argument("--out", default="results/baselines", help="output directory")
@@ -686,9 +786,29 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--results", default="results", help="results root holding <model>/rq1/ analyze_rq1 outputs")
     p.add_argument("--published", default="external/published_pope.csv", help="published values CSV")
     p.add_argument("--readme", default="external/README.md", help="protocol notes source (hashed into the meta)")
+    p.add_argument("--greedy-rows", action="append", default=[], metavar="MODEL=ROWS",
+                   help="take MODEL's values from these POPE rows instead of its analyze_rq1 outputs (repeatable)")
+    p.add_argument("--greedy-manifest", action="append", default=[], metavar="MODEL=MANIFEST",
+                   help=f"manifest of MODEL's --greedy-rows (default manifests/{DEFAULT_ROWS_MANIFEST}.csv)")
+    p.add_argument("--greedy-condition", default=rq1.ORIGINAL, help="condition of the --greedy-rows")
+    p.add_argument("--n-boot", type=int, default=N_BOOT, help="bootstrap replicates for --greedy-rows")
+    p.add_argument("--seed", type=int, default=0, help="bootstrap seed for --greedy-rows")
     args = p.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         p.error(f"--limit must be >= 1, got {args.limit}")
+    if args.n_boot < MIN_N_BOOT:
+        p.error(f"--n-boot below {MIN_N_BOOT} is not allowed (SPEC H7)")
+    try:
+        args.greedy_rows_by_model = parse_assignments(args.greedy_rows, "--greedy-rows")
+        args.greedy_manifest_by_model = parse_assignments(args.greedy_manifest, "--greedy-manifest")
+    except ValueError as e:
+        p.error(str(e))
+    unknown = sorted(set(args.greedy_rows_by_model) - set(MODELS))
+    if unknown:
+        p.error(f"--greedy-rows for unknown model(s) {unknown}; choose from {list(MODELS)}")
+    stray = sorted(set(args.greedy_manifest_by_model) - set(args.greedy_rows_by_model))
+    if stray:
+        p.error(f"--greedy-manifest for model(s) {stray} without --greedy-rows")
     return args
 
 
@@ -726,6 +846,75 @@ def rows_to_csv(rows: Sequence[Mapping[str, Any]]) -> str:
     return buf.getvalue()
 
 
+def baseline_meta(b: OurBaseline) -> dict[str, Any]:
+    """One model x manifest's entry in the meta's inputs.our_baselines."""
+    rec: dict[str, Any] = {"model": b.model, "manifest": b.manifest, "status": b.status, "checkpoint": b.checkpoint,
+                           "files": b.files, "sha256": b.sha256 or None, "notes": b.notes}
+    if b.status == PENDING:
+        rec["mean_of_splits_ci"] = None
+    elif b.mean_of_splits is None:
+        rec["mean_of_splits_ci"] = "fallback: mean of the per-split CI bounds"
+    elif b.source == ROWS_SOURCE:
+        rec["mean_of_splits_ci"] = "joint bootstrap (vlmhall.rq1.pope_mean_of_splits on the greedy rows)"
+    else:
+        rec["mean_of_splits_ci"] = f"joint bootstrap (summary '{MEAN_BLOCK}')"
+    if b.source != ANALYZE_RQ1_SOURCE:
+        rec["source"] = b.source
+    return rec
+
+
+def write_outputs(paths: Mapping[str, Path], published: Sequence[Mapping[str, str]], bases: Sequence[OurBaseline],
+                  rows: Sequence[Mapping[str, Any]], *, published_path: Path, readme_path: Path, cmd: Sequence[str],
+                  started: str, git: Mapping[str, Any], limit: int | None, models: Sequence[str],
+                  extra_meta: Mapping[str, Any] | None = None, script: str = SCRIPT) -> dict[str, int]:
+    """Log the rows, then write paths["csv"], paths["md"] and paths["meta"] (the meta's outputs list every path
+    given; `script` names the writer in the .md and the meta, extra_meta adds keys). Returns count_rows(rows)."""
+    for b in bases:
+        log.info("%s %s: %s%s", b.model, b.manifest, b.status, f" ({'; '.join(b.notes)})" if b.notes else "")
+    for r in rows:
+        log.info("%s %s %s %s %s: ours=%s published=%s gap=%s |gap|<=3=%s in_ci=%s [%s]", r["model"],
+                 r["our_manifest"], r["metric"], r["published_split"], r["definition"], r["our_value_pct"] or "-",
+                 r["published_value"], r["gap_pts"] or "-", r["abs_gap_le_3pts"] or "-",
+                 r["published_in_our_ci"] or "-", r["status"])
+    written_at = utc_now()
+    info = {"written_at": written_at, "command": shlex.join(cmd), "published": _display(published_path),
+            "published_sha256": sha256_file(published_path), "readme": _display(readme_path), "limit": limit,
+            "script": script}
+    _write_atomic(rows_to_csv(rows), paths["csv"])
+    _write_atomic(render_markdown(rows, bases, published, info), paths["md"])
+    counts = count_rows(rows)
+    meta = {
+        "script": script,
+        "device": "cpu (analysis only; no model loaded)",
+        "dtype": None,
+        "limit": limit,
+        "models": list(models),
+        "inputs": {
+            "published": {"path": _display(published_path), "sha256": info["published_sha256"]},
+            "readme": {"path": _display(readme_path),
+                       "sha256": sha256_file(readme_path) if readme_path.exists() else None},
+            "our_baselines": [baseline_meta(b) for b in bases],
+        },
+        "manifests": {f"{b.model}/{b.manifest}": {"name": b.manifest, "sha256_in_summary": b.manifest_sha256,
+                                                  "sha256_frozen_file": b.frozen_manifest_sha256,
+                                                  "match": (None if b.manifest_sha256 is None
+                                                            or b.frozen_manifest_sha256 is None
+                                                            else b.manifest_sha256 == b.frozen_manifest_sha256)}
+                      for b in bases},
+        "tolerance_pts": str(TOLERANCE_PTS),
+        "compared_metrics": list(COMPARED_METRICS),
+        "definitions": DEFINITION_LEGEND,
+        "status_legend": STATUS_LEGEND,
+        "counts": counts,
+        "outputs": {k: _display(p) for k, p in paths.items()},
+        **dict(extra_meta or {}),
+    }
+    write_meta(paths["meta"], meta, device="cpu", env=env_info("cpu"), argv=list(cmd), started_at=started, git=git)
+    log.info("counts: %s", counts)
+    log.info("wrote %s", ", ".join(_display(p) for k, p in paths.items() if k != "log"))
+    return counts
+
+
 def run(args: argparse.Namespace, cmd: list[str]) -> int:
     started = utc_now()
     git = git_state()  # at start, not when the meta is written
@@ -743,62 +932,25 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
         if not readme_path.exists():
             log.warning("protocol notes %s not found; its sha256 is not recorded", _display(readme_path))
         models = MODELS[: args.limit] if args.limit is not None else MODELS
+        greedy = getattr(args, "greedy_rows_by_model", {})
+        manifests = getattr(args, "greedy_manifest_by_model", {})
+        default_manifest = Path("manifests") / f"{DEFAULT_ROWS_MANIFEST}.csv"
         try:
             published = load_published(published_path)
-            bases = [load_our_baseline(results_root, m, man) for m in models for man in EXPECTED_MANIFESTS[m]]
+            bases = []
+            for m in models:
+                if m in greedy:
+                    mpath = _resolve(manifests.get(m, default_manifest))
+                    bases.append(baseline_from_rows(m, _resolve(greedy[m]), mpath, condition=args.greedy_condition,
+                                                    n_boot=args.n_boot, seed=args.seed))
+                else:
+                    bases += [load_our_baseline(results_root, m, man) for man in EXPECTED_MANIFESTS[m]]
             rows = build_rows(published, bases)
         except BaselineInputError as e:
             log.error("%s", e)
             return 1
-        for b in bases:
-            log.info("%s %s: %s%s", b.model, b.manifest, b.status, f" ({'; '.join(b.notes)})" if b.notes else "")
-        for r in rows:
-            log.info("%s %s %s %s %s: ours=%s published=%s gap=%s |gap|<=3=%s in_ci=%s [%s]", r["model"],
-                     r["our_manifest"], r["metric"], r["published_split"], r["definition"], r["our_value_pct"] or "-",
-                     r["published_value"], r["gap_pts"] or "-", r["abs_gap_le_3pts"] or "-",
-                     r["published_in_our_ci"] or "-", r["status"])
-        written_at = utc_now()
-        info = {"written_at": written_at, "command": shlex.join(cmd), "published": _display(published_path),
-                "published_sha256": sha256_file(published_path), "readme": _display(readme_path),
-                "limit": args.limit}
-        _write_atomic(rows_to_csv(rows), paths["csv"])
-        _write_atomic(render_markdown(rows, bases, published, info), paths["md"])
-        counts = count_rows(rows)
-        meta = {
-            "script": SCRIPT,
-            "device": "cpu (analysis only; no model loaded)",
-            "dtype": None,
-            "limit": args.limit,
-            "models": list(models),
-            "inputs": {
-                "published": {"path": _display(published_path), "sha256": info["published_sha256"]},
-                "readme": {"path": _display(readme_path),
-                           "sha256": sha256_file(readme_path) if readme_path.exists() else None},
-                "our_baselines": [{"model": b.model, "manifest": b.manifest, "status": b.status,
-                                   "checkpoint": b.checkpoint, "files": b.files, "sha256": b.sha256 or None,
-                                   "notes": b.notes,
-                                   "mean_of_splits_ci": (None if b.status == PENDING else
-                                                         "fallback: mean of the per-split CI bounds"
-                                                         if b.mean_of_splits is None else
-                                                         f"joint bootstrap (summary '{MEAN_BLOCK}')")}
-                                  for b in bases],
-            },
-            "manifests": {f"{b.model}/{b.manifest}": {"name": b.manifest, "sha256_in_summary": b.manifest_sha256,
-                                                      "sha256_frozen_file": b.frozen_manifest_sha256,
-                                                      "match": (None if b.manifest_sha256 is None
-                                                                or b.frozen_manifest_sha256 is None
-                                                                else b.manifest_sha256 == b.frozen_manifest_sha256)}
-                          for b in bases},
-            "tolerance_pts": str(TOLERANCE_PTS),
-            "compared_metrics": list(COMPARED_METRICS),
-            "definitions": DEFINITION_LEGEND,
-            "status_legend": STATUS_LEGEND,
-            "counts": counts,
-            "outputs": {k: _display(p) for k, p in paths.items()},
-        }
-        write_meta(paths["meta"], meta, device="cpu", env=env_info("cpu"), argv=cmd, started_at=started, git=git)
-        log.info("counts: %s", counts)
-        log.info("wrote %s", ", ".join(_display(p) for k, p in paths.items() if k != "log"))
+        write_outputs(paths, published, bases, rows, published_path=published_path, readme_path=readme_path,
+                      cmd=cmd, started=started, git=git, limit=args.limit, models=models)
         return 0
     finally:
         for h in list(logger.handlers):

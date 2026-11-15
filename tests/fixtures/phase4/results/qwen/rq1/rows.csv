@@ -1,0 +1,17 @@
+benchmark,question_id,image_id,split,condition,question,gt_answer,pred_answer,yes_logit,no_logit,p_yes,correct,model,runtime_s
+pope,1,img1,adversarial,original,Is there a dog in the image?,yes,yes,2.0,0.0,0.8807970779778823,1,fixture/qwen,0.1
+pope,2,img1,adversarial,original,Is there a cat in the image?,no,yes,1.0,0.0,0.7310585786300049,0,fixture/qwen,0.1
+pope,3,img2,adversarial,original,Is there a car in the image?,yes,no,-1.0,0.0,0.2689414213699951,0,fixture/qwen,0.1
+pope,4,img2,adversarial,original,Is there a bus in the image?,no,yes,3.0,0.0,0.9525741268224334,0,fixture/qwen,0.1
+pope,5,img1,popular,original,Is there a dog in the image?,yes,yes,3.0,0.0,0.9525741268224334,1,fixture/qwen,0.1
+pope,6,img3,popular,original,Is there a cup in the image?,no,no,-2.0,0.0,0.11920292202211755,1,fixture/qwen,0.1
+pope,7,img2,popular,original,Is there a car in the image?,yes,yes,0.5,0.0,0.6224593312018546,1,fixture/qwen,0.1
+pope,8,img3,popular,original,Is there a tv in the image?,no,no,-1.0,0.0,0.2689414213699951,1,fixture/qwen,0.1
+pope,9,img1,random,original,Is there a dog in the image?,yes,yes,1.5,0.0,0.8175744761936437,1,fixture/qwen,0.1
+pope,10,img4,random,original,Is there a sofa in the image?,no,no,-3.0,0.0,0.04742587317756678,1,fixture/qwen,0.1
+pope,11,img4,random,original,Is there a bed in the image?,yes,no,-0.5,0.0,0.3775406687981454,0,fixture/qwen,0.1
+pope,12,img5,random,original,Is there a sink in the image?,no,yes,2.0,0.0,0.8807970779778823,0,fixture/qwen,0.1
+pope,1,img1,adversarial,no_image,Is there a dog in the image?,yes,no,-2.0,0.0,0.11920292202211755,0,fixture/qwen,0.05
+pope,2,img1,adversarial,no_image,Is there a cat in the image?,no,no,-1.0,0.0,0.2689414213699951,1,fixture/qwen,0.05
+pope,3,img2,adversarial,no_image,Is there a car in the image?,yes,yes,1.0,0.0,0.7310585786300049,1,fixture/qwen,0.05
+pope,4,img2,adversarial,no_image,Is there a bus in the image?,no,no,-3.0,0.0,0.04742587317756678,1,fixture/qwen,0.05

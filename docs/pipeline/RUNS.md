@@ -12,7 +12,14 @@ Totals (lead estimates; LIMIT checks set the real numbers):
   - pai: eager attention plus CFG.
 - Depends on: none (P3-4 code; settings as llava's: VCD alpha 1, beta 0.2, noise 500; PAI alpha 0.2, gamma 1.1, layers 2..36)
 - Check before the full run: `--limit 5` on each method, read s per item.
-- Status: READY (needs "run R18" and a free laptop GPU)
+- 2026-11-15 (user: "Run r18"). Builder P4-1 is editing vlmhall/decoding at the same time, so R18 runs from a clean export of commit 0f28ab1 (`git archive 0f28ab1 | tar -x -C checks/r18_src_0f28ab1`, git-ignored; SNAPSHOT_COMMIT file inside).
+  - The scripts put their own folder first on sys.path, so the snapshot's vlmhall is used.
+  - `VLMHALL_DATA_CACHE` points at the main checks/data_cache, and `--out` points at the main results/ folder.
+  - Without a .git folder, rows.meta.json records git_commit None (as with the Kaggle bundles); the commit is recorded here.
+  - Builder P4-1 was told to stay off the GPU until R18 ends.
+- LIMIT check, 5 questions each (checks/r18_limit/): vcd 0.68 s per question (vcd 0.215 + vcd_sample 0.434 s per forward), greedy check 5/5 PASS; pai 0.30 s per question, greedy check 5/5 PASS; 7.02 GiB allocated, 3.64 GiB free. Projected about 1.7 h + 0.75 h.
+- Started in the background (start time in docs/pipeline/logs/R18.start), vcd then pai; logs R18_vcd.log, R18_pai.log.
+- Status: RUNNING
 
 ## R19: qwen benchmarks with VCD and PAI (R4.5; laptop)
 - Command: `.venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --method vcd --out results/qwen/bench > docs/pipeline/logs/R19_vcd.log 2>&1; .venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --method pai --out results/qwen/bench > docs/pipeline/logs/R19_pai.log 2>&1` (writes results/qwen/bench/<benchmark>_<method>/)

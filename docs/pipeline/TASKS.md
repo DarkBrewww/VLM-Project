@@ -10,6 +10,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 - SPEC R4.6 "MME and VQAv2 move by <= 1 point". VQAv2 is read as <= 1 accuracy point. MME perception is a 0-2000 total, so it is read as <= 1 percentage point of the maximum (<= 20 points). Both raw deltas are reported. **The user may choose another reading.**
 - SPEC R3.2 asks for an AMBER test. The reliance features need counterfactual passes that do not exist for AMBER, so the AMBER test uses the feature sets that need none (confidence, cheap, onepass). The full sets are tested on POPE only.
 - The generation cost of VCD/PAI is why P4-1 exists. The current cache-free decoding (vlmhall/decoding/__init__.py) costs one full forward per stream per token. The lead's estimate: about 25 GPU-h for qwen's generative benchmarks, and far more for llava on Kaggle.
+- POPE exclusion count. SPEC R4.5 says "the 8,500 non-tuning questions" (pope_full_9000 minus pope_tune_500 by (split, question_id)). vlmhall/manifests.py RQ4_EXCLUSION_RULE (recorded in pope_tune_500.meta.json) excludes by item_key, because a tuned yes question is shared by all three splits; that leaves 7,975. No tuning happens in Phase 4 (R4.4 dropped; published VCD/PAI settings), so I4 is not at stake. Lead decision 2026-11-15: follow SPEC (8,500), per the rule that SPEC wins on what done means. analyze_rq4_full states the gap in its md/meta.
 
 ## P4-1: KV-cached generation for VCD and PAI
 - Type: BUILD
@@ -42,7 +43,12 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   4. Cached is >= 5x faster in s per new token than off on the qwen check.
   5. pytest and ruff clean.
 - Dependencies: none
-- Status: TODO
+- Status: CODE DONE, GPU QUICK CHECK PENDING (2026-11-15). Builder report PARTIAL.
+  - Changed: decoding Stream has its own KV cache and rope_deltas, swapped in around each forward; Forwarder.prefill/step; cached generate in vcd/pai; --decode-cache on|off (default on, in meta and method_settings).
+  - Tests: 31 new; pytest 898 passed, 1 skipped; tiny-model cached vs cache-free max score diff <= 6.2e-06.
+  - Ruff: clean on P4-1's files; the only failure is E501 in P4-4's in-progress file.
+  - Pending: acceptance 2-4 (GPU quick check). It waits for R18 to free the GPU; then the lead runs the 8 commands (qwen and internvl x pai, vcd x off, on).
+  - Follow-up: external/README.md:190,223 still say cache-free; update once accepted (not in P4-1's files).
 
 ## P4-2: One-pass RQ3 features (image-attention mass per layer + logit lens)
 - Type: BUILD
@@ -61,7 +67,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 - Files: vlmhall/rq3_features.py (new), scripts/run_rq3_features.py (new), vlmhall/features.py, tests/test_rq3_features.py, tests/fixtures/rq3_features/*
 - Refs: SPEC R3.1, R2.1, H4, H5, I6 (fp16 eager, never bf16); PLAN Phase 4 "R3 final (adds the R1 and R2 features from all models)"; CONTEXT
 - Approved deps: none
-- Quick check (laptop GPU, only when no run is active):
+- Quick check (laptop GPU, only when no run is active). On 2026-11-15 the GPU is reserved for the lead's run R18 until the lead says it is free: write the code and CPU tests first, run no GPU command, and if the GPU is still reserved when everything else is done, report PARTIAL with the GPU check pending.
   - `.venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest pope_analysis_1500 --limit 5 --out checks/p4_2/qwen_pope`
   - the same with `--manifest amber_disc --out checks/p4_2/qwen_amber`
   - `--model internvl --manifest pope_analysis_1500 --limit 5 --out checks/p4_2/internvl_pope`
@@ -73,7 +79,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   5. Fixture tests cover binning, lens_commit and the feature-set definitions.
   6. pytest and ruff clean.
 - Dependencies: none
-- Status: TODO
+- Status: IN PROGRESS (dispatched 2026-11-15; GPU check waits for R18)
 
 ## P4-3: Kaggle bundle for llava Phase 4 (R20)
 - Type: BUILD
@@ -138,7 +144,10 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   5. Fixture tests with known answers pass.
   6. pytest and ruff clean.
 - Dependencies: none (code); the real table needs R18-R20
-- Status: TODO
+- Status: DONE (2026-11-15).
+  - Builder: scripts/analyze_rq4_full.py; baseline_table.py gains --greedy-rows/--greedy-manifest (default CSV byte-identical); 20 tests + fixtures; pytest 918 passed, 1 skipped; ruff clean.
+  - Quick check (checks/p4_4/): 644 rows, POPE n 8,500 per model; llava pooled vcd acc 0.8555 / F1 0.8486, pai 0.8701 / 0.8604; qwen vcd partial (R18 was writing).
+  - Lead spot-check: llava vcd pooled on the 8,500, recomputed independently with pandas: n 8500, acc 0.855529, F1 0.848619 = the table.
 
 ## P4-5: Final detector (R3 final)
 - Type: ANALYZE

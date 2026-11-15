@@ -1,0 +1,11 @@
+{
+  "script": "fixture",
+  "manifest": {
+    "name": "pope_full_9000"
+  },
+  "runs": [
+    {
+      "gpu_name": "GPU A"
+    }
+  ]
+}

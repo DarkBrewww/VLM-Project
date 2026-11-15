@@ -1,0 +1,4 @@
+benchmark,question_id,image_id,split,condition,question,gt_answer,pred_answer,yes_logit,no_logit,p_yes,correct,model,runtime_s,method
+pope,1,img1,adversarial,pai,Is there a dog in the image?,yes,yes,1.0,0.0,0.7310585786300049,1,fixture/qwen,0.2,pai
+pope,2,img1,adversarial,pai,Is there a cat in the image?,no,no,-1.0,0.0,0.2689414213699951,1,fixture/qwen,0.2,pai
+pope,3,img2,adversarial,pai,Is there a car in the image?,yes,no,-1.0,0.0,0.2689414213699951,0,fixture/qwen,0.2,pai
