@@ -1,0 +1,328 @@
+{
+  "script": "scripts/analyze_rq4_repro.py",
+  "generated_utc": "2026-11-15T01:00:09+00:00",
+  "model": "llava",
+  "manifest_name": "pope_full_9000",
+  "limit": null,
+  "n_selection": {
+    "random": 3000,
+    "popular": 3000,
+    "adversarial": 3000
+  },
+  "inputs": {
+    "greedy": {
+      "path": "results/llava/rq1/rows.csv",
+      "condition": "original",
+      "status": "ok",
+      "note": "",
+      "sha256": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
+      "n_condition": 1500,
+      "n_in_selection": 1500,
+      "own_status_basis": "pope_analysis_1500 (greedy subset)",
+      "universe": {
+        "random": 500,
+        "popular": 500,
+        "adversarial": 500
+      }
+    },
+    "vcd": {
+      "path": "results/llava/rq4/vcd/rows.csv",
+      "condition": "vcd",
+      "status": "ok",
+      "note": "",
+      "sha256": "a5d192f14674ad85d18ab5f1229c0a2ee3c53e9926da7b44ca92d93a17238283",
+      "n_condition": 9000,
+      "n_in_selection": 9000,
+      "own_status_basis": "pope_full_9000",
+      "universe": {
+        "random": 3000,
+        "popular": 3000,
+        "adversarial": 3000
+      }
+    },
+    "vcd_sample": {
+      "path": "results/llava/rq4/vcd/rows.csv",
+      "condition": "vcd_sample",
+      "status": "ok",
+      "note": "",
+      "sha256": "a5d192f14674ad85d18ab5f1229c0a2ee3c53e9926da7b44ca92d93a17238283",
+      "n_condition": 9000,
+      "n_in_selection": 9000,
+      "own_status_basis": "pope_full_9000",
+      "universe": {
+        "random": 3000,
+        "popular": 3000,
+        "adversarial": 3000
+      }
+    },
+    "pai": {
+      "path": "results/llava/rq4/pai/rows.csv",
+      "condition": "pai",
+      "status": "ok",
+      "note": "",
+      "sha256": "38f5b2e848a9eae2dc3c0cb805df30710bf5518f9618c7999003408e274177df",
+      "n_condition": 9000,
+      "n_in_selection": 9000,
+      "own_status_basis": "pope_full_9000",
+      "universe": {
+        "random": 3000,
+        "popular": 3000,
+        "adversarial": 3000
+      }
+    },
+    "pai_always": {
+      "path": "results/llava/rq4/pai_always/rows.csv",
+      "condition": "pai",
+      "status": "ok",
+      "note": "",
+      "sha256": "364e650e047bd903c4ba29a0af531e2becfe9d8186210448785ee0b747cb64a1",
+      "n_condition": 9000,
+      "n_in_selection": 9000,
+      "own_status_basis": "pope_full_9000",
+      "universe": {
+        "random": 3000,
+        "popular": 3000,
+        "adversarial": 3000
+      }
+    }
+  },
+  "greedy_manifest": {
+    "path": "manifests/pope_analysis_1500.csv",
+    "found_by": "results/llava/rq1/rows.meta.json (manifest pope_analysis_1500, sha256 checked)",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "greedy_subset": "pope_analysis_1500",
+  "published": {
+    "path": "external/published_vcd_pai.csv",
+    "status": "ok",
+    "n_rows": 44,
+    "n_model_found": 32,
+    "n_unrecognised": 0,
+    "models": [
+      "llava"
+    ],
+    "sha256": "1d13a335a5e6d578517f866c129ad81a778bd2f3ac6eca2f15f436c84f92f9ac"
+  },
+  "tol": 1.0,
+  "n_boot": 1000,
+  "seed": 0,
+  "scopes": [
+    "random",
+    "popular",
+    "adversarial",
+    "pooled",
+    "mean_of_splits"
+  ],
+  "metrics": [
+    "accuracy",
+    "precision",
+    "recall",
+    "f1",
+    "yes_ratio"
+  ],
+  "verdict_metrics": [
+    "accuracy",
+    "f1"
+  ],
+  "scope_summary": [
+    {
+      "method": "vcd",
+      "criterion": "absolute",
+      "result": "fail",
+      "n_compared": 6,
+      "n_pass": 4,
+      "n_fail": 2,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "adversarial accuracy (Table 1)",
+        "adversarial f1 (Table 1)"
+      ],
+      "basis": [
+        "adversarial: n=3000",
+        "popular: n=3000",
+        "random: n=3000"
+      ]
+    },
+    {
+      "method": "vcd",
+      "criterion": "gain",
+      "result": "fail",
+      "n_compared": 6,
+      "n_pass": 0,
+      "n_fail": 6,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "random accuracy (Table 1)",
+        "random f1 (Table 1)",
+        "popular accuracy (Table 1)",
+        "popular f1 (Table 1)",
+        "adversarial accuracy (Table 1)",
+        "adversarial f1 (Table 1)"
+      ],
+      "basis": [
+        "adversarial: n=500, paired on n=500 (greedy subset pope_analysis_1500)",
+        "popular: n=500, paired on n=500 (greedy subset pope_analysis_1500)",
+        "random: n=500, paired on n=500 (greedy subset pope_analysis_1500)"
+      ]
+    },
+    {
+      "method": "vcd_sample",
+      "criterion": "absolute",
+      "result": "fail",
+      "n_compared": 6,
+      "n_pass": 4,
+      "n_fail": 2,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "random f1 (Table 1)",
+        "adversarial accuracy (Table 1)"
+      ],
+      "basis": [
+        "adversarial: n=3000",
+        "popular: n=3000",
+        "random: n=3000"
+      ]
+    },
+    {
+      "method": "vcd_sample",
+      "criterion": "gain",
+      "result": "fail",
+      "n_compared": 6,
+      "n_pass": 0,
+      "n_fail": 6,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "random accuracy (Table 1)",
+        "random f1 (Table 1)",
+        "popular accuracy (Table 1)",
+        "popular f1 (Table 1)",
+        "adversarial accuracy (Table 1)",
+        "adversarial f1 (Table 1)"
+      ],
+      "basis": [
+        "adversarial: n=500, paired on n=500 (greedy subset pope_analysis_1500)",
+        "popular: n=500, paired on n=500 (greedy subset pope_analysis_1500)",
+        "random: n=500, paired on n=500 (greedy subset pope_analysis_1500)"
+      ]
+    },
+    {
+      "method": "pai",
+      "criterion": "absolute",
+      "result": "fail",
+      "n_compared": 4,
+      "n_pass": 3,
+      "n_fail": 1,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "mean_of_splits accuracy (Table 2)"
+      ],
+      "basis": [
+        "mean_of_splits: n=9000"
+      ]
+    },
+    {
+      "method": "pai",
+      "criterion": "gain",
+      "result": "fail",
+      "n_compared": 4,
+      "n_pass": 2,
+      "n_fail": 2,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "mean_of_splits accuracy (Table 2)",
+        "mean_of_splits accuracy (Table S3)"
+      ],
+      "basis": [
+        "mean_of_splits: n=1500, paired on n=1500 (greedy subset pope_analysis_1500)"
+      ]
+    },
+    {
+      "method": "pai_always",
+      "criterion": "absolute",
+      "result": "fail",
+      "n_compared": 4,
+      "n_pass": 3,
+      "n_fail": 1,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "mean_of_splits accuracy (Table 2)"
+      ],
+      "basis": [
+        "mean_of_splits: n=9000"
+      ]
+    },
+    {
+      "method": "pai_always",
+      "criterion": "gain",
+      "result": "fail",
+      "n_compared": 4,
+      "n_pass": 3,
+      "n_fail": 1,
+      "n_na": 0,
+      "provisional": false,
+      "failing": [
+        "mean_of_splits accuracy (Table S3)"
+      ],
+      "basis": [
+        "mean_of_splits: n=1500, paired on n=1500 (greedy subset pope_analysis_1500)"
+      ]
+    }
+  ],
+  "outputs": {
+    "table": "results/llava/rq4/rq4_repro.csv",
+    "markdown": "results/llava/rq4/rq4_repro.md"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_rq4_repro.py --model llava --greedy-rows results/llava/rq1/rows.csv --method vcd=results/llava/rq4/vcd/rows.csv:vcd --method vcd_sample=results/llava/rq4/vcd/rows.csv:vcd_sample --method pai=results/llava/rq4/pai/rows.csv:pai --method pai_always=results/llava/rq4/pai_always/rows.csv:pai --manifest manifests/pope_full_9000.csv --out results/llava/rq4",
+  "argv": [
+    "scripts/analyze_rq4_repro.py",
+    "--model",
+    "llava",
+    "--greedy-rows",
+    "results/llava/rq1/rows.csv",
+    "--method",
+    "vcd=results/llava/rq4/vcd/rows.csv:vcd",
+    "--method",
+    "vcd_sample=results/llava/rq4/vcd/rows.csv:vcd_sample",
+    "--method",
+    "pai=results/llava/rq4/pai/rows.csv:pai",
+    "--method",
+    "pai_always=results/llava/rq4/pai_always/rows.csv:pai",
+    "--manifest",
+    "manifests/pope_full_9000.csv",
+    "--out",
+    "results/llava/rq4"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "git_commit": "a5f13b43ad332203893e054ff860d0638f4512dc",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T01:00:06+00:00",
+  "written_at_utc": "2026-11-15T01:00:10+00:00"
+}
