@@ -1,0 +1,152 @@
+{
+  "script": "scripts/analyze_bench.py",
+  "generated_utc": "2026-11-15T09:44:33+00:00",
+  "models": [
+    "qwen",
+    "internvl",
+    "llava"
+  ],
+  "inputs": {
+    "qwen": "results/qwen/bench",
+    "internvl": "results/internvl/bench",
+    "llava": "results/llava/bench"
+  },
+  "headline": {
+    "mme_perception": [
+      "perception_total"
+    ],
+    "hallusionbench": [
+      "all_accuracy",
+      "pair_accuracy",
+      "figure_accuracy"
+    ],
+    "amber_disc": [
+      "accuracy",
+      "f1"
+    ],
+    "amber_gen": [
+      "chair",
+      "cover",
+      "hal",
+      "cog"
+    ],
+    "chair_500": [
+      "chair_s",
+      "chair_i",
+      "recall"
+    ],
+    "vqav2_1000": [
+      "accuracy"
+    ]
+  },
+  "resampling": {
+    "mme_perception": "cluster:image, within subtask",
+    "hallusionbench": "cluster:set (category, subcategory, set_id)",
+    "amber_disc": "iid:question",
+    "amber_gen": "iid:response",
+    "chair_500": "iid:caption",
+    "vqav2_1000": "iid:question"
+  },
+  "n_boot": 1000,
+  "seed": 0,
+  "limit": null,
+  "manifests": {
+    "mme_perception": {
+      "path": "C:/Users/Manush/Desktop/VLM Project/manifests/mme_perception.csv",
+      "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
+      "n_rows": 2114,
+      "n_selected": 2114
+    },
+    "hallusionbench": {
+      "path": "C:/Users/Manush/Desktop/VLM Project/manifests/hallusionbench.csv",
+      "sha256": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf",
+      "n_rows": 1129,
+      "n_selected": 1129
+    },
+    "amber_disc": {
+      "path": "C:/Users/Manush/Desktop/VLM Project/manifests/amber_disc.csv",
+      "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d",
+      "n_rows": 14216,
+      "n_selected": 14216
+    },
+    "amber_gen": {
+      "path": "C:/Users/Manush/Desktop/VLM Project/manifests/amber_gen.csv",
+      "sha256": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7",
+      "n_rows": 1004,
+      "n_selected": 1004
+    },
+    "chair_500": {
+      "path": "C:/Users/Manush/Desktop/VLM Project/manifests/chair_500.csv",
+      "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13",
+      "n_rows": 500,
+      "n_selected": 500
+    },
+    "vqav2_1000": {
+      "path": "C:/Users/Manush/Desktop/VLM Project/manifests/vqav2_1000.csv",
+      "sha256": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090",
+      "n_rows": 1000,
+      "n_selected": 1000
+    }
+  },
+  "rows": {
+    "results/qwen/bench/mme_perception/rows.csv": "408ea1da593ca359b0f9e1a89aaaf7f5d83b813978a4cd6c116d8c7f28593027",
+    "results/qwen/bench/hallusionbench/rows.csv": "9b404eb22411f5f6159baaa8e0f852098932a5556340290792b9f341470906ca",
+    "results/qwen/bench/amber_disc/rows.csv": "999527bce69fc0e9795178a01147a1108901a761a4506cb5d0bf13d68d9bbb5b",
+    "results/qwen/bench/amber_gen/rows.csv": "53ec7435e8cbc85e1a777ebe2e23d61ee70cffa8f0b90f065f0a281e1cde46dc",
+    "results/qwen/bench/chair_500/rows.csv": "a83c25fb4d988e4541787906ab565e6129146565f562c34cb31d1f95ea90cf89",
+    "results/qwen/bench/vqav2_1000/rows.csv": "2465d51709ac29c3beb9d7b6af0c60b6aa2f6b0681e7a47a64f36bdc77cf8ea2",
+    "results/internvl/bench/mme_perception/rows.csv": "5d70c8dbddc380c3bc380143ed502e0ffbbc4603530e1face43dcb971325318b",
+    "results/internvl/bench/hallusionbench/rows.csv": "be0d48b28d22f62b837d6efa49e80bc4a25980be12ca7d8df3b7b40742384519",
+    "results/internvl/bench/amber_disc/rows.csv": "54b268f74a543e5c66b0cf0af9ad0fb62bb5fc67023f1a18caef47808c159dc9",
+    "results/internvl/bench/amber_gen/rows.csv": "2fe4e80db564798572dcbb4a132037f0be3d06aec7200f086c3c65b0c92555b2",
+    "results/internvl/bench/chair_500/rows.csv": "19798d60f05f473e270203af57e4f45ab3264baeafe105949b5f825c623bd55c",
+    "results/internvl/bench/vqav2_1000/rows.csv": "b4eecb5b640a303311b7ac68cd1f11a70918315971aa9fe753b0a00a3054360d",
+    "results/llava/bench/mme_perception/rows.csv": "4e20381cce60207b4836edd6bd4957c9473fb49da773ef894494a5923f18e5ff",
+    "results/llava/bench/hallusionbench/rows.csv": "092e1dcf3c416ed24f2e5ef003510047c5f6939c4e7817431f12b49ff24ac7b7",
+    "results/llava/bench/amber_disc/rows.csv": "e412af1d834128eea3e32f0aad5939f1ec6293bd8227c979c1de10e067cd6708",
+    "results/llava/bench/amber_gen/rows.csv": "24a3c8efecdb2ff20493b1d1a167ecb3cef3f3c3e326fe1528ea960f2fa1a0b5",
+    "results/llava/bench/chair_500/rows.csv": "348425c612242231ef52057eb8fe8c7214f2f3fa18241294f42b18c4977f0fca",
+    "results/llava/bench/vqav2_1000/rows.csv": "5c640678f00f10c9ca3d9050992d8743229ca8280a6a55be595488c8e14dc46b"
+  },
+  "status_counts": {
+    "complete": 18
+  },
+  "outputs": {
+    "table": "results/bench_baselines/bench_baselines.csv",
+    "markdown": "results/bench_baselines/bench_baselines.md"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_bench.py --in qwen=results/qwen/bench --in internvl=results/internvl/bench --in llava=results/llava/bench --out results/bench_baselines",
+  "argv": [
+    "scripts/analyze_bench.py",
+    "--in",
+    "qwen=results/qwen/bench",
+    "--in",
+    "internvl=results/internvl/bench",
+    "--in",
+    "llava=results/llava/bench",
+    "--out",
+    "results/bench_baselines"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T09:43:56+00:00",
+  "written_at_utc": "2026-11-15T09:44:33+00:00"
+}

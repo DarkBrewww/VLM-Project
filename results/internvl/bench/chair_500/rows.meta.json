@@ -1,0 +1,320 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "chair_500",
+  "benchmark_spec": {
+    "name": "chair_500",
+    "benchmark": "chair",
+    "kind": "generative",
+    "prompt": "verbatim",
+    "user_text": "<question>",
+    "prompt_source": "the manifest question verbatim: PAI's CHAIR prompt (github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair_eval.py:94)",
+    "max_new_tokens": 64,
+    "max_new_tokens_source": "PLAN Phase 3 (CHAIR-500, max 64 new tokens; task P3-3)",
+    "scorer": "github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair.py (a Python 3 port of github.com/LisaAnne/Hallucination@6e4d33c4bedf6dfcd24c61bf527f40714717be47 utils/chair.py)"
+  },
+  "kind": "generative",
+  "model": "internvl",
+  "model_id": "OpenGVLab/InternVL3-2B-hf",
+  "method": "greedy",
+  "method_settings": null,
+  "method_params": null,
+  "method_seed_rule": null,
+  "method_summary": {
+    "n_rows": 500,
+    "n_method_not_applied": 0
+  },
+  "generation": {
+    "max_new_tokens": 64,
+    "pick": "argmax (HF generate with KV cache)",
+    "stop": "the model's eos ids (vlmhall.decoding.eos_token_ids)",
+    "repetition_penalty": 1.0,
+    "text": "decoded without special tokens, stripped"
+  },
+  "key_columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "method"
+  ],
+  "limit": null,
+  "seed": 0,
+  "image_mode": "letterbox",
+  "device": "cuda",
+  "device_map": null,
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "benchmark": "mme_perception",
+    "n_probe_items": 2,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "item",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 10.575775799996336
+    }
+  ],
+  "model_info": {
+    "name": "internvl",
+    "model_id": "OpenGVLab/InternVL3-2B-hf",
+    "dtype": "float16",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      124,
+      116,
+      104
+    ],
+    "n_layers": 28,
+    "image_token_id": 151667,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {
+      "crop_to_patches": false
+    },
+    "device_map": null,
+    "placement": {},
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 4.10858154296875,
+    "max_memory_allocated_gib_end_per_gpu": [
+      4.10858154296875
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "vram_free_gib": 10.767578125,
+        "vram_total_gib": 11.94000244140625
+      }
+    ],
+    "min_free_gb_required": 9.0
+  },
+  "latency": {
+    "n_rows": 500,
+    "mean_s_per_sample": 1.3510215799999998,
+    "median_s_per_sample": 1.34979,
+    "max_s_per_sample": 1.49029,
+    "mean_forwards": 63.97,
+    "s_per_forward": 0.021119612005627637,
+    "mean_new_tokens": 63.97,
+    "max_new_tokens_seen": 64,
+    "s_per_new_token": 0.021119612005627637,
+    "n_stopped_on_eos": 6,
+    "source": "runtime_s / n_forwards / n_new_tokens of this selection's rows in rows.csv (per-sample latency, R4.5)"
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 17281,
+      "mean_s": 0.057260718222353374,
+      "median_s": 0.057911000003514346,
+      "max_s": 0.1464261000000988
+    },
+    "text": {
+      "n": 178,
+      "mean_s": 0.022820115730354792,
+      "median_s": 0.022147750001749955,
+      "max_s": 0.03534869999566581
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 4.130859375
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.05859375
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 3.9228572845458984,
+        "reserved_gib": 4.189453125,
+        "max_allocated_gib": 4.10858154296875,
+        "free_gib": 6.537109375,
+        "total_gib": 11.94000244140625
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 19963,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": null,
+  "counts": {
+    "n_selected": 500,
+    "n_rows_done": 500,
+    "complete": true,
+    "n_todo_this_run": 500,
+    "n_scored_this_run": 500,
+    "n_rows_written_this_run": 500
+  },
+  "dataset": {
+    "images": "C:/Users/Manush/Desktop/VLM Project/checks/data_cache/coco/val2014",
+    "url": "http://images.cocodataset.org/val2014/{file_name}",
+    "download": true
+  },
+  "outputs": {
+    "rows": "results/internvl/bench/chair_500/rows.csv",
+    "meta": "results/internvl/bench/chair_500/rows.meta.json",
+    "log": "results/internvl/bench/chair_500/rows.log"
+  },
+  "wall_s_this_run": 15131.366904499999,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-15T05:30:01+00:00",
+      "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+      "git_dirty": false,
+      "git_dirty_paths": 0,
+      "command": "scripts/run_bench.py --model internvl --benchmark all --out results/internvl/bench",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_items_scored": 500,
+      "n_rows_written": 500,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 10.575775799996336
+        }
+      ],
+      "max_memory_allocated_gib": 4.10858154296875,
+      "fallbacks": [],
+      "aborted": null,
+      "method_stats": null
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model internvl --benchmark all --out results/internvl/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "internvl",
+    "--benchmark",
+    "all",
+    "--out",
+    "results/internvl/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "chair_500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/chair_500.csv",
+    "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+  },
+  "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:30:01+00:00",
+  "written_at_utc": "2026-11-15T09:42:12+00:00"
+}

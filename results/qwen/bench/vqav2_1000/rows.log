@@ -1,0 +1,43 @@
+2026-11-15 00:26:34 INFO vlmhall.run_bench: == vqav2_1000: 1000 item(s), method greedy, prompt <question>
+Answer the question using a single word or phrase.
+2026-11-15 00:26:38 INFO vlmhall.run_bench: [vqav2_1000 25/1000] 0.17 s per item, ETA 2.7 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:26:42 INFO vlmhall.run_bench: [vqav2_1000 50/1000] 0.17 s per item, ETA 2.7 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:26:46 INFO vlmhall.run_bench: [vqav2_1000 75/1000] 0.17 s per item, ETA 2.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:26:51 INFO vlmhall.run_bench: [vqav2_1000 100/1000] 0.17 s per item, ETA 2.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:26:55 INFO vlmhall.run_bench: [vqav2_1000 125/1000] 0.17 s per item, ETA 2.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:00 INFO vlmhall.run_bench: [vqav2_1000 150/1000] 0.18 s per item, ETA 2.5 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:05 INFO vlmhall.run_bench: [vqav2_1000 175/1000] 0.18 s per item, ETA 2.5 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:10 INFO vlmhall.run_bench: [vqav2_1000 200/1000] 0.18 s per item, ETA 2.4 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:14 INFO vlmhall.run_bench: [vqav2_1000 225/1000] 0.18 s per item, ETA 2.3 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:19 INFO vlmhall.run_bench: [vqav2_1000 250/1000] 0.18 s per item, ETA 2.3 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:24 INFO vlmhall.run_bench: [vqav2_1000 275/1000] 0.18 s per item, ETA 2.2 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:28 INFO vlmhall.run_bench: [vqav2_1000 300/1000] 0.18 s per item, ETA 2.1 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:33 INFO vlmhall.run_bench: [vqav2_1000 325/1000] 0.18 s per item, ETA 2.1 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:38 INFO vlmhall.run_bench: [vqav2_1000 350/1000] 0.18 s per item, ETA 2.0 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:43 INFO vlmhall.run_bench: [vqav2_1000 375/1000] 0.19 s per item, ETA 1.9 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:48 INFO vlmhall.run_bench: [vqav2_1000 400/1000] 0.19 s per item, ETA 1.9 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:53 INFO vlmhall.run_bench: [vqav2_1000 425/1000] 0.19 s per item, ETA 1.8 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:27:58 INFO vlmhall.run_bench: [vqav2_1000 450/1000] 0.19 s per item, ETA 1.7 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:03 INFO vlmhall.run_bench: [vqav2_1000 475/1000] 0.19 s per item, ETA 1.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:08 INFO vlmhall.run_bench: [vqav2_1000 500/1000] 0.19 s per item, ETA 1.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:13 INFO vlmhall.run_bench: [vqav2_1000 525/1000] 0.19 s per item, ETA 1.5 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:17 INFO vlmhall.run_bench: [vqav2_1000 550/1000] 0.19 s per item, ETA 1.4 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:23 INFO vlmhall.run_bench: [vqav2_1000 575/1000] 0.19 s per item, ETA 1.3 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:27 INFO vlmhall.run_bench: [vqav2_1000 600/1000] 0.19 s per item, ETA 1.3 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:32 INFO vlmhall.run_bench: [vqav2_1000 625/1000] 0.19 s per item, ETA 1.2 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:37 INFO vlmhall.run_bench: [vqav2_1000 650/1000] 0.19 s per item, ETA 1.1 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:42 INFO vlmhall.run_bench: [vqav2_1000 675/1000] 0.19 s per item, ETA 1.0 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:46 INFO vlmhall.run_bench: [vqav2_1000 700/1000] 0.19 s per item, ETA 0.9 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:51 INFO vlmhall.run_bench: [vqav2_1000 725/1000] 0.19 s per item, ETA 0.9 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:28:56 INFO vlmhall.run_bench: [vqav2_1000 750/1000] 0.19 s per item, ETA 0.8 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:01 INFO vlmhall.run_bench: [vqav2_1000 775/1000] 0.19 s per item, ETA 0.7 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:06 INFO vlmhall.run_bench: [vqav2_1000 800/1000] 0.19 s per item, ETA 0.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:11 INFO vlmhall.run_bench: [vqav2_1000 825/1000] 0.19 s per item, ETA 0.6 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:16 INFO vlmhall.run_bench: [vqav2_1000 850/1000] 0.19 s per item, ETA 0.5 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:21 INFO vlmhall.run_bench: [vqav2_1000 875/1000] 0.19 s per item, ETA 0.4 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:25 INFO vlmhall.run_bench: [vqav2_1000 900/1000] 0.19 s per item, ETA 0.3 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:30 INFO vlmhall.run_bench: [vqav2_1000 925/1000] 0.19 s per item, ETA 0.2 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:35 INFO vlmhall.run_bench: [vqav2_1000 950/1000] 0.19 s per item, ETA 0.2 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:40 INFO vlmhall.run_bench: [vqav2_1000 975/1000] 0.19 s per item, ETA 0.1 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:45 INFO vlmhall.run_bench: [vqav2_1000 1000/1000] 0.19 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.10 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-15 00:29:46 INFO vlmhall.run_bench: vqav2_1000: 1000 of 1000 rows done (1000 written this run); s per sample 0.17905167, s per forward 0.07479184210526316; meta results/qwen/bench/vqav2_1000/rows.meta.json

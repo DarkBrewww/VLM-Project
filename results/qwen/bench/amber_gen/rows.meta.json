@@ -1,0 +1,302 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "amber_gen",
+  "benchmark_spec": {
+    "name": "amber_gen",
+    "benchmark": "amber",
+    "kind": "generative",
+    "prompt": "verbatim",
+    "user_text": "<question>",
+    "prompt_source": "the manifest question verbatim: AMBER's query (github.com/junyangwang0410/AMBER@534babf6bbfcce2e735c26289dedfb21cef3c939 data/query/query_generative.json); the AMBER README at that commit gives no template",
+    "max_new_tokens": 2048,
+    "max_new_tokens_source": "github.com/EvolvingLMMs-Lab/lmms-eval@fbeaed58f100104f26efde91f8562b903be0c45b lmms_eval/tasks/amber_g/amber_g.yaml (generation_kwargs: max_new_tokens 2048, temperature 0, num_beams 1, do_sample false, until []; sha256 dda9e9c99d359519067b0180d6e8a082b615df8bd216e181fa40150b7fb28b1b); AMBER itself gives no cap",
+    "scorer": "github.com/junyangwang0410/AMBER@534babf6bbfcce2e735c26289dedfb21cef3c939 inference.py, data/relation.json, data/safe_words.txt"
+  },
+  "kind": "generative",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "greedy",
+  "method_settings": null,
+  "method_params": null,
+  "method_seed_rule": null,
+  "method_summary": {
+    "n_rows": 1004,
+    "n_method_not_applied": 0
+  },
+  "generation": {
+    "max_new_tokens": 2048,
+    "pick": "argmax (HF generate with KV cache)",
+    "stop": "the model's eos ids (vlmhall.decoding.eos_token_ids)",
+    "repetition_penalty": 1.0,
+    "text": "decoded without special tokens, stripped"
+  },
+  "key_columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "method"
+  ],
+  "limit": null,
+  "seed": 0,
+  "image_mode": "letterbox",
+  "device": "cuda",
+  "device_map": null,
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "benchmark": "chair_500",
+    "n_probe_items": 2,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "item",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 13.67409680000128
+    }
+  ],
+  "model_info": {
+    "name": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "dtype": "float16",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      123,
+      117,
+      104
+    ],
+    "n_layers": 36,
+    "image_token_id": 151655,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {},
+    "device_map": null,
+    "placement": {},
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 7.071241855621338,
+    "max_memory_allocated_gib_end_per_gpu": [
+      7.071241855621338
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "vram_free_gib": 10.767578125,
+        "vram_total_gib": 11.94000244140625
+      }
+    ],
+    "min_free_gb_required": 9.0
+  },
+  "latency": {
+    "n_rows": 1004,
+    "mean_s_per_sample": 4.218267490039841,
+    "median_s_per_sample": 3.1496399999999998,
+    "max_s_per_sample": 56.40193,
+    "mean_forwards": 151.12250996015936,
+    "s_per_forward": 0.027912899879388636,
+    "mean_new_tokens": 151.12250996015936,
+    "max_new_tokens_seen": 2048,
+    "s_per_new_token": 0.027912899879388636,
+    "n_stopped_on_eos": 1003,
+    "source": "runtime_s / n_forwards / n_new_tokens of this selection's rows in rows.csv (per-sample latency, R4.5)"
+  },
+  "timing_this_run": {
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 7.08984375
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.013671875
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 7.024802207946777,
+        "reserved_gib": 7.103515625,
+        "max_allocated_gib": 7.071241855621338,
+        "free_gib": 3.623046875,
+        "total_gib": 11.94000244140625
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 1189,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": null,
+  "counts": {
+    "n_selected": 1004,
+    "n_rows_done": 1004,
+    "complete": true,
+    "n_todo_this_run": 0,
+    "n_scored_this_run": 0,
+    "n_rows_written_this_run": 0
+  },
+  "dataset": null,
+  "outputs": {
+    "rows": "results/qwen/bench/amber_gen/rows.csv",
+    "meta": "results/qwen/bench/amber_gen/rows.meta.json",
+    "log": "results/qwen/bench/amber_gen/rows.log"
+  },
+  "wall_s_this_run": 553.7509205000024,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-15T05:20:32+00:00",
+      "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+      "git_dirty": false,
+      "git_dirty_paths": 0,
+      "command": "scripts/run_bench.py --model qwen --benchmark all --out results/qwen/bench",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_items_scored": 0,
+      "n_rows_written": 0,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 13.67409680000128
+        }
+      ],
+      "max_memory_allocated_gib": 7.071241855621338,
+      "fallbacks": [],
+      "aborted": null,
+      "method_stats": null
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --benchmark all --out results/qwen/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--benchmark",
+    "all",
+    "--out",
+    "results/qwen/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "amber_gen",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/amber_gen.csv",
+    "sha256": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7"
+  },
+  "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:20:32+00:00",
+  "written_at_utc": "2026-11-15T05:29:46+00:00"
+}

@@ -1,0 +1,80 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "chair_500",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "greedy",
+  "method_settings": null,
+  "limit": null,
+  "rows": {
+    "path": "results/qwen/bench/chair_500/rows.csv",
+    "sha256": "a83c25fb4d988e4541787906ab565e6129146565f562c34cb31d1f95ea90cf89",
+    "n_rows_scored": 500,
+    "n_selected": 500,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 500,
+    "mean_s_per_sample": 1.88832838,
+    "median_s_per_sample": 1.85302,
+    "max_s_per_sample": 12.76357,
+    "mean_forwards": 64.0,
+    "s_per_forward": 0.0295051309375,
+    "mean_new_tokens": 64.0,
+    "max_new_tokens_seen": 64,
+    "s_per_new_token": 0.0295051309375,
+    "n_stopped_on_eos": 0
+  },
+  "greedy_check": null,
+  "scorer": "chair",
+  "scorer_source": "github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair.py (a Python 3 port of github.com/LisaAnne/Hallucination@6e4d33c4bedf6dfcd24c61bf527f40714717be47 utils/chair.py)",
+  "n_rows": 500,
+  "scores": {
+    "n_captions": 500,
+    "chair_s": 0.116,
+    "chair_i": 0.04591194968553459,
+    "recall": 0.4609079445145019,
+    "n_hallucinated_captions": 58,
+    "n_mentions": 1590,
+    "n_hallucinated_mentions": 73,
+    "n_gt_objects": 1586,
+    "n_recalled_objects": 731
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 3.732421875,
+    "max_memory_allocated_gib": 7.071241855621338,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --benchmark all --out results/qwen/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--benchmark",
+    "all",
+    "--out",
+    "results/qwen/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "chair_500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/chair_500.csv",
+    "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+  },
+  "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:20:32+00:00",
+  "written_at_utc": "2026-11-15T05:29:58+00:00"
+}

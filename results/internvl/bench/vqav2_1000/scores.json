@@ -1,0 +1,90 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "vqav2_1000",
+  "model": "internvl",
+  "model_id": "OpenGVLab/InternVL3-2B-hf",
+  "method": "greedy",
+  "method_settings": null,
+  "limit": null,
+  "rows": {
+    "path": "results/internvl/bench/vqav2_1000/rows.csv",
+    "sha256": "b4eecb5b640a303311b7ac68cd1f11a70918315971aa9fe753b0a00a3054360d",
+    "n_rows_scored": 1000,
+    "n_selected": 1000,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 1000,
+    "mean_s_per_sample": 0.09580966,
+    "median_s_per_sample": 0.08764,
+    "max_s_per_sample": 1.02327,
+    "mean_forwards": 2.605,
+    "s_per_forward": 0.03677914011516315,
+    "mean_new_tokens": 2.605,
+    "max_new_tokens_seen": 10,
+    "s_per_new_token": 0.03677914011516315,
+    "n_stopped_on_eos": 1000
+  },
+  "greedy_check": null,
+  "scorer": "vqav2",
+  "scorer_source": "github.com/GT-Vision-Lab/VQA@a013f0043c1e2cdc995922dfe257f7149aa9af06 PythonEvaluationTools/vqaEvaluation/vqaEval.py",
+  "n_rows": 1000,
+  "scoring_options": {
+    "normalize_unanimous": true
+  },
+  "scores": {
+    "n": 1000,
+    "accuracy": 0.7419000000000001,
+    "by_answer_type": {
+      "number": {
+        "n": 131,
+        "accuracy": 0.6732824427480916
+      },
+      "other": {
+        "n": 493,
+        "accuracy": 0.6308316430020284
+      },
+      "yes/no": {
+        "n": 376,
+        "accuracy": 0.9114361702127659
+      }
+    }
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.5078125,
+    "max_memory_allocated_gib": 4.10858154296875,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model internvl --benchmark all --out results/internvl/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "internvl",
+    "--benchmark",
+    "all",
+    "--out",
+    "results/internvl/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "vqav2_1000",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/vqav2_1000.csv",
+    "sha256": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+  },
+  "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:30:01+00:00",
+  "written_at_utc": "2026-11-15T09:42:33+00:00"
+}

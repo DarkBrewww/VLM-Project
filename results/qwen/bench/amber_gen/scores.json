@@ -1,0 +1,83 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "amber_gen",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "greedy",
+  "method_settings": null,
+  "limit": null,
+  "rows": {
+    "path": "results/qwen/bench/amber_gen/rows.csv",
+    "sha256": "53ec7435e8cbc85e1a777ebe2e23d61ee70cffa8f0b90f065f0a281e1cde46dc",
+    "n_rows_scored": 1004,
+    "n_selected": 1004,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 1004,
+    "mean_s_per_sample": 4.218267490039841,
+    "median_s_per_sample": 3.1496399999999998,
+    "max_s_per_sample": 56.40193,
+    "mean_forwards": 151.12250996015936,
+    "s_per_forward": 0.027912899879388636,
+    "mean_new_tokens": 151.12250996015936,
+    "max_new_tokens_seen": 2048,
+    "s_per_new_token": 0.027912899879388636,
+    "n_stopped_on_eos": 1003
+  },
+  "greedy_check": null,
+  "scorer": "amber",
+  "scorer_source": "github.com/junyangwang0410/AMBER@534babf6bbfcce2e735c26289dedfb21cef3c939 inference.py, data/relation.json, data/safe_words.txt",
+  "n_rows": 1004,
+  "scores": {
+    "n": 1004,
+    "chair": 0.07397528229750155,
+    "cover": 0.6579746383282729,
+    "hal": 0.4292828685258964,
+    "cog": 0.04041429731925264,
+    "n_nouns": 11247,
+    "n_hallucinated_nouns": 832,
+    "n_truth_objects": 5599,
+    "n_truth_covered": 3684,
+    "n_hallu_objects": 4924,
+    "n_hallu_covered": 199,
+    "n_hallucinated_responses": 431
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 3.732421875,
+    "max_memory_allocated_gib": 7.071241855621338,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --benchmark all --out results/qwen/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--benchmark",
+    "all",
+    "--out",
+    "results/qwen/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "amber_gen",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/amber_gen.csv",
+    "sha256": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7"
+  },
+  "git_commit": "ef893ba498cb1ab19c489e75bc2eb5b7971d24c5",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:20:32+00:00",
+  "written_at_utc": "2026-11-15T05:29:53+00:00"
+}
