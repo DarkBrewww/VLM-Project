@@ -1,0 +1,335 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "chair_500",
+  "benchmark_spec": {
+    "name": "chair_500",
+    "benchmark": "chair",
+    "kind": "generative",
+    "prompt": "verbatim",
+    "user_text": "<question>",
+    "prompt_source": "the manifest question verbatim: PAI's CHAIR prompt (github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair_eval.py:94)",
+    "max_new_tokens": 64,
+    "max_new_tokens_source": "PLAN Phase 3 (CHAIR-500, max 64 new tokens; task P3-3)",
+    "scorer": "github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair.py (a Python 3 port of github.com/LisaAnne/Hallucination@6e4d33c4bedf6dfcd24c61bf527f40714717be47 utils/chair.py)"
+  },
+  "kind": "generative",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "greedy",
+  "method_settings": null,
+  "method_params": null,
+  "method_seed_rule": null,
+  "method_summary": {
+    "n_rows": 500,
+    "n_method_not_applied": 0
+  },
+  "generation": {
+    "max_new_tokens": 64,
+    "pick": "argmax (HF generate with KV cache)",
+    "stop": "the model's eos ids (vlmhall.decoding.eos_token_ids)",
+    "repetition_penalty": 1.0,
+    "text": "decoded without special tokens, stripped"
+  },
+  "key_columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "method"
+  ],
+  "limit": null,
+  "seed": 0,
+  "image_mode": "letterbox",
+  "device": "cuda",
+  "device_map": "auto",
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "float16",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "benchmark": "chair_500",
+    "n_probe_items": 2,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "item",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 12.661729980000018
+    }
+  ],
+  "model_info": {
+    "name": "llava",
+    "model_id": "llava-hf/llava-1.5-7b-hf",
+    "dtype": "float16",
+    "device": "cuda:0",
+    "image_side": 336,
+    "pad_fill": [
+      122,
+      116,
+      104
+    ],
+    "n_layers": 32,
+    "image_token_id": 32000,
+    "expected_visual_tokens": 576,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {},
+    "device_map": "auto",
+    "placement": {
+      "cuda:0": 18,
+      "cuda:1": 20
+    },
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          3869
+        ],
+        "yes": [
+          4874
+        ],
+        " Yes": [
+          29871,
+          3869
+        ]
+      },
+      "no": {
+        "No": [
+          1939
+        ],
+        "no": [
+          694
+        ],
+        " No": [
+          29871,
+          1939
+        ]
+      },
+      "yes_ids_used": [
+        3869,
+        4874
+      ],
+      "no_ids_used": [
+        694,
+        1939
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        3869
+      ],
+      "yes": [
+        4874
+      ],
+      " Yes": [
+        29871,
+        3869
+      ]
+    },
+    "no": {
+      "No": [
+        1939
+      ],
+      "no": [
+        694
+      ],
+      " No": [
+        29871,
+        1939
+      ]
+    },
+    "yes_ids_used": [
+      3869,
+      4874
+    ],
+    "no_ids_used": [
+      694,
+      1939
+    ]
+  },
+  "gpu": {
+    "name": "Tesla T4",
+    "vram_total_gib": 14.56219482421875,
+    "vram_free_gib_start": 14.45977783203125,
+    "max_memory_allocated_gib_end": 6.709795951843262,
+    "max_memory_allocated_gib_end_per_gpu": [
+      6.709795951843262,
+      6.866694927215576
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "vram_free_gib": 14.45977783203125,
+        "vram_total_gib": 14.56219482421875
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "vram_free_gib": 14.45977783203125,
+        "vram_total_gib": 14.56219482421875
+      }
+    ],
+    "min_free_gb_required": 9.0
+  },
+  "latency": {
+    "n_rows": 500,
+    "mean_s_per_sample": 4.376882619999999,
+    "median_s_per_sample": 4.38636,
+    "max_s_per_sample": 4.50653,
+    "mean_forwards": 63.812,
+    "s_per_forward": 0.06859027486993041,
+    "mean_new_tokens": 63.812,
+    "max_new_tokens_seen": 64,
+    "s_per_new_token": 0.06859027486993041,
+    "n_stopped_on_eos": 21,
+    "source": "runtime_s / n_forwards / n_new_tokens of this selection's rows in rows.csv (per-sample latency, R4.5)"
+  },
+  "timing_this_run": {
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0,
+      1
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 6.625,
+      "1": 6.751953125
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.15625,
+      "1": 0.18359375
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 6.51247501373291,
+        "reserved_gib": 6.78125,
+        "max_allocated_gib": 6.709795951843262,
+        "free_gib": 7.64923095703125,
+        "total_gib": 14.56219482421875
+      },
+      "1": {
+        "allocated_gib": 6.66103458404541,
+        "reserved_gib": 6.935546875,
+        "max_allocated_gib": 6.866694927215576,
+        "free_gib": 7.49688720703125,
+        "total_gib": 14.56219482421875
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 500,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": null,
+  "counts": {
+    "n_selected": 500,
+    "n_rows_done": 500,
+    "complete": true,
+    "n_todo_this_run": 500,
+    "n_scored_this_run": 500,
+    "n_rows_written_this_run": 500
+  },
+  "dataset": {
+    "images": "/tmp/vlmhall_data_cache/coco/val2014",
+    "url": "http://images.cocodataset.org/val2014/{file_name}",
+    "download": true
+  },
+  "outputs": {
+    "rows": "/kaggle/working/results/llava/bench/chair_500/rows.csv",
+    "meta": "/kaggle/working/results/llava/bench/chair_500/rows.meta.json",
+    "log": "/kaggle/working/results/llava/bench/chair_500/rows.log"
+  },
+  "wall_s_this_run": 2487.0358978269996,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-15T03:21:48+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_bench.py --model llava --benchmark chair_500 --device cuda --device-map auto --dtype float16 --no-score --out /kaggle/working/results/llava/bench --min-free-gb 9",
+      "device": "cuda",
+      "device_map": "auto",
+      "dtype": "float16",
+      "gpu_name": "Tesla T4",
+      "n_items_scored": 500,
+      "n_rows_written": 500,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 12.661729980000018
+        }
+      ],
+      "max_memory_allocated_gib": 6.709795951843262,
+      "fallbacks": [],
+      "aborted": null,
+      "method_stats": null
+    }
+  ],
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "vram_total_gib": 14.56219482421875,
+    "vram_free_gib": 14.45977783203125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark chair_500 --device cuda --device-map auto --dtype float16 --no-score --out /kaggle/working/results/llava/bench --min-free-gb 9",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "chair_500",
+    "--device",
+    "cuda",
+    "--device-map",
+    "auto",
+    "--dtype",
+    "float16",
+    "--no-score",
+    "--out",
+    "/kaggle/working/results/llava/bench",
+    "--min-free-gb",
+    "9"
+  ],
+  "python_executable": "/usr/bin/python3",
+  "manifest": {
+    "name": "chair_500",
+    "path": "/tmp/vlmhall_kaggle_bench/manifests/chair_500.csv",
+    "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-15T03:21:48+00:00",
+  "written_at_utc": "2026-11-15T04:03:15+00:00"
+}

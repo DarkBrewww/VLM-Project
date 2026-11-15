@@ -1,0 +1,131 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_bench_R14/results.zip --model llava --experiment bench --manifest chair_500 --source-note 'notebook1f2595afdb Version 1 (R14)'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_bench_R14/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "bench",
+    "--manifest",
+    "chair_500",
+    "--source-note",
+    "notebook1f2595afdb Version 1 (R14)"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "bench",
+  "method": null,
+  "run_folder": "bench/chair_500",
+  "limit": null,
+  "manifest": {
+    "name": "chair_500",
+    "path": "manifests/chair_500.csv",
+    "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "34bd284febc951a0ef8338b4dc0431a0b997d7c7cb9c541e7156b0601edbc3a6",
+    "bytes": 1098670,
+    "run_folder_in_source": "results/llava/bench/chair_500",
+    "members": {
+      "rows.csv": "results/llava/bench/chair_500/rows.csv",
+      "rows.meta.json": "results/llava/bench/chair_500/rows.meta.json",
+      "rows.log": "results/llava/bench/chair_500/rows.log"
+    }
+  },
+  "source_note": "notebook1f2595afdb Version 1 (R14)",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/bench/chair_500/rows.csv",
+      "bytes": 262023,
+      "sha256": "348425c612242231ef52057eb8fe8c7214f2f3fa18241294f42b18c4977f0fca",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/bench/chair_500/rows.meta.json",
+      "bytes": 8219,
+      "sha256": "106f49a5cb272b6e3389b5b723b9fe2ae6da5b8c6b1c5b1fee99a9a1cc392ce5",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/bench/chair_500/rows.log",
+      "bytes": 99073,
+      "sha256": "a041f7a134eca63d7d38bdeada86f3c108847a2fbfb7348baaeec2b3861afb40",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 500,
+      "n_expected_rows": 500,
+      "n_questions": 500,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_method": 0,
+      "n_masked_neg_inf": {
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "kind": "generative",
+      "n_wrong_kind": 0,
+      "n_bad_generation": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "chair_500",
+        "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+      },
+      "limit": null,
+      "greedy_check": null,
+      "n_layers": null,
+      "benchmark": "chair_500",
+      "method": "greedy"
+    },
+    "experiment": "bench",
+    "method": null,
+    "run_folder": "bench/chair_500",
+    "limit": null
+  },
+  "destination": "results/llava/bench/chair_500",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "e2f44501e8ac0080edad23f0b17658f1a5ab879d",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:08:29+00:00",
+  "imported_at_utc": "2026-11-15T05:08:29+00:00"
+}

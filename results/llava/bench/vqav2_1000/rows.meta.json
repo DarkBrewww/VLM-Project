@@ -1,0 +1,335 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "vqav2_1000",
+  "benchmark_spec": {
+    "name": "vqav2_1000",
+    "benchmark": "vqav2",
+    "kind": "generative",
+    "prompt": "suffix",
+    "user_text": "<question>\nAnswer the question using a single word or phrase.",
+    "prompt_source": "github.com/EvolvingLMMs-Lab/lmms-eval@fbeaed58f100104f26efde91f8562b903be0c45b lmms_eval/tasks/vqav2/_default_template_vqav2_yaml (max_new_tokens 16; pre_prompt '', post_prompt '\\nAnswer the question using a single word or phrase.'; sha256 94fc99df6e0eb4ca8af780d607dbea8a319ecb4580dc3b129421cff5a2c3973b) and vqav2_val.yaml (the same prompt; sha256 6f6b8bfd9923583b07ecfca3bbc3a60bf15175da0a278c8d9b10fb7c771801e7); utils.py vqav2_doc_to_text = f'{pre_prompt}{question}{post_prompt}'",
+    "max_new_tokens": 16,
+    "max_new_tokens_source": "github.com/EvolvingLMMs-Lab/lmms-eval@fbeaed58f100104f26efde91f8562b903be0c45b lmms_eval/tasks/vqav2/_default_template_vqav2_yaml (max_new_tokens 16; pre_prompt '', post_prompt '\\nAnswer the question using a single word or phrase.'; sha256 94fc99df6e0eb4ca8af780d607dbea8a319ecb4580dc3b129421cff5a2c3973b) and vqav2_val.yaml (the same prompt; sha256 6f6b8bfd9923583b07ecfca3bbc3a60bf15175da0a278c8d9b10fb7c771801e7); utils.py vqav2_doc_to_text = f'{pre_prompt}{question}{post_prompt}'",
+    "scorer": "github.com/GT-Vision-Lab/VQA@a013f0043c1e2cdc995922dfe257f7149aa9af06 PythonEvaluationTools/vqaEvaluation/vqaEval.py"
+  },
+  "kind": "generative",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "greedy",
+  "method_settings": null,
+  "method_params": null,
+  "method_seed_rule": null,
+  "method_summary": {
+    "n_rows": 1000,
+    "n_method_not_applied": 0
+  },
+  "generation": {
+    "max_new_tokens": 16,
+    "pick": "argmax (HF generate with KV cache)",
+    "stop": "the model's eos ids (vlmhall.decoding.eos_token_ids)",
+    "repetition_penalty": 1.0,
+    "text": "decoded without special tokens, stripped"
+  },
+  "key_columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "method"
+  ],
+  "limit": null,
+  "seed": 0,
+  "image_mode": "letterbox",
+  "device": "cuda",
+  "device_map": "auto",
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "float16",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "benchmark": "vqav2_1000",
+    "n_probe_items": 2,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "item",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 12.97446051299994
+    }
+  ],
+  "model_info": {
+    "name": "llava",
+    "model_id": "llava-hf/llava-1.5-7b-hf",
+    "dtype": "float16",
+    "device": "cuda:0",
+    "image_side": 336,
+    "pad_fill": [
+      122,
+      116,
+      104
+    ],
+    "n_layers": 32,
+    "image_token_id": 32000,
+    "expected_visual_tokens": 576,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {},
+    "device_map": "auto",
+    "placement": {
+      "cuda:0": 18,
+      "cuda:1": 20
+    },
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          3869
+        ],
+        "yes": [
+          4874
+        ],
+        " Yes": [
+          29871,
+          3869
+        ]
+      },
+      "no": {
+        "No": [
+          1939
+        ],
+        "no": [
+          694
+        ],
+        " No": [
+          29871,
+          1939
+        ]
+      },
+      "yes_ids_used": [
+        3869,
+        4874
+      ],
+      "no_ids_used": [
+        694,
+        1939
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        3869
+      ],
+      "yes": [
+        4874
+      ],
+      " Yes": [
+        29871,
+        3869
+      ]
+    },
+    "no": {
+      "No": [
+        1939
+      ],
+      "no": [
+        694
+      ],
+      " No": [
+        29871,
+        1939
+      ]
+    },
+    "yes_ids_used": [
+      3869,
+      4874
+    ],
+    "no_ids_used": [
+      694,
+      1939
+    ]
+  },
+  "gpu": {
+    "name": "Tesla T4",
+    "vram_total_gib": 14.56219482421875,
+    "vram_free_gib_start": 14.45977783203125,
+    "max_memory_allocated_gib_end": 6.717877388000488,
+    "max_memory_allocated_gib_end_per_gpu": [
+      6.717877388000488,
+      6.876421928405762
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "vram_free_gib": 14.45977783203125,
+        "vram_total_gib": 14.56219482421875
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "vram_free_gib": 14.45977783203125,
+        "vram_total_gib": 14.56219482421875
+      }
+    ],
+    "min_free_gb_required": 9.0
+  },
+  "latency": {
+    "n_rows": 1000,
+    "mean_s_per_sample": 0.6179161599999999,
+    "median_s_per_sample": 0.583465,
+    "max_s_per_sample": 1.00758,
+    "mean_forwards": 2.636,
+    "s_per_forward": 0.23441432473444612,
+    "mean_new_tokens": 2.636,
+    "max_new_tokens_seen": 9,
+    "s_per_new_token": 0.23441432473444612,
+    "n_stopped_on_eos": 1000,
+    "source": "runtime_s / n_forwards / n_new_tokens of this selection's rows in rows.csv (per-sample latency, R4.5)"
+  },
+  "timing_this_run": {
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0,
+      1
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 6.611328125,
+      "1": 6.751953125
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.21875,
+      "1": 0.232421875
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 6.51247501373291,
+        "reserved_gib": 6.830078125,
+        "max_allocated_gib": 6.717877388000488,
+        "free_gib": 7.60040283203125,
+        "total_gib": 14.56219482421875
+      },
+      "1": {
+        "allocated_gib": 6.66103458404541,
+        "reserved_gib": 6.984375,
+        "max_allocated_gib": 6.876421928405762,
+        "free_gib": 7.44805908203125,
+        "total_gib": 14.56219482421875
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 1000,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": null,
+  "counts": {
+    "n_selected": 1000,
+    "n_rows_done": 1000,
+    "complete": true,
+    "n_todo_this_run": 1000,
+    "n_scored_this_run": 1000,
+    "n_rows_written_this_run": 1000
+  },
+  "dataset": {
+    "images": "/tmp/vlmhall_data_cache/coco/val2014",
+    "url": "http://images.cocodataset.org/val2014/{file_name}",
+    "download": true
+  },
+  "outputs": {
+    "rows": "/kaggle/working/results/llava/bench/vqav2_1000/rows.csv",
+    "meta": "/kaggle/working/results/llava/bench/vqav2_1000/rows.meta.json",
+    "log": "/kaggle/working/results/llava/bench/vqav2_1000/rows.log"
+  },
+  "wall_s_this_run": 1182.2591046709967,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-15T04:03:18+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_bench.py --model llava --benchmark vqav2_1000 --device cuda --device-map auto --dtype float16 --no-score --out /kaggle/working/results/llava/bench --min-free-gb 9",
+      "device": "cuda",
+      "device_map": "auto",
+      "dtype": "float16",
+      "gpu_name": "Tesla T4",
+      "n_items_scored": 1000,
+      "n_rows_written": 1000,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 12.97446051299994
+        }
+      ],
+      "max_memory_allocated_gib": 6.717877388000488,
+      "fallbacks": [],
+      "aborted": null,
+      "method_stats": null
+    }
+  ],
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "vram_total_gib": 14.56219482421875,
+    "vram_free_gib": 14.45977783203125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark vqav2_1000 --device cuda --device-map auto --dtype float16 --no-score --out /kaggle/working/results/llava/bench --min-free-gb 9",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "vqav2_1000",
+    "--device",
+    "cuda",
+    "--device-map",
+    "auto",
+    "--dtype",
+    "float16",
+    "--no-score",
+    "--out",
+    "/kaggle/working/results/llava/bench",
+    "--min-free-gb",
+    "9"
+  ],
+  "python_executable": "/usr/bin/python3",
+  "manifest": {
+    "name": "vqav2_1000",
+    "path": "/tmp/vlmhall_kaggle_bench/manifests/vqav2_1000.csv",
+    "sha256": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-15T04:03:18+00:00",
+  "written_at_utc": "2026-11-15T04:23:00+00:00"
+}

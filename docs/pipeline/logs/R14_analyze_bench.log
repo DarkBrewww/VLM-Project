@@ -1,0 +1,20 @@
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: command: scripts/analyze_bench.py --in llava=results/llava/bench --out results/llava/bench/baselines
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: qwen     mme_perception  missing  0/2114 rows: {'perception_total': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: qwen     hallusionbench  missing  0/1129 rows: {'all_accuracy': '', 'pair_accuracy': '', 'figure_accuracy': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: qwen     amber_disc      missing  0/14216 rows: {'accuracy': '', 'f1': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: qwen     amber_gen       missing  0/1004 rows: {'chair': '', 'cover': '', 'hal': '', 'cog': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: qwen     chair_500       missing  0/500 rows: {'chair_s': '', 'chair_i': '', 'recall': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: qwen     vqav2_1000      missing  0/1000 rows: {'accuracy': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: internvl mme_perception  missing  0/2114 rows: {'perception_total': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: internvl hallusionbench  missing  0/1129 rows: {'all_accuracy': '', 'pair_accuracy': '', 'figure_accuracy': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: internvl amber_disc      missing  0/14216 rows: {'accuracy': '', 'f1': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: internvl amber_gen       missing  0/1004 rows: {'chair': '', 'cover': '', 'hal': '', 'cog': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: internvl chair_500       missing  0/500 rows: {'chair_s': '', 'chair_i': '', 'recall': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: internvl vqav2_1000      missing  0/1000 rows: {'accuracy': ''}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: llava    mme_perception  complete 2114/2114 rows: {'perception_total': 1514.0700280112046}
+2026-11-15 00:10:11 INFO vlmhall.analyze_bench: llava    hallusionbench  complete 1129/1129 rows: {'all_accuracy': 0.4951284322409212, 'pair_accuracy': 0.12307692307692308, 'figure_accuracy': 0.1994219653179191}
+2026-11-15 00:10:12 INFO vlmhall.analyze_bench: llava    amber_disc      complete 14216/14216 rows: {'accuracy': 0.8092993809791784, 'f1': 0.8592200238874175}
+2026-11-15 00:10:19 INFO vlmhall.analyze_bench: llava    amber_gen       complete 1004/1004 rows: {'chair': 0.08976520949539499, 'cover': 0.5000893016610108, 'hal': 0.3745019920318725, 'cog': 0.04467912266450041}
+2026-11-15 00:10:23 INFO vlmhall.analyze_bench: llava    chair_500       complete 500/500 rows: {'chair_s': 0.252, 'chair_i': 0.08347750865051903, 'recall': 0.6664564943253468}
+2026-11-15 00:10:23 INFO vlmhall.analyze_bench: llava    vqav2_1000      complete 1000/1000 rows: {'accuracy': 0.7554}
+2026-11-15 00:10:23 INFO vlmhall.analyze_bench: wrote results/llava/bench/baselines/bench_baselines.csv (42 rows), results/llava/bench/baselines/bench_baselines.md and the .meta.json

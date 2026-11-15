@@ -1,0 +1,43 @@
+model,benchmark,metric,scale,status,n_manifest,n_rows,n_scored,estimate,ci_lo,ci_hi,resampling,n_units,n_boot,n_boot_undefined,seed,scores_json,rows_path,rows_sha256,model_id,limit,note
+qwen,mme_perception,perception_total,points,missing,2114,0,0,,,,"cluster:image, within subtask",,1000,,0,absent,,,,,no --in given for this model
+qwen,hallusionbench,all_accuracy,fraction,missing,1129,0,0,,,,"cluster:set (category, subcategory, set_id)",,1000,,0,absent,,,,,no --in given for this model
+qwen,hallusionbench,pair_accuracy,fraction,missing,1129,0,0,,,,"cluster:set (category, subcategory, set_id)",,1000,,0,absent,,,,,no --in given for this model
+qwen,hallusionbench,figure_accuracy,fraction,missing,1129,0,0,,,,"cluster:set (category, subcategory, set_id)",,1000,,0,absent,,,,,no --in given for this model
+qwen,amber_disc,accuracy,fraction,missing,14216,0,0,,,,iid:question,,1000,,0,absent,,,,,no --in given for this model
+qwen,amber_disc,f1,fraction,missing,14216,0,0,,,,iid:question,,1000,,0,absent,,,,,no --in given for this model
+qwen,amber_gen,chair,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+qwen,amber_gen,cover,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+qwen,amber_gen,hal,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+qwen,amber_gen,cog,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+qwen,chair_500,chair_s,fraction,missing,500,0,0,,,,iid:caption,,1000,,0,absent,,,,,no --in given for this model
+qwen,chair_500,chair_i,fraction,missing,500,0,0,,,,iid:caption,,1000,,0,absent,,,,,no --in given for this model
+qwen,chair_500,recall,fraction,missing,500,0,0,,,,iid:caption,,1000,,0,absent,,,,,no --in given for this model
+qwen,vqav2_1000,accuracy,fraction,missing,1000,0,0,,,,iid:question,,1000,,0,absent,,,,,no --in given for this model
+internvl,mme_perception,perception_total,points,missing,2114,0,0,,,,"cluster:image, within subtask",,1000,,0,absent,,,,,no --in given for this model
+internvl,hallusionbench,all_accuracy,fraction,missing,1129,0,0,,,,"cluster:set (category, subcategory, set_id)",,1000,,0,absent,,,,,no --in given for this model
+internvl,hallusionbench,pair_accuracy,fraction,missing,1129,0,0,,,,"cluster:set (category, subcategory, set_id)",,1000,,0,absent,,,,,no --in given for this model
+internvl,hallusionbench,figure_accuracy,fraction,missing,1129,0,0,,,,"cluster:set (category, subcategory, set_id)",,1000,,0,absent,,,,,no --in given for this model
+internvl,amber_disc,accuracy,fraction,missing,14216,0,0,,,,iid:question,,1000,,0,absent,,,,,no --in given for this model
+internvl,amber_disc,f1,fraction,missing,14216,0,0,,,,iid:question,,1000,,0,absent,,,,,no --in given for this model
+internvl,amber_gen,chair,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+internvl,amber_gen,cover,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+internvl,amber_gen,hal,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+internvl,amber_gen,cog,fraction,missing,1004,0,0,,,,iid:response,,1000,,0,absent,,,,,no --in given for this model
+internvl,chair_500,chair_s,fraction,missing,500,0,0,,,,iid:caption,,1000,,0,absent,,,,,no --in given for this model
+internvl,chair_500,chair_i,fraction,missing,500,0,0,,,,iid:caption,,1000,,0,absent,,,,,no --in given for this model
+internvl,chair_500,recall,fraction,missing,500,0,0,,,,iid:caption,,1000,,0,absent,,,,,no --in given for this model
+internvl,vqav2_1000,accuracy,fraction,missing,1000,0,0,,,,iid:question,,1000,,0,absent,,,,,no --in given for this model
+llava,mme_perception,perception_total,points,complete,2114,2114,2114,1514.0700280112046,1458.1662615046018,1569.648744497799,"cluster:image, within subtask",1057,1000,0,0,match,results/llava/bench/mme_perception/rows.csv,4e20381cce60207b4836edd6bd4957c9473fb49da773ef894494a5923f18e5ff,llava-hf/llava-1.5-7b-hf,,
+llava,hallusionbench,all_accuracy,fraction,complete,1129,1129,1129,0.4951284322409212,0.468687270501836,0.5211195298197842,"cluster:set (category, subcategory, set_id)",167,1000,0,0,match,results/llava/bench/hallusionbench/rows.csv,092e1dcf3c416ed24f2e5ef003510047c5f6939c4e7817431f12b49ff24ac7b7,llava-hf/llava-1.5-7b-hf,,
+llava,hallusionbench,pair_accuracy,fraction,complete,1129,1129,1129,0.12307692307692308,0.09291522592744536,0.16046847766545488,"cluster:set (category, subcategory, set_id)",167,1000,0,0,match,results/llava/bench/hallusionbench/rows.csv,092e1dcf3c416ed24f2e5ef003510047c5f6939c4e7817431f12b49ff24ac7b7,llava-hf/llava-1.5-7b-hf,,
+llava,hallusionbench,figure_accuracy,fraction,complete,1129,1129,1129,0.1994219653179191,0.16043559539261545,0.2418902706468175,"cluster:set (category, subcategory, set_id)",167,1000,0,0,match,results/llava/bench/hallusionbench/rows.csv,092e1dcf3c416ed24f2e5ef003510047c5f6939c4e7817431f12b49ff24ac7b7,llava-hf/llava-1.5-7b-hf,,
+llava,amber_disc,accuracy,fraction,complete,14216,14216,14216,0.8092993809791784,0.8026167698368036,0.8157709622960045,iid:question,14216,1000,0,0,match,results/llava/bench/amber_disc/rows.csv,e412af1d834128eea3e32f0aad5939f1ec6293bd8227c979c1de10e067cd6708,llava-hf/llava-1.5-7b-hf,,
+llava,amber_disc,f1,fraction,complete,14216,14216,14216,0.8592200238874175,0.8539134445273353,0.8644499806525832,iid:question,14216,1000,0,0,match,results/llava/bench/amber_disc/rows.csv,e412af1d834128eea3e32f0aad5939f1ec6293bd8227c979c1de10e067cd6708,llava-hf/llava-1.5-7b-hf,,
+llava,amber_gen,chair,fraction,complete,1004,1004,1004,0.08976520949539499,0.08077700133877509,0.09857576997378198,iid:response,1004,1000,0,0,match,results/llava/bench/amber_gen/rows.csv,24a3c8efecdb2ff20493b1d1a167ecb3cef3f3c3e326fe1528ea960f2fa1a0b5,llava-hf/llava-1.5-7b-hf,,
+llava,amber_gen,cover,fraction,complete,1004,1004,1004,0.5000893016610108,0.48809719364354914,0.5122963491819833,iid:response,1004,1000,0,0,match,results/llava/bench/amber_gen/rows.csv,24a3c8efecdb2ff20493b1d1a167ecb3cef3f3c3e326fe1528ea960f2fa1a0b5,llava-hf/llava-1.5-7b-hf,,
+llava,amber_gen,hal,fraction,complete,1004,1004,1004,0.3745019920318725,0.34462151394422313,0.40537848605577687,iid:response,1004,1000,0,0,match,results/llava/bench/amber_gen/rows.csv,24a3c8efecdb2ff20493b1d1a167ecb3cef3f3c3e326fe1528ea960f2fa1a0b5,llava-hf/llava-1.5-7b-hf,,
+llava,amber_gen,cog,fraction,complete,1004,1004,1004,0.04467912266450041,0.038951753473061394,0.05088583226048473,iid:response,1004,1000,0,0,match,results/llava/bench/amber_gen/rows.csv,24a3c8efecdb2ff20493b1d1a167ecb3cef3f3c3e326fe1528ea960f2fa1a0b5,llava-hf/llava-1.5-7b-hf,,
+llava,chair_500,chair_s,fraction,complete,500,500,500,0.252,0.218,0.29,iid:caption,500,1000,0,0,match,results/llava/bench/chair_500/rows.csv,348425c612242231ef52057eb8fe8c7214f2f3fa18241294f42b18c4977f0fca,llava-hf/llava-1.5-7b-hf,,
+llava,chair_500,chair_i,fraction,complete,500,500,500,0.08347750865051903,0.07059760473540432,0.09763751873126873,iid:caption,500,1000,0,0,match,results/llava/bench/chair_500/rows.csv,348425c612242231ef52057eb8fe8c7214f2f3fa18241294f42b18c4977f0fca,llava-hf/llava-1.5-7b-hf,,
+llava,chair_500,recall,fraction,complete,500,500,500,0.6664564943253468,0.6448337862919262,0.6888854065565172,iid:caption,500,1000,0,0,match,results/llava/bench/chair_500/rows.csv,348425c612242231ef52057eb8fe8c7214f2f3fa18241294f42b18c4977f0fca,llava-hf/llava-1.5-7b-hf,,
+llava,vqav2_1000,accuracy,fraction,complete,1000,1000,1000,0.7554,0.7313949999999999,0.7802099999999994,iid:question,1000,1000,0,0,match,results/llava/bench/vqav2_1000/rows.csv,5c640678f00f10c9ca3d9050992d8743229ca8280a6a55be595488c8e14dc46b,llava-hf/llava-1.5-7b-hf,,

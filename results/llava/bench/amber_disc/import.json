@@ -1,0 +1,136 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_bench_R14/results.zip --model llava --experiment bench --manifest amber_disc --source-note 'notebook1f2595afdb Version 1 (R14)'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_bench_R14/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "bench",
+    "--manifest",
+    "amber_disc",
+    "--source-note",
+    "notebook1f2595afdb Version 1 (R14)"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "bench",
+  "method": null,
+  "run_folder": "bench/amber_disc",
+  "limit": null,
+  "manifest": {
+    "name": "amber_disc",
+    "path": "manifests/amber_disc.csv",
+    "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "34bd284febc951a0ef8338b4dc0431a0b997d7c7cb9c541e7156b0601edbc3a6",
+    "bytes": 1098670,
+    "run_folder_in_source": "results/llava/bench/amber_disc",
+    "members": {
+      "rows.csv": "results/llava/bench/amber_disc/rows.csv",
+      "rows.meta.json": "results/llava/bench/amber_disc/rows.meta.json",
+      "rows.log": "results/llava/bench/amber_disc/rows.log"
+    }
+  },
+  "source_note": "notebook1f2595afdb Version 1 (R14)",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/bench/amber_disc/rows.csv",
+      "bytes": 4695496,
+      "sha256": "e412af1d834128eea3e32f0aad5939f1ec6293bd8227c979c1de10e067cd6708",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/bench/amber_disc/rows.meta.json",
+      "bytes": 8468,
+      "sha256": "302592c35800af00a6e6dbd14672181126bb59842f839a47003a1b06b6b31100",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/bench/amber_disc/rows.log",
+      "bytes": 148548,
+      "sha256": "89bffb9c0420b71b606404f7a9f67d8d11ceb8983d844c1b802647862726b4c5",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 14216,
+      "n_expected_rows": 14216,
+      "n_questions": 14216,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_method": 0,
+      "n_masked_neg_inf": {
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "kind": "yesno",
+      "n_wrong_kind": 0,
+      "n_bad_generation": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "amber_disc",
+        "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": null,
+      "benchmark": "amber_disc",
+      "method": "greedy"
+    },
+    "experiment": "bench",
+    "method": null,
+    "run_folder": "bench/amber_disc",
+    "limit": null
+  },
+  "destination": "results/llava/bench/amber_disc",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "e2f44501e8ac0080edad23f0b17658f1a5ab879d",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:08:25+00:00",
+  "imported_at_utc": "2026-11-15T05:08:25+00:00"
+}

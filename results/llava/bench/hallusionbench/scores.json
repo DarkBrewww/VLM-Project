@@ -1,0 +1,81 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "hallusionbench",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "greedy",
+  "method_settings": null,
+  "limit": null,
+  "rows": {
+    "path": "results/llava/bench/hallusionbench/rows.csv",
+    "sha256": "092e1dcf3c416ed24f2e5ef003510047c5f6939c4e7817431f12b49ff24ac7b7",
+    "n_rows_scored": 1129,
+    "n_selected": 1129,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 1129,
+    "mean_s_per_sample": 0.43762508414526125,
+    "median_s_per_sample": 0.49712,
+    "max_s_per_sample": 0.65059,
+    "mean_forwards": 1.0,
+    "s_per_forward": 0.43762508414526125
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "hallusionbench",
+  "scorer_source": "github.com/tianyi-lab/HallusionBench@744007c232c292942c7f80eb61edb2465482da31 utils.py, gpt4v_benchmark.py",
+  "n_rows": 1129,
+  "scores": {
+    "n_questions": 1129,
+    "all_accuracy": 0.4951284322409212,
+    "n_pairs": 455,
+    "pair_accuracy": 0.12307692307692308,
+    "n_figures": 346,
+    "figure_accuracy": 0.1994219653179191
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark all --score-only --out results/llava/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "all",
+    "--score-only",
+    "--out",
+    "results/llava/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "hallusionbench",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/hallusionbench.csv",
+    "sha256": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf"
+  },
+  "git_commit": "e2f44501e8ac0080edad23f0b17658f1a5ab879d",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:08:40+00:00",
+  "written_at_utc": "2026-11-15T05:08:40+00:00"
+}

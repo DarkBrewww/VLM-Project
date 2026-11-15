@@ -1,0 +1,136 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_bench_R14/results.zip --model llava --experiment bench --manifest mme_perception --source-note 'notebook1f2595afdb Version 1 (R14)'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_bench_R14/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "bench",
+    "--manifest",
+    "mme_perception",
+    "--source-note",
+    "notebook1f2595afdb Version 1 (R14)"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "bench",
+  "method": null,
+  "run_folder": "bench/mme_perception",
+  "limit": null,
+  "manifest": {
+    "name": "mme_perception",
+    "path": "manifests/mme_perception.csv",
+    "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "34bd284febc951a0ef8338b4dc0431a0b997d7c7cb9c541e7156b0601edbc3a6",
+    "bytes": 1098670,
+    "run_folder_in_source": "results/llava/bench/mme_perception",
+    "members": {
+      "rows.csv": "results/llava/bench/mme_perception/rows.csv",
+      "rows.meta.json": "results/llava/bench/mme_perception/rows.meta.json",
+      "rows.log": "results/llava/bench/mme_perception/rows.log"
+    }
+  },
+  "source_note": "notebook1f2595afdb Version 1 (R14)",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/bench/mme_perception/rows.csv",
+      "bytes": 961603,
+      "sha256": "4e20381cce60207b4836edd6bd4957c9473fb49da773ef894494a5923f18e5ff",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/bench/mme_perception/rows.meta.json",
+      "bytes": 8289,
+      "sha256": "bea51f0a5afcda5e4697055793d66f5cb089bf7ae217c66cf7ae140baf2972ff",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/bench/mme_perception/rows.log",
+      "bytes": 22688,
+      "sha256": "6133d8b1fe2e8709439424e0ba42c4079ac53093909e261d8217c4f373efd55b",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 2114,
+      "n_expected_rows": 2114,
+      "n_questions": 2114,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_method": 0,
+      "n_masked_neg_inf": {
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "kind": "yesno",
+      "n_wrong_kind": 0,
+      "n_bad_generation": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "mme_perception",
+        "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": null,
+      "benchmark": "mme_perception",
+      "method": "greedy"
+    },
+    "experiment": "bench",
+    "method": null,
+    "run_folder": "bench/mme_perception",
+    "limit": null
+  },
+  "destination": "results/llava/bench/mme_perception",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "e2f44501e8ac0080edad23f0b17658f1a5ab879d",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:08:21+00:00",
+  "imported_at_utc": "2026-11-15T05:08:21+00:00"
+}

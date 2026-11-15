@@ -1,0 +1,163 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "mme_perception",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "greedy",
+  "method_settings": null,
+  "limit": null,
+  "rows": {
+    "path": "results/llava/bench/mme_perception/rows.csv",
+    "sha256": "4e20381cce60207b4836edd6bd4957c9473fb49da773ef894494a5923f18e5ff",
+    "n_rows_scored": 2114,
+    "n_selected": 2114,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 2114,
+    "mean_s_per_sample": 0.498641669820246,
+    "median_s_per_sample": 0.50091,
+    "max_s_per_sample": 0.52369,
+    "mean_forwards": 1.0,
+    "s_per_forward": 0.498641669820246
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "mme",
+  "scorer_source": "github.com/BradyFU/Awesome-Multimodal-Large-Language-Models@dd2950902889cd614d4edf606827240166d29381 tools/eval_tool.zip:eval_tool/calculation.py",
+  "n_rows": 2114,
+  "n_rows_scored": 2114,
+  "n_rows_left_out_incomplete_image": 0,
+  "note": "acc+ needs both questions of an image; images with a question missing from the rows (e.g. a --limit run) are left out",
+  "scores": {
+    "subtasks": {
+      "existence": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.9833333333333333,
+        "acc_plus": 0.9666666666666667,
+        "score": 195.0
+      },
+      "count": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.8333333333333334,
+        "acc_plus": 0.7,
+        "score": 153.33333333333334
+      },
+      "position": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.75,
+        "acc_plus": 0.5,
+        "score": 125.0
+      },
+      "color": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.8666666666666667,
+        "acc_plus": 0.7333333333333333,
+        "score": 160.0
+      },
+      "posters": {
+        "n_questions": 294,
+        "n_images": 147,
+        "n_other": 0,
+        "acc": 0.8231292517006803,
+        "acc_plus": 0.6530612244897959,
+        "score": 147.61904761904762
+      },
+      "celebrity": {
+        "n_questions": 340,
+        "n_images": 170,
+        "n_other": 0,
+        "acc": 0.7558823529411764,
+        "acc_plus": 0.5352941176470588,
+        "score": 129.11764705882354
+      },
+      "scene": {
+        "n_questions": 400,
+        "n_images": 200,
+        "n_other": 0,
+        "acc": 0.86,
+        "acc_plus": 0.74,
+        "score": 160.0
+      },
+      "landmark": {
+        "n_questions": 400,
+        "n_images": 200,
+        "n_other": 0,
+        "acc": 0.8625,
+        "acc_plus": 0.725,
+        "score": 158.75
+      },
+      "artwork": {
+        "n_questions": 400,
+        "n_images": 200,
+        "n_other": 0,
+        "acc": 0.7225,
+        "acc_plus": 0.505,
+        "score": 122.75
+      },
+      "OCR": {
+        "n_questions": 40,
+        "n_images": 20,
+        "n_other": 0,
+        "acc": 0.875,
+        "acc_plus": 0.75,
+        "score": 162.5
+      }
+    },
+    "perception_total": 1514.0700280112046,
+    "n_subtasks": 10,
+    "missing_subtasks": []
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark all --score-only --out results/llava/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "all",
+    "--score-only",
+    "--out",
+    "results/llava/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "mme_perception",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/mme_perception.csv",
+    "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4"
+  },
+  "git_commit": "e2f44501e8ac0080edad23f0b17658f1a5ab879d",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T05:08:40+00:00",
+  "written_at_utc": "2026-11-15T05:08:40+00:00"
+}

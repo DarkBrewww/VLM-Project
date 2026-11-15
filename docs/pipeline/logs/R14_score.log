@@ -1,0 +1,14 @@
+2026-11-15 00:08:40 INFO vlmhall.run_bench: command: scripts/run_bench.py --model llava --benchmark all --score-only --out results/llava/bench
+2026-11-15 00:08:40 INFO vlmhall.run_bench: git at start: {'git_commit': 'e2f44501e8ac0080edad23f0b17658f1a5ab879d', 'git_dirty': False, 'git_dirty_paths': 0}
+2026-11-15 00:08:40 INFO vlmhall.run_bench: mme_perception: 0 of 2114 selected item(s) to score (limit None) -> results/llava/bench/mme_perception/rows.csv
+2026-11-15 00:08:40 INFO vlmhall.run_bench: hallusionbench: 0 of 1129 selected item(s) to score (limit None) -> results/llava/bench/hallusionbench/rows.csv
+2026-11-15 00:08:40 INFO vlmhall.run_bench: amber_disc: 0 of 14216 selected item(s) to score (limit None) -> results/llava/bench/amber_disc/rows.csv
+2026-11-15 00:08:40 INFO vlmhall.run_bench: amber_gen: 0 of 1004 selected item(s) to score (limit None) -> results/llava/bench/amber_gen/rows.csv
+2026-11-15 00:08:40 INFO vlmhall.run_bench: chair_500: 0 of 500 selected item(s) to score (limit None) -> results/llava/bench/chair_500/rows.csv
+2026-11-15 00:08:40 INFO vlmhall.run_bench: vqav2_1000: 0 of 1000 selected item(s) to score (limit None) -> results/llava/bench/vqav2_1000/rows.csv
+2026-11-15 00:08:40 INFO vlmhall.run_bench: mme_perception scores (2114 rows): {'perception_total': 1514.0700280112046, 'n_subtasks': 10} -> results/llava/bench/mme_perception/scores.json
+2026-11-15 00:08:40 INFO vlmhall.run_bench: hallusionbench scores (1129 rows): {'all_accuracy': 0.4951284322409212, 'pair_accuracy': 0.12307692307692308, 'figure_accuracy': 0.1994219653179191} -> results/llava/bench/hallusionbench/scores.json
+2026-11-15 00:08:41 INFO vlmhall.run_bench: amber_disc scores (14216 rows): {'accuracy': 0.8092993809791784, 'f1': 0.8592200238874175} -> results/llava/bench/amber_disc/scores.json
+2026-11-15 00:08:47 INFO vlmhall.run_bench: amber_gen scores (1004 rows): {'chair': 0.08976520949539499, 'cover': 0.5000893016610108, 'hal': 0.3745019920318725, 'cog': 0.04467912266450041} -> results/llava/bench/amber_gen/scores.json
+2026-11-15 00:08:51 INFO vlmhall.run_bench: chair_500 scores (500 rows): {'chair_s': 0.252, 'chair_i': 0.08347750865051903, 'recall': 0.6664564943253468} -> results/llava/bench/chair_500/scores.json
+2026-11-15 00:08:51 INFO vlmhall.run_bench: vqav2_1000 scores (1000 rows): {'accuracy': 0.7554} -> results/llava/bench/vqav2_1000/scores.json
