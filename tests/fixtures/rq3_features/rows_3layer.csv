@@ -1,0 +1,5 @@
+benchmark,split,question_id,image_id,item_key,gt_answer,pred_answer,yes_logit,no_logit,yes_no_mass,attn_img_L0,attn_img_L1,attn_img_L2,lens_gap_L0,lens_gap_L1,lens_gap_L2
+pope,random,1,IMG_A,img_a|is there a dog in the image?,yes,yes,2.0,0.0,0.9,0.1,0.2,0.3,-1.0,0.5,2.0
+pope,random,2,IMG_A,img_a|is there a cat in the image?,no,yes,1.0,0.5,0.8,0.0,0.0,0.6,0.2,0.3,0.5
+pope,popular,1,IMG_B,img_b|is there a dog in the image?,no,no,-1.0,1.0,0.7,0.3,0.3,0.3,1.0,0.0,-2.0
+pope,adversarial,7,IMG_B,img_b|is there a cup in the image?,yes,no,0.0,0.25,0.6,0.05,0.15,0.25,-0.5,-0.1,0.3

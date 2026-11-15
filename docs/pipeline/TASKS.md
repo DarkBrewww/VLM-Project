@@ -43,12 +43,15 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   4. Cached is >= 5x faster in s per new token than off on the qwen check.
   5. pytest and ruff clean.
 - Dependencies: none
-- Status: CODE DONE, GPU QUICK CHECK PENDING (2026-11-15). Builder report PARTIAL.
+- Status: DONE (2026-11-15), with acceptance 4 met for VCD only (see the incident log).
   - Changed: decoding Stream has its own KV cache and rope_deltas, swapped in around each forward; Forwarder.prefill/step; cached generate in vcd/pai; --decode-cache on|off (default on, in meta and method_settings).
   - Tests: 31 new; pytest 898 passed, 1 skipped; tiny-model cached vs cache-free max score diff <= 6.2e-06.
   - Ruff: clean on P4-1's files; the only failure is E501 in P4-4's in-progress file.
-  - Pending: acceptance 2-4 (GPU quick check). It waits for R18 to free the GPU; then the lead runs the 8 commands (qwen and internvl x pai, vcd x off, on).
-  - Follow-up: external/README.md:190,223 still say cache-free; update once accepted (not in P4-1's files).
+  - GPU quick check (lead, 16:36-16:43Z after R18; checks/p4_1/, 3 chair_500 items x 64 new tokens each):
+    - PAI identical text 3/3 on qwen and on internvl (acceptance 2 met).
+    - VCD identical 2/3 on qwen (first differing token index 19 of 64: " is" vs "'s", the seeded sample under fp16) and 3/3 on internvl (acceptance 3 met).
+    - s per new token, off -> on: qwen vcd 0.2703 -> 0.0521 (5.2x); qwen pai 0.1626 -> 0.0703 (2.3x); internvl vcd 0.1085 -> 0.0403 (2.7x); internvl pai 0.2673 -> 0.0547 (4.9x).
+  - Follow-up: external/README.md:190,223 still say cache-free; moved into P4-3.
 
 ## P4-2: One-pass RQ3 features (image-attention mass per layer + logit lens)
 - Type: BUILD
@@ -79,7 +82,17 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   5. Fixture tests cover binning, lens_commit and the feature-set definitions.
   6. pytest and ruff clean.
 - Dependencies: none
-- Status: IN PROGRESS (dispatched 2026-11-15; GPU check waits for R18)
+- Status: DONE (2026-11-15).
+  - GPU quick check (lead, 16:43-16:45Z; checks/p4_2/): all 3 commands exit 0, greedy check 5/5 PASS each.
+    - Attention mass in [0.0068, 0.429], 0 outside [0, 1] (acceptance 1).
+    - Last-layer lens vs final gap max |diff| 3.6e-15 (acceptance 2).
+    - p_yes vs the RQ1 rows: qwen POPE max |diff| 7.5e-4, qwen AMBER (vs bench greedy rows) 2.2e-5, internvl POPE 2.3e-4; lead recomputed qwen and internvl with pandas (acceptance 3).
+    - internvl ran in float32: the fp16 eager probe gave NaN/inf logits and the designed device fallback switched to fp32 (its RQ1 reference rows are fp16 sdpa). Noted for R21's time and memory: 0.18 s per forward + 0.067 s per lens.
+  - Changed: vlmhall/rq3_features.py (hidden-state capture with the final norm applied in the hook; lens through lm_head; meta checks), scripts/run_rq3_features.py (resume, meta, fp16 probe and fallback, H5 check with exit 2, reference p_yes comparison), 17 onepass features in vlmhall/features.py.
+  - Tests: 27 new; pytest 945 passed, 1 skipped; ruff clean. Acceptance 1, 2, 4, 5, 6 met on CPU fixtures; 3 pending the GPU.
+  - Deviation, accepted by the lead: FEATURE_SETS keeps the 4 v1 sets, and onepass / full_v2 are in FEATURE_SETS_V2, so train_detector's v1 outputs cannot change. P4-5 uses FEATURE_SETS_V2.
+  - Details: bins are weighted by relative depth (4.5 layers per bin at 36 layers). lens_commit = c/L with 0-based c, and 1.0 if the lens never commits.
+  - Pending: the 3 GPU quick-check commands after R18 (the lead runs them).
 
 ## P4-3: Kaggle bundle for llava Phase 4 (R20)
 - Type: BUILD
@@ -93,7 +106,8 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   - MAX_HOURS stop-and-resume; results.zip at the end.
   - `scripts/import_kaggle_results.py` supports these outputs (rq4/greedy, bench/<benchmark>_<method>, rq3_features/<manifest>) with the same refusal checks as now.
   - kaggle/README.md gets section 8 with the upload, notebook and import steps.
-- Files: scripts/make_kaggle_bundle.py, kaggle/run_llava_phase4.sh, kaggle/README.md, scripts/import_kaggle_results.py, tests/test_kaggle_phase4.py
+- Also (moved from P4-1): external/README.md lines 190 and 223 still describe VCD/PAI generation as cache-free. Update them to say generation uses a per-stream KV cache by default (`--decode-cache on`), with `off` kept as the cache-free reference; cite the P4-1 check (cached = cache-free text on 3/3 PAI items for qwen and internvl).
+- Files: scripts/make_kaggle_bundle.py, kaggle/run_llava_phase4.sh, kaggle/README.md, scripts/import_kaggle_results.py, tests/test_kaggle_phase4.py, external/README.md
 - Refs: SPEC I1-I3, H4; kaggle/README.md sections 6-7; CONTEXT
 - Approved deps: none
 - Quick check: tests only; `bash -n kaggle/run_llava_phase4.sh`; `.venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4 --out dist/kaggle_llava_phase4.zip` (list files + sha256)
@@ -151,7 +165,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 
 ## P4-5: Final detector (R3 final)
 - Type: ANALYZE
-- Goal: `scripts/train_detector.py --features-rows <rq3_features rows.csv>` adds the onepass and full_v2 sets. Training stays on POPE H3a train only (random + popular questions of train images; C tuned by CV on train). Two test sets:
+- Goal: `scripts/train_detector.py --features-rows <rq3_features rows.csv>` adds the onepass and full_v2 sets (vlmhall.features.FEATURE_SETS_V2, from P4-2; FEATURE_SETS keeps the v1 sets). Training stays on POPE H3a train only (random + popular questions of train images; C tuned by CV on train). Two test sets:
   1. POPE H3a test (adversarial questions of test images), all sets.
   2. AMBER discriminative for the sets with no counterfactual pass (confidence, cheap, onepass). Labels:
      - fp = "yes" on an AMBER existence question (all have gt "no");
@@ -178,3 +192,4 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 
 ## Incident log
 (task | cause | action)
+- P4-1 | acceptance 4 (>= 5x per new token on qwen) met by VCD (5.2x) but not by PAI (2.3x). Diagnosis from the check logs: cached PAI forwards cost 41 ms (image stream, eager attention + hooks) and 29 ms (text-only CFG stream), close to the cached floor (VCD sdpa 26 ms). PAI's text-only stream is short, so it costs only 31 ms even without a cache, which caps the possible PAI speedup at about 3x. This is a ceiling of the method, not a defect; outputs are identical 3/3. | Accepted by the lead as DONE with the PAI figure stated; R19's estimate recomputed from the measured rates (RUNS.md).

@@ -27,9 +27,12 @@ eager mask plus ``pai_attention_forward``) is switched on for the LLM decoder's 
 vlmhall.attention.eager_attention does for "eager"; the vision tower keeps sdpa. For every LLM layer it calls the
 layer's own transformers ``eager_attention_forward`` (looked up in the layer's modeling module); for the boosted
 layers it first adds alpha * |s| to the 4-D additive mask at [boosted rows, image-key columns], per head. Eager then
-computes s + mask, which is PAI's boosted score exactly. Rows: in a cache-free forward (vlmhall.decoding) every
-position from the first boosted decoding step on is boosted, which is what the published cached decoding computes
-(each of those tokens was the newest row, and boosted, at its own step).
+computes s + mask, which is PAI's boosted score exactly. Rows: every query position at or after ``rows_from`` (the
+last prompt position + first_boosted_step) is boosted. In a KV-cached step (first_token(cache=True),
+vlmhall.decoding.Stream) the only query row is the newest token, boosted iff its step >= first_boosted_step: the
+official cached decoding (attention.py:90-94). In a cache-free forward (vlmhall.decoding) every position from the
+first boosted step on is boosted, which is the same computation (each of those tokens was the newest row, and
+boosted, at its own step).
 
 Settings for qwen: PAI publishes POPE settings for 32-layer LLaMA-based models only. end_layer defaults to the
 model's layer count (32 for llava, the published value; 36 for qwen, not published).
@@ -47,7 +50,16 @@ import torch
 from torch import nn
 
 from vlmhall import attention as att
-from vlmhall.decoding import DecodeResult, Forwarder, decode, eos_token_ids, extend_inputs, prompt_length
+from vlmhall.decoding import (
+    DecodeResult,
+    Forwarder,
+    Stream,
+    decode,
+    eos_token_ids,
+    extend_inputs,
+    prompt_length,
+    require_model,
+)
 from vlmhall.models import ModelInputs
 
 REPO = "https://github.com/LALBJ/PAI"
@@ -99,7 +111,8 @@ PROTOCOL_DIFFERENCES: tuple[str, ...] = (
     "the shortest edge to 336 and centre-crops",
     "questions: PAI's POPE files are pope_coco/chat (6 questions per image); ours are the lmms-lab POPE questions "
     "of the manifest",
-    "decoding: cache-free (vlmhall.decoding); PAI decodes with a KV cache per stream",
+    "decoding: cache-free in scripts/run_pope.py and in run_bench.py --decode-cache off (vlmhall.decoding); "
+    "run_bench.py --decode-cache on (its default) keeps a KV cache per stream, as PAI decodes",
     "checkpoint: llava-hf/llava-1.5-7b-hf (transformers) instead of liuhaotian/llava-v1.5-7b (LLaVA code)",
 )
 
@@ -374,50 +387,80 @@ class PAIStep:
     unmasked: torch.Tensor  # CFG scores before the plausibility mask
     scores: torch.Tensor  # PAI scores (-inf outside CFG's plausibility set)
     n_boosted_calls: int  # boosted layer calls in the conditional forward (0 under "official" with CFG)
+    # (conditional, text-only or None without CFG) KV-cached streams; None = cache-free
+    streams: tuple[Stream, Stream | None] | None = None
 
 
 def _cond_forward(bundle: Any, inputs: ModelInputs, params: PAIParams, layers: list[int], rows_from: int,
-                  forward: Forwarder) -> tuple[torch.Tensor, int]:
+                  run: Callable[[], torch.Tensor]) -> tuple[torch.Tensor, int]:
+    """`run` (one conditional forward: cache-free, a stream's prefill or a cached step) with the boost on for the
+    query rows at or after `rows_from` (a cached step's single row is its newest position)."""
     with attention_boost(bundle, layers, inputs.image_token_positions, params.alpha, rows_from) as st:
-        logits = forward(inputs, "image")
+        logits = run()
     return logits, st.n_boosted
 
 
-def _uncond_forward(bundle: Any, inputs: ModelInputs, params: PAIParams, layers: list[int],
-                    forward: Forwarder) -> torch.Tensor:
+def _uncond_forward(bundle: Any, layers: list[int], params: PAIParams,
+                    run: Callable[[], torch.Tensor]) -> torch.Tensor:
     with attention_boost(bundle, layers, [], params.alpha):  # eager, never boosted (CFG.py:32-33, 48-49)
-        return forward(inputs, "text")
+        return run()
 
 
 def first_token(bundle: Any, cond_inputs: ModelInputs, uncond_inputs: ModelInputs | None, params: PAIParams,
-                forward: Forwarder) -> PAIStep:
+                forward: Forwarder, cache: bool = False) -> PAIStep:
     """The conditional forward (boosted from first_boosted_step on), the text-only forward if CFG is on, and the
-    combined scores at the first answer position."""
+    combined scores at the first answer position. cache=True: the forwards are the prefills of KV-cached streams
+    (vlmhall.decoding.Stream) that `generate` continues."""
     if not cond_inputs.image_token_positions:
         raise ValueError("PAI needs an image: the conditional inputs have no image tokens")
     layers = params.layers(int(bundle.n_layers))
     rows_from = boost_rows_from(prompt_length(cond_inputs), first_boosted_step(params.gamma, params.first_token))
-    cond, n_boosted = _cond_forward(bundle, cond_inputs, params, layers, rows_from, forward)
-    uncond = None
-    if params.use_cfg:
-        if uncond_inputs is None or uncond_inputs.image_token_positions:
-            raise ValueError("PAI's CFG needs text-only inputs (no image tokens)")
-        uncond = _uncond_forward(bundle, uncond_inputs, params, layers, forward)
+    if params.use_cfg and (uncond_inputs is None or uncond_inputs.image_token_positions):
+        raise ValueError("PAI's CFG needs text-only inputs (no image tokens)")
+    text_inputs = uncond_inputs if params.use_cfg else None
+    streams: tuple[Stream, Stream | None] | None = None
+    if cache:
+        model = require_model(bundle)
+        cs = Stream(model, cond_inputs, "image")
+        us = Stream(model, text_inputs, "text") if text_inputs is not None else None
+        streams = (cs, us)
+        cond, n_boosted = _cond_forward(bundle, cond_inputs, params, layers, rows_from, lambda: forward.prefill(cs))
+        uncond = None if us is None else _uncond_forward(bundle, layers, params, lambda: forward.prefill(us))
+    else:
+        cond, n_boosted = _cond_forward(bundle, cond_inputs, params, layers, rows_from,
+                                        lambda: forward(cond_inputs, "image"))
+        uncond = None if text_inputs is None else _uncond_forward(bundle, layers, params,
+                                                                   lambda: forward(text_inputs, "text"))
     return PAIStep(cond_inputs, uncond_inputs, layers, rows_from, cond, uncond,
-                   cfg_unmasked(cond, uncond, params.gamma), cfg_logits(cond, uncond, params.gamma), n_boosted)
+                   cfg_unmasked(cond, uncond, params.gamma), cfg_logits(cond, uncond, params.gamma), n_boosted,
+                   streams)
 
 
 def generate(bundle: Any, step: PAIStep, params: PAIParams, pick: Callable[[torch.Tensor], int],
              max_new_tokens: int, forward: Forwarder) -> DecodeResult:
-    """Decode from the PAI scores: step 0 from `step`, later steps from cache-free forwards on the prompt plus the
-    tokens so far (both streams get the same tokens, as CFGLogits feeds the text-only stream input_ids[:, -1:])."""
+    """Decode from the PAI scores: step 0 from `step`, later steps from cached steps of step.streams if `step` was
+    made with cache=True (PAI's own decoding: the newest row is boosted at each step), else cache-free forwards on
+    the prompt plus the tokens so far. Both streams get the same tokens, as CFGLogits feeds the text-only stream
+    input_ids[:, -1:]."""
+
+    use_text = params.use_cfg and step.uncond_inputs is not None
 
     def next_scores(tokens: list[int]) -> torch.Tensor:
-        cond, _ = _cond_forward(bundle, extend_inputs(step.cond_inputs, tokens), params, step.layers, step.rows_from,
-                                forward)
         uncond = None
-        if params.use_cfg and step.uncond_inputs is not None:
-            uncond = _uncond_forward(bundle, extend_inputs(step.uncond_inputs, tokens), params, step.layers, forward)
+        if step.streams is not None:
+            cs, us = step.streams
+            cond, _ = _cond_forward(bundle, step.cond_inputs, params, step.layers, step.rows_from,
+                                    lambda: forward.step(cs, tokens))
+            if use_text:
+                if us is None:
+                    raise RuntimeError("the cached PAI step has no text-only stream but CFG is on")
+                uncond = _uncond_forward(bundle, step.layers, params, lambda: forward.step(us, tokens))
+        else:
+            ext = extend_inputs(step.cond_inputs, tokens)
+            cond, _ = _cond_forward(bundle, ext, params, step.layers, step.rows_from, lambda: forward(ext, "image"))
+            if use_text and step.uncond_inputs is not None:
+                ext_u = extend_inputs(step.uncond_inputs, tokens)
+                uncond = _uncond_forward(bundle, step.layers, params, lambda: forward(ext_u, "text"))
         return cfg_logits(cond, uncond, params.gamma)
 
     return decode(step.scores, next_scores, pick, max_new_tokens, eos_token_ids(bundle))

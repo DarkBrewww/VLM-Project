@@ -19,7 +19,13 @@ Totals (lead estimates; LIMIT checks set the real numbers):
   - Builder P4-1 was told to stay off the GPU until R18 ends.
 - LIMIT check, 5 questions each (checks/r18_limit/): vcd 0.68 s per question (vcd 0.215 + vcd_sample 0.434 s per forward), greedy check 5/5 PASS; pai 0.30 s per question, greedy check 5/5 PASS; 7.02 GiB allocated, 3.64 GiB free. Projected about 1.7 h + 0.75 h.
 - Started in the background (start time in docs/pipeline/logs/R18.start), vcd then pai; logs R18_vcd.log, R18_pai.log.
-- Status: RUNNING
+- Finished: vcd exit 0 at 16:07:17Z (0.58 s per question), pai exit 0 at 16:35:52Z (0.19 s per question); 1 h 56 min in total.
+- Lead validation (pandas, keep_default_na=False):
+  - vcd 18,000 rows = 9,000 vcd + 9,000 vcd_sample; pai 9,000 rows; each condition's (split, question_id) set equals pope_full_9000's, no duplicates, 0 numeric NaN.
+  - Greedy check 10/10 PASS on both.
+  - Check table (analyze_rq4_full --model qwen --model llava --out checks/p4_4_r18): qwen POPE n 8,500 for every method. Lead spot-check: qwen vcd pooled on the 8,500, recomputed independently, acc 0.862588 / F1 0.850830 = the table.
+  - The registered rows come from the final results/rq4_full table after R19/R20.
+- Status: DONE (2026-11-15)
 
 ## R19: qwen benchmarks with VCD and PAI (R4.5; laptop)
 - Command: `.venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --method vcd --out results/qwen/bench > docs/pipeline/logs/R19_vcd.log 2>&1; .venv/Scripts/python scripts/run_bench.py --model qwen --benchmark all --method pai --out results/qwen/bench > docs/pipeline/logs/R19_pai.log 2>&1` (writes results/qwen/bench/<benchmark>_<method>/)
@@ -27,7 +33,14 @@ Totals (lead estimates; LIMIT checks set the real numbers):
   - yes/no items: about 17,500 x 2 methods.
   - CHAIR-500 and AMBER generative captions (qwen mean 151 tokens).
 - Depends on: P4-1
-- Status: QUEUED
+- Estimate recomputed 2026-11-15 from the P4-1 check and R18 rates, about 9-10 h:
+  - yes/no items (mme_perception 2,114, hallusionbench 1,129, amber_disc 14,216): vcd about 1.5-2.8 h, pai about 0.9 h;
+  - chair_500 (64 tokens): vcd 3.3 s per item, about 0.5 h; pai 4.5 s per item, about 0.6 h;
+  - amber_gen (1,004 items, greedy mean 151 tokens, cap 2048): vcd 0.052 s per token, about 2.2 h; pai 0.070 s per token, about 3 h;
+  - vqav2_1000 (16-token cap): a few minutes.
+  - Main uncertainty: description length under VCD sampling (greedy already hit the 2,048 cap once).
+- Check before the full run: `--limit 5` per method into checks/r19_limit/, read s per item and mean new tokens on amber_gen.
+- Status: READY (P4-1 DONE 2026-11-15). Needs the user's "run R19" and a 9-10 h laptop window (overnight).
 
 ## R20: llava Phase 4 on Kaggle (R4.5, R3 final, H9; lead via Chrome)
 - Command: bundle `.venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4` (P4-3); on Kaggle `JOB=<job> bash kaggle/run_llava_phase4.sh`. Jobs and estimates:
@@ -43,5 +56,6 @@ Totals (lead estimates; LIMIT checks set the real numbers):
 ## R21: qwen and internvl RQ3 one-pass features (R3 final; laptop)
 - Command: `.venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest pope_full_9000 --out results/qwen/rq3_features/pope_full_9000 > docs/pipeline/logs/R21_qwen_pope.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest amber_disc --out results/qwen/rq3_features/amber_disc > docs/pipeline/logs/R21_qwen_amber.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq3_features/pope_analysis_1500 > docs/pipeline/logs/R21_internvl_pope.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model internvl --manifest amber_disc --out results/internvl/rq3_features/amber_disc > docs/pipeline/logs/R21_internvl_amber.log 2>&1`
 - Machine: Manush laptop GPU · Est.: about 2.5 h (qwen 9,000 + 14,216 eager passes; internvl 1,500 + 14,216)
+  - From the P4-2 check rates: qwen 0.12 s per forward + 0.05 s per lens, 23,216 questions, about 1.1 h; internvl (float32 fallback) 0.18 + 0.067 s, 15,716 questions, about 1.1 h.
 - Depends on: P4-2
-- Status: QUEUED
+- Status: READY (P4-2 DONE 2026-11-15). Needs the user's "run R21".

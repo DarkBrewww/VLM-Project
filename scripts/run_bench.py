@@ -7,8 +7,11 @@ at the first assistant position, with the H5 greedy check on the first 10 items 
 greedy decoding (VCD / PAI: their own decoding from the method scores). One model load serves every benchmark.
 
 --method greedy (default) | vcd | pai (vlmhall.decoding; the VCD / PAI flags default to the official POPE settings,
-as in scripts/run_pope.py). Generation under vcd / pai is cache-free (one full forward per stream per token), so
-generative benchmarks are slow under a method (AMBER generative: up to 2,048 tokens).
+as in scripts/run_pope.py). --decode-cache on (default) | off: generation under vcd / pai keeps a KV cache per
+stream (on, as the official codes decode) or re-runs the whole prompt per token (off, the cache-free reference, one
+full forward per stream per token; slow on AMBER generative, up to 2,048 tokens). It applies to generative
+benchmarks only; yes/no items are scored at the first answer position either way. The setting in use is recorded in
+the meta (decode_cache, method_settings, generation), and one rows folder holds one setting.
 
 Outputs, per benchmark, under --out (default results/<model>/bench/): <benchmark>[_<method>]/
 - rows.csv: vlmhall.bench.ROW_COLUMNS, keyed by (benchmark, split, question_id, method), one row per item, appended
@@ -124,6 +127,9 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--min-free-gb", type=float, default=None,
                    help=f"abort if less VRAM (GiB) is free at start; default {MIN_FREE_VRAM_GB:g} on CUDA, 0 disables")
     p.add_argument("--seed", type=int, default=0, help="VCD noise / sampling seed (per-item seeds derive from it)")
+    p.add_argument("--decode-cache", default=B.DECODE_CACHE_DEFAULT, choices=list(decoding.DECODE_CACHE_CHOICES),
+                   help="vcd / pai generation on generative benchmarks: on = a KV cache per stream (default), off = "
+                        "cache-free (the reference); yes/no scoring is the same either way")
     g = p.add_mutually_exclusive_group()
     g.add_argument("--no-score", action="store_true", help="write rows only (e.g. on Kaggle; score later)")
     g.add_argument("--score-only", action="store_true", help="score existing rows; no model is loaded")
@@ -200,6 +206,8 @@ class Plan:
     paths: BenchPaths
     previous: dict[str, Any]
     todo: list[int]
+    decode_cache: str | None  # B.decode_cache_used: the flag where it applies, else None
+    settings: dict[str, Any] | None  # method_settings of this benchmark's rows (None for greedy)
 
 
 def _display(p: Path) -> str:
@@ -223,7 +231,7 @@ def bench_log(path: Path) -> Iterator[None]:
 
 # --------------------------------------------------------------------------- run
 
-def make_plans(args: argparse.Namespace, root: Path, manifest_dir: Path, settings: Any) -> list[Plan]:
+def make_plans(args: argparse.Namespace, root: Path, manifest_dir: Path, mparams: Any) -> list[Plan]:
     plans = []
     expected_model_id = models.model_id(args.model)
     for name in B.parse_benchmarks(args.benchmark):
@@ -236,8 +244,10 @@ def make_plans(args: argparse.Namespace, root: Path, manifest_dir: Path, setting
         selected = B.select_rows(manifest, args.limit)
         paths = bench_paths(root, name, args.method)
         previous = rp.read_previous_meta(paths.meta)
+        cache_used = B.decode_cache_used(spec, args.method, args.decode_cache)
+        settings = B.method_params_settings(args.method, mparams, args.seed, cache_used)
         check_previous(previous, name=name, method=args.method, settings=settings,
-                       generation=B.generation_settings(spec, args.method))
+                       generation=B.generation_settings(spec, args.method, args.decode_cache))
         todo: list[int] = []
         if not args.score_only:
             writer = ResumableCSV(paths.rows, B.ROW_COLUMNS, key_cols=B.KEY_COLS, row_ok=B.row_ok)
@@ -247,9 +257,9 @@ def make_plans(args: argparse.Namespace, root: Path, manifest_dir: Path, setting
             if others:
                 raise ValueError(f"{paths.rows} holds rows of model(s) {others}, not {expected_model_id}")
             todo = B.plan_todo(selected, args.method, writer.done_keys)
-        plans.append(Plan(spec, manifest_file, manifest, selected, paths, previous, todo))
-        log.info("%s: %d of %d selected item(s) to score (limit %s) -> %s", name, len(todo), len(selected),
-                 args.limit, _display(paths.rows))
+        plans.append(Plan(spec, manifest_file, manifest, selected, paths, previous, todo, cache_used, settings))
+        log.info("%s: %d of %d selected item(s) to score (limit %s%s) -> %s", name, len(todo), len(selected),
+                 args.limit, "" if cache_used is None else f", decode cache {cache_used}", _display(paths.rows))
     return plans
 
 
@@ -262,8 +272,7 @@ def run(args: argparse.Namespace, cmd: list[str], root: Path, loader: Loader, so
     log.info("git at start: %s", git)
     method = args.method
     mparams = rp.method_params(args)
-    settings = B.method_params_settings(method, mparams, args.seed)
-    plans = make_plans(args, root, manifest_dir, settings)
+    plans = make_plans(args, root, manifest_dir, mparams)
     if args.score_only:
         return score_plans(args, cmd, plans, scoring, started, git)
 
@@ -289,7 +298,7 @@ def run(args: argparse.Namespace, cmd: list[str], root: Path, loader: Loader, so
     loaded = B.Loaded(B.Sources(mme=sources.mme, hallusionbench=sources.hallusionbench, cache=sources.cache,
                                 amber_images=args.amber_images if args.amber_images is not None
                                 else sources.amber_images, download=sources.download))
-    scorer = B.ItemScorer(method, mparams, args.seed)
+    scorer = B.ItemScorer(method, mparams, args.seed, decode_cache=args.decode_cache)
     gate = TimingGate(device)
     guard = MemoryGuard(device, rp.guarded_gpus(device_map) if device == "cuda" else [0], read=cuda_memory)
     bundle: Any = None
@@ -351,7 +360,8 @@ def run(args: argparse.Namespace, cmd: list[str], root: Path, loader: Loader, so
             writer = ResumableCSV(pl.paths.rows, B.ROW_COLUMNS, key_cols=B.KEY_COLS, row_ok=B.row_ok)
             with bench_log(pl.paths.log):
                 try:
-                    log.info("== %s: %d item(s), method %s, prompt %s", pl.spec.name, len(pl.todo), method,
+                    log.info("== %s: %d item(s), method %s%s, prompt %s", pl.spec.name, len(pl.todo), method,
+                             "" if pl.decode_cache is None else f" (decode cache {pl.decode_cache})",
                              B.user_text_template(pl.spec))
                     todo_df = pl.selected.iloc[pl.todo].reset_index(drop=True)
                     t_start = time.perf_counter()
@@ -424,7 +434,8 @@ def run(args: argparse.Namespace, cmd: list[str], root: Path, loader: Loader, so
                     "device_map": device_map, "dtype": run_dtype, "gpu_name": env_start["gpu_name"],
                     "n_items_scored": stats["n_scored"], "n_rows_written": stats["n_written"],
                     "model_loads": loads, "max_memory_allocated_gib": max_alloc, "fallbacks": stats["fallbacks"],
-                    "aborted": stats["aborted"], "method_stats": dict(scorer.stats) if mparams is not None else None}
+                    "aborted": stats["aborted"], "method_stats": dict(scorer.stats) if mparams is not None else None,
+                    "decode_cache_flag": args.decode_cache, "decode_cache": pl.decode_cache}
         runs = prev.get("runs") if isinstance(prev.get("runs"), list) else []
         n_layers = info.get("n_layers") if info else None
         meta = {
@@ -436,11 +447,16 @@ def run(args: argparse.Namespace, cmd: list[str], root: Path, loader: Loader, so
             "model": args.model,
             "model_id": models.model_id(args.model),
             "method": method,
-            "method_settings": settings,
+            "method_settings": pl.settings,
             "method_params": rp.describe_method(method, mparams, int(n_layers) if n_layers is not None else None),
             "method_seed_rule": decoding.METHOD_SEED_RULE if method == "vcd" else None,
             "method_summary": B.method_row_summary(df),
-            "generation": B.generation_settings(pl.spec, method),
+            "decode_cache": pl.decode_cache,
+            "decode_cache_flag": args.decode_cache,
+            "decode_cache_rule": "vcd / pai on a generative benchmark: on = a KV cache per stream (vlmhall.decoding."
+                                 "Stream), off = cache-free; None = does not apply (greedy, or yes/no items scored at "
+                                 "the first answer position)",
+            "generation": B.generation_settings(pl.spec, method, args.decode_cache),
             "key_columns": list(B.KEY_COLS),
             "limit": args.limit,
             "seed": args.seed,

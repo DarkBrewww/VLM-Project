@@ -1,0 +1,494 @@
+{
+  "script": "scripts/run_pope.py",
+  "experiment": "vcd",
+  "benchmark": "pope",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "conditions": [
+    "vcd",
+    "vcd_sample"
+  ],
+  "method": "vcd",
+  "image_conditions": [
+    "original"
+  ],
+  "method_settings": {
+    "method": "vcd",
+    "alpha": 1.0,
+    "beta": 0.2,
+    "noise_step": 500,
+    "max_new_tokens": 1024,
+    "num_diffusion_steps": 1000,
+    "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k",
+    "seed": 0
+  },
+  "method_params": {
+    "method": "vcd",
+    "settings": {
+      "alpha": 1.0,
+      "beta": 0.2,
+      "noise_step": 500,
+      "max_new_tokens": 1024,
+      "num_diffusion_steps": 1000,
+      "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k"
+    },
+    "published_defaults": {
+      "alpha": 1.0,
+      "beta": 0.2,
+      "noise_step": 500,
+      "max_new_tokens": 1024,
+      "num_diffusion_steps": 1000,
+      "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k"
+    },
+    "matches_published": true,
+    "repo": "https://github.com/DAMO-NLP-SG/VCD",
+    "commit": "d6568ff81b8fd306a49e630df44f2db5c2300191",
+    "sources": {
+      "alpha": "experiments/cd_scripts/llava1.5_pope.bash:5 (cd_alpha=${5:-1}), passed at :20",
+      "beta": "experiments/cd_scripts/llava1.5_pope.bash:6 (cd_beta=${6:-0.2}), passed at :21; the eval script's own default is 0.1 (experiments/eval/object_hallucination_vqa_llava.py:118)",
+      "noise_step": "experiments/cd_scripts/llava1.5_pope.bash:7 (noise_step=${7:-500}), passed at :22",
+      "use_cd": "experiments/cd_scripts/llava1.5_pope.bash:19 (--use_cd)",
+      "sampling": "experiments/eval/object_hallucination_vqa_llava.py:75-79 (do_sample=True, temperature, top_p, top_k, max_new_tokens=1024); defaults temperature 1.0, top_p 1, top_k None at :111-113 (the bash script passes none of them)",
+      "seed": "experiments/cd_scripts/llava1.5_pope.bash:1 (seed=${1:-55}); one global transformers.set_seed at experiments/eval/object_hallucination_vqa_llava.py:121",
+      "noise": "vcd_utils/vcd_add_noise.py:3-28 (1000 steps; betas :7-8; alphas_bar_sqrt / one_minus_alphas_bar_sqrt :12-16; q_x :18-22 with torch.randn_like)",
+      "noise_input": "experiments/eval/object_hallucination_vqa_llava.py:57-60 (noise on image_processor.preprocess(...)['pixel_values'][0], the normalized tensor)",
+      "contrast": "vcd_utils/vcd_sample.py:150 (cutoff = log(cd_beta) + max logit, 'version 2'), :152 (diffs = (1 + cd_alpha) * logits - cd_alpha * logits_cd), :153 (masked_fill(logits < cutoff, -inf))",
+      "sample": "vcd_utils/vcd_sample.py:156-161 (logits_processor and logits_warper, both empty for these settings, then softmax and torch.multinomial)",
+      "cd_stream": "vcd_utils/vcd_sample.py:90, 132-139, 203-206 (a second forward with images_cd and its own model_kwargs / cache at every step)",
+      "prompt": "experiments/eval/object_hallucination_vqa_llava.py:50 (question + ' Please answer this question with one word.'), conv_mode llava_v1 at :108",
+      "image": "experiments/eval/object_hallucination_vqa_llava.py:57 (image_processor.preprocess: the CLIP processor's shortest-edge resize and centre crop, no square pad)",
+      "parser": "experiments/eval/eval_pope.py:31-53 (lower-case and strip; gt yes: 'yes' in answer -> TP else FN; gt no: 'no' in answer -> TN else FP)",
+      "split": "experiments/cd_scripts/llava1.5_pope.bash:2-3, 16 (coco, type random by default; one run per POPE question file)"
+    },
+    "protocol_differences": [
+      "prompt: ours is '<question>\\nAnswer the question using a single word.' in the model's own chat template; VCD appends ' Please answer this question with one word.' in LLaVA's llava_v1 conversation (system prompt included)",
+      "image: ours is the letterbox canvas (S4; llava's 336 canvas uses LLaVA's pad fill); VCD's POPE script resizes the shortest edge to 336 and centre-crops",
+      "noise: drawn from a per-question seeded torch.Generator (METHOD_SEED_RULE), not the global RNG after set_seed(55); added to the model-dtype pixel tensor upcast to float32 (VCD adds it to the float32 processor output, then casts to fp16)",
+      "decoding: cache-free (vlmhall.decoding); VCD decodes with a KV cache per stream",
+      "checkpoint: llava-hf/llava-1.5-7b-hf (transformers) instead of liuhaotian/llava-v1.5-7b (LLaVA code)"
+    ],
+    "noise_coefficients": {
+      "sqrt_alpha_bar": 0.863017201423645,
+      "sqrt_one_minus_alpha_bar": 0.5051745176315308
+    }
+  },
+  "method_seed_rule": "torch.Generator().manual_seed(int.from_bytes(sha256(f'{seed}|{benchmark}|{split}|{question_id}|{method}|{stream}').digest()[:8], 'little') % 2**63), seed = the run's --seed",
+  "method_columns": {
+    "extra": [
+      "method",
+      "yes_plausible",
+      "no_plausible",
+      "two_way_fallback",
+      "generated_text",
+      "n_new_tokens",
+      "n_forwards"
+    ],
+    "scores": "yes_logit, no_logit, p_yes, top_token and yes_no_mass are of the method scores at the first answer position"
+  },
+  "method_summary": {
+    "vcd": {
+      "n_rows": 9000,
+      "yes_ratio": 0.42177777777777775,
+      "n_yes_implausible": 4431,
+      "n_no_implausible": 3143,
+      "n_two_way_fallback": 0,
+      "mean_forwards": 2.0,
+      "s_per_forward": 0.13733308833333333,
+      "mean_s_per_row": 0.27466617666666665,
+      "mean_new_tokens": null,
+      "max_new_tokens_seen": null
+    },
+    "vcd_sample": {
+      "n_rows": 9000,
+      "yes_ratio": 0.4251111111111111,
+      "n_yes_implausible": 4431,
+      "n_no_implausible": 3143,
+      "n_two_way_fallback": 0,
+      "mean_forwards": 4.0,
+      "s_per_forward": 0.13783860444444446,
+      "mean_s_per_row": 0.5513544177777778,
+      "mean_new_tokens": 2.0,
+      "max_new_tokens_seen": 2
+    }
+  },
+  "method_stats_this_run": {
+    "first_token_forwards": 18000,
+    "first_token_boosted_layer_calls": 0
+  },
+  "splits": [
+    "adversarial",
+    "popular",
+    "random"
+  ],
+  "limit": null,
+  "limit_per_split": null,
+  "image_mode": "letterbox",
+  "seed": 0,
+  "item_seed_rule": "numpy.random.default_rng([seed, int.from_bytes(hashlib.sha256(f'{split}|{question_id}|{condition}'.encode()).digest()[:8], 'little')]), seed = the run's --seed",
+  "condition_params": {
+    "original": {
+      "canvas": "letterbox",
+      "side": 448,
+      "pad_fill": [
+        123,
+        117,
+        104
+      ]
+    }
+  },
+  "visual_tokens": {
+    "vcd": {
+      "n_rows": 9000,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    },
+    "vcd_sample": {
+      "n_rows": 9000,
+      "min": 256,
+      "max": 256,
+      "mean": 256.0
+    }
+  },
+  "device": "cuda",
+  "device_map": null,
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "n_probe_questions": 2,
+    "n_probe_forwards_per_dtype": 4,
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "question",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 10.970437600000878
+    }
+  ],
+  "model_info": {
+    "name": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "dtype": "float16",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      123,
+      117,
+      104
+    ],
+    "n_layers": 36,
+    "image_token_id": 151655,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {},
+    "device_map": null,
+    "placement": {},
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 7.0742716789245605,
+    "min_free_gb_required": 9.0,
+    "min_free_gb_checked_on": [
+      0
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "vram_free_gib": 10.767578125,
+        "vram_total_gib": 11.94000244140625
+      }
+    ],
+    "max_memory_allocated_gib_end_per_gpu": [
+      7.0742716789245605
+    ]
+  },
+  "s_per_forward": {
+    "image": 0.4130102972222222,
+    "text": null,
+    "source": "mean runtime_s of this selection's rows in rows.csv",
+    "detail": {
+      "image": {
+        "n": 18000,
+        "mean_s": 0.4130102972222222,
+        "max_s": 0.95278
+      },
+      "text": {
+        "n": 0,
+        "mean_s": null,
+        "max_s": null
+      },
+      "by_condition": {
+        "vcd": {
+          "n": 9000,
+          "mean_s": 0.27466617666666665,
+          "max_s": 0.56953
+        },
+        "vcd_sample": {
+          "n": 9000,
+          "mean_s": 0.5513544177777778,
+          "max_s": 0.95278
+        }
+      }
+    }
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 36020,
+      "mean_s": 0.1377833192337389,
+      "median_s": 0.1373770499994862,
+      "max_s": 0.3315440000005765
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 7.08984375
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.0
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 7.024802207946777,
+        "reserved_gib": 7.08984375,
+        "max_allocated_gib": 7.0742716789245605,
+        "free_gib": 3.63671875,
+        "total_gib": 11.94000244140625
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 9000,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items": 10,
+    "by_condition": {
+      "vcd": {
+        "n": 10,
+        "agree": 10
+      }
+    },
+    "disagreements": []
+  },
+  "counts": {
+    "n_selected_questions": 9000,
+    "n_expected_rows": 18000,
+    "n_rows_done": 18000,
+    "complete": true,
+    "n_questions_scored_this_run": 9000,
+    "n_questions_todo_this_run": 9000,
+    "n_rows_written_this_run": 18000
+  },
+  "dataset": {
+    "dataset_id": "lmms-lab/POPE",
+    "hf_split": "test",
+    "revision": "4db1276663dfa5eb8ad16a52d24c31a09e470896",
+    "n_rows": 9000,
+    "fingerprint": "8bdff0b1202c34d9"
+  },
+  "outputs": {
+    "rows": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq4/vcd/rows.csv",
+    "meta": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq4/vcd/rows.meta.json",
+    "log": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq4/vcd/rows.log"
+  },
+  "wall_s_this_run": 5235.201428700006,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-15T14:40:00+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_pope.py --model qwen --manifest pope_full_9000 --method vcd --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/rq4/vcd'",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_gpus_visible": 1,
+      "n_questions_scored": 9000,
+      "n_rows_written": 18000,
+      "mean_s_image_forward": 0.1377833192337389,
+      "mean_s_text_forward": null,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 10.970437600000878
+        }
+      ],
+      "max_memory_allocated_gib": 7.0742716789245605,
+      "max_memory_allocated_gib_per_gpu": [
+        7.0742716789245605
+      ],
+      "fallbacks": [],
+      "memory_guard": {
+        "enabled": true,
+        "device_indices": [
+          0
+        ],
+        "growth_warn_gib": 1.0,
+        "min_free_gib": 0.5,
+        "baseline_reserved_gib": {
+          "0": 7.08984375
+        },
+        "max_reserved_growth_gib": {
+          "0": 0.0
+        },
+        "last": {
+          "0": {
+            "allocated_gib": 7.024802207946777,
+            "reserved_gib": 7.08984375,
+            "max_allocated_gib": 7.0742716789245605,
+            "free_gib": 3.63671875,
+            "total_gib": 11.94000244140625
+          }
+        },
+        "warned_growth": false,
+        "n_checks": 9000,
+        "aborted": null
+      },
+      "aborted": null,
+      "method_stats": {
+        "first_token_forwards": 18000,
+        "first_token_boosted_layer_calls": 0
+      }
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_pope.py --model qwen --manifest pope_full_9000 --method vcd --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/rq4/vcd'",
+  "argv": [
+    "scripts/run_pope.py",
+    "--model",
+    "qwen",
+    "--manifest",
+    "pope_full_9000",
+    "--method",
+    "vcd",
+    "--out",
+    "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq4/vcd"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "C:/Users/Manush/Desktop/VLM Project/checks/r18_src_0f28ab1/manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-15T14:40:00+00:00",
+  "written_at_utc": "2026-11-15T16:07:16+00:00"
+}

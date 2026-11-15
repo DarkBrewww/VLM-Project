@@ -17,7 +17,8 @@ Method (vcd_utils/vcd_sample.py:117-161, vcd_utils/vcd_add_noise.py:3-28):
   warping) for up to 1024 new tokens; its scorer reads the answer by substring (pope_answer).
 
 Here, POPE is scored both ways (task P3-4): from the VCD scores at the first answer position (yes / no logsumexp,
-vlmhall.decoding.masked_yes_no) and by sampling with a per-question seeded generator (vlmhall.decoding).
+vlmhall.decoding.masked_yes_no) and by sampling with a per-question seeded generator (vlmhall.decoding). Generation
+runs cache-free or, as VCD's own code, with a KV cache per stream (first_token(cache=True); vlmhall.decoding.Stream).
 
 Model-specific detail: Qwen2.5-VL's processor gives pixel_values as flattened patches [n_patches, C * T * P * P]
 with the single image copied over the T = temporal_patch_size frames (transformers Qwen2VLImageProcessor.patchify).
@@ -37,7 +38,7 @@ from typing import Any
 
 import torch
 
-from vlmhall.decoding import DecodeResult, Forwarder, decode, eos_token_ids, extend_inputs
+from vlmhall.decoding import DecodeResult, Forwarder, Stream, decode, eos_token_ids, extend_inputs, require_model
 from vlmhall.models import ModelInputs
 
 REPO = "https://github.com/DAMO-NLP-SG/VCD"
@@ -85,7 +86,8 @@ PROTOCOL_DIFFERENCES: tuple[str, ...] = (
     "noise: drawn from a per-question seeded torch.Generator (METHOD_SEED_RULE), not the global RNG after "
     "set_seed(55); added to the model-dtype pixel tensor upcast to float32 (VCD adds it to the float32 processor "
     "output, then casts to fp16)",
-    "decoding: cache-free (vlmhall.decoding); VCD decodes with a KV cache per stream",
+    "decoding: cache-free in scripts/run_pope.py and in run_bench.py --decode-cache off (vlmhall.decoding); "
+    "run_bench.py --decode-cache on (its default) keeps a KV cache per stream, as VCD decodes",
     "checkpoint: llava-hf/llava-1.5-7b-hf (transformers) instead of liuhaotian/llava-v1.5-7b (LLaVA code)",
 )
 
@@ -240,29 +242,44 @@ class VCDStep:
     logits_cd: torch.Tensor
     diffs: torch.Tensor  # contrastive logits before the plausibility mask
     scores: torch.Tensor  # VCD scores (-inf outside the plausibility set)
+    streams: tuple[Stream, Stream] | None = None  # (image, noised image) KV-cached streams; None = cache-free
 
 
 def first_token(bundle: Any, inputs: ModelInputs, params: VCDParams, noise_generator: torch.Generator,
-                forward: Forwarder) -> VCDStep:
-    """Noise the image once, run the two forwards at the first answer position, and combine them."""
+                forward: Forwarder, cache: bool = False) -> VCDStep:
+    """Noise the image once, run the two forwards at the first answer position, and combine them. cache=True: the
+    two forwards are the prefills of two KV-cached streams (vlmhall.decoding.Stream) that `generate` continues."""
     processor = getattr(getattr(bundle, "processor", None), "image_processor", None)
     with torch.inference_mode():
         inputs_cd = noised_inputs(inputs, params.noise_step, noise_generator, processor)
-    logits = forward(inputs, "image")
-    logits_cd = forward(inputs_cd, "image")
+    streams = None
+    if cache:
+        model = require_model(bundle)
+        streams = (Stream(model, inputs, "image"), Stream(model, inputs_cd, "image"))
+        logits = forward.prefill(streams[0])
+        logits_cd = forward.prefill(streams[1])
+    else:
+        logits = forward(inputs, "image")
+        logits_cd = forward(inputs_cd, "image")
     diffs = contrastive_logits(logits, logits_cd, params.alpha)
     scores = diffs.masked_fill(~plausibility_mask(logits, params.beta), float("-inf"))
-    return VCDStep(inputs, inputs_cd, logits, logits_cd, diffs, scores)
+    return VCDStep(inputs, inputs_cd, logits, logits_cd, diffs, scores, streams)
 
 
 def generate(bundle: Any, step: VCDStep, params: VCDParams, pick: Callable[[torch.Tensor], int],
              max_new_tokens: int, forward: Forwarder) -> DecodeResult:
-    """Decode from the VCD scores: step 0 from `step`, later steps from two cache-free forwards on the prompt plus
-    the tokens so far (image and the same noised image). `pick`: sample_token (the POPE protocol) or argmax_token."""
+    """Decode from the VCD scores: step 0 from `step`, later steps from two forwards (image and the same noised
+    image): cached steps of step.streams if `step` was made with cache=True (VCD's own decoding, vcd_sample.py), else
+    cache-free forwards on the prompt plus the tokens so far. `pick`: sample_token (the POPE protocol) or
+    argmax_token."""
 
     def next_scores(tokens: list[int]) -> torch.Tensor:
-        logits = forward(extend_inputs(step.inputs, tokens), "image")
-        logits_cd = forward(extend_inputs(step.inputs_cd, tokens), "image")
+        if step.streams is not None:
+            logits = forward.step(step.streams[0], tokens)
+            logits_cd = forward.step(step.streams[1], tokens)
+        else:
+            logits = forward(extend_inputs(step.inputs, tokens), "image")
+            logits_cd = forward(extend_inputs(step.inputs_cd, tokens), "image")
         return vcd_logits(logits, logits_cd, params.alpha, params.beta)
 
     return decode(step.scores, next_scores, pick, max_new_tokens, eos_token_ids(bundle))

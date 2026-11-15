@@ -25,15 +25,18 @@ Benchmarks (BENCHMARKS, keyed by the frozen manifest name, which is also the CLI
 
 Methods (vlmhall.decoding.METHODS; --method): greedy (plain logits / greedy decoding), vcd, pai (settings default to
 the official POPE settings, vlmhall/decoding/{vcd,pai}.py). yes/no items: the method's scores at the first answer
-position (masked_yes_no), as run_pope.py --method; the H5 check decodes greedily under the method. Generative items:
-VCD samples from its scores with a per-item seeded generator (its published decoding), PAI decodes greedily from its
-scores (its published decoding), both cache-free (one full forward per stream per token, vlmhall.decoding) and up
-to the benchmark's cap. A question without an image (HallusionBench non_image) has nothing to contrast or boost:
+position (masked_yes_no), as run_pope.py --method; the H5 check decodes greedily under the method, cache-free.
+Generative items: VCD samples from its scores with a per-item seeded generator (its published decoding), PAI decodes
+greedily from its scores (its published decoding), up to the benchmark's cap; decode_cache "on" (the default) keeps a
+KV cache per stream as the official codes do, "off" is the cache-free reference (one full forward per stream per
+token); vlmhall.decoding. A question without an image (HallusionBench non_image) has nothing to contrast or boost:
 it is scored with plain logits and method_applied = 0.
 
 Rows (ROW_COLUMNS) are keyed by (benchmark, split, question_id, method) (KEY_COLS). runtime_s is the per-sample
 latency of the answer (yes/no: the scoring forward(s); generative: the whole generation), n_forwards the model
-calls it took (KV-cached decoding steps for greedy generation).
+calls it took (greedy generation: KV-cached decoding steps; vcd / pai generation: one forward per stream per token,
+a prefill or cached step with decode_cache on, a full cache-free forward with it off). decode_cache is recorded in
+the meta's method_settings and generation settings, so one rows folder holds one decode_cache setting.
 """
 
 from __future__ import annotations
@@ -294,26 +297,51 @@ def greedy_generation(bundle: Any, inputs: ModelInputs, max_new_tokens: int, dev
 
 # --------------------------------------------------------------------------- item scoring
 
-def method_params_settings(method: str, params: Any, seed: int) -> dict[str, Any] | None:
-    """What must not change between segments of one rows file of a method run (None for greedy)."""
+DECODE_CACHE_DEFAULT = "on"
+
+
+def check_decode_cache(value: str) -> str:
+    if value not in decoding.DECODE_CACHE_CHOICES:
+        raise ValueError(f"decode_cache must be one of {decoding.DECODE_CACHE_CHOICES}, got {value!r}")
+    return value
+
+
+def decode_cache_used(spec: BenchSpec, method: str, decode_cache: str) -> str | None:
+    """The decode_cache setting that applies to a benchmark's rows: the flag for vcd / pai on a generative
+    benchmark; None where it changes nothing (greedy: HF generate, always cached; yes/no: scored at the first answer
+    position, the H5 check cache-free)."""
+    check_decode_cache(decode_cache)
+    return decode_cache if method != GREEDY and spec.kind == GENERATIVE else None
+
+
+def method_params_settings(method: str, params: Any, seed: int,
+                           decode_cache: str | None = None) -> dict[str, Any] | None:
+    """What must not change between segments of one rows file of a method run (None for greedy); decode_cache is
+    decode_cache_used's value for the benchmark (None: it does not apply)."""
     if params is None:
         return None
     out = {"method": method, **params.settings()}
     if method == "vcd":
         out["seed"] = int(seed)
+    out["decode_cache"] = None if decode_cache is None else check_decode_cache(decode_cache)
     return out
 
 
-def generation_settings(spec: BenchSpec, method: str) -> dict[str, Any] | None:
+def generation_settings(spec: BenchSpec, method: str,
+                        decode_cache: str = DECODE_CACHE_DEFAULT) -> dict[str, Any] | None:
     """The decoding of a generative benchmark under `method` (None for yes/no benchmarks)."""
     if spec.kind != GENERATIVE:
         return None
+    used = decode_cache_used(spec, method, decode_cache)
+    how = "with a KV cache per stream" if used == "on" else "cache-free"
     pick = {"greedy": "argmax (HF generate with KV cache)", "vcd": "sample from the VCD scores (per-item seeded "
-            "generator; VCD's published decoding), cache-free", "pai": "argmax over the PAI scores (PAI's published "
-            "decoding), cache-free"}[method]
-    return {"max_new_tokens": spec.max_new_tokens, "pick": pick, "stop": "the model's eos ids "
-            "(vlmhall.decoding.eos_token_ids)", "repetition_penalty": 1.0, "text": "decoded without special tokens, "
-            "stripped"}
+            f"generator; VCD's published decoding), {how}", "pai": "argmax over the PAI scores (PAI's published "
+            f"decoding), {how}"}[method]
+    out: dict[str, Any] = {"max_new_tokens": spec.max_new_tokens, "pick": pick}
+    if method != GREEDY:  # greedy's dict stays as before (existing greedy rows folders resume against it)
+        out["decode_cache"] = used
+    return {**out, "stop": "the model's eos ids (vlmhall.decoding.eos_token_ids)", "repetition_penalty": 1.0,
+            "text": "decoded without special tokens, stripped"}
 
 
 def method_applies(method: str, record: Mapping[str, Any]) -> bool:
@@ -328,15 +356,19 @@ class ItemScorer:
     method: str
     params: Any  # None | vcd.VCDParams | pai.PAIParams
     seed: int
+    decode_cache: str = DECODE_CACHE_DEFAULT  # generative items under vcd / pai: "on" KV-cached, "off" cache-free
     stats: dict[str, int] = field(default_factory=lambda: {"rows_method_not_applied": 0, "first_token_forwards": 0})
 
+    def __post_init__(self) -> None:
+        check_decode_cache(self.decode_cache)
+
     def _first(self, bundle: Any, spec: BenchSpec, record: Mapping[str, Any], inputs: ModelInputs,
-               forward: decoding.Forwarder) -> Any:
+               forward: decoding.Forwarder, cache: bool = False) -> Any:
         if self.method == "vcd":
             noise = decoding.item_generator(self.seed, record, "vcd", "noise")
-            return vcd.first_token(bundle, inputs, self.params, noise, forward)
+            return vcd.first_token(bundle, inputs, self.params, noise, forward, cache=cache)
         uncond = bench_inputs(bundle, spec, record["question"], None) if self.params.use_cfg else None
-        return pai.first_token(bundle, inputs, uncond, self.params, forward)
+        return pai.first_token(bundle, inputs, uncond, self.params, forward, cache=cache)
 
     def probe_logits(self, bundle: Any, spec: BenchSpec, record: Mapping[str, Any]) -> list[torch.Tensor]:
         """Raw logits of the item's first answer position (a method's raw forwards; its scores are -inf outside the
@@ -443,7 +475,8 @@ class ItemScorer:
     def _gen_method(self, bundle: Any, spec: BenchSpec, record: Mapping[str, Any], inputs: ModelInputs,
                     gate: TimingGate) -> dict[str, Any] | None:
         fwd = decoding.Forwarder(bundle, gate.measure)
-        step = self._first(bundle, spec, record, inputs, fwd)
+        step = self._first(bundle, spec, record, inputs, fwd, cache=decode_cache_used(spec, self.method,
+                                                                                      self.decode_cache) == "on")
         if fwd.nonfinite:
             return None
         self.stats["first_token_forwards"] += fwd.n

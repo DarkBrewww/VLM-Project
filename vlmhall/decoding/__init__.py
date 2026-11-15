@@ -5,17 +5,21 @@
   ``torch.Generator`` seeded from a stable hash of (run seed, benchmark, split, question_id, method, stream)
   (METHOD_SEED_RULE); never Python's hash() and never the global RNG, so a resumed or reordered run draws the same
   numbers for the same question.
-- Cache-free decoding. A method's generation runs token by token: step 0 reuses the scoring forward(s) at the first
-  assistant position; step k >= 1 re-runs the whole prompt plus the k tokens generated so far (``extend_inputs``)
-  with ``bundle.next_token_logits`` (use_cache=False). Two reasons, both about matching the published cached decoding
-  exactly rather than approximately:
-  * Each method runs two streams (VCD: image and noised image; PAI: conditional and text-only). Qwen2.5-VL keeps
-    its mRoPE offsets (``rope_deltas``) as model state set by the last prefill, so two interleaved KV-cached streams
-    would decode one of them with the other's position offsets. A cache-free forward recomputes positions from its
-    own input_ids every time.
-  * PAI boosts the attention row of the newest token at every cached step; in a cache-free forward the same rows
-    (every position from the first boosted step on) are boosted explicitly (vlmhall.decoding.pai).
-  The cost is one full forward per stream per generated token; POPE answers end after one or two tokens.
+- Two ways to decode a method's answer token by token (DECODE_CACHE_CHOICES; scripts/run_bench.py --decode-cache):
+  * "off", cache-free (the reference): step 0 reuses the scoring forward(s) at the first assistant position; step
+    k >= 1 re-runs the whole prompt plus the k tokens generated so far (``extend_inputs``) with
+    ``bundle.next_token_logits`` (use_cache=False). One full forward per stream per generated token.
+  * "on", KV-cached (``Stream``), as both official codes decode: each of a method's two streams (VCD: image and
+    noised image; PAI: conditional and text-only) keeps its own KV cache; step 0 is the stream's prefill
+    (use_cache=True, the same logits as the scoring forward), step k >= 1 feeds only the newest token.
+  Why the cache-free path existed: Qwen2.5-VL keeps its mRoPE offsets (``rope_deltas``) as model state, set by the
+  last prefill and read by every cached step, so two interleaved cached streams would decode one stream with the
+  other's position offsets. ``Stream`` removes that: it keeps its own copy of every such state attribute
+  (``rope_state_modules``) and swaps it in around each of its forwards (and the previous value back after), so
+  interleaving streams is the same as running them one after the other. PAI's boost of the newest query row at each
+  cached step and the boost of every position from the first boosted step on in a cache-free forward are the same
+  computation (vlmhall.decoding.pai); tests/test_decoding_cache.py checks cached = cache-free on tiny models.
+  POPE / yes-no items are scored at the first answer position either way (one forward per stream, no decoding).
 - ``masked_yes_no``: the yes / no logits (logsumexp over the single-token variants, vlmhall.scoring) of a method's
   scores, where tokens outside the adaptive plausibility set are -inf.
 
@@ -28,17 +32,20 @@ import contextlib
 import dataclasses
 import math
 import time
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 import torch
+from torch import nn
 
 from vlmhall.conditions import stable_hash
 from vlmhall.models import ModelInputs
 from vlmhall.scoring import yes_no_logits
 
 METHODS: tuple[str, ...] = ("greedy", "vcd", "pai")  # greedy = plain logit scoring (run_pope's default)
+DECODE_CACHE_CHOICES: tuple[str, ...] = ("on", "off")  # on: KV-cached streams (Stream); off: cache-free
+ROPE_STATE_ATTR = "rope_deltas"  # model state read by cached steps (Qwen2-VL family: <Model>.rope_deltas)
 METHOD_SEED_RULE = ("torch.Generator().manual_seed(int.from_bytes(sha256(f'{seed}|{benchmark}|{split}|"
                     "{question_id}|{method}|{stream}').digest()[:8], 'little') % 2**63), seed = the run's --seed")
 # Per-token input tensors (shape [1, L], like input_ids) and the value a generated token gets in each.
@@ -123,9 +130,10 @@ def eos_token_ids(bundle: Any) -> list[int]:
 # --------------------------------------------------------------------------- forwards
 
 class Forwarder:
-    """Runs ``bundle.next_token_logits`` and keeps the count, the summed seconds and whether any logits were
-    non-finite. `timer` (e.g. TimingGate.measure) times each forward by kind ("image" / "text") and syncs the
-    device; without it, wall time around the call (the logits' copy to the CPU waits for the device)."""
+    """Runs forwards (``bundle.next_token_logits``, or a Stream's cached prefill / step) and keeps the count, the
+    summed seconds and whether any logits were non-finite. `timer` (e.g. TimingGate.measure) times each forward by
+    kind ("image" / "text") and syncs the device; without it, wall time around the call (the logits' copy to the
+    CPU waits for the device)."""
 
     def __init__(self, bundle: Any, timer: Timer | None = None) -> None:
         self.bundle = bundle
@@ -134,17 +142,128 @@ class Forwarder:
         self.seconds = 0.0
         self.nonfinite = False
 
-    def __call__(self, inputs: ModelInputs, kind: str = "image") -> torch.Tensor:
+    def run(self, fn: Callable[[], torch.Tensor], kind: str = "image") -> torch.Tensor:
+        """One forward `fn` (returns the next-token logits), timed and counted."""
         t0 = time.perf_counter()
         if self.timer is None:
-            logits = self.bundle.next_token_logits(inputs)
+            logits = fn()
         else:
             with self.timer(kind):
-                logits = self.bundle.next_token_logits(inputs)
+                logits = fn()
         self.seconds += time.perf_counter() - t0
         self.n += 1
         if not bool(torch.isfinite(logits).all()):
             self.nonfinite = True
+        return logits
+
+    def __call__(self, inputs: ModelInputs, kind: str = "image") -> torch.Tensor:
+        """A cache-free forward on `inputs` (bundle.next_token_logits)."""
+        return self.run(lambda: self.bundle.next_token_logits(inputs), kind)
+
+    def prefill(self, stream: Stream) -> torch.Tensor:
+        """The stream's prefill (its prompt, use_cache=True)."""
+        return self.run(stream.prefill, stream.kind)
+
+    def step(self, stream: Stream, tokens: Sequence[int]) -> torch.Tensor:
+        """The stream's cached step on the newest of `tokens` (every token generated so far)."""
+        return self.run(lambda: stream.step(tokens), stream.kind)
+
+
+# --------------------------------------------------------------------------- KV-cached streams
+
+def require_model(bundle: Any) -> nn.Module:
+    """The bundle's loaded HF model."""
+    model = getattr(bundle, "model", None)
+    if not isinstance(model, nn.Module):
+        raise RuntimeError(f"{getattr(bundle, 'name', 'bundle')}: no model loaded (was it unloaded?)")
+    return model
+
+
+def rope_state_modules(model: nn.Module) -> list[nn.Module]:
+    """Submodules that hold ROPE_STATE_ATTR as an instance attribute: position offsets set by the last prefill and
+    read by every cached step (Qwen2_5_VLModel.rope_deltas in transformers 5.x). Empty for LLaVA / InternVL /
+    plain decoders, whose cached positions follow from the cache length alone."""
+    return [m for m in model.modules() if ROPE_STATE_ATTR in vars(m)]
+
+
+class Stream:
+    """One decoding stream with its own KV cache and its own copy of the model's position state.
+
+    ``prefill()`` runs the prompt (`inputs`, use_cache=True) and keeps the cache; ``step(tokens)`` feeds the newest
+    generated token (input_ids [1, 1], the cache, no attention mask: batch 1 is never padded) and returns its
+    next-token logits (float32, CPU, as ModelBundle.next_token_logits). Around each of its forwards the stream
+    swaps its own values of ROPE_STATE_ATTR into the model (None before its prefill, so the prefill computes its
+    own) and, after the forward, saves them and puts the previous values back; two streams can be interleaved on
+    one model. A stream decodes once: steps must extend the tokens it has already been fed by exactly one.
+    """
+
+    def __init__(self, model: nn.Module, inputs: ModelInputs, kind: str = "image") -> None:
+        ids = inputs.tensors.get("input_ids")
+        if not isinstance(ids, torch.Tensor) or ids.ndim != 2 or ids.shape[0] != 1:
+            raise ValueError("a stream needs batch-1 input_ids of shape [1, L]")
+        mask = inputs.tensors.get("attention_mask")
+        if isinstance(mask, torch.Tensor) and not bool((mask == 1).all()):
+            raise ValueError("cached decoding needs an unpadded prompt (attention_mask all ones)")
+        self.model = model
+        self.inputs = inputs
+        self.kind = kind
+        self.prompt_len = int(ids.shape[1])
+        self.cache: Any = None
+        self.tokens: list[int] = []  # generated tokens fed to the cache so far
+        self._owners = rope_state_modules(model)
+        self._state: list[Any] = [None] * len(self._owners)
+
+    @property
+    def rope_state(self) -> list[Any]:
+        """This stream's values of ROPE_STATE_ATTR (one per rope_state_modules entry)."""
+        return list(self._state)
+
+    @contextlib.contextmanager
+    def _own_state(self) -> Iterator[None]:
+        previous = [getattr(m, ROPE_STATE_ATTR) for m in self._owners]
+        for m, v in zip(self._owners, self._state, strict=True):
+            setattr(m, ROPE_STATE_ATTR, v)
+        try:
+            yield
+        finally:
+            self._state = [getattr(m, ROPE_STATE_ATTR) for m in self._owners]
+            for m, v in zip(self._owners, previous, strict=True):
+                setattr(m, ROPE_STATE_ATTR, v)
+
+    def _run(self, **kwargs: Any) -> torch.Tensor:
+        with torch.inference_mode(), self._own_state():
+            out = self.model(**kwargs, use_cache=True, logits_to_keep=1)
+        if out.past_key_values is None:
+            raise RuntimeError(f"{type(self.model).__name__} returned no KV cache with use_cache=True")
+        self.cache = out.past_key_values
+        return out.logits[0, -1].float().cpu()  # copying to the CPU waits for the device
+
+    def _check_length(self) -> None:
+        n = int(self.cache.get_seq_length())
+        if n != self.prompt_len + len(self.tokens):
+            raise RuntimeError(f"KV cache holds {n} positions, expected {self.prompt_len} + {len(self.tokens)}")
+
+    def prefill(self) -> torch.Tensor:
+        """The prompt's forward with use_cache=True: the logits at the first answer position."""
+        if self.cache is not None:
+            raise RuntimeError("the stream is already prefilled")
+        logits = self._run(**self.inputs.tensors)
+        self._check_length()
+        return logits
+
+    def step(self, tokens: Sequence[int]) -> torch.Tensor:
+        """Feed the newest of `tokens` (all generated tokens so far; the others must already be in the cache)."""
+        toks = [int(t) for t in tokens]
+        if self.cache is None:
+            raise RuntimeError("prefill the stream before a cached step")
+        if len(toks) != len(self.tokens) + 1 or toks[:-1] != self.tokens:
+            raise ValueError(f"a cached step feeds one new token after the {len(self.tokens)} already fed; got "
+                             f"{len(toks)} token(s) (a stream decodes once)")
+        ids = self.inputs.tensors["input_ids"]
+        new = torch.tensor([[toks[-1]]], dtype=ids.dtype, device=ids.device)
+        logits = self._run(input_ids=new, past_key_values=self.cache)
+        self.tokens.append(toks[-1])
+        self._check_length()
         return logits
 
 

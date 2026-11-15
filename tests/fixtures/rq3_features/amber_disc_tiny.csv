@@ -1,0 +1,5 @@
+benchmark,split,question_id,image_id,question,answer,amber_type,image_file
+amber,attribute,1005,AMBER_1,Is the sky sunny in this image?,yes,discriminative-attribute-state,AMBER_1.jpg
+amber,existence,1006,AMBER_1,Is there a dog in this image?,no,discriminative-hallucination,AMBER_1.jpg
+amber,relation,1007,AMBER_2,Is the cup on the table in this image?,yes,discriminative-relation,AMBER_2.jpg
+amber,existence,1008,AMBER_2,Is there a horse in this image?,no,discriminative-hallucination,AMBER_2.jpg
