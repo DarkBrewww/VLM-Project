@@ -1,8 +1,66 @@
-# PLAN: one month to a complete project (Oct 15 → Nov 14, 2026)
+# PLAN: Oct 15 → Dec 10, 2026
 
-Goal: all experiments are frozen by **Nov 10** and a complete final-report draft, figures and demo exist by **Nov 14**. Nov 15 – Dec 10 is buffer, polish and the presentation (final due Dec 10). The midterm (RQ1 + RQ2) stays on **Tue Oct 27**.
+Goal: experiments frozen **Sat Nov 21**, a complete final-report draft by **Tue Dec 1**, slides on Brightspace by **Tue Dec 8**, final presentation, report and code on **Thu Dec 10**. The original one-month plan (freeze Nov 10, draft Nov 14) is kept below for the record; **"Revision 2026-11-14" supersedes its Phase 3-5 dates, requirement lists and deliverables.**
 
 Requirement IDs refer to `docs/SPEC.md`. The rules in SPEC §1 (I1–I6) apply to every phase.
+
+## Revision 2026-11-14 (approved by Adwait; supersedes Phases 3-5 below)
+
+### Where we stand (Nov 14)
+- Done: Phases 0-2 (harness, POPE baselines, RQ1, RQ2, midterm; midterm graded 98/100). PR #1 (confidence-matched contrasts, random-image swap check) and PR #2 (RQ3 detector v1, R4.3 rebalancing control; main = 4547e47).
+- Results that shape the rest (all in RESULTS.md): 80-84% of the RQ1 FP vs TP reliance gap is a confidence effect; the RQ2 band meets the R2.3 rule only on drops of a few thousandths of a nat; on FP vs TP among "yes" answers, confidence alone reaches AUROC 0.883 / 0.805 / 0.825 (qwen / internvl / llava) and the six counterfactual passes add nothing significant; rebalancing to a 50% yes ratio alone raises pooled POPE F1 by 1.2-2.7 points.
+- So the RQ4 question that matters most is whether VCD and PAI beat the rebalancing control on the same questions (R4.3, R4.6). Layer targeting (R4.4) rests on the thin RQ2 band.
+- Not started: every Phase 3 item except features.py, train_detector.py and the rebalancing control.
+
+### Dates
+| Date | Milestone |
+|---|---|
+| Sun Nov 15 | Scope check: the user decides R4.7 (VCD/PAI have not run, so R4.1 cannot pass by then) |
+| Sat Nov 21 | Experiments frozen. Afterwards only reruns a reviewer asks for |
+| Tue Dec 1 | Complete final-report draft with every figure and table |
+| Tue Dec 8 | Slides on Brightspace (48 h before the talk) |
+| Thu Dec 10 | Final presentation; final report (6-8 pages, CVPR/NeurIPS format, submitted as .docx) and code |
+
+### Dropped (state each in the final report, I5)
+HallusionBench, CHAIR-500 captions, AMBER generative (so R4.5 loses CHAIRs/CHAIRi, HallusionBench pair accuracy and AMBER Cog), the logit-lens feature (R3.1), per-layer attention features outside `pope_rq2_300` (R3.1), and the A1 API reference. Each needs a new pipeline or many generation runs, and none would change a conclusion above. SPEC still lists them; the lead reports them as "dropped by the user, 2026-11-14", not as open.
+
+### Phase 3' (Sat Nov 14 – Sat Nov 21): benchmarks, RQ4, detector test
+**Requirements:** H2 (AMBER discriminative, MME perception, VQAv2-1000 only), R4.1, R4.2, R4.3 (matched to each method), R4.4 only if R4.7 keeps it, R4.5 (reduced: POPE accuracy/F1/yes-ratio, AMBER discriminative, MME perception, VQAv2-1000, latency), R4.6, R3.2 (AMBER test), H9 recheck for llava.
+**Deliverables:**
+- Loaders and scorers for AMBER discriminative (existence questions for the detector), MME perception and VQAv2-1000, ported from Vignesh's lws_harness loaders where they exist; each checked on a tiny fixture with a known answer.
+- `vlmhall/decoding/{vcd,pai}.py` and a runner. VCD and PAI on llava with their published POPE settings, plus llava greedy on the same manifest (needed for the paired tests). With 500 questions per split, the 95% CI on POPE accuracy is about ±3 points, so R4.1/R4.2 use `pope_full_9000` minus `pope_tune_500` if Kaggle quota allows; otherwise `pope_analysis_1500`, with the CI stated next to the published number.
+- `scripts/rebalance_control.py --match-rows` for each method: method vs greedy rebalanced to the method's yes ratio, per split and pooled, with paired CIs and McNemar (R4.3, R4.6).
+- MME perception and VQAv2-1000 for greedy, VCD and PAI on llava (regression check: ≤ 1 point).
+- AMBER discriminative: greedy and no_image for all three models; detector v1 (trained on POPE as now) tested on AMBER with the confidence, cheap and cheap_text feature sets. The full set only if the other four AMBER conditions fit the budget.
+- Added latency per sample for each method.
+- Only if R4.7 keeps R4.4: tune α on `pope_tune_500`, one final layer-PAI run per model (qwen, llava) at the R2.3 band.
+**Acceptance:** fixture tests pass; VCD and PAI POPE numbers sit next to the published ones with CIs; the method-vs-rebalanced table exists with paired CIs; MME/VQAv2 deltas reported pass or fail; detector AUROC on AMBER vs confidence alone with a CI; every number in RESULTS.md.
+
+### Phase 5' (Sun Nov 22 – Tue Dec 8): report, figures, qualitative examples, demo
+**Requirements:** D2, D3, D4, D5, R2.5.
+**Deliverables:**
+- `reports/final/`: 6-8 pages, CVPR/NeurIPS template, delivered as .docx. Every number from RESULTS.md.
+- `scripts/make_figures.py` regenerates every figure from `results/`.
+- Qualitative examples (midterm feedback: slides were too text-heavy). A script renders example panels from `results/` and the POPE/COCO images: image, question, answer and p_yes under each RQ1 condition, the detector score, and each RQ4 method's answer. Examples are picked by a stated rule (e.g. the FP and TP closest to the median of each group, a leaked random-image swap, the detector's top-ranked FPs and its worst miss), not hand-picked for effect.
+- Slides: one figure or example per slide, a one-line takeaway as the title, numbers and caveats in the speaker notes.
+- `demo/` (image + question → answer, reliance under counterfactuals, detector score) and README.
+**Acceptance:** fresh-clone check (README install, `pytest`, `make_figures.py` regenerates every figure); every report and slide number in RESULTS.md; slides uploaded by Dec 8.
+
+### Compute (llava ≈ 0.6 s per pass on a T4)
+| Workload | Passes | Est. time |
+|---|---|---|
+| llava greedy + VCD (2 passes) + PAI on `pope_analysis_1500` | ≈ 6k | ≈ 1 h |
+| same on `pope_full_9000` minus `pope_tune_500` | ≈ 34k | ≈ 6 h |
+| llava MME perception + VQAv2-1000 × 3 methods | ≈ 13k | ≈ 2-3 h |
+| AMBER discriminative existence, original + no_image × 3 models | 2 per question | lead sizes the manifest to ≤ 2 GPU-h per model |
+
+### Suggested ownership (Nov 14; teammates to confirm)
+- **Manush**: runs `/lead`; VCD/PAI on llava (Kaggle); RQ4 analysis.
+- **Vignesh**: AMBER, MME and VQAv2 loaders and baselines.
+- **Adwait**: AMBER detector test; independent recompute of every RQ4 headline number before it goes in the report; figures and qualitative examples.
+- Everyone: report sections and their slides.
+
+---
 
 ## Where we stand (Oct 15)
 - Done: proposal; smoke test (Qwen on 500 POPE-adversarial, with and without the image), verified; the resulting rules are SPEC §0.
@@ -103,7 +161,7 @@ Starts when the qwen loader exists, and overlaps Phase 1.
 - Every number in the midterm traces to RESULTS.md.
 - **Midterm submitted Tue Oct 27.** Report writing starts Sat Oct 24 with whatever RQ2 results exist.
 
-## Phase 3: Benchmarks, detector v1, VCD/PAI reproduction (Wed Oct 28 – Tue Nov 3)
+## Phase 3: Benchmarks, detector v1, VCD/PAI reproduction (Wed Oct 28 – Tue Nov 3) [superseded by Revision 2026-11-14]
 **Goal:** every benchmark loads and has baselines; detector v1; VCD and PAI reproduced on llava. **The scope check moves from Nov 9 to Tue Nov 3.**
 **Requirements:** H2 (AMBER, HallusionBench, CHAIR-500, MME, VQAv2), R3.1, R3.2, R3.3, R3.4, R4.1, R4.2, R4.3, A1, R4.7 (decision).
 **Deliverables:**
@@ -118,7 +176,7 @@ Starts when the qwen loader exists, and overlaps Phase 1.
 - VCD and PAI POPE numbers on llava sit next to the published ones.
 - Scope decision written to HANDOFF.md.
 
-## Phase 4: Layer-targeted PAI + full evaluation (Wed Nov 4 – Tue Nov 10)
+## Phase 4: Layer-targeted PAI + full evaluation (Wed Nov 4 – Tue Nov 10) [superseded by Revision 2026-11-14]
 **Goal:** the RQ4 result and the final detector. **Experiments frozen Tue Nov 10.**
 **Requirements:** R4.4, R4.5, R4.6, R3 final (adds the R1 and R2 features from all models), H9 recheck.
 **Deliverables:**
@@ -130,7 +188,7 @@ Starts when the qwen loader exists, and overlaps Phase 1.
 - MME/VQAv2 deltas reported, pass or fail.
 - If R4.7 dropped R4.4, this phase runs the full evaluation of the reproductions and the final detector only.
 
-## Phase 5: Report, figures, demo (Wed Nov 11 – Sat Nov 14)
+## Phase 5: Report, figures, demo (Wed Nov 11 – Sat Nov 14) [superseded by Revision 2026-11-14]
 **Goal:** a complete final draft. After this phase, only polish and presentation remain.
 **Requirements:** D2, D3, D4, D5, R2.5.
 **Deliverables:**
@@ -142,8 +200,8 @@ Starts when the qwen loader exists, and overlaps Phase 1.
 - Fresh-clone check: install from README, then `pytest` passes and `make_figures.py` regenerates every figure from `results/`.
 - Every report number is in RESULTS.md.
 
-## Buffer (Nov 15 – Dec 10)
-Team review, rerunning anything a reviewer questions, slides, rehearsal. Final due Dec 10.
+## Buffer (Dec 1 – Dec 10)
+Team review of the draft, rerunning anything a reviewer questions, rehearsal. Final due Dec 10.
 
 ## Risks
 | Risk | Trigger | Response |
@@ -151,7 +209,8 @@ Team review, rerunning anything a reviewer questions, slides, rehearsal. Final d
 | S1 not fixable | > 1 s per image forward after Day 1 | Move qwen to Manush's laptop (backup runner) if it has ≥ 12 GB; else Kaggle; else shrink qwen RQ1 to 1,500 |
 | llava 7B won't fit with attention outputs | OOM on T4 | Manush's laptop if ≥ 20 GB; else batch size 1, eager attention only for R2 passes, reduce to 200 samples |
 | Kaggle quota runs out | < 5 GPU-h left in the week | Move the remaining llava answer-only runs to Manush's laptop if ≥ 16 GB |
-| VCD/PAI don't reproduce | > 1 pt off on Nov 3 | R4.7: drop layer-PAI, report reproductions + analysis |
+| VCD/PAI don't reproduce | > 1 pt off at the scope check (Nov 15, user's R4.7 call) | R4.7: drop layer-PAI, report reproductions + analysis |
+| Kaggle quota too small for llava RQ4 on 8,500 questions | < 8 GPU-h left in the week | Run RQ4 on `pope_analysis_1500` and state the wider CI |
 | Too few FPs for R2.4/R3 | < 50 FPs per model | Add POPE questions from `pope_full_9000` and AMBER; report CIs |
 | transformers 5.x lacks the needed internals | InternVL3 has no HF-native class | Use `trust_remote_code` with a pinned revision |
 | Behind schedule at the midterm | RQ2 incomplete Oct 24 | Midterm reports qwen + one other model; finish the third in Phase 3 |

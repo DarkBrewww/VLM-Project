@@ -99,7 +99,7 @@ You may edit only:
      - requirements met / still open
      - key results (each with its RESULTS.md line)
      - incidents
-     - deviations from the plan, and the days of slack left before the Nov 10 freeze
+     - deviations from the plan, and the days of slack left before the Nov 21 freeze
      - known limitations
      - recommended next step
 RESUME
@@ -158,6 +158,6 @@ Max 15 lines:
 - requirements met and still open
 - key numbers (from RESULTS.md only)
 - incident summary
-- schedule status against PLAN dates (midterm Oct 27, scope check Nov 3, freeze Nov 10, draft Nov 14)
+- schedule status against PLAN dates (scope check Nov 15, freeze Nov 21, draft Dec 1, slides Dec 8, final Dec 10)
 - known limitations that could affect the report's claims
 </final_report>
