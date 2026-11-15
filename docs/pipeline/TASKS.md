@@ -1,5 +1,6 @@
 # TASKS: Phase 4 at reduced scope (planned 2026-11-15)
 Status: STARTED 2026-11-15 on the user's "Go". This approves P4-1..P4-5, no package installs, and local commits. Runs still need "run <ID>"; pushing needs "push". The MME regression reading (<= 20 points) stands unless the user changes it.
+2026-11-15, user: "Eta and push if you want and i approve evrything". The lead takes this as approval of: overwriting qwen's degenerate detector_final output, P4-6 (detector robustness variant), the MME <= 20-point reading, and pushing main to origin.
 
 Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md. Scope decision: HANDOFF.md section 2026-11-15.
 
@@ -7,7 +8,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 - PLAN puts Phase 4 at Nov 4-10. The submitted midterm moved the freeze to Nov 21, and the user said on 2026-11-13: "don't worry about the dates". Target: freeze Nov 21.
 - SPEC R4.5/R4.6 list layer-PAI; it was dropped under R4.7 (PLAN Phase 4: "If R4.7 dropped R4.4, this phase runs the full evaluation of the reproductions and the final detector only").
 - SPEC R4.3 rebalancing shifts a yes/no logit, so it is defined only on yes/no benchmarks (POPE, MME, HallusionBench, AMBER discriminative). It is reported as N/A on CHAIR, AMBER generative and VQAv2.
-- SPEC R4.6 "MME and VQAv2 move by <= 1 point". VQAv2 is read as <= 1 accuracy point. MME perception is a 0-2000 total, so it is read as <= 1 percentage point of the maximum (<= 20 points). Both raw deltas are reported. **The user may choose another reading.**
+- SPEC R4.6 "MME and VQAv2 move by <= 1 point". VQAv2 is read as <= 1 accuracy point. MME perception is a 0-2000 total, so it is read as <= 1 percentage point of the maximum (<= 20 points). Both raw deltas are reported. Approved by the user on 2026-11-15 ("i approve evrything").
 - SPEC R3.2 asks for an AMBER test. The reliance features need counterfactual passes that do not exist for AMBER, so the AMBER test uses the feature sets that need none (confidence, cheap, onepass). The full sets are tested on POPE only.
 - The generation cost of VCD/PAI is why P4-1 exists. The current cache-free decoding (vlmhall/decoding/__init__.py) costs one full forward per stream per token. The lead's estimate: about 25 GPU-h for qwen's generative benchmarks, and far more for llava on Kaggle.
 - POPE exclusion count. SPEC R4.5 says "the 8,500 non-tuning questions" (pope_full_9000 minus pope_tune_500 by (split, question_id)). vlmhall/manifests.py RQ4_EXCLUSION_RULE (recorded in pope_tune_500.meta.json) excludes by item_key, because a tuned yes question is shared by all three splits; that leaves 7,975. No tuning happens in Phase 4 (R4.4 dropped; published VCD/PAI settings), so I4 is not at stake. Lead decision 2026-11-15: follow SPEC (8,500), per the rule that SPEC wins on what done means. analyze_rq4_full states the gap in its md/meta.
@@ -188,7 +189,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   3. Tests cover the AMBER label rules.
   4. pytest and ruff clean.
 - Dependencies: P4-2
-- Status: DONE (code; internvl registered), 2026-11-15. qwen's registered run waits on the user's OK to overwrite its degenerate output; llava's run waits on R20. Earlier: reassigned once (AMBER fp labels).
+- Status: DONE (code; qwen and internvl registered), 2026-11-15. llava's run waits on R20. Earlier: reassigned once (AMBER fp labels).
   - Changed: train_detector.py gains --features-rows (POPE plus optional AMBER rows), --amber-manifest, --model; writes detector_final_<manifest>.{csv,md,meta.json}; the v1 path is unchanged. vlmhall/detector.py adds evaluate_vs_refs, zero_pass_sets, amber_test_set, align_to_manifest, first_per_split, check_disjoint.
   - Tests: 15 new (AMBER label rules, AMBER kept out of training and CV, v1 equivalence, end-to-end); its files 68 pass. Full suite at that time: 956 pass, 4 fail, all 4 in P4-3's in-progress Kaggle tests.
   - Acceptance 1: v1 rerun for 3 models, 12/12 CSVs byte-identical. 2-3: tests. 4: clean on its files.
@@ -213,6 +214,27 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   - Lead spot-check, qwen AMBER from raw R21 rows: fp/all n 14,216 with 733 positives, confidence AUROC 0.778 (match); fp/pred_yes n 4,606, 0.7131 (match).
 - internvl run (lead, 2026-11-15): `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/train_detector.py --model internvl --manifest manifests/pope_analysis_1500.csv --features-rows results/internvl/rq3_features/pope_analysis_1500/rows.csv results/internvl/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv`, 99 s, 27 rows; RESULTS.md lines 3051-3077. Spot-check: AMBER error/all confidence AUROC 0.8152 recomputed from the raw rows (match).
   - Finding, not an incident: on AMBER the trained internvl detectors fall to or below chance (cheap error/all 0.480, fp/all 0.529) while confidence alone keeps 0.815 / 0.792. Lead diagnosis (scratch check, not registered): yes_no_mass is nearly constant on internvl's POPE training questions (mean 0.999989, sd 2.1e-5) but varies on AMBER (1% of items at z <= -222, min z -4,009 on the POPE scale); its positive standardized weight then dominates the linear score, and on AMBER low yes_no_mass goes with errors. qwen's shift is milder (train sd 1.1e-3, AMBER 1% at z <= -11) and its trained sets also trail confidence on AMBER error/all. The detector follows the registered protocol (R3.2); a robustness variant (clip test features to the train range, or drop near-constant features) would be a protocol addition and needs the user's OK.
+- qwen rerun (lead, 2026-11-15, after the user's approval): same command as the first run; 108 s, 27 rows, byte-identical to the builder's checks/p4_5_fix CSV; git_dirty false. RESULTS.md lines 3078-3104.
+
+## P4-6: Detector robustness variant (feature clipping) and shift diagnostics
+- Type: ANALYZE
+- Goal: a sensitivity variant of the P4-5 final detector that shows whether the AMBER transfer failure comes from out-of-range features. With `--clip-to-train`, train_detector's final path clips every test feature (POPE H3a test and AMBER) to the [min, max] of that task's training rows before standardization. Everything else is unchanged: training rows, C grid and CV, feature sets, metrics, bootstrap. The main P4-5 result stays the registered protocol; this variant is reported next to it.
+  - Outputs, new stems only, never overwriting P4-5 files:
+    - results/<model>/rq3/detector_final_clipped_<manifest>.{csv,md,meta.json} and its companions, same columns as detector_final;
+    - detector_final_shift_<manifest>.csv, one row per (task, feature) for every feature in the sets tested on AMBER (confidence, cheap, onepass). Columns: train mean and sd; for each test set, the fraction of rows below the train min and above the train max, and min / median / max z on the train scale.
+- Why: on internvl, yes_no_mass has train sd 2.1e-5 on POPE but reaches z -4,009 on AMBER; cheap error/all AUROC on AMBER is 0.480 vs 0.815 for confidence (P4-5 finding).
+- Files: scripts/train_detector.py, vlmhall/detector.py, tests/test_detector_robust.py (new)
+- Refs: SPEC R3.2-R3.4, I4, I5; CONTEXT
+- Approved deps: none
+- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/train_detector.py --model internvl --manifest manifests/pope_analysis_1500.csv --features-rows results/internvl/rq3_features/pope_analysis_1500/rows.csv results/internvl/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv --clip-to-train --out checks/p4_6` (about 2 min; never write to results/).
+- Acceptance:
+  1. Without `--clip-to-train`, the detector_final outputs for qwen and internvl reproduce byte-identically (to checks/), and the v1 outputs stay byte-identical for the 3 models.
+  2. Clipping bounds come from training rows only. AMBER and test rows never affect the bounds, the scaler, C or the fit (tested).
+  3. Tests cover the clip rule on a tiny fixture (values below min, above max and inside the range) and the shift table columns.
+  4. In the quick check, the shift table reports yes_no_mass with train sd near 2.1e-5 and an AMBER min z near -4,009 (the lead's scratch values).
+  5. pytest and ruff clean.
+- Dependencies: P4-5
+- Status: TODO (approved 2026-11-15)
 
 ## Order
 - Round 1: P4-1 (GPU quick check) + P4-4 (CPU).
