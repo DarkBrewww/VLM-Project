@@ -14,7 +14,12 @@ Lead proposal: Phase 3 Nov 13-18 (scope check Nov 18), Phase 4 Nov 18-24 (freeze
 User decision 2026-11-13: "don't worry about the dates, we are falling behind, just start". Work proceeds as fast as possible; the R4.7 scope
 check happens as soon as R15/R16 results exist (target Nov 18); remaining dates are set at Phase 3 integration.
 
-## Resume point (saved 2026-11-13, about 22:20 local; user: "save the progress for now, we will continue later")
+## STATE (2026-11-15): Phase 3 COMPLETE
+- All tasks DONE except P3-8 (DEFERRED). All runs (R11-R16) DONE; R17 DEFERRED. Scope decision written to HANDOFF.md (section 2026-11-15), with inputs in docs/pipeline/SCOPE_CHECK.md: R4.4 layer-targeted PAI dropped.
+- Verification: pytest 867 passed, 1 skipped; ruff clean. Commits are local only (main ahead of origin/main); pushing needs the user's "push".
+- Next: Phase 4 at reduced scope, which needs the user's approval of a plan via /lead. Archive these pipeline files to archive/phase3_* when it starts.
+
+## Resume point (saved 2026-11-13, about 22:20 local; user: "save the progress for now, we will continue later"; superseded by STATE above)
 - DONE: P3-1, P3-2, P3-3, P3-4, P3-5, P3-7; R11. TODO: P3-6 (needs R12-R16). P3-8 / R17 not approved.
 - R12 (qwen) STOPPED at the user's request at chair_500 311/500 (MME, HallusionBench, AMBER-d, AMBER-g complete; vqav2 0);
   R13 (internvl) never started. On resume: rerun R12 with the resume command in RUNS.md (about 20 min, log R12_resume.log),
@@ -135,7 +140,7 @@ check happens as soon as R15/R16 results exist (target Nov 18); remaining dates 
 - Quick check: --limit 5 with the user's key, cost printed
 - Acceptance: rows + meta with model id, date, cost; no key stored in the repo.
 - Dependencies: the user's decision and API key
-- Status: TODO (needs decision)
+- Status: DEFERRED (2026-11-15: the lead recommended skipping it in docs/pipeline/SCOPE_CHECK.md; the user replied "Do the next steps", taken as adopting the recommendations; reopen if the report needs a large-model reference)
 
 ---
 ## Incident log

@@ -88,4 +88,4 @@ Totals: laptop GPU about 5 h (R12, R13); Kaggle T4 x2 about 11-14 h (R14-R16) of
 - Command: `.venv/Scripts/python scripts/run_api_reference.py --manifest api_500 --out results/api/a1` (P3-8)
 - Machine: laptop, network only · Output: results/api/a1/ · Est.: < 1 h, cost < $50 (expected $5-20)
 - Depends on: P3-8 and the user's decision
-- Status: QUEUED (needs decision)
+- Status: DEFERRED (2026-11-15, with P3-8; see TASKS.md)

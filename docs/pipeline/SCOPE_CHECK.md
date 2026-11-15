@@ -1,5 +1,13 @@
 # Phase 3 scope check (R4.7): inputs for the user
 
+**Outcome (2026-11-15):** the user replied "Do the next steps" to the recommendations below, and the lead recorded them as adopted:
+1. R4.1/R4.2 are judged on absolute values, which is the SPEC criterion (within about 1 point of published).
+2. The official-script settings are accepted; no reruns.
+3. A1 (P3-8/R17) is deferred.
+4. Layer-targeted PAI (R4.4) is dropped under R4.7.
+
+The decision is written to HANDOFF.md. Pushing to GitHub still needs an explicit "push".
+
 Drafted by the lead on 2026-11-15, after all Phase 3 runs (R11-R16) finished; only R17/P3-8 (optional) is open.
 Every number below is in docs/pipeline/RESULTS.md. Source tables are `results/llava/rq4/rq4_repro.md` and `results/bench_baselines/bench_baselines.md`.
 

@@ -257,3 +257,106 @@ Verification: `.venv/Scripts/python -m pytest -q` → 642 passed, 1 skipped; ruf
 4. Control FP vs TP contrasts for the answer margin before the final report (protocol change).
 
 **Recommended next step:** in a new session, `/lead` resumes, posts the 5-line update and stops for the decisions above. On the user's go for Phase 3, archive the Phase 1-2 pipeline files (`docs/pipeline/archive/phase1_2_*.md`) and plan Phase 3 from PLAN (H2 loaders, R3.1-R3.4 detector v1, R4.1-R4.3 VCD/PAI on llava with the rebalancing control, A1, R4.7 scope check Nov 3). If the user sets a page limit, add a WRITE task to condense `reports/midterm/report.md` (numbers stay registry-checked) before Oct 27.
+
+## 2026-11-15: Phase 3 complete (benchmarks, detector v1, VCD/PAI reproduction; lead, /lead session)
+
+**Phase completed:** Phase 3. All tasks are done except P3-8 (deferred):
+- P3-1: loaders and manifests.
+- P3-2: scorers.
+- P3-3: benchmark runner.
+- P3-4: VCD and PAI.
+- P3-5: Kaggle bundle.
+- P3-6: analysis.
+- P3-7: detector stability fix.
+
+All runs are done except R17 (deferred):
+- R11: data prefetch.
+- R12, R13: qwen and internvl benchmarks on the laptop.
+- R14: llava benchmarks on Kaggle.
+- R15: llava VCD on Kaggle.
+- R16: llava PAI and pai_always on Kaggle.
+
+Verification on 2026-11-15: `pytest -q` gives 867 passed and 1 skipped; `ruff check vlmhall scripts tests` is clean. Everything is committed locally on main, which is ahead of origin/main. It is **not pushed**: that needs the user's "push".
+
+**Scope decision (R4.7).** Inputs and outcome are in `docs/pipeline/SCOPE_CHECK.md`. On 2026-11-15 the lead recommended the following; the user replied "Do the next steps", and the lead recorded the recommendations as adopted:
+1. R4.1/R4.2 are judged on absolute values, per the SPEC criterion (within about 1 point of published acc/F1 on the matching split).
+2. The official-script settings are accepted, with no reruns at the papers' stated settings:
+   - VCD: alpha 1, beta 0.2, noise step 500 (paper: beta 0.1, T 999).
+   - PAI: alpha 0.2 (paper: 0.5).
+3. A1 (P3-8/R17) is deferred.
+4. **Layer-targeted PAI (R4.4) is dropped.** At the published setting, PAI flips none of the 1,500 paired greedy answers, which leaves a layer-targeted variant little room. Per PLAN, Phase 4 therefore runs the full evaluation of the reproductions and the final detector only.
+
+**Requirements:**
+
+| ID | Status |
+|---|---|
+| H2, H3 | met. Loaders and frozen manifests for MME perception, HallusionBench, AMBER (discriminative and generative), CHAIR-500 and VQAv2-1000. All 18 model x benchmark cells are complete. |
+| R3.1-R3.4 | met as in PR #2, with fits stabilised by P3-7. Still partial: no attention or logit-lens features, and no AMBER test. |
+| R4.1 (VCD) | partially met. 4 of 6 split x metric cells (acc/F1) are within 1 point; adversarial is above the published value. |
+| R4.2 (PAI) | met. 3 of 4 cells are within 1 point; Table 2 accuracy is +1.17. |
+| R4.3 | met. Matched rebalancing control for every method. |
+| R4.7 | met (decision above). |
+| A1 | open, deferred. |
+
+**Acceptance (PLAN Phase 3):**
+- Each scorer is checked on a tiny fixture with a known answer (P3-2): met.
+- Detector AUROC with CI vs the confidence-only baseline on image-disjoint test data (RESULTS.md lines 2874-2917): met.
+- VCD/PAI POPE numbers on llava sit next to the published ones (`results/llava/rq4/rq4_repro.md`): met.
+- Scope decision written here: met.
+
+**Key results** (each value is in `docs/pipeline/RESULTS.md` at the line given):
+
+VCD and PAI reproduction on llava POPE:
+- **VCD vs published, accuracy:**
+  - random: ours 87.30, published 87.73 (line 2962).
+  - adversarial: ours 83.30, published 80.88 (line 2970).
+- **VCD vs our greedy baseline** (paired, n=500 per split):
+  - adversarial accuracy diff -2.40 points, CI [-4.80, -0.20] (line 2944).
+  - pooled diff -1.13 points (line 2945).
+- **PAI vs published** (mean of splits): accuracy 86.99 vs 85.82 (line 2986); F1 86.03 vs 85.97 (line 2987).
+- **PAI vs greedy:** 0 of 1,500 answers change, McNemar b = c = 0 (line 2955).
+- **The published VCD gains are measured against sampled decoding.** Against greedy and the matched yes-ratio control, neither method reduces hallucination on POPE.
+
+Detector v1:
+- **qwen, FP vs all other answers, H3a split** (lines 2874-2875): AUROC 0.948 with the cheap 7-feature set vs 0.849 for confidence alone; paired diff +0.099, CI [0.073, 0.128].
+- **internvl** (lines 2890-2891) and **llava** (lines 2906-2907) show the same pattern.
+
+Benchmark baselines (`results/bench_baselines/bench_baselines.md`):
+- **MME perception:** internvl 1628.7 (line 3022), llava 1514.1 (line 2994).
+- **qwen is best on hallucination:**
+  - HallusionBench all-question accuracy 63.1% (line 3009).
+  - AMBER yes/no accuracy 88.4% (line 3012).
+  - Lowest CHAIR_s: qwen 11.6, internvl 15.8, llava 25.2 (lines 3018, 3032, 3004).
+- **AMBER relation questions** are the weakest category for every model; llava scores 57.7% (line 3050).
+
+**Incidents:**
+- **P3-6:** the reproduction analysis compared each method to published values only on the 1,500 questions that greedy covers. The lead caught it in a spot-check. One reassignment added a method-alone table on all 9,000 questions.
+- **Lead errors, not code incidents:**
+  - A VCD spot-check grouped rows by `method`, which mixed vcd and vcd_sample.
+  - A NaN check read the literal VQAv2 answer "None" as missing, because pandas parses "None" as NA by default; the scorer uses csv and was unaffected.
+- **Operations:** Chrome connection problems delayed the Kaggle runs by about half a day. Kaggle allows 2 batch GPU sessions at once, so R14 waited for R16 to finish.
+
+**Deviations from the plan:**
+- **Schedule:** Phase 3 ran Nov 13-15, not Oct 28-Nov 3. The user said on 2026-11-13: "don't worry about the dates, we are falling behind, just start".
+- **Slack:** the submitted midterm moved the scope check to Nov 15 (met today) and the freeze to Nov 21, which leaves 6 days. The final report is due Dec 10.
+- **Compute:**
+  - R13 took 4 h 13 min against a 2 h estimate, because InternVL writes AMBER descriptions of about 618 tokens.
+  - llava benchmarks ran on Kaggle T4 x2 (fp16, device_map auto).
+  - qwen's chair_500 has one float32 row (q477671), from the designed per-item NaN fallback.
+
+**Known limitations:**
+1. **AMBER generative is length-confounded.** Mean description length: llava 89.6, qwen 151.1, internvl 618.2 tokens (lines 3036-3041). internvl's Hal 73.7 (line 3030) reflects length as much as grounding. CHAIR-500 is capped at 64 tokens.
+2. **Our VCD/PAI baseline and settings differ from the papers'.** We compare against greedy, not the paper's sampled "Regular" baseline. The settings differ too (external/README.md, "Protocol differences" item 5), as do the prompt, letterbox image handling and cache-free decoding.
+3. **The llava benchmark rows come from Kaggle T4s, and the qwen and internvl rows from the laptop RTX 5070 Ti.** fp16 differences between the two machines are small but not zero.
+4. **The margin confound from Phases 1-2 is still uncontrolled** (FPs sit nearer p = 0.5).
+
+**Recommended next step:**
+1. The user says "push" to publish the local commits.
+2. With the user's approval via `/lead`, start **Phase 4 at reduced scope** (R4.4 dropped). It covers:
+   - the full R4.5 metric set for greedy / VCD / PAI / rebalance on qwen and llava (internvl if time);
+   - paired tests;
+   - MME/VQAv2 deltas;
+   - the R3 final detector with the R1 and R2 features;
+   - the H9 recheck.
+   VCD/PAI on qwen run on the laptop GPU; anything more on llava needs Kaggle.
+3. Freeze Nov 21, then Phase 5 (report, figures, demo) toward Dec 10.
