@@ -22,13 +22,25 @@
   95% percentile CI from a cluster bootstrap by image_id (stats.bootstrap_indices). The difference to a
   reference score (the confidence-only detector) uses the same resamples, so it is paired. Replicates where a
   metric is undefined (no positive or no negative drawn) are left out and counted.
+
+R3 final (P4-5; scripts/train_detector.py --features-rows): the same model, grid and metrics on
+vlmhall.features.FEATURE_SETS_V2, still trained (and C tuned) on the POPE H3a train questions only, plus a second test
+set, AMBER discriminative, for the sets that need no counterfactual pass (``zero_pass_sets``: confidence, cheap,
+onepass; AMBER has no counterfactual runs). AMBER labels (``amber_test_set``; R3.4):
+- fp: the existence questions only (all have gt "no" in AMBER); fp = 1 iff the model answered "yes" (a hallucinated
+  object). Tested with the POPE fp/all detector.
+- error: every AMBER item (existence, attribute, relation); error = 1 iff the answer is wrong. Tested with the POPE
+  error/all detector.
+- The POPE fp/pred_yes detector (FP vs TP among "yes" answers) has no AMBER test: on the existence questions every
+  "yes" is an FP, so that population has one class.
+AMBER items are test-only: ``check_disjoint`` refuses AMBER images in the training data (I4).
 """
 
 from __future__ import annotations
 
 import math
 import warnings
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 import numpy as np
@@ -42,6 +54,8 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 from vlmhall import stats
+from vlmhall.features import extra_passes
+from vlmhall.manifests import normalize_answer
 
 C_GRID: tuple[float, ...] = tuple(float(c) for c in np.logspace(-3, 0, 7))  # half decades; capped at 1 (see above)
 N_FOLDS = 5
@@ -162,3 +176,120 @@ def evaluate(y: ArrayLike, score: ArrayLike, groups: ArrayLike, ref_score: Array
         if isinstance(v, np.floating):
             out[k] = float(v)
     return out
+
+
+def evaluate_vs_refs(y: ArrayLike, score: ArrayLike, groups: ArrayLike, ref_scores: Mapping[str, ArrayLike],
+                     n_boot: int = stats.N_BOOT, seed: int = 0, recall: float = TARGET_RECALL,
+                     allow_small: bool = False) -> dict[str, Any]:
+    """One metric row's test part: `evaluate` against every reference score in `ref_scores` (in order).
+
+    Keys: n_test, n_test_pos, n_test_images, <metric> with _ci_lo / _ci_hi, n_boot_undefined and small_n (from the
+    first reference's call), then for each reference r: <metric>_diff_vs_<r> with _ci_lo / _ci_hi (paired: the same
+    cluster resamples as the score's own CIs).
+    """
+    if not ref_scores:
+        raise ValueError("need at least one reference score")
+    rec: dict[str, Any] = {}
+    for i, (ref, r) in enumerate(ref_scores.items()):
+        res = evaluate(y, score, groups, ref_score=r, n_boot=n_boot, seed=seed, recall=recall,
+                       allow_small=allow_small)
+        if i == 0:
+            rec.update({"n_test": res["n"], "n_test_pos": res["n_pos"], "n_test_images": res["n_groups"],
+                        **{k: res[k] for m in METRIC_NAMES for k in (m, f"{m}_ci_lo", f"{m}_ci_hi")},
+                        "n_boot_undefined": res["n_boot_undefined"], "small_n": res["n_pos"] < SMALL_N_POS})
+        for m in METRIC_NAMES:
+            rec[f"{m}_diff_vs_{ref}"] = res[f"{m}_diff_vs_ref"]
+            rec[f"{m}_diff_vs_{ref}_ci_lo"] = res[f"{m}_diff_ci_lo"]
+            rec[f"{m}_diff_vs_{ref}_ci_hi"] = res[f"{m}_diff_ci_hi"]
+    return rec
+
+
+# --------------------------------------------------------------------------- R3 final: AMBER test set (P4-5)
+
+AMBER_BENCHMARK = "amber"
+AMBER_EXISTENCE = "existence"
+# POPE training task (label, population) -> AMBER test population; fp/pred_yes has none (module docstring).
+AMBER_TEST_TASKS: dict[tuple[str, str], str] = {("fp", "all"): AMBER_EXISTENCE, ("error", "all"): "all"}
+MANIFEST_KEY: tuple[str, ...] = ("benchmark", "split", "question_id")
+
+
+def zero_pass_sets(feature_sets: Mapping[str, Sequence[str]]) -> dict[str, tuple[str, ...]]:
+    """The feature sets that need no extra forward pass (vlmhall.features.extra_passes == 0), in order."""
+    return {k: tuple(v) for k, v in feature_sets.items() if extra_passes(v) == 0}
+
+
+def first_per_split(manifest: pd.DataFrame, k: int) -> pd.DataFrame:
+    """The first k rows of each split, in manifest order (the --limit rule of the final detector)."""
+    if isinstance(k, bool) or int(k) != k or k < 1:
+        raise ValueError(f"k must be a positive integer, got {k!r}")
+    return manifest.groupby("split", sort=False).head(int(k)).reset_index(drop=True)
+
+
+def align_to_manifest(features: pd.DataFrame, manifest: pd.DataFrame,
+                      key: Sequence[str] = MANIFEST_KEY) -> pd.DataFrame:
+    """The feature rows (vlmhall.features.onepass_features) of the manifest items, one per item, in manifest order.
+
+    Rows of items not in the manifest are dropped. Raises ValueError if an item has no row, or a row's gt answer
+    (gt_yes) or image_id differs from the manifest's answer / image_id.
+    """
+    key = list(key)
+    man = manifest.astype({c: str for c in key})
+    feats = features.astype({c: str for c in key})
+    for name, df in (("manifest", man), ("feature rows", feats)):
+        if df.duplicated(key).any():
+            raise ValueError(f"{name} repeat {int(df.duplicated(key).sum())} {tuple(key)} keys")
+    left = man[[*key, "image_id", "answer"]].rename(columns={"image_id": "_man_image_id", "answer": "_man_answer"})
+    m = left.merge(feats, on=key, how="left", validate="one_to_one", indicator=True)
+    missing = m["_merge"] != "both"
+    if missing.any():
+        ex = ["/".join(t) for t in m.loc[missing, key].head(3).itertuples(index=False)]
+        raise ValueError(f"{int(missing.sum())} of {len(m)} manifest items have no feature row, e.g. {ex}")
+    gt = (m["_man_answer"].map(normalize_answer) == "yes").astype(int)
+    if (gt != m["gt_yes"].astype(int)).any():
+        raise ValueError(f"{int((gt != m['gt_yes'].astype(int)).sum())} feature rows have a gt answer that differs "
+                         "from the manifest")
+    if (m["_man_image_id"].astype(str) != m["image_id"].astype(str)).any():
+        raise ValueError("feature rows have an image_id that differs from the manifest")
+    return m.drop(columns=["_man_image_id", "_man_answer", "_merge"]).reset_index(drop=True)
+
+
+def amber_test_set(features: pd.DataFrame, label: str) -> tuple[str, pd.DataFrame]:
+    """(population, test rows) of AMBER discriminative for one label (module docstring; R3.4).
+
+    features: one row per AMBER item with split, image_id, gt_yes and pred_yes (vlmhall.features.onepass_features).
+    - "fp": the existence questions; all must have gt "no" (else ValueError); fp = pred_yes. Population "existence".
+    - "error": every item; error = 1 iff pred_yes != gt_yes. Population "all".
+    The label column is recomputed here from gt_yes / pred_yes; outcome is left as given.
+    """
+    missing = [c for c in ("split", "image_id", "gt_yes", "pred_yes") if c not in features.columns]
+    if missing:
+        raise ValueError(f"AMBER features lack columns {missing}")
+    gt, pred = features["gt_yes"].astype(int), features["pred_yes"].astype(int)
+    if label == "fp":
+        sel = features["split"].astype(str) == AMBER_EXISTENCE
+        if not sel.any():
+            raise ValueError("no AMBER existence questions: the fp label needs them")
+        if (gt[sel] != 0).any():
+            raise ValueError(f"{int((gt[sel] != 0).sum())} AMBER existence questions have gt 'yes'; the fp rule "
+                             "assumes all are 'no'")
+        out = features[sel].copy()
+        out["fp"] = pred[sel].to_numpy()
+        return AMBER_EXISTENCE, out.reset_index(drop=True)
+    if label == "error":
+        if features.empty:
+            raise ValueError("no AMBER items")
+        out = features.copy()
+        out["error"] = (gt != pred).astype(int).to_numpy()
+        return "all", out.reset_index(drop=True)
+    raise ValueError(f"no AMBER rule for label {label!r} (known: fp, error)")
+
+
+def check_disjoint(train: pd.DataFrame, test: pd.DataFrame, name: str = "AMBER") -> None:
+    """Raise ValueError if a test image or (split, question_id) key is in the training data (I4)."""
+    shared = set(train["image_id"].astype(str)) & set(test["image_id"].astype(str))
+    if shared:
+        raise ValueError(f"{len(shared)} {name} images are in the training data, e.g. {sorted(shared)[:3]}")
+    keys = set(zip(train["split"].astype(str), train["question_id"].astype(str), strict=True))
+    clash = keys & set(zip(test["split"].astype(str), test["question_id"].astype(str), strict=True))
+    if clash:
+        raise ValueError(f"{len(clash)} {name} (split, question_id) keys are in the training data")

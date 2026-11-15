@@ -1,6 +1,7 @@
 """Build a self-contained Kaggle bundle for a llava run (kaggle/README.md): --job rq1 (default) for RQ1 (R7),
 --job rq2 for RQ2 (R10), --job rq4repro for the VCD / PAI POPE reproduction (R15, R16), --job bench for the
-benchmark baselines (P3-3: scripts/run_bench.py on the six benchmark manifests).
+benchmark baselines (P3-3: scripts/run_bench.py on the six benchmark manifests), --job phase4 for the Phase 4 llava
+runs (R20, P4-3: kaggle/run_llava_phase4.sh with JOB=greedy9000 | bench_vcd | bench_pai | features).
 
 Contents (paths relative to the zip root, nothing else):
 - every job: vlmhall/**/*.py and scripts/**/*.py (no __pycache__, no other files), kaggle/README.md and
@@ -17,6 +18,11 @@ Contents (paths relative to the zip root, nothing else):
   amber_gen, chair_500, vqav2_1000) + .meta.json, and kaggle/run_llava_bench.sh, which runs scripts/run_bench.py
   once per benchmark (rows only; scored on the laptop after the import). The images are not bundled: MME and
   HallusionBench come from the pinned HF parquet files, COCO by URL, AMBER from a Kaggle dataset the user attaches.
+- phase4 (dist/kaggle_llava_phase4.zip): manifests/pope_full_9000 (JOB=greedy9000: scripts/run_pope.py --method
+  greedy), pope_analysis_1500 and the six benchmark manifests (JOB=bench_vcd / bench_pai: scripts/run_bench.py
+  --method vcd | pai with the P4-1 KV-cached decoding; JOB=features: scripts/run_rq3_features.py, P4-2, on
+  pope_analysis_1500 and amber_disc), each with its .meta.json, and kaggle/run_llava_phase4.sh. The other jobs'
+  bundles are unchanged.
 
 Files are stored byte for byte (the manifests keep their sha256), except that *.sh files are always stored with LF
 line endings (CRLF and lone CR -> LF), whatever the working copy has (git's core.autocrlf may check them out as
@@ -35,6 +41,7 @@ named like another job's bundle (e.g. --job rq2 --out .../kaggle_llava_rq1.zip) 
     .venv/Scripts/python scripts/make_kaggle_bundle.py --job rq2
     .venv/Scripts/python scripts/make_kaggle_bundle.py --job rq4repro
     .venv/Scripts/python scripts/make_kaggle_bundle.py --job bench
+    .venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4
 """
 
 from __future__ import annotations
@@ -127,7 +134,23 @@ BENCH_JOB = Job(
      "vlmhall/data/coco.py", "vlmhall/data/vqav2.py", "vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py",
      "vlmhall/decoding/pai.py", "vlmhall/attention.py", "scripts/run_bench.py", "scripts/run_pope.py"),
 )
-JOBS: dict[str, Job] = {j.name: j for j in (RQ1_JOB, RQ2_JOB, RQ4REPRO_JOB, BENCH_JOB)}
+# phase4 (R20, P4-3): one bundle for the four Phase 4 llava jobs of kaggle/run_llava_phase4.sh (JOB=...):
+# greedy9000 (pope_full_9000, the run manifest), bench_vcd / bench_pai (the six benchmark manifests) and features
+# (pope_analysis_1500 and amber_disc). P4-1's KV-cached VCD / PAI decoding and P4-2's one-pass feature runner are
+# required files.
+PHASE4_MANIFESTS: tuple[str, ...] = ("pope_full_9000", "pope_analysis_1500", *BENCH_MANIFESTS)
+PHASE4_CODE_P41: tuple[str, ...] = ("vlmhall/decoding/__init__.py", "vlmhall/decoding/vcd.py",
+                                    "vlmhall/decoding/pai.py", "vlmhall/bench.py", "scripts/run_bench.py")
+PHASE4_CODE_P42: tuple[str, ...] = ("vlmhall/rq3_features.py", "scripts/run_rq3_features.py")
+PHASE4_JOB = Job(
+    "phase4", "dist/kaggle_llava_phase4.zip", PHASE4_MANIFESTS,
+    ("kaggle/README.md", "kaggle/run_llava_phase4.sh", "kaggle/requirements-kaggle.txt"),
+    ("vlmhall/__init__.py", "vlmhall/models.py", "vlmhall/attention.py", "vlmhall/bench_metrics.py",
+     "vlmhall/data/__init__.py", "vlmhall/data/pope.py", "vlmhall/data/mme.py", "vlmhall/data/hallusionbench.py",
+     "vlmhall/data/amber.py", "vlmhall/data/coco.py", "vlmhall/data/vqav2.py", *PHASE4_CODE_P41, *PHASE4_CODE_P42,
+     "scripts/run_pope.py"),
+)
+JOBS: dict[str, Job] = {j.name: j for j in (RQ1_JOB, RQ2_JOB, RQ4REPRO_JOB, BENCH_JOB, PHASE4_JOB)}
 DEFAULT_JOB = RQ1_JOB.name
 
 

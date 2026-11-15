@@ -1,8 +1,9 @@
-# kaggle/: llava RQ1 (run R7), RQ2 (run R10), the VCD / PAI reproduction (runs R15, R16) and the benchmark baselines (P3-3) on Kaggle
+# kaggle/: llava RQ1 (run R7), RQ2 (run R10), the VCD / PAI reproduction (runs R15, R16), the benchmark baselines (P3-3) and Phase 4 (run R20) on Kaggle
 
 Sections 1–4 and the exit-status table below are the RQ1 run. The RQ2 run (R10) has its own bundle and script; see
 section 5. The VCD / PAI POPE runs (R15, R16) have their own bundle and script too; see section 6. The benchmark
-baselines (P3-3) have their own bundle and script as well; see section 7.
+baselines (P3-3) have their own bundle and script as well; see section 7. The Phase 4 runs (R20: POPE greedy on
+`pope_full_9000`, the benchmarks with VCD and PAI, the RQ3 features) share one bundle and one script; see section 8.
 
 The RQ1 bundle scores `llava-hf/llava-1.5-7b-hf` on `pope_analysis_1500` (1,500 questions) in all seven RQ1 conditions.
 That is 10,500 forwards (9,000 with an image, 1,500 text-only), written as 10,500 rows. The run uses a Kaggle
@@ -28,6 +29,7 @@ python scripts/run_rq1.py --model llava --manifest pope_analysis_1500 --device c
 | `run_llava_rq2.sh` | The same steps for the RQ2 run (section 5). It is only in the RQ2 bundle. |
 | `run_llava_rq4repro.sh` | The same steps for the VCD / PAI runs (section 6), one method after another (`METHOD=...`). It is only in the rq4repro bundle. |
 | `run_llava_bench.sh` | The same steps for the benchmark baselines (section 7), one benchmark after another (`BENCHMARK=...`). It is only in the bench bundle. |
+| `run_llava_phase4.sh` | The same steps for the Phase 4 runs (section 8), one `JOB=...` per session. It is only in the phase4 bundle. |
 | `requirements-kaggle.txt` | The pinned libraries (`transformers==5.17.0`, `accelerate==1.15.0`, `datasets==5.0.1`, `huggingface-hub==1.33.0`, `hf-xet==1.6.0`, `tokenizers==0.23.2`, `safetensors==0.8.0`). Kaggle's own torch, numpy, pandas and Pillow are kept. |
 | `README.md` | This file. |
 
@@ -532,3 +534,159 @@ entry also the benchmark folder itself).
 | 3 | Stopped by the memory guard between items. The rows are kept; rerun the same cell to resume. |
 | 124 | Stopped at `MAX_HOURS`. Resume as in section 7.3. |
 | other | A crash. See that benchmark's `rows.log`. |
+
+## 8. Phase 4: llava greedy POPE, benchmarks with VCD and PAI, RQ3 features (run R20, task P4-3)
+
+One bundle (`dist/kaggle_llava_phase4.zip`) and one script (`kaggle/run_llava_phase4.sh`) serve the four Phase 4
+llava jobs. Each session runs one `JOB`:
+
+| `JOB` | What it runs | Folder |
+|---|---|---|
+| `greedy9000` | `scripts/run_pope.py --method greedy --conditions original` on `pope_full_9000` (9,000 questions; the R4.5 greedy rows and the H9 recheck) | `results/llava/rq4/greedy/` |
+| `bench_vcd` | `scripts/run_bench.py --method vcd --decode-cache on --no-score`, one run per `BENCHMARK` entry (default all six, in the order of section 7) | `results/llava/bench/<benchmark>_vcd/` |
+| `bench_pai` | the same with `--method pai` | `results/llava/bench/<benchmark>_pai/` |
+| `features` | `scripts/run_rq3_features.py` (one eager forward per question: per-layer image-attention mass and logit lens) on `pope_analysis_1500`, then `amber_disc` | `results/llava/rq3_features/<manifest>/` |
+
+All four use fp16 (`--dtype float16`), no quantization (SPEC I6), `--device-map auto` over the two T4s and the
+336×336 letterbox canvas (576 visual tokens; 0 for HallusionBench's text-only questions). PAI and the features read
+or change attention under eager attention, so they never run in bf16. The VCD and PAI settings are the published
+POPE settings (`external/README.md`, `vlmhall/decoding/`); the script passes none of its own. The benchmark runs use
+P4-1's KV-cached generation (`--decode-cache on`, recorded in each meta's `decode_cache` and `method_settings`). The
+run command for `JOB=bench_vcd` and `chair_500` is:
+
+```bash
+python scripts/run_bench.py --model llava --benchmark chair_500 --method vcd --decode-cache on --device cuda \
+    --device-map auto --dtype float16 --no-score --out /kaggle/working/results/llava/bench --min-free-gb 9
+```
+
+The AMBER entries and `amber_disc` under `features` add `--amber-images <dir>`. The features runs pass
+`--ref-rows none`: the bundle has no `results/`, so the eager vs sdpa p_yes comparison (P4-2) is done on the laptop
+after the import. The script runs its commands with the same steps as the other scripts (pins, environment and GPU
+check, resume from `/kaggle/input`, `MAX_HOURS`, zip). Its code copy goes to `/tmp/vlmhall_kaggle_phase4`, and the
+data cache to `/tmp/vlmhall_data_cache` (`VLMHALL_DATA_CACHE`).
+
+### 8.1 Build the phase4 bundle (laptop)
+
+```bash
+.venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4
+```
+
+- This writes `dist/kaggle_llava_phase4.zip`, plus `dist/kaggle_llava_phase4.meta.json` and `.log`. The other jobs
+  are unchanged, and an `--out` named like one of their bundles is refused.
+- It holds:
+  - `vlmhall/` and `scripts/` (`.py` files only). P4-1's decoding (`vlmhall/decoding/`, `vlmhall/bench.py`,
+    `scripts/run_bench.py`) and P4-2's feature runner (`vlmhall/rq3_features.py`, `scripts/run_rq3_features.py`) are
+    required files: the build fails without them;
+  - `manifests/pope_full_9000.csv`, `manifests/pope_analysis_1500.csv` and the six benchmark manifests, each with
+    its `.meta.json`;
+  - `kaggle/README.md`, `kaggle/requirements-kaggle.txt` and `kaggle/run_llava_phase4.sh`.
+- It holds no images (as in section 7.1). POPE, MME and HallusionBench come from Hugging Face and COCO by URL, so
+  **Internet: On** is needed.
+- **Build from a clean commit**, as in section 6.1: `git_dirty` must be `false` in the zip comment and the meta. Note
+  the zip sha256 in docs/pipeline/RUNS.md (R20).
+
+### 8.2 Upload and run
+
+1. Upload `dist/kaggle_llava_phase4.zip` as a **New Dataset** (e.g. `vlmhall-kaggle-llava-phase4`, **Private**).
+   If the dataset shows the `.zip` itself, unzip it first, as in section 2:
+   `!unzip -oq /kaggle/input/<dataset>/kaggle_llava_phase4.zip -d /kaggle/working/bundle_p4`, then
+   `!JOB=greedy9000 bash /kaggle/working/bundle_p4/kaggle/run_llava_phase4.sh`.
+2. **The AMBER images (HUMAN)**, for `bench_vcd` / `bench_pai` with an AMBER entry and for `features`: attach the
+   AMBER image dataset from section 7.2. The script finds the folder holding `AMBER_1.jpg` under `/kaggle/input`;
+   set `AMBER_IMAGES=<dir>` if there are several. Without it, such a run stops before anything runs (status 1).
+3. Use the notebook settings from section 2: **GPU T4 x2**, **Internet: On**, and **Add Input** → the phase4 dataset
+   (and the AMBER images).
+4. **Check run first (`LIMIT=5`), once per `JOB`.** A check run writes only below
+   `/kaggle/working/results_check/` (`llava/rq4_limit5/greedy/`, `llava/bench_limit5/<benchmark>_<method>/`,
+   `llava/rq3_features_limit5/<manifest>/`) and `results_check.zip`. It never writes into `/kaggle/working/results/`
+   and never resumes from earlier rows; the script refuses to start if an output path would leave `results_check/`:
+   ```
+   !LIMIT=5 JOB=bench_vcd bash "$(find /kaggle/input -path '*kaggle/run_llava_phase4.sh' | head -1)"
+   ```
+   At the end the script prints one line per run: rows `5 of 5`, the greedy check where the runner has one
+   (`5/5 (PASS)`; with 5 items, one disagreement already fails 9/10), `decode_cache` (`on` for the generative
+   benchmarks), `dtype float16`, `0 fallback(s)` and the seconds per forward. Report a failure before starting the
+   full runs. To check the files on the laptop, dry-run their import with `--limit 5` (section 8.4).
+5. **Full runs: one `JOB` per session**, for example:
+   ```
+   !JOB=greedy9000 bash "$(find /kaggle/input -path '*kaggle/run_llava_phase4.sh' | head -1)"
+   ```
+   `BENCHMARK` lists the benchmarks for `bench_vcd` / `bench_pai` (comma- or space-separated, default `all`), e.g.
+   `BENCHMARK=mme_perception,hallusionbench,chair_500,vqav2_1000` without AMBER (the quota fallback in RUNS.md R20).
+   Kaggle runs two batch sessions at once, so two jobs can run side by side, each in its own notebook. For an
+   unattended run, use **Save & Run All (Commit)** with that cell.
+6. `DRY_RUN=1` in front of `bash` prints the planned commands and folders (`PLAN` / `CMD` lines) and exits before
+   anything is copied, installed, run or written.
+
+**Expected time.** docs/pipeline/RUNS.md (R20) estimates about 1.5 h for `greedy9000`, 4–5 h for `features`, 8–9 h
+for `bench_pai` and 9–10 h for `bench_vcd`. These are planning estimates, not measurements. Each log prints the
+seconds per item and an ETA, and each `rows.meta.json` records the measured times.
+
+Notes:
+- **Sequence and `MAX_HOURS`** work as in section 6.2: after status 0 or 2 the next run of the job starts, any other
+  status stops the sequence, and no run starts once the session's budget is used up. A job longer than one session
+  (`bench_vcd`, `bench_pai`) is resumed in the next session (section 8.3).
+- **fp32 fallback.** An item whose fp16 logits are NaN/inf is re-scored in fp32. llava-7b in fp32 does not fit on two
+  T4s, so such an item stops the run with an error. Report it.
+
+### 8.3 Resume
+
+As in section 6.3, per run folder: a rerun scores only the missing keys, a complete run loads no model, and a new
+session finds the earlier rows of each folder (`results/llava/rq4/greedy/`,
+`results/llava/bench/<benchmark>_<method>/`, `results/llava/rq3_features/<manifest>/`) under `/kaggle/input`.
+`RESUME_FROM=<dir>` may hold `results/llava/<folder>/` or the last folder name (`greedy`, `<benchmark>_<method>`,
+`<manifest>`); with a single run (`greedy9000`, or one `BENCHMARK` entry) also the folder itself. A `LIMIT` run
+never resumes.
+
+### 8.4 Copy the results back and import them (laptop)
+
+1. Download `results.zip` into a scratch place, e.g. `dist/kaggle_out_p4/` (one folder per notebook and version).
+2. Check each `rows.meta.json`: `counts.complete` is `true`, `greedy_check.passed` is `true` where there is one,
+   `dtype` is `"float16"`, `fallbacks` is empty and `device_map` is `"auto"`.
+3. Import each run folder with `scripts/import_kaggle_results.py`, `--dry-run` first, then without:
+   ```bash
+   .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_p4/results.zip --model llava \
+       --experiment rq4 --method greedy --manifest pope_full_9000 --source-note "<notebook> Version <n>"
+   .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_p4/results.zip --model llava \
+       --experiment bench --method vcd --manifest chair_500 --source-note "<notebook> Version <n>"
+   .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_p4/results.zip --model llava \
+       --experiment rq3_features --manifest amber_disc --source-note "<notebook> Version <n>"
+   ```
+   Use `--method pai` for the `bench_pai` folders, one import per benchmark, and `--manifest pope_analysis_1500` for
+   the other features folder. Each import writes its folder below `results/llava/` and an `import.json`, and never
+   overwrites. It refuses the import (nothing written) unless:
+   - every manifest item (the first `--limit` for a check run) has exactly its row, with the runner's header;
+   - `p_yes` / logits are finite (VCD / PAI: -inf only where the method masked every yes / no variant), the
+     generative rows have `n_new_tokens` >= 1, and the features rows have finite `attn_img_L<l>` / `lens_gap_L<l>`
+     values, `attn_implementation` eager, the meta's `n_layers` and no bf16 dtype;
+   - `n_visual_tokens` is 576 (0 without an image) and the `model` and `method` columns are right;
+   - the manifest sha256 matches, the meta's benchmark is the manifest's, and the greedy check passed (POPE, the
+     yes/no benchmarks, the features);
+   - `greedy`: method `greedy`, conditions `[original]`, no method settings; `vcd` / `pai`: `method_settings`,
+     `decode_cache` and `generation` are the published settings with `--decode-cache on`.
+
+   A `LIMIT=5` check run is imported with `--limit 5` (folders `rq4_limit5/greedy/`,
+   `bench_limit5/<benchmark>_<method>/`, `rq3_features_limit5/<manifest>/`); use `--dry-run` for it.
+4. Score the imported benchmark rows (no model is loaded; this writes `scores.json` next to each benchmark's rows):
+   ```bash
+   .venv/Scripts/python scripts/run_bench.py --model llava --benchmark all --method vcd --score-only \
+       --out results/llava/bench
+   ```
+   and the same with `--method pai` (list only the imported benchmarks if some are missing).
+5. The lead records the bundle sha256, the Kaggle GPU, the notebook version and the time in docs/pipeline/RUNS.md
+   (R20).
+
+### 8.5 Exit status of `run_llava_phase4.sh`
+
+| Status | Meaning |
+|---|---|
+| 0 | Every run of the job is done. |
+| 1 | Error. Causes include a bad `JOB`, `BENCHMARK`, `LIMIT` or `MAX_HOURS`, missing AMBER images, the wrong bundle, too little free VRAM, no GPU, or rows of another model or setting in a folder. See that run's `rows.log`. |
+| 2 | Every run ran, but a greedy check is below 9/10 (H5). Report it before using those rows. |
+| 3 | Stopped by the memory guard between items. The rows are kept; rerun the same cell to resume. |
+| 124 | Stopped at `MAX_HOURS`. Resume as in section 8.3. |
+| other | A crash. See that run's `rows.log`. |
+
+The last lines of the output list each run's status. Once the runs have started, `results.zip` is written in every
+case (`results_check.zip` for a `LIMIT` run). An error in `JOB`, `BENCHMARK`, `LIMIT`, `MAX_HOURS`, the AMBER images
+or the bundle stops the script before anything runs, so then nothing is zipped.

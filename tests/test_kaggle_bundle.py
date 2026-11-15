@@ -299,7 +299,7 @@ def test_main_writes_zip_meta_and_log(mk: ModuleType, tree: Path, tmp_path: Path
 # --------------------------------------------------------------------------- jobs: rq1 unchanged, rq2
 
 def test_jobs_rq1_is_the_original_bundle_and_rq2_runs_pope_rq2_300(mk: ModuleType) -> None:
-    assert set(mk.JOBS) == {"rq1", "rq2", "rq4repro", "bench"} and mk.DEFAULT_JOB == "rq1"
+    assert set(mk.JOBS) == {"rq1", "rq2", "rq4repro", "bench", "phase4"} and mk.DEFAULT_JOB == "rq1"
     rq1, rq2 = mk.JOBS["rq1"], mk.JOBS["rq2"]
     assert (rq1.default_out, rq1.manifest_files, rq1.kaggle_files, rq1.required_code, rq1.not_frozen_hint) == (
         "dist/kaggle_llava_rq1.zip", mk.MANIFEST_FILES, mk.KAGGLE_FILES, mk.REQUIRED_CODE, None)

@@ -1,9 +1,9 @@
 """Import a Kaggle run's outputs (R7 llava RQ1, R10 llava RQ2, R15 / R16 llava VCD / PAI on POPE, the P3-3 llava
-benchmark baselines) into results/<model>/<experiment>/, validated and with provenance, so nobody copies run output
-by hand (SPEC I1, I2, I3, H4, H5; kaggle/README.md sections 4, 5.4, 6.4 and 7.4).
+benchmark baselines, the R20 Phase 4 runs) into results/<model>/<experiment>/, validated and with provenance, so
+nobody copies run output by hand (SPEC I1, I2, I3, H4, H5; kaggle/README.md sections 4, 5.4, 6.4, 7.4 and 8.4).
 
 Source: --zip <results.zip> (the archive kaggle/run_llava_rq1.sh / run_llava_rq2.sh / run_llava_rq4repro.sh /
-run_llava_bench.sh write)
+run_llava_bench.sh / run_llava_phase4.sh write)
 or --dir <unzipped folder>. The run folder is found by its tail <model>/<experiment>/{rows.csv,rows.meta.json,
 rows.log} under any leading path (results/, kaggle/working/results/, none); exactly one such folder must hold a
 rows.csv, and all three files must be there. --limit K imports a Kaggle check run instead (LIMIT=K): folder
@@ -11,25 +11,41 @@ rows.csv, and all three files must be there. --limit K imports a Kaggle check ru
 questions, destination <out>/<model>/<experiment>_limitK/.
 
 --experiment rq4 (scripts/run_pope.py --method rows; run_pope keeps one rows file per method and setting) needs
---method vcd | pai | pai_always: the run folder is <model>/rq4/<method>/ (check runs <model>/rq4_limitK/<method>/),
-imported into <out>/<model>/rq4/<method>/. pai_always is run_pope.py --method pai --pai-first-token always (the
-R16 ablation), kept apart from the official pai rows.
+--method vcd | pai | pai_always | greedy: the run folder is <model>/rq4/<method>/ (check runs
+<model>/rq4_limitK/<method>/), imported into <out>/<model>/rq4/<method>/. pai_always is run_pope.py --method pai
+--pai-first-token always (the R16 ablation), kept apart from the official pai rows. greedy is run_pope.py --method
+greedy --conditions original (kaggle/run_llava_phase4.sh JOB=greedy9000): run_pope's plain ROW_COLUMNS, one row per
+question in condition original, all logits finite, meta method greedy with conditions [original] and no method
+settings.
 
---experiment bench (scripts/run_bench.py greedy rows, kaggle/run_llava_bench.sh) takes --manifest = one of the six
-benchmark manifests (BENCH_MANIFESTS): the run folder is <model>/bench/<manifest>/ (check runs
-<model>/bench_limitK/<manifest>/), imported into <out>/<model>/bench/<manifest>/. Its rows are checked against
-vlmhall.bench.ROW_COLUMNS and keyed (benchmark, split, question_id, method = greedy) over the first --limit manifest
-rows; p_yes / yes_logit / no_logit are checked on the yes/no benchmarks, n_new_tokens (an integer >= 1) on the
-generative ones; n_visual_tokens is 0 on rows without an image_id (HallusionBench non_image) and 576 otherwise; the
-meta's benchmark must be --manifest and its method greedy; the greedy check is required on the yes/no benchmarks
-only. Scoring is a separate step (scripts/run_bench.py --score-only), which writes scores.json next to the import.
+--experiment bench (scripts/run_bench.py rows; kaggle/run_llava_bench.sh greedy, run_llava_phase4.sh JOB=bench_vcd /
+bench_pai) takes --manifest = one of the six benchmark manifests (BENCH_MANIFESTS) and an optional --method greedy
+(default) | vcd | pai: the run folder is <model>/bench/<manifest>/ for greedy and <model>/bench/<manifest>_<method>/
+for vcd / pai (check runs <model>/bench_limitK/<...>/), imported into the same folder under <out>/<model>/. Its rows
+are checked against vlmhall.bench.ROW_COLUMNS and keyed (benchmark, split, question_id, method) over the first
+--limit manifest rows; p_yes / yes_logit / no_logit are checked on the yes/no benchmarks (vcd / pai: a -inf logit is
+accepted where the method masked every variant, as for rq4), n_new_tokens (an integer >= 1) on the generative ones;
+n_visual_tokens is 0 on rows without an image_id (HallusionBench non_image) and 576 otherwise; the meta's benchmark
+must be --manifest and its method --method; for vcd / pai its method_settings, decode_cache and generation must be
+the published settings with the KV-cached decoding of the Kaggle job (--decode-cache on; vlmhall.bench); the greedy
+check is required on the yes/no benchmarks only. Scoring is a separate step (scripts/run_bench.py --score-only),
+which writes scores.json next to the import.
+
+--experiment rq3_features (scripts/run_rq3_features.py rows, run_llava_phase4.sh JOB=features) takes --manifest
+pope_analysis_1500 or amber_disc (RQ3_MANIFESTS): the run folder is <model>/rq3_features/<manifest>/ (check runs
+<model>/rq3_features_limitK/<manifest>/). The rows must have vlmhall.rq3_features.row_columns(n_layers) as header
+(n_layers from the meta, a positive integer, also checked on every row), one row per first --limit manifest row in
+condition original, finite p_yes / yes_logit / no_logit and finite attn_img_L<l> / lens_gap_L<l> values, 576 visual
+tokens, attn_implementation eager and no bfloat16 dtype; the meta's benchmark must be the manifest's benchmark
+column (pope / amber) and its greedy check must pass.
 
 Validation (any failure: exit 1, nothing written):
-- rows.csv: the runner's exact header (scripts/run_pope.py ROW_COLUMNS for rq1, METHOD_ROW_COLUMNS for rq4,
-  scripts/run_rq2.py for rq2), no torn or malformed record; every (benchmark, split, question_id, condition) key of
-  the manifest's questions x the expected conditions present exactly once (rq1: the seven R1.1 conditions; rq2:
-  rq2_unmasked + knockout_L00 .. knockout_L<n_layers - 1>, n_layers from the meta; rq4: vcd + vcd_sample for vcd,
-  pai for pai and pai_always), no extra key, no duplicate key; p_yes, yes_logit and no_logit finite numbers on every
+- rows.csv: the runner's exact header (scripts/run_pope.py ROW_COLUMNS for rq1 and rq4 greedy, METHOD_ROW_COLUMNS
+  for rq4 vcd / pai, scripts/run_rq2.py for rq2), no torn or malformed record; every (benchmark, split, question_id,
+  condition) key of the manifest's questions x the expected conditions present exactly once (rq1: the seven R1.1
+  conditions; rq2: rq2_unmasked + knockout_L00 .. knockout_L<n_layers - 1>, n_layers from the meta; rq4: vcd +
+  vcd_sample for vcd, pai for pai and pai_always, original for greedy), no extra key, no duplicate key; p_yes,
+  yes_logit and no_logit finite numbers on every
   row (rq4: yes_logit / no_logit may be -inf where the method's plausibility set excludes every yes / no variant,
   i.e. where yes_plausible / no_plausible is 0 outside a two-way fallback; that is the method's score, not a NaN);
   n_visual_tokens = 576 (llava) on image rows and 0 on no_image rows; the model column equal to the model id; for
@@ -38,7 +54,7 @@ Validation (any failure: exit 1, nothing written):
   manifests/<name>.csv sha256 (I3); limit = --limit; greedy_check.passed is true (H5; required for rq1 and rq4,
   checked when present for rq2, whose runner records none); rq2: n_layers a positive integer; rq4: method = run_pope's
   --method and method_settings = the published POPE settings for --method (RQ4_METHODS; pai_always differs from pai
-  in first_token only), with the meta's seed.
+  in first_token only), with the meta's seed (greedy: no method settings, conditions [original]).
 
 Writing: refuses (exit 1, names the files) when the destination already holds rows.csv, rows.meta.json, rows.log or
 import.json; there is no --force (I2: reruns go through the run script). The three files are written byte for byte
@@ -56,6 +72,10 @@ failed, copy check failed); 2 bad arguments.
         --manifest pope_analysis_1500 --source-note "..." --dry-run
     .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_rq4/results.zip --model llava \\
         --experiment rq4 --method vcd --manifest pope_full_9000 --source-note "..."
+    .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_p4/results.zip --model llava \\
+        --experiment bench --method pai --manifest chair_500 --source-note "..." --dry-run
+    .venv/Scripts/python scripts/import_kaggle_results.py --zip dist/kaggle_out_p4/results.zip --model llava \\
+        --experiment rq3_features --manifest amber_disc --source-note "..." --dry-run
 """
 
 from __future__ import annotations
@@ -71,7 +91,7 @@ import shlex
 import sys
 import zipfile
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -86,10 +106,12 @@ import pandas as pd  # noqa: E402
 import run_pope as rp  # noqa: E402
 import run_rq2 as r2  # noqa: E402
 
+from vlmhall import attention as att  # noqa: E402
 from vlmhall import bench as BENCH  # noqa: E402
 from vlmhall import conditions as C  # noqa: E402
 from vlmhall import manifests as M  # noqa: E402
 from vlmhall import models  # noqa: E402
+from vlmhall import rq3_features as F  # noqa: E402
 from vlmhall.decoding import pai, vcd  # noqa: E402
 from vlmhall.device import env_info  # noqa: E402
 from vlmhall.io import KEY_COLS, git_state, sha256_file, utc_now  # noqa: E402
@@ -101,11 +123,16 @@ IMPORT_NAME = "import.json"
 DEST_FILES: tuple[str, ...] = (*RUN_FILES, IMPORT_NAME)
 TMP_SUFFIX = ".import_tmp"
 LIMIT_SUFFIX = "_limit"  # Kaggle check runs (LIMIT=K) write <model>/<experiment>_limit<K>/
-EXPERIMENTS: tuple[str, ...] = ("rq1", "rq2", "rq4", "bench")
+EXPERIMENTS: tuple[str, ...] = ("rq1", "rq2", "rq4", "bench", "rq3_features")
 POPE_MANIFESTS: tuple[str, ...] = (M.ANALYSIS_NAME, M.RQ2_NAME, M.FULL_NAME)
 BENCH_MANIFESTS: tuple[str, ...] = tuple(BENCH.BENCHMARKS)  # --experiment bench: one benchmark per import
+# --experiment rq3_features (R20 JOB=features; scripts/run_rq3_features.py): the manifests the Kaggle job runs
+RQ3_MANIFESTS: tuple[str, ...] = (M.ANALYSIS_NAME, "amber_disc")
 MANIFESTS: tuple[str, ...] = (*POPE_MANIFESTS, *BENCH_MANIFESTS)
-BENCH_METHOD = BENCH.GREEDY  # the Kaggle bench job runs greedy baselines only
+BENCH_METHOD = BENCH.GREEDY  # bench --method default: the greedy baselines (kaggle/run_llava_bench.sh)
+# bench --method (R20 JOB=bench_vcd / bench_pai add vcd and pai; folder <manifest>_<method>)
+BENCH_METHODS: tuple[str, ...] = (BENCH.GREEDY, "vcd", "pai")
+BENCH_DECODE_CACHE = "on"  # run_llava_phase4.sh runs run_bench.py --decode-cache on (P4-1's KV-cached decoding)
 # rq4 (R15, R16; kaggle/run_llava_rq4repro.sh): --method -> (run_pope.py --method, the settings its rows must have):
 # the published POPE settings (vlmhall/decoding, external/README.md); pai_always is the first-token ablation.
 RQ4_METHODS: dict[str, tuple[str, vcd.VCDParams | pai.PAIParams]] = {
@@ -113,6 +140,10 @@ RQ4_METHODS: dict[str, tuple[str, vcd.VCDParams | pai.PAIParams]] = {
     "pai": ("pai", replace(pai.POPE, first_token="official")),
     "pai_always": ("pai", replace(pai.POPE, first_token="always")),
 }
+# rq4 --method greedy (R20 JOB=greedy9000): run_pope.py --method greedy --conditions original, plain logit rows
+RQ4_GREEDY = rp.GREEDY_METHOD
+RQ4_GREEDY_CONDITIONS: tuple[str, ...] = tuple(rp.METHOD_IMAGE_CONDITIONS)  # ("original",)
+METHOD_CHOICES: tuple[str, ...] = tuple(sorted({*RQ4_METHODS, RQ4_GREEDY, *BENCH_METHODS}))
 # Visual tokens of one image row; no_image rows have 0. Only llava runs on Kaggle.
 MODEL_VISUAL_TOKENS: dict[str, int] = {"llava": models.llava_visual_tokens()}
 ROW_COLUMNS: dict[str, tuple[str, ...]] = {"rq1": rp.ROW_COLUMNS, "rq2": r2.ROW_COLUMNS,
@@ -120,7 +151,10 @@ ROW_COLUMNS: dict[str, tuple[str, ...]] = {"rq1": rp.ROW_COLUMNS, "rq2": r2.ROW_
 RQ1_CONDITIONS: tuple[str, ...] = C.PRESETS["rq1"]
 FINITE_COLUMNS: tuple[str, ...] = ("p_yes", "yes_logit", "no_logit")
 # run_rq2.py's meta has none; bench: required on the yes/no benchmarks only (bench_greedy_required)
-GREEDY_REQUIRED: dict[str, bool] = {"rq1": True, "rq2": False, "rq4": True, "bench": True}
+GREEDY_REQUIRED: dict[str, bool] = {"rq1": True, "rq2": False, "rq4": True, "bench": True, "rq3_features": True}
+LAYERED: tuple[str, ...] = ("rq2", "rq3_features")  # experiments whose rows depend on the meta's n_layers
+RQ3_ATTN_IMPLEMENTATION = att.R2_ATTN_IMPLEMENTATION  # "eager": the features read attention weights
+FORBIDDEN_DTYPES: tuple[str, ...] = tuple(F.FORBIDDEN_DTYPES)  # rq3_features rows never in bfloat16
 MAX_EXAMPLES = 5
 
 Key = tuple[str, str, str, str]  # (benchmark, split, question_id, condition) = vlmhall.io.KEY_COLS
@@ -140,12 +174,23 @@ def run_dir_name(experiment: str, limit: int | None, method: str | None = None) 
 
 
 def sub_dir(experiment: str, method: str | None, manifest: str) -> str | None:
-    """The level below <experiment> of the run folder: the method for rq4, the benchmark for bench, else none."""
+    """The level below <experiment> of the run folder: the method for rq4, <benchmark>[_<method>] for bench (greedy
+    when `method` is None), the manifest for rq3_features, else none."""
     if experiment == "rq4":
         return method
     if experiment == "bench":
-        return BENCH.output_dir_name(manifest, BENCH_METHOD)
+        return BENCH.output_dir_name(manifest, bench_method(method))
+    if experiment == "rq3_features":
+        return manifest
     return None
+
+
+def bench_method(method: str | None) -> str:
+    """bench's --method: greedy when not given; ValueError outside BENCH_METHODS."""
+    m = BENCH_METHOD if method is None else method
+    if m not in BENCH_METHODS:
+        raise ValueError(f"bench takes a method from {list(BENCH_METHODS)}, got {method!r}")
+    return m
 
 
 def bench_greedy_required(manifest: str) -> bool:
@@ -153,11 +198,51 @@ def bench_greedy_required(manifest: str) -> bool:
     return BENCH.BENCHMARKS[manifest].kind == BENCH.YESNO
 
 
-def expected_bench_keys(manifest: pd.DataFrame, limit: int | None) -> list[Key]:
-    """Every row key a bench run must have: the first `limit` manifest rows (run_bench's selection) x greedy."""
+def expected_bench_keys(manifest: pd.DataFrame, limit: int | None, method: str = BENCH_METHOD) -> list[Key]:
+    """Every row key a bench run must have: the first `limit` manifest rows (run_bench's selection) x `method`."""
     sel = BENCH.select_rows(manifest, limit)
-    return [(str(b), str(s), str(q), BENCH_METHOD)
+    return [(str(b), str(s), str(q), str(method))
             for b, s, q in zip(sel["benchmark"], sel["split"], sel["question_id"], strict=True)]
+
+
+def expected_bench_meta(manifest: str, method: str, seed: int) -> dict[str, Any]:
+    """What run_bench.py records for --benchmark `manifest` --method vcd | pai with the published settings, `seed`
+    and --decode-cache on (the phase4 Kaggle job): method_settings, decode_cache and generation."""
+    spec = BENCH.BENCHMARKS[manifest]
+    cache = BENCH.decode_cache_used(spec, method, BENCH_DECODE_CACHE)
+    return {"method_settings": BENCH.method_params_settings(method, RQ4_METHODS[method][1], seed, cache),
+            "decode_cache": cache, "generation": BENCH.generation_settings(spec, method, BENCH_DECODE_CACHE)}
+
+
+def expected_rq3_keys(manifest: pd.DataFrame, limit: int | None) -> list[Key]:
+    """Every row key a run_rq3_features.py run must have: the first `limit` manifest rows (manifest order) in
+    condition original (its rows' condition column), keyed like the other experiments."""
+    sel = manifest if limit is None else manifest.head(int(limit))
+    return [(str(b), str(s), str(q), F.CONDITION)
+            for b, s, q in zip(sel["benchmark"], sel["split"], sel["question_id"], strict=True)]
+
+
+def manifest_benchmark(manifest: pd.DataFrame) -> str | None:
+    """The manifest's one benchmark value (pope, amber, ...), or None if it has none or several."""
+    values = sorted(set(manifest["benchmark"].astype(str))) if "benchmark" in manifest.columns else []
+    return values[0] if len(values) == 1 else None
+
+
+def row_columns(experiment: str, method: str | None = None, n_layers: int | None = None) -> tuple[str, ...]:
+    """The runner's rows.csv header: ROW_COLUMNS[experiment]; run_pope's plain ROW_COLUMNS for rq4 greedy;
+    vlmhall.rq3_features.row_columns(n_layers) for rq3_features."""
+    if experiment == "rq3_features":
+        if n_layers is None:
+            raise ValueError("rq3_features needs n_layers")
+        return F.row_columns(n_layers)
+    if experiment == "rq4" and method == RQ4_GREEDY:
+        return rp.ROW_COLUMNS
+    return ROW_COLUMNS[experiment]
+
+
+def layer_feature_columns(n_layers: int) -> list[str]:
+    """rq3_features: the per-layer columns that must be finite on every row (attn_img_L<l>, lens_gap_L<l>)."""
+    return [*F.layer_columns(F.ATTN_PREFIX, n_layers), *F.layer_columns(F.LENS_PREFIX, n_layers)]
 
 
 def find_run_files(names: Sequence[str], model: str, run_dir: str) -> tuple[str, dict[str, str]]:
@@ -188,7 +273,7 @@ def find_run_files(names: Sequence[str], model: str, run_dir: str) -> tuple[str,
 
 def expected_conditions(experiment: str, n_layers: int | None = None, method: str | None = None) -> list[str]:
     """rq1: the seven R1.1 conditions; rq2: rq2_unmasked + knockout_L00 .. knockout_L<n_layers - 1>; rq4: the
-    method's row conditions in run_pope.py (vcd: vcd, vcd_sample; pai and pai_always: pai)."""
+    method's row conditions in run_pope.py (vcd: vcd, vcd_sample; pai and pai_always: pai; greedy: original)."""
     if experiment == "rq1":
         return list(RQ1_CONDITIONS)
     if experiment == "rq2":
@@ -196,6 +281,8 @@ def expected_conditions(experiment: str, n_layers: int | None = None, method: st
             raise ValueError("rq2 needs n_layers")
         return r2.rq2_conditions(n_layers)
     if experiment == "rq4":
+        if method == RQ4_GREEDY:
+            return list(RQ4_GREEDY_CONDITIONS)
         return list(rp.METHOD_CONDITIONS[rq4_run_method(method)])
     raise ValueError(f"unknown experiment {experiment!r}; choose from {list(EXPERIMENTS)}")
 
@@ -261,17 +348,21 @@ def _examples(items: Sequence[Any]) -> str:
 
 def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], model_id: str,
                   n_image_tokens: int, n_layers: int | None = None, method: str | None = None,
-                  bench_kind: str | None = None) -> dict[str, Any]:
+                  bench_kind: str | None = None, feature_columns: Sequence[str] = (),
+                  attn_implementation: str | None = None) -> dict[str, Any]:
     """Check a rows.csv (bytes) against the expected keys; returns counts plus "problems" (empty = valid).
 
     Torn or malformed records (wrong field count) are problems and are not counted as rows. Non-finite means NaN,
-    inf, empty or not a number. `n_layers` (rq2) also checks the rows' n_layers column. `method` (rq4: run_pope's
-    --method) checks the rows' method column and accepts a yes_logit / no_logit of -inf where the row's
-    yes_plausible / no_plausible is 0 and two_way_fallback is not 1 (the method masked every variant of that answer;
-    counted in n_masked_neg_inf); p_yes must still be finite.
+    inf, empty or not a number. `n_layers` (rq2, rq3_features) also checks the rows' n_layers column. `method` (rq4:
+    run_pope's --method; bench: run_bench's) checks the rows' method column and accepts a yes_logit / no_logit of
+    -inf where the row's yes_plausible / no_plausible is 0 and two_way_fallback is not 1 (the method masked every
+    variant of that answer; counted in n_masked_neg_inf); p_yes must still be finite.
     `bench_kind` (bench: the benchmark's kind, yesno | generative) keys rows by vlmhall.bench.KEY_COLS (method last),
     checks the finite columns on yes/no benchmarks only and n_new_tokens (an integer >= 1) on generative ones, checks
     the rows' kind column, and expects 0 visual tokens on rows without an image_id (else n_image_tokens).
+    `feature_columns` (rq3_features: attn_img_L<l>, lens_gap_L<l>) must be finite on every row (n_nonfinite_features
+    counts the rows with any non-finite one); `attn_implementation` (rq3_features: eager) is checked on every row,
+    together with a dtype outside FORBIDDEN_DTYPES.
     """
     problems: list[str] = []
     out: dict[str, Any] = {"n_rows": 0, "n_expected_rows": len(keys)}
@@ -297,6 +388,8 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
     wrong_method: list[Key] = []
     wrong_kind: list[Key] = []
     bad_generation: list[Key] = []
+    bad_features: list[Key] = []
+    wrong_attn: list[Key] = []
     key_cols = BENCH.KEY_COLS if bench_kind is not None else KEY_COLS
     finite_columns = FINITE_COLUMNS if bench_kind in (None, BENCH.YESNO) else ()
     masked = {"yes_logit": 0, "no_logit": 0}
@@ -334,6 +427,11 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
             wrong_model.append(key)
         if n_layers is not None and _int_or_none(rec[idx["n_layers"]]) != n_layers:
             wrong_layers.append(key)
+        if feature_columns and not all(_finite(rec[idx[c]]) for c in feature_columns):
+            bad_features.append(key)
+        if attn_implementation is not None and (rec[idx["attn_implementation"]] != attn_implementation
+                                                or rec[idx["dtype"]] in FORBIDDEN_DTYPES):
+            wrong_attn.append(key)
     expected = set(keys)
     if len(expected) != len(keys):
         problems.append(f"the expected keys repeat ({len(keys)} keys, {len(expected)} distinct); check the manifest")
@@ -365,6 +463,12 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
     if bad_generation:
         problems.append(f"{len(bad_generation)} generative row(s) without an n_new_tokens >= 1: "
                         f"{_examples(bad_generation)}")
+    if bad_features:
+        problems.append(f"{len(bad_features)} row(s) with a non-finite per-layer feature "
+                        f"({F.ATTN_PREFIX}<l> / {F.LENS_PREFIX}<l>): {_examples(bad_features)}")
+    if wrong_attn:
+        problems.append(f"{len(wrong_attn)} row(s) whose attn_implementation is not {attn_implementation} or whose "
+                        f"dtype is {' / '.join(FORBIDDEN_DTYPES)}: {_examples(wrong_attn)}")
     n_rows = sum(counts.values())
     out.update({
         "n_rows": n_rows,
@@ -387,16 +491,21 @@ def validate_rows(data: bytes, *, columns: Sequence[str], keys: Sequence[Key], m
         out["n_masked_neg_inf"] = masked
     if bench_kind is not None:
         out.update({"kind": bench_kind, "n_wrong_kind": len(wrong_kind), "n_bad_generation": len(bad_generation)})
+    if feature_columns:
+        out.update({"n_feature_columns": len(feature_columns), "n_nonfinite_features": len(bad_features)})
+    if attn_implementation is not None:
+        out.update({"attn_implementation_expected": attn_implementation, "n_wrong_attn_or_dtype": len(wrong_attn)})
     return out
 
 
 def validate_meta(meta: Any, *, model: str, model_id: str, experiment: str, manifest_name: str,
                   manifest_sha256: str, limit: int | None, method: str | None = None,
-                  greedy_required: bool | None = None) -> dict[str, Any]:
-    """Check a parsed rows.meta.json; returns what was checked plus "problems" (empty = valid) and, for rq2,
-    "n_layers" (None if unusable). rq4 needs `method` (a key of RQ4_METHODS). `greedy_required` overrides
-    GREEDY_REQUIRED[experiment] (bench: bench_greedy_required). bench: benchmark = --manifest, method greedy, no
-    method settings."""
+                  greedy_required: bool | None = None, benchmark: str | None = None) -> dict[str, Any]:
+    """Check a parsed rows.meta.json; returns what was checked plus "problems" (empty = valid) and, for rq2 and
+    rq3_features, "n_layers" (None if unusable). rq4 needs `method` (a key of RQ4_METHODS, or greedy: method greedy,
+    conditions [original], no method settings). `greedy_required` overrides GREEDY_REQUIRED[experiment] (bench:
+    bench_greedy_required). bench: benchmark = --manifest, method = `method` (default greedy: no method settings;
+    vcd / pai: expected_bench_meta with the meta's seed). rq3_features: benchmark = `benchmark` (the manifest's)."""
     if not isinstance(meta, dict):
         return {"problems": [f"{META} is not a JSON object"], "n_layers": None}
     problems: list[str] = []
@@ -422,41 +531,78 @@ def validate_meta(meta: Any, *, model: str, model_id: str, experiment: str, mani
     elif GREEDY_REQUIRED[experiment] if greedy_required is None else greedy_required:
         problems.append(f"meta has no greedy_check (H5; required for {experiment})")
     n_layers: int | None = None
-    if experiment == "rq2":
+    if experiment in LAYERED:
         nl = meta.get("n_layers")
         if isinstance(nl, int) and not isinstance(nl, bool) and nl >= 1:
             n_layers = nl
         else:
-            problems.append(f"meta n_layers is {nl!r}, not a positive integer; rq2 keys cannot be checked")
+            problems.append(f"meta n_layers is {nl!r}, not a positive integer; {experiment} rows cannot be checked")
     out: dict[str, Any] = {"model": meta.get("model"), "model_id": meta.get("model_id"),
                            "manifest": {"name": man.get("name"), "sha256": man.get("sha256")},
                            "limit": meta.get("limit"), "greedy_check": greedy_out, "n_layers": n_layers}
-    if experiment == "rq4":
+    if experiment == "rq4" and method == RQ4_GREEDY:
+        if meta.get("method") != RQ4_GREEDY or meta.get("method_settings") is not None:
+            problems.append(f"meta method is {meta.get('method')!r} with settings {meta.get('method_settings')!r}, "
+                            f"not {RQ4_GREEDY!r} without settings (--method {method})")
+        if meta.get("conditions") != list(RQ4_GREEDY_CONDITIONS):
+            problems.append(f"meta conditions are {meta.get('conditions')!r}, not {list(RQ4_GREEDY_CONDITIONS)} "
+                            "(run_pope.py --method greedy --conditions original)")
+        out.update({"method": meta.get("method"), "conditions": meta.get("conditions")})
+    elif experiment == "rq4":
         run_method = rq4_run_method(method)
         if meta.get("method") != run_method:
             problems.append(f"meta method is {meta.get('method')!r}, not {run_method!r} (--method {method})")
-        seed = meta.get("seed")
-        got = meta.get("method_settings")
-        if not isinstance(seed, int) or isinstance(seed, bool):
-            problems.append(f"meta seed is {seed!r}, not an integer; the method settings cannot be checked")
-        elif not isinstance(got, dict):
-            problems.append(f"meta method_settings is {got!r}, not the {method} settings")
-        else:
-            want = expected_method_settings(str(method), seed)
-            diff = {k: {"meta": got.get(k), "expected": want.get(k)} for k in sorted(set(got) | set(want))
-                    if got.get(k) != want.get(k)}
-            if diff:
-                problems.append(f"meta method_settings differ from the published {method} settings: {diff}")
-        out.update({"method": meta.get("method"), "method_settings": got, "seed": seed})
+        problems += _settings_problems(meta, method, lambda seed: expected_method_settings(str(method), seed))
+        out.update({"method": meta.get("method"), "method_settings": meta.get("method_settings"),
+                    "seed": meta.get("seed")})
     if experiment == "bench":
+        want_method = bench_method(method)
         if meta.get("benchmark") != manifest_name:
             problems.append(f"meta benchmark is {meta.get('benchmark')!r}, not {manifest_name!r} (--manifest)")
-        if meta.get("method") != BENCH_METHOD or meta.get("method_settings") is not None:
-            problems.append(f"meta method is {meta.get('method')!r} with settings {meta.get('method_settings')!r}, "
-                            f"not {BENCH_METHOD!r} without settings (the Kaggle bench job runs greedy only)")
+        if want_method == BENCH_METHOD:
+            if meta.get("method") != BENCH_METHOD or meta.get("method_settings") is not None:
+                problems.append(f"meta method is {meta.get('method')!r} with settings "
+                                f"{meta.get('method_settings')!r}, not {BENCH_METHOD!r} without settings "
+                                f"(--method {BENCH_METHOD})")
+        else:
+            if meta.get("method") != want_method:
+                problems.append(f"meta method is {meta.get('method')!r}, not {want_method!r} (--method {method})")
+            problems += _settings_problems(
+                meta, want_method,
+                lambda seed: expected_bench_meta(manifest_name, want_method, seed)["method_settings"])
+            seed = meta.get("seed")
+            if isinstance(seed, int) and not isinstance(seed, bool):
+                want = expected_bench_meta(manifest_name, want_method, seed)
+                for k in ("decode_cache", "generation"):
+                    if meta.get(k) != want[k]:
+                        problems.append(f"meta {k} is {meta.get(k)!r}, not {want[k]!r} (run_bench.py --decode-cache "
+                                        f"{BENCH_DECODE_CACHE}, the phase4 Kaggle job)")
+            out.update({"method_settings": meta.get("method_settings"), "decode_cache": meta.get("decode_cache"),
+                        "seed": seed})
         out.update({"benchmark": meta.get("benchmark"), "method": meta.get("method")})
+    if experiment == "rq3_features":
+        if benchmark is None or meta.get("benchmark") != benchmark:
+            problems.append(f"meta benchmark is {meta.get('benchmark')!r}, not the manifest's {benchmark!r}")
+        out.update({"benchmark": meta.get("benchmark"), "dtype": meta.get("dtype")})
     out["problems"] = problems
     return out
+
+
+def _settings_problems(meta: Mapping[str, Any], method: str | None,
+                       expected: Callable[[int], Mapping[str, Any]]) -> list[str]:
+    """The meta's seed must be an integer and its method_settings equal `expected(seed)` (the published settings)."""
+    seed = meta.get("seed")
+    got = meta.get("method_settings")
+    if not isinstance(seed, int) or isinstance(seed, bool):
+        return [f"meta seed is {seed!r}, not an integer; the method settings cannot be checked"]
+    if not isinstance(got, dict):
+        return [f"meta method_settings is {got!r}, not the {method} settings"]
+    want = expected(seed)
+    diff = {k: {"meta": got.get(k), "expected": want.get(k)} for k in sorted(set(got) | set(want))
+            if got.get(k) != want.get(k)}
+    if diff:
+        return [f"meta method_settings differ from the published {method} settings: {diff}"]
+    return []
 
 
 def existing_outputs(dest: Path) -> list[Path]:
@@ -578,10 +724,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--experiment", required=True, choices=EXPERIMENTS)
     p.add_argument("--manifest", required=True, choices=MANIFESTS,
                    help="the run's manifest (manifests/<name>.csv); --experiment bench: one of the benchmark "
-                        f"manifests ({', '.join(BENCH_MANIFESTS)})")
-    p.add_argument("--method", default=None, choices=sorted(RQ4_METHODS),
-                   help="rq4 only (required there): the method folder <model>/rq4/<method>/ (pai_always = run_pope.py "
-                        "--method pai --pai-first-token always)")
+                        f"manifests ({', '.join(BENCH_MANIFESTS)}); --experiment rq3_features: "
+                        f"{' or '.join(RQ3_MANIFESTS)}")
+    p.add_argument("--method", default=None, choices=METHOD_CHOICES,
+                   help="rq4 (required there): the method folder <model>/rq4/<method>/ ("
+                        f"{', '.join(sorted({*RQ4_METHODS, RQ4_GREEDY}))}; pai_always = run_pope.py --method pai "
+                        "--pai-first-token always); bench (optional, default greedy): "
+                        f"{', '.join(BENCH_METHODS)}, folder <model>/bench/<manifest>[_<method>]/")
     p.add_argument("--source-note", required=True,
                    help="where the zip came from, e.g. the Kaggle notebook and version (stored in import.json)")
     p.add_argument("--out", default="results", help="results root (default results; relative to the project root); "
@@ -594,13 +743,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         p.error(f"--limit must be >= 1, got {args.limit}")
     if not args.source_note.strip():
         p.error("--source-note must not be empty")
-    if args.experiment == "rq4" and args.method is None:
-        p.error(f"--experiment rq4 needs --method ({', '.join(sorted(RQ4_METHODS))})")
-    if args.experiment != "rq4" and args.method is not None:
-        p.error("--method is for --experiment rq4 only")
-    if (args.experiment == "bench") != (args.manifest in BENCH_MANIFESTS):
-        p.error(f"--experiment bench takes a benchmark manifest ({', '.join(BENCH_MANIFESTS)}), the other "
-                f"experiments a POPE manifest ({', '.join(POPE_MANIFESTS)}); got --experiment {args.experiment} "
+    rq4_methods = sorted({*RQ4_METHODS, RQ4_GREEDY})
+    if args.experiment == "rq4" and args.method not in rq4_methods:
+        p.error(f"--experiment rq4 needs --method ({', '.join(rq4_methods)}), got {args.method}")
+    if args.experiment == "bench" and args.method not in (None, *BENCH_METHODS):
+        p.error(f"--experiment bench takes --method {' | '.join(BENCH_METHODS)} (default {BENCH_METHOD}), got "
+                f"{args.method}")
+    if args.experiment not in ("rq4", "bench") and args.method is not None:
+        p.error("--method is for --experiment rq4 and bench only")
+    allowed = {"bench": BENCH_MANIFESTS, "rq3_features": RQ3_MANIFESTS}.get(args.experiment, POPE_MANIFESTS)
+    if args.manifest not in allowed:
+        p.error(f"--experiment {args.experiment} takes --manifest {' | '.join(allowed)} (bench: a benchmark manifest, "
+                f"rq3_features: {' or '.join(RQ3_MANIFESTS)}, the other experiments a POPE manifest); got "
                 f"--manifest {args.manifest}")
     return args
 
@@ -657,29 +811,41 @@ def main(argv: Sequence[str] | None = None, *, manifest_dir: str | Path = M.MANI
     else:
         meta_problem = None
     bench = args.experiment == "bench"
+    manifest = M.load_manifest(manifest_file)
     meta_check = validate_meta(meta, model=args.model, model_id=model_id, experiment=args.experiment,
                                manifest_name=args.manifest, manifest_sha256=manifest_sha, limit=args.limit,
                                method=args.method,
-                               greedy_required=bench_greedy_required(args.manifest) if bench else None)
+                               greedy_required=bench_greedy_required(args.manifest) if bench else None,
+                               benchmark=manifest_benchmark(manifest))
     if meta_problem is not None:
         meta_check["problems"] = [meta_problem]
     n_layers = meta_check.get("n_layers")
     rows_check: dict[str, Any]
-    if args.experiment == "rq2" and n_layers is None:
+    if args.experiment in LAYERED and n_layers is None:
         rows_check = {"n_rows": None, "n_expected_rows": None,
-                      "problems": [f"{ROWS} not checked: the expected rq2 conditions need the meta's n_layers"]}
+                      "problems": [f"{ROWS} not checked: the expected {args.experiment} rows need the meta's "
+                                   "n_layers"]}
     elif bench:
-        keys = expected_bench_keys(M.load_manifest(manifest_file), args.limit)
+        method = bench_method(args.method)
+        keys = expected_bench_keys(manifest, args.limit, method)
         rows_check = validate_rows(data[ROWS], columns=ROW_COLUMNS["bench"], keys=keys, model_id=model_id,
-                                   n_image_tokens=MODEL_VISUAL_TOKENS[args.model], method=BENCH_METHOD,
+                                   n_image_tokens=MODEL_VISUAL_TOKENS[args.model], method=method,
                                    bench_kind=BENCH.BENCHMARKS[args.manifest].kind)
+    elif args.experiment == "rq3_features":
+        assert n_layers is not None
+        rows_check = validate_rows(data[ROWS], columns=row_columns("rq3_features", n_layers=n_layers),
+                                   keys=expected_rq3_keys(manifest, args.limit), model_id=model_id,
+                                   n_image_tokens=MODEL_VISUAL_TOKENS[args.model], n_layers=n_layers,
+                                   feature_columns=layer_feature_columns(n_layers),
+                                   attn_implementation=RQ3_ATTN_IMPLEMENTATION)
     else:
         conditions = expected_conditions(args.experiment, n_layers, args.method)
-        keys = expected_keys(M.load_manifest(manifest_file), conditions, args.limit)
-        rows_check = validate_rows(data[ROWS], columns=ROW_COLUMNS[args.experiment], keys=keys, model_id=model_id,
-                                   n_image_tokens=MODEL_VISUAL_TOKENS[args.model],
+        keys = expected_keys(manifest, conditions, args.limit)
+        method_rows = args.experiment == "rq4" and args.method != RQ4_GREEDY  # run_pope's method columns
+        rows_check = validate_rows(data[ROWS], columns=row_columns(args.experiment, args.method), keys=keys,
+                                   model_id=model_id, n_image_tokens=MODEL_VISUAL_TOKENS[args.model],
                                    n_layers=n_layers if args.experiment == "rq2" else None,
-                                   method=rq4_run_method(args.method) if args.experiment == "rq4" else None)
+                                   method=rq4_run_method(args.method) if method_rows else None)
     problems = [*meta_check.pop("problems"), *rows_check.pop("problems")]
     source_name = source.path.name
     if problems:

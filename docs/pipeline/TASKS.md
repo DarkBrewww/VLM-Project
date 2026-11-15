@@ -107,7 +107,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   - `scripts/import_kaggle_results.py` supports these outputs (rq4/greedy, bench/<benchmark>_<method>, rq3_features/<manifest>) with the same refusal checks as now.
   - kaggle/README.md gets section 8 with the upload, notebook and import steps.
 - Also (moved from P4-1): external/README.md lines 190 and 223 still describe VCD/PAI generation as cache-free. Update them to say generation uses a per-stream KV cache by default (`--decode-cache on`), with `off` kept as the cache-free reference; cite the P4-1 check (cached = cache-free text on 3/3 PAI items for qwen and internvl).
-- Files: scripts/make_kaggle_bundle.py, kaggle/run_llava_phase4.sh, kaggle/README.md, scripts/import_kaggle_results.py, tests/test_kaggle_phase4.py, external/README.md
+- Files: scripts/make_kaggle_bundle.py, kaggle/run_llava_phase4.sh, kaggle/README.md, scripts/import_kaggle_results.py, tests/test_kaggle_phase4.py, external/README.md, and (added at reassignment 1) tests/test_kaggle_bundle.py and tests/test_import_kaggle_results.py, only the assertions that pin the pre-Phase-4 job and experiment sets
 - Refs: SPEC I1-I3, H4; kaggle/README.md sections 6-7; CONTEXT
 - Approved deps: none
 - Quick check: tests only; `bash -n kaggle/run_llava_phase4.sh`; `.venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4 --out dist/kaggle_llava_phase4.zip` (list files + sha256)
@@ -117,7 +117,12 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   3. An import dry run on a fixture zip passes for each JOB and refuses a broken one (missing rows, NaN, wrong benchmark).
   4. pytest and ruff clean.
 - Dependencies: P4-1, P4-2
-- Status: TODO
+- Status: DONE (2026-11-15), after reassignment 1.
+  - Reassignment 1 report DONE: only the 5 pinned assertions changed (test_kaggle_bundle.py:302; test_import_kaggle_results.py:549, :695, :827, :841); test_kaggle_phase4.py already covers the newly allowed imports (rq4 greedy, bench vcd/pai) and the still-refused ones (bench pai_always, rq4 with no method). Lead verification: pytest 1064 passed, 1 skipped; ruff clean; bash -n clean.
+  - Features jobs on Kaggle use `--ref-rows none`; the lead compares llava p_yes with results/llava/rq1 after import.
+  - First report PARTIAL: bundle, run script, import, README section 8, external/README.md:190,223 done; tests/test_kaggle_phase4.py 104 pass; ruff and bash -n pass; quick-check zip 72 files, 0.855 MB, git_dirty=True.
+  - Blocker: 4 pytest failures from 5 old assertions outside its Files that pin the pre-Phase-4 sets (tests/test_kaggle_bundle.py:302 job set; tests/test_import_kaggle_results.py:549 and :695 rq4 greedy refusal, :827 experiment set, :841 bench vcd refusal).
+  - Lead: Phase 4 extends these sets on purpose, so the two files join Files for those assertions only; reassigned to the same builder. The final bundle is rebuilt by the lead from a clean commit.
 
 ## P4-4: Full evaluation table (R4.5, R4.6) + H9 recheck
 - Type: ANALYZE
@@ -182,7 +187,12 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   3. Tests cover the AMBER label rules.
   4. pytest and ruff clean.
 - Dependencies: P4-2
-- Status: TODO
+- Status: CODE DONE, REAL-DATA CHECK PENDING R21 (2026-11-15). Builder report PARTIAL.
+  - Changed: train_detector.py gains --features-rows (POPE plus optional AMBER rows), --amber-manifest, --model; writes detector_final_<manifest>.{csv,md,meta.json}; the v1 path is unchanged. vlmhall/detector.py adds evaluate_vs_refs, zero_pass_sets, amber_test_set, align_to_manifest, first_per_split, check_disjoint.
+  - Tests: 15 new (AMBER label rules, AMBER kept out of training and CV, v1 equivalence, end-to-end); its files 68 pass. Full suite at that time: 956 pass, 4 fail, all 4 in P4-3's in-progress Kaggle tests.
+  - Acceptance 1: v1 rerun for 3 models, 12/12 CSVs byte-identical. 2-3: tests. 4: clean on its files.
+  - Quick check: exit 1 as expected, because checks/p4_2/qwen_pope has only 5 adversarial rows ("145 questions have no one-pass row"). A plumbing run with synthetic per-layer columns passed (24 rows, 7.5 s; metrics meaningless).
+  - Pending: the real run on R21's rows; the lead runs it when R21 is DONE.
 
 ## Order
 - Round 1: P4-1 (GPU quick check) + P4-4 (CPU).
@@ -192,4 +202,5 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 
 ## Incident log
 (task | cause | action)
+- R19/R21 (lead, operations) | the first snapshot export used plain `git archive`, which with core.autocrlf=true wrote CRLF text files; the CHAIR scorer refused external/chair_synonyms.txt on its sha256 during the R19 LIMIT check (rows were written; scoring only). | Re-exported with `git -c core.autocrlf=false archive`, verified 615/615 files byte-identical to the a265d89 blobs, rescored the check with --score-only (exit 0). R18's export had the same CRLF issue but R18 reads only manifests (-text, unconverted) and scores from logits, so it was unaffected.
 - P4-1 | acceptance 4 (>= 5x per new token on qwen) met by VCD (5.2x) but not by PAI (2.3x). Diagnosis from the check logs: cached PAI forwards cost 41 ms (image stream, eager attention + hooks) and 29 ms (text-only CFG stream), close to the cached floor (VCD sdpa 26 ms). PAI's text-only stream is short, so it costs only 31 ms even without a cache, which caps the possible PAI speedup at about 3x. This is a ceiling of the method, not a defect; outputs are identical 3/3. | Accepted by the lead as DONE with the PAI figure stated; R19's estimate recomputed from the measured rates (RUNS.md).

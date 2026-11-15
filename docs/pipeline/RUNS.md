@@ -40,7 +40,15 @@ Totals (lead estimates; LIMIT checks set the real numbers):
   - vqav2_1000 (16-token cap): a few minutes.
   - Main uncertainty: description length under VCD sampling (greedy already hit the 2,048 cap once).
 - Check before the full run: `--limit 5` per method into checks/r19_limit/, read s per item and mean new tokens on amber_gen.
-- Status: READY (P4-1 DONE 2026-11-15). Needs the user's "run R19" and a 9-10 h laptop window (overnight).
+- 2026-11-15, user: "Run whatever you want i am not using my laptop for now" (taken as the go for R19, R20 and R21).
+- Runs from a clean export of a265d89, as R18: checks/r19r21_src_a265d89, made with `git -c core.autocrlf=false archive a265d89 | tar -x`. A first export without that flag gave CRLF text files, and the CHAIR scorer refused external/chair_synonyms.txt on its sha256. After the re-export, all 615 files are byte-identical to the a265d89 blobs. VLMHALL_DATA_CACHE = main checks/data_cache; `--out` = main results/qwen/bench.
+- LIMIT check, 5 items per benchmark (checks/r19_limit/), greedy check 5/5 PASS on the three yes/no benchmarks for both methods:
+  - s per item, vcd / pai: yes/no 0.21-0.22 / 0.14-0.15; vqav2 0.34 / 0.27; chair_500 3.5 / 4.6; amber_gen 16.3 / 14.0.
+  - amber_gen new tokens on these 5 items: vcd 231, 552, 517, 91, 310; pai 99, 304, 369, 82, 109; greedy 84, 347, 288, 121, 582. These 5 items run longer than the greedy mean (151).
+  - chair_500 scoring failed on the first export (above); rescored with --score-only after the re-export: exit 0.
+  - Projection: vcd about 4-5 h, pai about 3-4 h.
+- Started in the background after R21 in the same chain (checks/r21_r19_chain.sh; start time in docs/pipeline/logs/R19.start; logs R19_vcd.log, R19_pai.log). Between steps the chain waits while Valorant is running.
+- Status: RUNNING (queued behind R21 in the chain)
 
 ## R20: llava Phase 4 on Kaggle (R4.5, R3 final, H9; lead via Chrome)
 - Command: bundle `.venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4` (P4-3); on Kaggle `JOB=<job> bash kaggle/run_llava_phase4.sh`. Jobs and estimates:
@@ -51,11 +59,14 @@ Totals (lead estimates; LIMIT checks set the real numbers):
 - Machine: Kaggle GPU T4 x2 · Output, via import_kaggle_results.py: results/llava/rq4/greedy/, results/llava/rq3_features/, results/llava/bench/<benchmark>_<method>/ · Est.: 22-25 h in total
 - Depends on: P4-3
 - Quota check before committing: the lead reads the remaining weekly GPU hours on Kaggle. If they are below the job sizes, the fallback is decision 1 in the plan: drop AMBER discriminative and generative from llava's VCD/PAI, which saves about 14 h.
-- Status: QUEUED
+- 2026-11-15 quota check (kaggle.com/settings, lead via Chrome): Kaggle GPU 14:03 of 30 h used, about 16 h left this week. That is below 22-25 h, so the fallback applies: bench_vcd and bench_pai run BENCHMARK=mme_perception,hallusionbench,chair_500,vqav2_1000 (no AMBER). Planned about 11 h: greedy9000 (1.5 h) + features (4-5 h, keeps amber_disc for the R3 AMBER test) in one session, bench_vcd + bench_pai in a second. AMBER for llava's VCD/PAI is added only if quota resets before the freeze.
+- User go: "Run whatever you want i am not using my laptop for now" (2026-11-15).
+- Status: QUEUED (waits for P4-3)
 
 ## R21: qwen and internvl RQ3 one-pass features (R3 final; laptop)
 - Command: `.venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest pope_full_9000 --out results/qwen/rq3_features/pope_full_9000 > docs/pipeline/logs/R21_qwen_pope.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest amber_disc --out results/qwen/rq3_features/amber_disc > docs/pipeline/logs/R21_qwen_amber.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq3_features/pope_analysis_1500 > docs/pipeline/logs/R21_internvl_pope.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model internvl --manifest amber_disc --out results/internvl/rq3_features/amber_disc > docs/pipeline/logs/R21_internvl_amber.log 2>&1`
 - Machine: Manush laptop GPU · Est.: about 2.5 h (qwen 9,000 + 14,216 eager passes; internvl 1,500 + 14,216)
   - From the P4-2 check rates: qwen 0.12 s per forward + 0.05 s per lens, 23,216 questions, about 1.1 h; internvl (float32 fallback) 0.18 + 0.067 s, 15,716 questions, about 1.1 h.
 - Depends on: P4-2
-- Status: READY (P4-2 DONE 2026-11-15). Needs the user's "run R21".
+- 2026-11-15 (user: "Run whatever you want i am not using my laptop for now"). Same snapshot and chain as R19 (checks/r19r21_src_a265d89, checks/r21_r19_chain.sh); R21 runs first because P4-5 needs its rows. The LIMIT check is P4-2's GPU check (same commands, --limit 5). Start time in docs/pipeline/logs/R21.start; logs R21_<model>_<manifest>.log.
+- Status: RUNNING

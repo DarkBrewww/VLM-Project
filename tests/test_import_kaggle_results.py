@@ -547,7 +547,7 @@ def test_rq4_helpers(cli: ModuleType) -> None:
     assert cli.expected_conditions("rq4", method="vcd") == ["vcd", "vcd_sample"]
     for method in ("pai", "pai_always"):
         assert cli.expected_conditions("rq4", method=method) == ["pai"]
-    for bad in (None, "greedy", "pai_official"):
+    for bad in (None, "pai_official"):
         with pytest.raises(ValueError, match="rq4 needs a method"):
             cli.expected_conditions("rq4", method=bad)
     assert cli.rq4_run_method("pai_always") == "pai" and cli.rq4_run_method("vcd") == "vcd"
@@ -692,7 +692,7 @@ def test_rq4_cli_args(cli: ModuleType) -> None:
     args = cli.parse_args([*base, "--experiment", "rq4", "--method", "pai_always"])
     assert (args.experiment, args.method, args.manifest) == ("rq4", "pai_always", M.FULL_NAME)
     assert cli.parse_args([*base, "--experiment", "rq1"]).method is None
-    for bad in (["--experiment", "rq4"], ["--experiment", "rq4", "--method", "greedy"],
+    for bad in (["--experiment", "rq4"],
                 ["--experiment", "rq1", "--method", "vcd"], ["--experiment", "rq2", "--method", "pai"]):
         with pytest.raises(SystemExit):
             cli.parse_args([*base, *bad])
@@ -824,7 +824,7 @@ class BenchCase:
 
 
 def test_bench_helpers_and_cli(cli: ModuleType) -> None:
-    assert cli.EXPERIMENTS == ("rq1", "rq2", "rq4", "bench")
+    assert cli.EXPERIMENTS == ("rq1", "rq2", "rq4", "bench", "rq3_features")
     assert cli.BENCH_MANIFESTS == ("mme_perception", "hallusionbench", "amber_disc", "amber_gen", "chair_500",
                                    "vqav2_1000")
     assert cli.sub_dir("bench", None, "chair_500") == "chair_500" and cli.sub_dir("rq4", "vcd", "x") == "vcd"
@@ -838,7 +838,7 @@ def test_bench_helpers_and_cli(cli: ModuleType) -> None:
     assert cli.parse_args([*base, "--experiment", "bench", "--manifest", "chair_500"]).experiment == "bench"
     for bad in (["--experiment", "bench", "--manifest", M.ANALYSIS_NAME],
                 ["--experiment", "rq1", "--manifest", "chair_500"],
-                ["--experiment", "bench", "--manifest", "chair_500", "--method", "vcd"]):
+                ["--experiment", "bench", "--manifest", "chair_500", "--method", "pai_always"]):
         with pytest.raises(SystemExit):
             cli.parse_args([*base, *bad])
 
