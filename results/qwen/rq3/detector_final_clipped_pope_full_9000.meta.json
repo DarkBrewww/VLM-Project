@@ -1,0 +1,384 @@
+{
+  "script": "scripts/train_detector.py",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "manifest_name": "pope_full_9000",
+  "detector": "final",
+  "limit": null,
+  "limit_rule": null,
+  "n_boot": 1000,
+  "seed": 0,
+  "tasks": [
+    [
+      "fp",
+      "all"
+    ],
+    [
+      "error",
+      "all"
+    ],
+    [
+      "fp",
+      "pred_yes"
+    ]
+  ],
+  "feature_sets": {
+    "confidence": [
+      "top1"
+    ],
+    "cheap": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass"
+    ],
+    "cheap_text": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image"
+    ],
+    "full": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_gray",
+      "kl_gray",
+      "gap_shift_gray",
+      "p_yes_gray",
+      "flip_blur_low",
+      "kl_blur_low",
+      "gap_shift_blur_low",
+      "p_yes_blur_low",
+      "flip_blur_high",
+      "kl_blur_high",
+      "gap_shift_blur_high",
+      "p_yes_blur_high",
+      "flip_shuffle4",
+      "kl_shuffle4",
+      "gap_shift_shuffle4",
+      "p_yes_shuffle4",
+      "flip_random_image",
+      "kl_random_image",
+      "gap_shift_random_image",
+      "p_yes_random_image",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image"
+    ],
+    "onepass": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "attn_bin1",
+      "attn_bin2",
+      "attn_bin3",
+      "attn_bin4",
+      "attn_bin5",
+      "attn_bin6",
+      "attn_bin7",
+      "attn_bin8",
+      "lens_bin1",
+      "lens_bin2",
+      "lens_bin3",
+      "lens_bin4",
+      "lens_bin5",
+      "lens_bin6",
+      "lens_bin7",
+      "lens_bin8",
+      "lens_commit"
+    ],
+    "full_v2": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_gray",
+      "kl_gray",
+      "gap_shift_gray",
+      "p_yes_gray",
+      "flip_blur_low",
+      "kl_blur_low",
+      "gap_shift_blur_low",
+      "p_yes_blur_low",
+      "flip_blur_high",
+      "kl_blur_high",
+      "gap_shift_blur_high",
+      "p_yes_blur_high",
+      "flip_shuffle4",
+      "kl_shuffle4",
+      "gap_shift_shuffle4",
+      "p_yes_shuffle4",
+      "flip_random_image",
+      "kl_random_image",
+      "gap_shift_random_image",
+      "p_yes_random_image",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image",
+      "attn_bin1",
+      "attn_bin2",
+      "attn_bin3",
+      "attn_bin4",
+      "attn_bin5",
+      "attn_bin6",
+      "attn_bin7",
+      "attn_bin8",
+      "lens_bin1",
+      "lens_bin2",
+      "lens_bin3",
+      "lens_bin4",
+      "lens_bin5",
+      "lens_bin6",
+      "lens_bin7",
+      "lens_bin8",
+      "lens_commit"
+    ]
+  },
+  "extra_passes": {
+    "confidence": 0,
+    "cheap": 0,
+    "cheap_text": 1,
+    "full": 6,
+    "onepass": 0,
+    "full_v2": 6
+  },
+  "test_sets": {
+    "pope_h3a_test": "adversarial questions of the H3a test images; all sets",
+    "amber_disc": "amber_disc; sets ['confidence', 'cheap', 'onepass']"
+  },
+  "training_data": "POPE H3a train only (random + popular questions of the train images); C by grouped CV on it; AMBER items are test-only",
+  "amber_tasks": {
+    "fp/all": "fp/all",
+    "error/all": "error/all",
+    "fp/pred_yes": "fp/pred_yes"
+  },
+  "amber_label_rules": {
+    "fp/all": "gt 'no' and answered 'yes'; population every AMBER item (all splits)",
+    "fp/pred_yes": "gt 'no'; population the AMBER items answered 'yes' (all splits)",
+    "error/all": "any wrong answer; population every AMBER item (all splits)"
+  },
+  "not_tested_on_amber": [
+    "cheap_text, full, full_v2: no counterfactual passes on AMBER"
+  ],
+  "answer_features": {
+    "pope": "RQ1 rows (as v1)",
+    "amber": "the rq3_features eager pass (same rows as the one-pass features)"
+  },
+  "feature_rows": {
+    "files": [
+      "results/qwen/rq3_features/pope_full_9000/rows.csv",
+      "results/qwen/rq3_features/amber_disc/rows.csv"
+    ],
+    "n_rows": {
+      "amber": 14216,
+      "pope": 9000
+    },
+    "n_layers": [
+      36
+    ],
+    "dtype": [
+      "float16"
+    ],
+    "attn_implementation": [
+      "eager"
+    ],
+    "pope_pred_disagree_eager_vs_rq1": 2,
+    "amber_ref_abs_diff_p_yes_max": 0.0177427181335403
+  },
+  "c_grid": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+    0.31622776601683794,
+    1.0
+  ],
+  "cv_folds": 5,
+  "target_recall": 0.9,
+  "small_n_threshold": 20,
+  "metric_names": [
+    "auroc",
+    "p_at_90r",
+    "ece"
+  ],
+  "reference_sets": [
+    "confidence",
+    "cheap"
+  ],
+  "inputs": {
+    "results/qwen/rq1/rows.csv": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+    "manifests/pope_full_9000.csv": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+    "manifests/pope_h3a_partition.csv": "89e97977cf5ac2562af1a0621205cf5520de8157a571d2d72775ff73c1d398b8",
+    "results/qwen/rq3_features/pope_full_9000/rows.csv": "01b06110217c73decc5d5e4ead844a861f9c90d74026ae80d30df47da4c831c8",
+    "results/qwen/rq3_features/amber_disc/rows.csv": "21ffd62aef7671bfa12fcc2d8da6cacefab86c031386174626887c2f9296ce08",
+    "manifests/amber_disc.csv": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "counts": {
+    "all": {
+      "n": 9000,
+      "n_images": 500,
+      "TN": 4310,
+      "TP": 3537,
+      "FN": 963,
+      "FP": 190
+    },
+    "train": {
+      "n": 3000,
+      "n_images": 250,
+      "TN": 1467,
+      "TP": 1174,
+      "FN": 326,
+      "FP": 33
+    },
+    "test": {
+      "n": 1500,
+      "n_images": 250,
+      "TN": 695,
+      "TP": 592,
+      "FN": 158,
+      "FP": 55
+    },
+    "amber": {
+      "n": 14216,
+      "n_images": 1004,
+      "TN": 8694,
+      "TP": 3873,
+      "FN": 916,
+      "FP": 733
+    },
+    "amber_by_split": {
+      "attribute": {
+        "n": 7628,
+        "n_images": 1004,
+        "TN": 3359,
+        "TP": 3193,
+        "FN": 621,
+        "FP": 455
+      },
+      "existence": {
+        "n": 4924,
+        "n_images": 1004,
+        "TN": 4692,
+        "FP": 232
+      },
+      "relation": {
+        "n": 1664,
+        "n_images": 1004,
+        "TP": 680,
+        "TN": 643,
+        "FN": 295,
+        "FP": 46
+      }
+    }
+  },
+  "outputs": {
+    "metrics": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq3/detector_final_clipped_pope_full_9000.csv",
+    "report": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq3/detector_final_clipped_pope_full_9000.md",
+    "coefficients": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq3/detector_final_clipped_coefficients_pope_full_9000.csv",
+    "cv": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq3/detector_final_clipped_cv_pope_full_9000.csv",
+    "predictions": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq3/detector_final_clipped_predictions_pope_full_9000.csv",
+    "shift": "C:/Users/Manush/Desktop/VLM Project/results/qwen/rq3/detector_final_shift_pope_full_9000.csv"
+  },
+  "variant": "clip_to_train",
+  "registered_protocol": "detector_final_pope_full_9000 (this variant is a sensitivity analysis next to it)",
+  "clip_rule": "each test feature (POPE H3a test and AMBER) clipped to the [min, max] of the task's training rows (POPE H3a train, task population) before the fitted StandardScaler; training rows, C grid, CV, fits, feature sets, metrics and bootstrap unchanged",
+  "shift_table": {
+    "features": [
+      "top1",
+      "p_yes",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "attn_bin1",
+      "attn_bin2",
+      "attn_bin3",
+      "attn_bin4",
+      "attn_bin5",
+      "attn_bin6",
+      "attn_bin7",
+      "attn_bin8",
+      "lens_bin1",
+      "lens_bin2",
+      "lens_bin3",
+      "lens_bin4",
+      "lens_bin5",
+      "lens_bin6",
+      "lens_bin7",
+      "lens_bin8",
+      "lens_commit"
+    ],
+    "sets": [
+      "confidence",
+      "cheap",
+      "onepass"
+    ],
+    "z": "StandardScaler fitted on the task's training rows applied to the unclipped test values (train sd ddof 0)",
+    "outside": "fraction of test rows strictly below the train min / above the train max"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/train_detector.py --model qwen --manifest manifests/pope_full_9000.csv --features-rows results/qwen/rq3_features/pope_full_9000/rows.csv results/qwen/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv --clip-to-train",
+  "argv": [
+    "scripts/train_detector.py",
+    "--model",
+    "qwen",
+    "--manifest",
+    "manifests/pope_full_9000.csv",
+    "--features-rows",
+    "results/qwen/rq3_features/pope_full_9000/rows.csv",
+    "results/qwen/rq3_features/amber_disc/rows.csv",
+    "--amber-manifest",
+    "manifests/amber_disc.csv",
+    "--clip-to-train"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "git_commit": "de4dfd9b28145572791c90f115eab4fb2e9e7825",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-15T21:23:41+00:00",
+  "written_at_utc": "2026-11-15T21:25:25+00:00"
+}

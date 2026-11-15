@@ -46,11 +46,24 @@ Outputs in --out, stem detector_final_<manifest> (+ "_limit<K>"): .csv (one row 
 same table, rounded for reading), .meta.json, and the coefficients / cv / predictions companions as v1, plus
 train_detector_final_<m>.log.
 
+Robustness variant (P4-6; --clip-to-train with --features-rows): a sensitivity analysis next to the registered
+protocol above, which it never overwrites. Every test feature (POPE H3a test and AMBER) is clipped to the [min, max]
+of the task's training rows (vlmhall.detector.train_bounds, clip_to_bounds) before the fitted pipeline standardizes
+it; training rows, C grid and CV, fits, feature sets, metrics and bootstrap are unchanged (the training rows lie in
+their own range). Outputs in --out, stem detector_final_clipped_<manifest> (+ "_limit<K>"): the same files and columns
+as above (detector_final_clipped_{coefficients,cv,predictions}_<m>.csv, train_detector_final_clipped_<m>.log), plus
+detector_final_shift_<m>.csv (vlmhall.detector.shift_table): one row per (task, feature) for the features of the sets
+tested on AMBER (confidence, cheap, onepass) with the train mean, sd, min and max and, per test set, the fraction of
+rows below the train min / above the train max and the min / median / max z on the train scale (unclipped values).
+
     .venv/Scripts/python scripts/train_detector.py --rows results/qwen/rq1/rows.csv \\
         --manifest manifests/pope_full_9000.csv --out results/qwen/rq3
     .venv/Scripts/python scripts/train_detector.py --model qwen --manifest manifests/pope_full_9000.csv \\
         --features-rows results/qwen/rq3_features/pope_full_9000/rows.csv \\
         results/qwen/rq3_features/amber_disc/rows.csv
+    .venv/Scripts/python scripts/train_detector.py --model qwen --manifest manifests/pope_full_9000.csv \\
+        --features-rows results/qwen/rq3_features/pope_full_9000/rows.csv \\
+        results/qwen/rq3_features/amber_disc/rows.csv --clip-to-train
 """
 
 from __future__ import annotations
@@ -82,10 +95,14 @@ from vlmhall.detector import (  # noqa: E402
     align_to_manifest,
     amber_test_set,
     check_disjoint,
+    clip_to_bounds,
     evaluate_vs_refs,
     first_per_split,
     fit_detector,
+    shift_table,
     standardized_coefficients,
+    train_bounds,
+    union_features,
     zero_pass_sets,
 )
 from vlmhall.device import env_info  # noqa: E402
@@ -115,6 +132,9 @@ ROW_COLUMNS = ["split", "question_id", "image_id", "condition", "gt_answer", "pr
 POPE_BENCHMARK = "pope"
 POPE_TEST = "pope_h3a_test"
 AMBER_TEST = "amber_disc"
+FINAL_BASE = "detector_final"  # the registered P4-5 protocol
+FINAL_CLIPPED_BASE = "detector_final_clipped"  # --clip-to-train (P4-6)
+FINAL_SHIFT_BASE = "detector_final_shift"  # --clip-to-train (P4-6)
 FEATURE_ROW_TEXT = ("benchmark", "split", "question_id", "condition", "image_id", "item_key", "gt_answer",
                     "pred_answer", "model")
 TEST_SET_TITLES = {POPE_TEST: "POPE H3a test (adversarial questions of the test images; all sets)",
@@ -168,13 +188,27 @@ def run_task(train: pd.DataFrame, test: pd.DataFrame, label: str, pop: str, n_bo
     return rows, coefs, cvs, preds
 
 
+def task_test_sets(test: pd.DataFrame, amber: pd.DataFrame | None, label: str,
+                   pop: str) -> list[tuple[str, str, pd.DataFrame]]:
+    """(test set, test population, rows) of one POPE task: the POPE H3a test and, for the tasks in AMBER_TEST_TASKS,
+    the AMBER test rows with their labels (vlmhall.detector.amber_test_set)."""
+    tests = [(POPE_TEST, pop, population(test, pop))]
+    if amber is not None and (label, pop) in AMBER_TEST_TASKS:
+        a_pop = AMBER_TEST_TASKS[(label, pop)]
+        tests.append((AMBER_TEST, a_pop, amber_test_set(amber, label, a_pop)))
+    return tests
+
+
 def run_task_final(train: pd.DataFrame, test: pd.DataFrame, amber: pd.DataFrame | None, label: str, pop: str,
                    n_boot: int, seed: int, allow_small: bool = False,
-                   feature_sets: Mapping[str, Sequence[str]] = FEATURE_SETS_V2,
+                   feature_sets: Mapping[str, Sequence[str]] = FEATURE_SETS_V2, clip_to_train: bool = False,
                    ) -> tuple[list[dict], list[pd.DataFrame], list[pd.DataFrame], list[pd.DataFrame]]:
     """Final detector, one POPE task: fit every set on POPE train (only), test on the POPE H3a test and, for the
-    tasks in AMBER_TEST_TASKS, the zero-pass sets on AMBER. Returns metric rows, coefs, CV tables, predictions."""
-    tr, te = population(train, pop), population(test, pop)
+    tasks in AMBER_TEST_TASKS, the zero-pass sets on AMBER. Returns metric rows, coefs, CV tables, predictions.
+
+    clip_to_train (P4-6): the test features are clipped to the [min, max] of this task's training rows
+    (vlmhall.detector.train_bounds) before the fitted pipeline scores them; the fits are unchanged."""
+    tr = population(train, pop)
     if amber is not None:
         check_disjoint(tr, amber)
     fits: dict[str, dict] = {}
@@ -184,13 +218,12 @@ def run_task_final(train: pd.DataFrame, test: pd.DataFrame, amber: pd.DataFrame 
         tag = {"label": label, "population": pop, "feature_set": name}
         coefs.append(standardized_coefficients(fit["model"], feats).assign(**tag))
         cvs.append(fit["cv"].assign(**tag))
-    tests: list[tuple[str, str, pd.DataFrame, Mapping[str, Sequence[str]]]] = [(POPE_TEST, pop, te, feature_sets)]
-    if amber is not None and (label, pop) in AMBER_TEST_TASKS:
-        a_pop = AMBER_TEST_TASKS[(label, pop)]
-        tests.append((AMBER_TEST, a_pop, amber_test_set(amber, label, a_pop), zero_pass_sets(feature_sets)))
+    bounds = train_bounds(tr, union_features(feature_sets)) if clip_to_train else None
     rows, preds = [], []
-    for test_set, test_pop, df, sets in tests:
-        scores = {name: predict(fits[name], df, feats) for name, feats in sets.items()}
+    for test_set, test_pop, df in task_test_sets(test, amber, label, pop):
+        sets = feature_sets if test_set == POPE_TEST else zero_pass_sets(feature_sets)
+        x_df = df if bounds is None else clip_to_bounds(df, bounds.loc[list(union_features(sets))])
+        scores = {name: predict(fits[name], x_df, feats) for name, feats in sets.items()}
         refs = {ref: scores[ref] for ref in REFERENCE_SETS}
         for name, feats in sets.items():
             tag = {"test_set": test_set, "label": label, "population": pop, "test_population": test_pop,
@@ -203,6 +236,30 @@ def run_task_final(train: pd.DataFrame, test: pd.DataFrame, amber: pd.DataFrame 
             preds.append(df[["split", "question_id", "image_id", "outcome"]].assign(
                 **tag, y=df[label].to_numpy(), score=scores[name]))
     return rows, coefs, cvs, preds
+
+
+def task_shift(train: pd.DataFrame, test: pd.DataFrame, amber: pd.DataFrame | None, label: str, pop: str,
+               features: Sequence[str]) -> pd.DataFrame:
+    """Shift table (vlmhall.detector.shift_table) of one POPE task: its training rows against each of its test sets
+    (the rows run_task_final scores), one row per feature, tagged with the task."""
+    tests = {test_set: df for test_set, _, df in task_test_sets(test, amber, label, pop)}
+    out = shift_table(population(train, pop), tests, features)
+    out.insert(0, "amber_test_population", AMBER_TEST_TASKS.get((label, pop)) if AMBER_TEST in tests else None)
+    out.insert(0, "population", pop)
+    out.insert(0, "label", label)
+    return out
+
+
+def _log_shift(s: pd.DataFrame) -> None:
+    """Per test set, the feature with the largest |z| on the train scale."""
+    for t in (POPE_TEST, AMBER_TEST):
+        if f"{t}_z_min" not in s:
+            continue
+        absz = np.maximum(s[f"{t}_z_min"].abs(), s[f"{t}_z_max"].abs())
+        r = s.loc[absz.idxmax()]
+        log.info("shift %s/%s %s: largest |z| %s (train sd %.3g; z %.4g..%.4g; %.3f below / %.3f above the train "
+                 "range)", r["label"], r["population"], t, r["feature"], r["train_sd"], r[f"{t}_z_min"],
+                 r[f"{t}_z_max"], r[f"{t}_frac_below_min"], r[f"{t}_frac_above_max"])
 
 
 # --------------------------------------------------------------------------- final-detector inputs
@@ -314,9 +371,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--limit", type=int, default=None,
                    help="only the first K manifest questions (manifest order); with --features-rows the first K of "
                         "each split (POPE and AMBER)")
+    p.add_argument("--clip-to-train", action="store_true",
+                   help="final detector robustness variant (P4-6): clip every test feature to the [min, max] of the "
+                        "task's training rows before standardization; writes detector_final_clipped_* and "
+                        "detector_final_shift_* (never the detector_final_* files)")
     a = p.parse_args(argv)
     if a.limit is not None and a.limit < 1:
         p.error(f"--limit must be >= 1, got {a.limit}")
+    if a.clip_to_train and a.features_rows is None:
+        p.error("--clip-to-train needs --features-rows (it is a variant of the final detector)")
     if a.rows is None:
         if a.model is None:
             p.error("give --rows or --model")
@@ -391,9 +454,14 @@ def main_final(a: argparse.Namespace, argv: list[str], started: str, git: Mappin
     m_name = a.manifest.stem
     out_dir = a.out or a.rows.parent.parent / "rq3"
     out_dir.mkdir(parents=True, exist_ok=True)
-    stem = f"detector_final_{m_name}" + (f"_limit{a.limit}" if a.limit is not None else "")
-    setup_logging(out_dir / f"train_detector_final_{m_name}.log")
+    clip = bool(a.clip_to_train)
+    out_base = FINAL_CLIPPED_BASE if clip else FINAL_BASE
+    suffix = f"_limit{a.limit}" if a.limit is not None else ""
+    stem = f"{out_base}_{m_name}{suffix}"
+    setup_logging(out_dir / f"train_{out_base}_{m_name}.log")
     log.info("command: %s", shlex.join([SCRIPT, *argv]))
+    if clip:
+        log.info("robustness variant (P4-6): test features clipped to the train range of each task")
 
     rows = pd.read_csv(a.rows, usecols=ROW_COLUMNS, dtype={"question_id": str})
     manifest = pd.read_csv(a.manifest, dtype={"question_id": str})
@@ -423,30 +491,41 @@ def main_final(a: argparse.Namespace, argv: list[str], started: str, git: Mappin
     else:
         log.warning("no AMBER rows in --features-rows: the AMBER test set is not run")
 
-    all_rows, all_coefs, all_cvs, all_preds = [], [], [], []
+    all_rows, all_coefs, all_cvs, all_preds, all_shift = [], [], [], [], []
+    shift_feats = union_features(zero_pass_sets(FEATURE_SETS_V2))
     for label, pop in TASKS:
         r, c, cv, pr = run_task_final(train, test, amber, label, pop, a.n_boot, a.seed,
-                                      allow_small=a.limit is not None)
+                                      allow_small=a.limit is not None, clip_to_train=clip)
         all_rows += r
         all_coefs += c
         all_cvs += cv
         all_preds += pr
         for x in r:
             _log_row(x, prefix=f"{x['test_set']} ")
+        if clip:
+            all_shift.append(task_shift(train, test, amber, label, pop, shift_feats))
+            _log_shift(all_shift[-1])
 
     lead = {"model": model, "manifest": m_name}
     table = pd.DataFrame(all_rows)
     table.insert(0, "manifest", m_name)
     table.insert(0, "model", model)
     outputs = {"metrics": out_dir / f"{stem}.csv", "report": out_dir / f"{stem}.md",
-               "coefficients": out_dir / f"{stem.replace('detector_final', 'detector_final_coefficients')}.csv",
-               "cv": out_dir / f"{stem.replace('detector_final', 'detector_final_cv')}.csv",
-               "predictions": out_dir / f"{stem.replace('detector_final', 'detector_final_predictions')}.csv"}
+               "coefficients": out_dir / f"{out_base}_coefficients_{m_name}{suffix}.csv",
+               "cv": out_dir / f"{out_base}_cv_{m_name}{suffix}.csv",
+               "predictions": out_dir / f"{out_base}_predictions_{m_name}{suffix}.csv"}
+    if clip:
+        outputs["shift"] = out_dir / f"{FINAL_SHIFT_BASE}_{m_name}{suffix}.csv"
     table.to_csv(outputs["metrics"], index=False, float_format="%.6g", lineterminator="\n")
     for key, parts in (("coefficients", all_coefs), ("cv", all_cvs), ("predictions", all_preds)):
         fmt = "%.17g" if key == "predictions" else "%.6g"  # full precision so scores can be re-ranked
         pd.concat(parts, ignore_index=True).assign(**lead).to_csv(outputs[key], index=False, float_format=fmt,
                                                                   lineterminator="\n")
+    if clip:
+        shift = pd.concat(all_shift, ignore_index=True)
+        shift.insert(0, "manifest", m_name)
+        shift.insert(0, "model", model)
+        shift.to_csv(outputs["shift"], index=False, float_format="%.6g", lineterminator="\n")
     amber_sets = list(zero_pass_sets(FEATURE_SETS_V2))
     notes = [f"model {model}; manifest {m_name}" + (f" (--limit {a.limit} per split)" if a.limit else ""),
              "training: POPE H3a train only (random + popular questions of the train images); C by grouped CV on it",
@@ -455,8 +534,15 @@ def main_final(a: argparse.Namespace, argv: list[str], started: str, git: Mappin
         notes.append(f"AMBER: {len(amber)} items of {a.amber_manifest.stem} (all splits); sets "
                      f"{', '.join(amber_sets)}; POPE rules: fp/all = gt 'no' and answered 'yes'; fp/pred_yes = gt "
                      "'no' among the 'yes' answers; error/all = any wrong answer")
+    title = f"RQ3 final detector: {model} on {m_name}"
+    if clip:
+        title = f"RQ3 final detector, clipped variant: {model} on {m_name}"
+        notes.append(f"robustness variant (P4-6), not the registered protocol ({FINAL_BASE}_{m_name}{suffix}): "
+                     "every test feature clipped to the [min, max] of the task's training rows before "
+                     "standardization; training rows, C, CV and fits unchanged; shift diagnostics in "
+                     f"{outputs['shift'].name}")
     with outputs["report"].open("w", encoding="utf-8", newline="\n") as f:
-        f.write(markdown_report(table, f"RQ3 final detector: {model} on {m_name}", notes))
+        f.write(markdown_report(table, title, notes))
 
     inputs = [a.rows, a.manifest, a.partition, *a.features_rows] + ([a.amber_manifest] if amber is not None else [])
     counts: dict[str, Any] = {"all": describe(feats), "train": describe(train), "test": describe(test)}
@@ -496,6 +582,17 @@ def main_final(a: argparse.Namespace, argv: list[str], started: str, git: Mappin
             "inputs": {_rel(p): sha256_file(p) for p in inputs},
             "counts": counts,
             "outputs": {k: v.as_posix() for k, v in outputs.items()}}
+    if clip:
+        meta.update({
+            "variant": "clip_to_train",
+            "registered_protocol": f"{FINAL_BASE}_{m_name}{suffix} (this variant is a sensitivity analysis next to it)",
+            "clip_rule": "each test feature (POPE H3a test and AMBER) clipped to the [min, max] of the task's training "
+                         "rows (POPE H3a train, task population) before the fitted StandardScaler; training rows, C "
+                         "grid, CV, fits, feature sets, metrics and bootstrap unchanged",
+            "shift_table": {"features": list(shift_feats), "sets": amber_sets,
+                            "z": "StandardScaler fitted on the task's training rows applied to the unclipped test "
+                                 "values (train sd ddof 0)",
+                            "outside": "fraction of test rows strictly below the train min / above the train max"}})
     write_meta(outputs["metrics"].with_suffix(".meta.json"), meta, manifest=a.manifest, device="cpu",
                env=env_info("cpu"), argv=[SCRIPT, *argv], started_at=started, git=git)
     log.info("wrote %s (%d rows), %s and the companions", outputs["metrics"].as_posix(), len(table),

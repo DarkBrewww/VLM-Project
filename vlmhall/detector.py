@@ -34,6 +34,14 @@ AMBER discriminative item (existence, attribute, relation), one AMBER test per P
 Why not the existence questions alone (P4-5 reassignment 1): every AMBER existence question has gt "no", so there
 fp = pred_yes = (p_yes > 0.5), and any set containing p_yes scores AUROC near 1 by construction.
 AMBER items are test-only: ``check_disjoint`` refuses AMBER images in the training data (I4).
+
+Robustness variant (P4-6; scripts/train_detector.py --clip-to-train): a sensitivity analysis next to the registered
+protocol, not a replacement. ``train_bounds`` takes the [min, max] of each feature over one task's training rows only;
+``clip_to_bounds`` clips the test rows (POPE H3a test and AMBER) to them before the fitted pipeline standardizes them.
+Training rows lie inside their own bounds, so the scaler, C, CV and the fit are those of the unclipped detector.
+``shift_table`` is the diagnostic behind it: per feature, the train mean and sd, and per test set the fraction of rows
+below the train min / above the train max and the min / median / max z on the train scale (the StandardScaler fitted
+on the training rows, i.e. the standardized value the unclipped detector sees).
 """
 
 from __future__ import annotations
@@ -289,3 +297,67 @@ def check_disjoint(train: pd.DataFrame, test: pd.DataFrame, name: str = "AMBER")
     clash = keys & set(zip(test["split"].astype(str), test["question_id"].astype(str), strict=True))
     if clash:
         raise ValueError(f"{len(clash)} {name} (split, question_id) keys are in the training data")
+
+
+# --------------------------------------------------------------------------- robustness variant (P4-6)
+
+SHIFT_STATS: tuple[str, ...] = ("n", "frac_below_min", "frac_above_max", "z_min", "z_median", "z_max")
+
+
+def union_features(feature_sets: Mapping[str, Sequence[str]]) -> tuple[str, ...]:
+    """Every feature of the sets, once each, in first-seen order."""
+    return tuple(dict.fromkeys(f for feats in feature_sets.values() for f in feats))
+
+
+def train_bounds(train: pd.DataFrame, features: Sequence[str]) -> pd.DataFrame:
+    """The clip bounds of --clip-to-train: [min, max] of each feature over the training rows (index feature).
+
+    Raises ValueError for no rows or a non-finite bound (a NaN or infinite training value).
+    """
+    feats = list(features)
+    if not len(train):
+        raise ValueError("no training rows to take clip bounds from")
+    x = train[feats].to_numpy(float)
+    lo, hi = x.min(axis=0), x.max(axis=0)
+    bad = [f for f, a, b in zip(feats, lo, hi, strict=True) if not (math.isfinite(a) and math.isfinite(b))]
+    if bad:
+        raise ValueError(f"non-finite training values in {bad}")
+    return pd.DataFrame({"min": lo, "max": hi}, index=pd.Index(feats, name="feature"))
+
+
+def clip_to_bounds(df: pd.DataFrame, bounds: pd.DataFrame) -> pd.DataFrame:
+    """A copy of df with each feature of bounds (train_bounds) clipped to [min, max]; other columns unchanged."""
+    missing = [f for f in bounds.index if f not in df.columns]
+    if missing:
+        raise ValueError(f"rows lack the bounded features {missing}")
+    out = df.copy()
+    for f, lo, hi in zip(bounds.index, bounds["min"], bounds["max"], strict=True):
+        out[f] = out[f].astype(float).clip(lower=lo, upper=hi)
+    return out
+
+
+def shift_table(train: pd.DataFrame, tests: Mapping[str, pd.DataFrame], features: Sequence[str]) -> pd.DataFrame:
+    """Train-to-test shift of each feature (one row per feature, in order).
+
+    Columns: feature, n_train, train_mean, train_sd (ddof 0, as StandardScaler), train_min, train_max, then for each
+    test set t (in order): t_n, t_frac_below_min, t_frac_above_max (fractions of the test rows strictly outside the
+    train range), t_z_min, t_z_median, t_z_max, with z = StandardScaler fitted on the training rows applied to the
+    unclipped test values (scale 1 for a constant training feature, as sklearn). Only `train` sets the train columns
+    and the z scale. Raises ValueError for an empty test set.
+    """
+    feats = list(features)
+    bounds = train_bounds(train, feats)
+    scaler = StandardScaler().fit(train[feats].to_numpy(float))
+    lo, hi = bounds["min"].to_numpy(), bounds["max"].to_numpy()
+    out = pd.DataFrame({"feature": feats, "n_train": len(train), "train_mean": scaler.mean_,
+                        "train_sd": np.sqrt(scaler.var_), "train_min": lo, "train_max": hi})
+    for name, df in tests.items():
+        if not len(df):
+            raise ValueError(f"test set {name!r} has no rows")
+        x = df[feats].to_numpy(float)
+        z = scaler.transform(x)
+        cols = {"n": len(df), "frac_below_min": (x < lo).mean(axis=0), "frac_above_max": (x > hi).mean(axis=0),
+                "z_min": z.min(axis=0), "z_median": np.median(z, axis=0), "z_max": z.max(axis=0)}
+        for stat in SHIFT_STATS:
+            out[f"{name}_{stat}"] = cols[stat]
+    return out

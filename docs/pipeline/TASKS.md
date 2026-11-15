@@ -234,7 +234,12 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   4. In the quick check, the shift table reports yes_no_mass with train sd near 2.1e-5 and an AMBER min z near -4,009 (the lead's scratch values).
   5. pytest and ruff clean.
 - Dependencies: P4-5
-- Status: TODO (approved 2026-11-15)
+- Status: DONE, 2026-11-15.
+  - Builder: detector.py adds union_features, train_bounds, clip_to_bounds and shift_table; train_detector.py adds --clip-to-train (writes detector_final_clipped_* and detector_final_shift_*; the shift table is written only with the flag). 9 new tests. Byte-identity to checks/p4_6_ident: final qwen and internvl, and v1 for 3 models, identical. pytest 1074 passed, 1 skipped (an earlier run had 6 WinError 1455 paging-file failures while CPU jobs overlapped; they pass alone and in the lead's rerun); ruff clean.
+  - Acceptance 4: train sd 2.18e-5 and AMBER min z -3,929. The lead's -4,009 used the eager-pass POPE yes_no_mass; the detector trains on the RQ1-row answer features (builder reproduced -4,009 from the eager rows). Accepted.
+  - Lead runs: `... train_detector.py --model qwen|internvl ... --clip-to-train` (commands in RESULTS.md), 27 rows each. RESULTS.md lines 3105-3164 (qwen clipped 3105-3131, qwen yes_no_mass shift 3132-3134, internvl clipped 3135-3161, internvl shift 3162-3164).
+  - Spot-checks: internvl clipped AMBER error/all cheap AUROC 0.7041 recomputed from the predictions file (match); the share of AMBER yes_no_mass below the train min is 0.2864 counted from the raw rows at the rounded bound 0.999851 vs 0.285875 in the table (exact bound; consistent). The lead's full verification: 1074 passed, 1 skipped; ruff clean.
+  - Reading: clipping restores internvl's AMBER transfer for FP (cheap fp/all 0.529 -> 0.872, above confidence 0.792) but not for errors (0.480 -> 0.704, still below confidence 0.815); qwen barely changes (cheap error/all 0.736 both ways). Out-of-range yes_no_mass explains internvl's collapse; the error-detector gap to confidence on AMBER remains.
 
 ## Order
 - Round 1: P4-1 (GPU quick check) + P4-4 (CPU).
