@@ -173,7 +173,8 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 - Goal: `scripts/train_detector.py --features-rows <rq3_features rows.csv>` adds the onepass and full_v2 sets (vlmhall.features.FEATURE_SETS_V2, from P4-2; FEATURE_SETS keeps the v1 sets). Training stays on POPE H3a train only (random + popular questions of train images; C tuned by CV on train). Two test sets:
   1. POPE H3a test (adversarial questions of test images), all sets.
   2. AMBER discriminative for the sets with no counterfactual pass (confidence, cheap, onepass). Labels:
-     - fp = "yes" on an AMBER existence question (all have gt "no");
+     - fp = gt "no" and pred "yes", on every AMBER item (reassignment 1; was: existence questions only);
+     - fp/pred_yes = the same label among the AMBER "yes" answers (reassignment 1);
      - error = any wrong answer, all AMBER items.
 
   Metrics (R3.3): AUROC, P@90R, ECE with bootstrap CIs, and paired AUROC diffs vs confidence and vs cheap (cluster bootstrap by image_id). Output: results/<model>/rq3/detector_final_<manifest>.{csv,md,meta.json}.
@@ -187,12 +188,31 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   3. Tests cover the AMBER label rules.
   4. pytest and ruff clean.
 - Dependencies: P4-2
-- Status: CODE DONE, REAL-DATA CHECK PENDING R21 (2026-11-15). Builder report PARTIAL.
+- Status: DONE (code; internvl registered), 2026-11-15. qwen's registered run waits on the user's OK to overwrite its degenerate output; llava's run waits on R20. Earlier: reassigned once (AMBER fp labels).
   - Changed: train_detector.py gains --features-rows (POPE plus optional AMBER rows), --amber-manifest, --model; writes detector_final_<manifest>.{csv,md,meta.json}; the v1 path is unchanged. vlmhall/detector.py adds evaluate_vs_refs, zero_pass_sets, amber_test_set, align_to_manifest, first_per_split, check_disjoint.
   - Tests: 15 new (AMBER label rules, AMBER kept out of training and CV, v1 equivalence, end-to-end); its files 68 pass. Full suite at that time: 956 pass, 4 fail, all 4 in P4-3's in-progress Kaggle tests.
   - Acceptance 1: v1 rerun for 3 models, 12/12 CSVs byte-identical. 2-3: tests. 4: clean on its files.
   - Quick check: exit 1 as expected, because checks/p4_2/qwen_pope has only 5 adversarial rows ("145 questions have no one-pass row"). A plumbing run with synthetic per-layer columns passed (24 rows, 7.5 s; metrics meaningless).
   - Pending: the real run on R21's rows; the lead runs it when R21 is DONE.
+- Real run, qwen (lead, 2026-11-15, after R21): `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/train_detector.py --model qwen --manifest manifests/pope_full_9000.csv --features-rows results/qwen/rq3_features/pope_full_9000/rows.csv results/qwen/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv`, 75 s, 24 rows in results/qwen/rq3/detector_final_pope_full_9000.*.
+  - POPE H3a rows are sound: confidence 0.849 and cheap 0.948 (+0.099 [0.073, 0.128]) equal the v1 values after P3-7. Spot-check: AMBER error/all confidence AUROC 0.8284 recomputed from the raw R21 rows, match.
+  - The AMBER fp test is degenerate (incident log). Not registered in RESULTS.md; the qwen output must be regenerated after the fix below (overwrite needs the user's OK).
+- Reassignment 1 (2026-11-15): AMBER fp labels use the POPE rule on every AMBER discriminative item.
+  - Change vlmhall.detector.amber_test_set / AMBER_TEST_TASKS and train_detector.py (docstrings and meta "not_tested_on_amber" too):
+    - fp/all: every AMBER item (existence, attribute, relation); fp = 1 iff gt "no" and pred "yes". Population "all".
+    - fp/pred_yes: the AMBER items answered "yes" (all splits); fp = 1 iff gt "no". Population "pred_yes". This task now has an AMBER test.
+    - error/all: unchanged.
+    - Drop the existence-only population and its "all existence gt are no" check.
+  - Why: every existence question has gt "no", so there fp equals pred_yes, which equals p_yes > 0.5; any set containing p_yes scores AUROC near 1 by construction (qwen cheap 0.998, P@90R 0.986).
+  - Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/train_detector.py --model qwen --manifest manifests/pope_full_9000.csv --features-rows results/qwen/rq3_features/pope_full_9000/rows.csv results/qwen/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv --out checks/p4_5_fix` (about 75 s; never write to results/).
+  - Added acceptance:
+    5. Tests cover the new AMBER rules (fp/all on all splits with the POPE rule; fp/pred_yes on "yes" answers only; error unchanged) and no existence-only population remains.
+    6. In the quick-check CSV there are 9 AMBER rows (3 tasks x confidence, cheap, onepass), and the 18 pope_h3a_test rows equal those in results/qwen/rq3/detector_final_pope_full_9000.csv on every metric column.
+    7. Acceptance 1 still holds (v1 outputs byte-identical for the 3 models, to a checks/ directory).
+- Reassignment 1 result (builder DONE, 2026-11-15): AMBER_TEST_TASKS covers fp/all, error/all and fp/pred_yes, with the POPE rules on every split; tests 16; pytest 1065 passed, 1 skipped; ruff clean. Quick check: 27 rows in 115 s (checks/p4_5_fix), 9 AMBER rows, the 18 pope_h3a_test rows byte-identical to the first run; v1 12/12 CSVs byte-identical.
+  - Lead spot-check, qwen AMBER from raw R21 rows: fp/all n 14,216 with 733 positives, confidence AUROC 0.778 (match); fp/pred_yes n 4,606, 0.7131 (match).
+- internvl run (lead, 2026-11-15): `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/train_detector.py --model internvl --manifest manifests/pope_analysis_1500.csv --features-rows results/internvl/rq3_features/pope_analysis_1500/rows.csv results/internvl/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv`, 99 s, 27 rows; RESULTS.md lines 3051-3077. Spot-check: AMBER error/all confidence AUROC 0.8152 recomputed from the raw rows (match).
+  - Finding, not an incident: on AMBER the trained internvl detectors fall to or below chance (cheap error/all 0.480, fp/all 0.529) while confidence alone keeps 0.815 / 0.792. Lead diagnosis (scratch check, not registered): yes_no_mass is nearly constant on internvl's POPE training questions (mean 0.999989, sd 2.1e-5) but varies on AMBER (1% of items at z <= -222, min z -4,009 on the POPE scale); its positive standardized weight then dominates the linear score, and on AMBER low yes_no_mass goes with errors. qwen's shift is milder (train sd 1.1e-3, AMBER 1% at z <= -11) and its trained sets also trail confidence on AMBER error/all. The detector follows the registered protocol (R3.2); a robustness variant (clip test features to the train range, or drop near-constant features) would be a protocol addition and needs the user's OK.
 
 ## Order
 - Round 1: P4-1 (GPU quick check) + P4-4 (CPU).
@@ -202,5 +222,6 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 
 ## Incident log
 (task | cause | action)
+- P4-5 | sanity check on the first real run (qwen): the AMBER fp test used the existence questions only, where every gt is "no", so fp equals pred_yes, which equals p_yes > 0.5 (checked on 4,924 rows); sets containing p_yes scored AUROC 0.998 (cheap) and 0.997 (onepass) by construction. Cause: the lead's task text defined fp on existence questions without a population. | Reassignment 1: fp on AMBER uses the POPE rule (gt no, pred yes) on all items, and fp/pred_yes gains an AMBER test. The degenerate qwen output is not registered; it is regenerated after the fix.
 - R19/R21 (lead, operations) | the first snapshot export used plain `git archive`, which with core.autocrlf=true wrote CRLF text files; the CHAIR scorer refused external/chair_synonyms.txt on its sha256 during the R19 LIMIT check (rows were written; scoring only). | Re-exported with `git -c core.autocrlf=false archive`, verified 615/615 files byte-identical to the a265d89 blobs, rescored the check with --score-only (exit 0). R18's export had the same CRLF issue but R18 reads only manifests (-text, unconverted) and scores from logits, so it was unaffected.
 - P4-1 | acceptance 4 (>= 5x per new token on qwen) met by VCD (5.2x) but not by PAI (2.3x). Diagnosis from the check logs: cached PAI forwards cost 41 ms (image stream, eager attention + hooks) and 29 ms (text-only CFG stream), close to the cached floor (VCD sdpa 26 ms). PAI's text-only stream is short, so it costs only 31 ms even without a cache, which caps the possible PAI speedup at about 3x. This is a ceiling of the method, not a defect; outputs are identical 3/3. | Accepted by the lead as DONE with the PAI figure stated; R19's estimate recomputed from the measured rates (RUNS.md).

@@ -33,13 +33,15 @@ give the v1 rows again on the POPE test.
 - AMBER rows (benchmark amber; optional, e.g. a second --features-rows file) form the second test set, aligned to
   --amber-manifest (default manifests/amber_disc.csv; every item needs a row). Only the sets with no counterfactual
   pass are tested there (confidence, cheap, onepass); their answer features and labels come from the same eager pass
-  as the one-pass features. Labels (vlmhall.detector.amber_test_set): fp = "yes" on an existence question (all have
-  gt "no"; the POPE fp/all detector); error = any wrong answer over all items (the POPE error/all detector). The POPE
-  fp/pred_yes detector has no AMBER test (one class). AMBER items are never used for training or CV.
-- Test sets: pope_h3a_test (all 6 sets x 3 tasks) and amber_disc (3 sets x 2 tasks); metrics and paired diffs vs
+  as the one-pass features. Labels (vlmhall.detector.amber_test_set): the POPE rules on every AMBER item (existence,
+  attribute, relation), each with the POPE detector of the same task: fp/all = gt "no" and answered "yes" over all
+  items; fp/pred_yes = gt "no" among the items answered "yes"; error/all = any wrong answer over all items. (Not the
+  existence questions alone: all have gt "no", so there fp = pred_yes and p_yes ranks it by construction.) AMBER items
+  are never used for training or CV.
+- Test sets: pope_h3a_test (all 6 sets x 3 tasks) and amber_disc (3 sets x 3 tasks); metrics and paired diffs vs
   confidence and vs cheap as v1 (cluster bootstrap by image_id, AMBER_<n> images for AMBER).
-- --limit K: the first K manifest questions of each split (POPE and AMBER), so the H3a train and test splits and the
-  AMBER existence split are all present.
+- --limit K: the first K manifest questions of each split (POPE and AMBER), so the H3a train and test splits and every
+  AMBER split are present.
 Outputs in --out, stem detector_final_<manifest> (+ "_limit<K>"): .csv (one row per test set, task and set), .md (the
 same table, rounded for reading), .meta.json, and the coefficients / cv / predictions companions as v1, plus
 train_detector_final_<m>.log.
@@ -184,8 +186,8 @@ def run_task_final(train: pd.DataFrame, test: pd.DataFrame, amber: pd.DataFrame 
         cvs.append(fit["cv"].assign(**tag))
     tests: list[tuple[str, str, pd.DataFrame, Mapping[str, Sequence[str]]]] = [(POPE_TEST, pop, te, feature_sets)]
     if amber is not None and (label, pop) in AMBER_TEST_TASKS:
-        a_pop, a_te = amber_test_set(amber, label)
-        tests.append((AMBER_TEST, a_pop, a_te, zero_pass_sets(feature_sets)))
+        a_pop = AMBER_TEST_TASKS[(label, pop)]
+        tests.append((AMBER_TEST, a_pop, amber_test_set(amber, label, a_pop), zero_pass_sets(feature_sets)))
     rows, preds = [], []
     for test_set, test_pop, df, sets in tests:
         scores = {name: predict(fits[name], df, feats) for name, feats in sets.items()}
@@ -450,8 +452,9 @@ def main_final(a: argparse.Namespace, argv: list[str], started: str, git: Mappin
              "training: POPE H3a train only (random + popular questions of the train images); C by grouped CV on it",
              f"n_boot {a.n_boot}, seed {a.seed}; small n = fewer than {SMALL_N_POS} test positives"]
     if amber is not None:
-        notes.append(f"AMBER: {len(amber)} items of {a.amber_manifest.stem}; sets {', '.join(amber_sets)}; fp = "
-                     "'yes' on an existence question; error = any wrong answer")
+        notes.append(f"AMBER: {len(amber)} items of {a.amber_manifest.stem} (all splits); sets "
+                     f"{', '.join(amber_sets)}; POPE rules: fp/all = gt 'no' and answered 'yes'; fp/pred_yes = gt "
+                     "'no' among the 'yes' answers; error/all = any wrong answer")
     with outputs["report"].open("w", encoding="utf-8", newline="\n") as f:
         f.write(markdown_report(table, f"RQ3 final detector: {model} on {m_name}", notes))
 
@@ -470,10 +473,10 @@ def main_final(a: argparse.Namespace, argv: list[str], started: str, git: Mappin
             "training_data": "POPE H3a train only (random + popular questions of the train images); C by grouped CV "
                              "on it; AMBER items are test-only",
             "amber_tasks": {f"{k[0]}/{k[1]}": f"{k[0]}/{v}" for k, v in AMBER_TEST_TASKS.items()},
-            "amber_label_rules": {"fp": "'yes' on an existence question (all have gt 'no'); population existence",
-                                  "error": "any wrong answer; population all AMBER items"},
-            "not_tested_on_amber": ["fp/pred_yes: every 'yes' on an existence question is an FP (one class)",
-                                    "cheap_text, full, full_v2: no counterfactual passes on AMBER"],
+            "amber_label_rules": {"fp/all": "gt 'no' and answered 'yes'; population every AMBER item (all splits)",
+                                  "fp/pred_yes": "gt 'no'; population the AMBER items answered 'yes' (all splits)",
+                                  "error/all": "any wrong answer; population every AMBER item (all splits)"},
+            "not_tested_on_amber": ["cheap_text, full, full_v2: no counterfactual passes on AMBER"],
             "answer_features": {"pope": "RQ1 rows (as v1)", "amber": "the rq3_features eager pass (same rows as "
                                 "the one-pass features)"},
             "feature_rows": {"files": [_rel(p) for p in a.features_rows],

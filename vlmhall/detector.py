@@ -26,13 +26,13 @@
 R3 final (P4-5; scripts/train_detector.py --features-rows): the same model, grid and metrics on
 vlmhall.features.FEATURE_SETS_V2, still trained (and C tuned) on the POPE H3a train questions only, plus a second test
 set, AMBER discriminative, for the sets that need no counterfactual pass (``zero_pass_sets``: confidence, cheap,
-onepass; AMBER has no counterfactual runs). AMBER labels (``amber_test_set``; R3.4):
-- fp: the existence questions only (all have gt "no" in AMBER); fp = 1 iff the model answered "yes" (a hallucinated
-  object). Tested with the POPE fp/all detector.
-- error: every AMBER item (existence, attribute, relation); error = 1 iff the answer is wrong. Tested with the POPE
-  error/all detector.
-- The POPE fp/pred_yes detector (FP vs TP among "yes" answers) has no AMBER test: on the existence questions every
-  "yes" is an FP, so that population has one class.
+onepass; AMBER has no counterfactual runs). AMBER labels (``amber_test_set``; R3.4) use the POPE rules on every
+AMBER discriminative item (existence, attribute, relation), one AMBER test per POPE task (AMBER_TEST_TASKS):
+- fp/all: every item; fp = 1 iff gt "no" and the model answered "yes". Tested with the POPE fp/all detector.
+- fp/pred_yes: the items answered "yes"; fp = 1 iff gt "no" (FP vs TP). Tested with the POPE fp/pred_yes detector.
+- error/all: every item; error = 1 iff the answer is wrong. Tested with the POPE error/all detector.
+Why not the existence questions alone (P4-5 reassignment 1): every AMBER existence question has gt "no", so there
+fp = pred_yes = (p_yes > 0.5), and any set containing p_yes scores AUROC near 1 by construction.
 AMBER items are test-only: ``check_disjoint`` refuses AMBER images in the training data (I4).
 """
 
@@ -207,9 +207,9 @@ def evaluate_vs_refs(y: ArrayLike, score: ArrayLike, groups: ArrayLike, ref_scor
 # --------------------------------------------------------------------------- R3 final: AMBER test set (P4-5)
 
 AMBER_BENCHMARK = "amber"
-AMBER_EXISTENCE = "existence"
-# POPE training task (label, population) -> AMBER test population; fp/pred_yes has none (module docstring).
-AMBER_TEST_TASKS: dict[tuple[str, str], str] = {("fp", "all"): AMBER_EXISTENCE, ("error", "all"): "all"}
+# POPE training task (label, population) -> AMBER test population, the same rule on every AMBER item (module docstring).
+AMBER_TEST_TASKS: dict[tuple[str, str], str] = {("fp", "all"): "all", ("error", "all"): "all",
+                                                ("fp", "pred_yes"): "pred_yes"}
 MANIFEST_KEY: tuple[str, ...] = ("benchmark", "split", "question_id")
 
 
@@ -253,35 +253,31 @@ def align_to_manifest(features: pd.DataFrame, manifest: pd.DataFrame,
     return m.drop(columns=["_man_image_id", "_man_answer", "_merge"]).reset_index(drop=True)
 
 
-def amber_test_set(features: pd.DataFrame, label: str) -> tuple[str, pd.DataFrame]:
-    """(population, test rows) of AMBER discriminative for one label (module docstring; R3.4).
+def amber_test_set(features: pd.DataFrame, label: str, population: str = "all") -> pd.DataFrame:
+    """The AMBER discriminative test rows for one (label, population) of AMBER_TEST_TASKS (module docstring; R3.4).
 
-    features: one row per AMBER item with split, image_id, gt_yes and pred_yes (vlmhall.features.onepass_features).
-    - "fp": the existence questions; all must have gt "no" (else ValueError); fp = pred_yes. Population "existence".
-    - "error": every item; error = 1 iff pred_yes != gt_yes. Population "all".
-    The label column is recomputed here from gt_yes / pred_yes; outcome is left as given.
+    features: one row per AMBER item with split, image_id, gt_yes and pred_yes (vlmhall.features.onepass_features);
+    every split (existence, attribute, relation) is used, with the POPE rules:
+    - ("fp", "all"): every item; fp = 1 iff gt_yes == 0 and pred_yes == 1.
+    - ("fp", "pred_yes"): the items with pred_yes == 1; fp = 1 iff gt_yes == 0.
+    - ("error", "all"): every item; error = 1 iff pred_yes != gt_yes.
+    The label column is recomputed here from gt_yes / pred_yes; outcome is left as given. Raises ValueError for another
+    (label, population), missing columns or an empty population.
     """
+    known = [(k[0], v) for k, v in AMBER_TEST_TASKS.items()]
+    if (label, population) not in known:
+        raise ValueError(f"no AMBER rule for {label!r}/{population!r} (known: "
+                         f"{', '.join(f'{lab}/{pop}' for lab, pop in known)})")
     missing = [c for c in ("split", "image_id", "gt_yes", "pred_yes") if c not in features.columns]
     if missing:
         raise ValueError(f"AMBER features lack columns {missing}")
-    gt, pred = features["gt_yes"].astype(int), features["pred_yes"].astype(int)
-    if label == "fp":
-        sel = features["split"].astype(str) == AMBER_EXISTENCE
-        if not sel.any():
-            raise ValueError("no AMBER existence questions: the fp label needs them")
-        if (gt[sel] != 0).any():
-            raise ValueError(f"{int((gt[sel] != 0).sum())} AMBER existence questions have gt 'yes'; the fp rule "
-                             "assumes all are 'no'")
-        out = features[sel].copy()
-        out["fp"] = pred[sel].to_numpy()
-        return AMBER_EXISTENCE, out.reset_index(drop=True)
-    if label == "error":
-        if features.empty:
-            raise ValueError("no AMBER items")
-        out = features.copy()
-        out["error"] = (gt != pred).astype(int).to_numpy()
-        return "all", out.reset_index(drop=True)
-    raise ValueError(f"no AMBER rule for label {label!r} (known: fp, error)")
+    gt, pred = features["gt_yes"].astype(int).to_numpy(), features["pred_yes"].astype(int).to_numpy()
+    sel = pred == 1 if population == "pred_yes" else np.ones(len(features), bool)
+    if not sel.any():
+        raise ValueError(f"no AMBER items in population {population!r}")
+    out = features[sel].copy()
+    out[label] = ((gt != pred) if label == "error" else ((gt == 0) & (pred == 1)))[sel].astype(int)
+    return out.reset_index(drop=True)
 
 
 def check_disjoint(train: pd.DataFrame, test: pd.DataFrame, name: str = "AMBER") -> None:

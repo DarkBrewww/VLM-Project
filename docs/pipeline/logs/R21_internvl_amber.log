@@ -1,0 +1,608 @@
+START R21_internvl_amber 2026-11-15T18:56:41Z
+2026-11-15 13:56:43 INFO vlmhall.run_rq3_features: command: scripts/run_rq3_features.py --model internvl --manifest amber_disc --out 'C:/Users/Manush/Desktop/VLM Project/results/internvl/rq3_features/amber_disc'
+2026-11-15 13:56:43 INFO vlmhall.run_rq3_features: git at start: {'git_commit': None, 'git_dirty': None, 'git_dirty_paths': None}
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-11-15 13:56:47 INFO vlmhall.run_rq3_features: manifest C:/Users/Manush/Desktop/VLM Project/checks/r19r21_src_a265d89/manifests/amber_disc.csv (amber): 14216 question(s) selected (limit None); 28 LLM layers
+2026-11-15 13:56:48 INFO vlmhall.run_rq3_features: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-11-15 13:56:48 INFO vlmhall.run_rq3_features: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-11-15 13:56:48 INFO vlmhall.run_rq3_features: reference: 14216 method=greedy rows of OpenGVLab/InternVL3-2B-hf in results/internvl/bench/amber_disc/rows.csv
+2026-11-15 13:56:48 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\internvl\rq3_features\amber_disc\rows.csv
+2026-11-15 13:56:48 INFO vlmhall.run_rq3_features: 14216 of 14216 questions need scoring
+2026-11-15 13:56:48 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+Loading weights:   0%|          | 0/781 [00:00<?, ?it/s]Loading weights:   3%|3         | 24/781 [00:00<00:03, 211.08it/s]Loading weights:   6%|6         | 47/781 [00:00<00:03, 203.59it/s]Loading weights:   9%|8         | 68/781 [00:00<00:03, 192.85it/s]Loading weights:  11%|#1        | 88/781 [00:00<00:03, 179.84it/s]Loading weights:  14%|#3        | 108/781 [00:00<00:03, 168.75it/s]Loading weights:  17%|#6        | 129/781 [00:00<00:03, 180.07it/s]Loading weights:  19%|#8        | 148/781 [00:00<00:03, 178.60it/s]Loading weights:  22%|##1       | 168/781 [00:00<00:03, 168.85it/s]Loading weights:  24%|##4       | 191/781 [00:01<00:03, 167.17it/s]Loading weights:  28%|##7       | 216/781 [00:01<00:02, 188.41it/s]Loading weights:  30%|###       | 236/781 [00:01<00:02, 182.71it/s]Loading weights:  33%|###2      | 255/781 [00:01<00:03, 174.36it/s]Loading weights:  35%|###5      | 275/781 [00:01<00:02, 172.67it/s]Loading weights:  38%|###7      | 293/781 [00:01<00:02, 173.51it/s]Loading weights:  40%|###9      | 312/781 [00:01<00:02, 166.84it/s]Loading weights:  45%|####4     | 348/781 [00:01<00:01, 218.16it/s]Loading weights:  56%|#####6    | 439/781 [00:01<00:00, 406.59it/s]Loading weights:  68%|######7   | 529/781 [00:02<00:00, 543.15it/s]Loading weights:  79%|#######9  | 617/781 [00:02<00:00, 634.06it/s]Loading weights:  90%|########9 | 702/781 [00:02<00:00, 689.19it/s]Loading weights: 100%|##########| 781/781 [00:02<00:00, 330.00it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+2026-11-15 13:56:53 INFO vlmhall.models: loaded OpenGVLab/InternVL3-2B-hf: 2.09B params, float16 on cuda (device_map None, placement {}), attention=sdpa (vision sdpa), processor=InternVLProcessor / GotOcr2ImageProcessor, 28 LLM layers, tile 448 px -> 256 visual tokens, image kwargs {'crop_to_patches': False}
+2026-11-15 13:56:53 INFO vlmhall.run_rq3_features: loaded internvl in float16 in 5.3 s (device_map None)
+2026-11-15 13:56:54 WARNING vlmhall.device: float16 gave NaN/inf logits on the probe: FALLING BACK TO float32
+Loading weights:   0%|          | 0/781 [00:00<?, ?it/s]Loading weights:   3%|3         | 24/781 [00:00<00:03, 215.23it/s]Loading weights:   6%|5         | 46/781 [00:00<00:04, 168.05it/s]Loading weights:   8%|8         | 64/781 [00:00<00:04, 162.43it/s]Loading weights:  11%|#         | 85/781 [00:00<00:04, 160.57it/s]Loading weights:  14%|#3        | 108/781 [00:00<00:03, 172.76it/s]Loading weights:  16%|#6        | 126/781 [00:00<00:04, 159.50it/s]Loading weights:  18%|#8        | 144/781 [00:00<00:04, 151.98it/s]Loading weights:  22%|##1       | 168/781 [00:01<00:03, 156.50it/s]Loading weights:  25%|##4       | 192/781 [00:01<00:03, 175.85it/s]Loading weights:  27%|##7       | 211/781 [00:01<00:03, 167.23it/s]Loading weights:  29%|##9       | 229/781 [00:01<00:03, 160.53it/s]Loading weights:  32%|###2      | 252/781 [00:01<00:03, 163.29it/s]Loading weights:  35%|###5      | 275/781 [00:01<00:02, 173.28it/s]Loading weights:  38%|###7      | 293/781 [00:01<00:02, 168.34it/s]Loading weights:  40%|###9      | 312/781 [00:01<00:02, 161.03it/s]Loading weights:  43%|####3     | 339/781 [00:01<00:02, 186.93it/s]Loading weights:  54%|#####4    | 422/781 [00:02<00:01, 356.76it/s]Loading weights:  63%|######2   | 489/781 [00:02<00:00, 436.27it/s]Loading weights:  73%|#######2  | 567/781 [00:02<00:00, 529.90it/s]Loading weights:  83%|########3 | 651/781 [00:02<00:00, 610.07it/s]Loading weights:  94%|#########3| 731/781 [00:02<00:00, 658.30it/s]Loading weights: 100%|##########| 781/781 [00:02<00:00, 302.39it/s]
+[transformers] The tied weights mapping and config for this model specifies to tie model.language_model.embed_tokens.weight to lm_head.weight, but both are present in the checkpoints with different values, so we will NOT tie them. You should update the config with `tie_word_embeddings=False` to silence this warning.
+2026-11-15 13:56:59 INFO vlmhall.models: loaded OpenGVLab/InternVL3-2B-hf: 2.09B params, float32 on cuda (device_map None, placement {}), attention=sdpa (vision sdpa), processor=InternVLProcessor / GotOcr2ImageProcessor, 28 LLM layers, tile 448 px -> 256 visual tokens, image kwargs {'crop_to_patches': False}
+2026-11-15 13:56:59 INFO vlmhall.run_rq3_features: loaded internvl in float32 in 5.0 s (device_map None)
+2026-11-15 13:57:00 INFO vlmhall.device: dtype float32 gives finite logits on the probe
+2026-11-15 13:57:00 INFO vlmhall.run_rq3_features: token ids: {'yes': {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}, 'no': {'No': [2753], 'no': [2152], ' No': [2308]}, 'yes_ids_used': [7414, 9454, 9693], 'no_ids_used': [2152, 2308, 2753]}; 28 LLM layers; attention {'attn_implementation': 'eager', 'previous_attn_implementation': 'sdpa'}
+2026-11-15 13:57:00 INFO vlmhall.run_pope: original: 256 visual tokens, image tokens at 4..259, 283 input tokens; prompt_template='<|im_start|>user\n<IMG_CONTEXT>\nIs the sky sunny in this image?\nAnswer the question using a single word.<|im_end|>\n<|im_start|>assistant\n'
+2026-11-15 13:57:00 INFO vlmhall.device: GPU 0 memory after warm-up (guard baseline): alloc 7.81 GiB, reserved 8.04 GiB, peak 8.03 GiB, free 2.09 of 11.94 GiB
+2026-11-15 13:57:00 INFO vlmhall.run_rq3_features: attribute q1005: p_yes 0.995081 (reference 0.9950945942942779), gt yes, 256 visual of 283 input tokens; image mass by layer ['0.133', '0.11', '0.0321', '0.0329', '0.0385', '0.0324', '0.0176', '0.0278', '0.0473', '0.0243', '0.0372', '0.0533', '0.0489', '0.013', '0.0093', '0.0532', '0.301', '0.039', '0.0575', '0.0288', '0.0553', '0.119', '0.0279', '0.0183', '0.0255', '0.0164', '0.0864', '0.202']; lens gap by layer ['-8.95', '-7.52', '-4.25', '-0.941', '-0.532', '-3.84', '-3.97', '-2.69', '-3.95', '-4.46', '0.607', '0.186', '1.04', '3.29', '4.77', '4.13', '4.64', '6.63', '6.66', '14.8', '16.4', '9.74', '21.4', '15.5', '17.8', '7.06', '6.22', '5.31'] (final gap 5.3097)
+2026-11-15 13:57:10 INFO vlmhall.run_rq3_features: [25/14216] 0.401 s per question, ETA 94.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.00 of 11.94 GiB
+2026-11-15 13:57:17 INFO vlmhall.run_rq3_features: [50/14216] 0.356 s per question, ETA 84.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.89 of 11.94 GiB
+2026-11-15 13:57:26 INFO vlmhall.run_rq3_features: [75/14216] 0.351 s per question, ETA 82.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.97 of 11.94 GiB
+2026-11-15 13:57:34 INFO vlmhall.run_rq3_features: [100/14216] 0.349 s per question, ETA 82.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.96 of 11.94 GiB
+2026-11-15 13:57:43 INFO vlmhall.run_rq3_features: [125/14216] 0.349 s per question, ETA 81.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 13:57:52 INFO vlmhall.run_rq3_features: [150/14216] 0.352 s per question, ETA 82.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.74 of 11.94 GiB
+2026-11-15 13:58:02 INFO vlmhall.run_rq3_features: [175/14216] 0.356 s per question, ETA 83.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.78 of 11.94 GiB
+2026-11-15 13:58:11 INFO vlmhall.run_rq3_features: [200/14216] 0.359 s per question, ETA 83.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.73 of 11.94 GiB
+2026-11-15 13:58:22 INFO vlmhall.run_rq3_features: [225/14216] 0.365 s per question, ETA 85.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.70 of 11.94 GiB
+2026-11-15 13:58:31 INFO vlmhall.run_rq3_features: [250/14216] 0.367 s per question, ETA 85.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.78 of 11.94 GiB
+2026-11-15 13:58:41 INFO vlmhall.run_rq3_features: [275/14216] 0.369 s per question, ETA 85.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.82 of 11.94 GiB
+2026-11-15 13:58:51 INFO vlmhall.run_rq3_features: [300/14216] 0.370 s per question, ETA 85.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.79 of 11.94 GiB
+2026-11-15 13:59:00 INFO vlmhall.run_rq3_features: [325/14216] 0.371 s per question, ETA 85.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.82 of 11.94 GiB
+2026-11-15 13:59:10 INFO vlmhall.run_rq3_features: [350/14216] 0.372 s per question, ETA 85.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.85 of 11.94 GiB
+2026-11-15 13:59:20 INFO vlmhall.run_rq3_features: [375/14216] 0.375 s per question, ETA 86.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.81 of 11.94 GiB
+2026-11-15 13:59:30 INFO vlmhall.run_rq3_features: [400/14216] 0.377 s per question, ETA 86.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.79 of 11.94 GiB
+2026-11-15 13:59:40 INFO vlmhall.run_rq3_features: [425/14216] 0.378 s per question, ETA 86.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.84 of 11.94 GiB
+2026-11-15 13:59:50 INFO vlmhall.run_rq3_features: [450/14216] 0.378 s per question, ETA 86.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.84 of 11.94 GiB
+2026-11-15 13:59:59 INFO vlmhall.run_rq3_features: [475/14216] 0.378 s per question, ETA 86.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.84 of 11.94 GiB
+2026-11-15 14:00:09 INFO vlmhall.run_rq3_features: [500/14216] 0.378 s per question, ETA 86.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 14:00:18 INFO vlmhall.run_rq3_features: [525/14216] 0.379 s per question, ETA 86.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 14:00:28 INFO vlmhall.run_rq3_features: [550/14216] 0.379 s per question, ETA 86.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 14:00:37 INFO vlmhall.run_rq3_features: [575/14216] 0.379 s per question, ETA 86.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 14:00:47 INFO vlmhall.run_rq3_features: [600/14216] 0.379 s per question, ETA 85.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 14:00:56 INFO vlmhall.run_rq3_features: [625/14216] 0.379 s per question, ETA 85.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.83 of 11.94 GiB
+2026-11-15 14:01:06 INFO vlmhall.run_rq3_features: [650/14216] 0.379 s per question, ETA 85.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.35 of 11.94 GiB
+2026-11-15 14:01:20 INFO vlmhall.run_rq3_features: [675/14216] 0.385 s per question, ETA 87.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:01:33 INFO vlmhall.run_rq3_features: [700/14216] 0.391 s per question, ETA 88.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.38 of 11.94 GiB
+2026-11-15 14:01:47 INFO vlmhall.run_rq3_features: [725/14216] 0.397 s per question, ETA 89.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.36 of 11.94 GiB
+2026-11-15 14:02:00 INFO vlmhall.run_rq3_features: [750/14216] 0.401 s per question, ETA 90.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.35 of 11.94 GiB
+2026-11-15 14:02:13 INFO vlmhall.run_rq3_features: [775/14216] 0.404 s per question, ETA 90.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:02:25 INFO vlmhall.run_rq3_features: [800/14216] 0.407 s per question, ETA 91.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.38 of 11.94 GiB
+2026-11-15 14:02:38 INFO vlmhall.run_rq3_features: [825/14216] 0.410 s per question, ETA 91.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.40 of 11.94 GiB
+2026-11-15 14:02:50 INFO vlmhall.run_rq3_features: [850/14216] 0.412 s per question, ETA 91.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.38 of 11.94 GiB
+2026-11-15 14:03:02 INFO vlmhall.run_rq3_features: [875/14216] 0.414 s per question, ETA 92.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.40 of 11.94 GiB
+2026-11-15 14:03:13 INFO vlmhall.run_rq3_features: [900/14216] 0.415 s per question, ETA 92.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.64 of 11.94 GiB
+2026-11-15 14:03:22 INFO vlmhall.run_rq3_features: [925/14216] 0.414 s per question, ETA 91.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.74 of 11.94 GiB
+2026-11-15 14:03:31 INFO vlmhall.run_rq3_features: [950/14216] 0.412 s per question, ETA 91.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.65 of 11.94 GiB
+2026-11-15 14:03:40 INFO vlmhall.run_rq3_features: [975/14216] 0.410 s per question, ETA 90.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.18 of 11.94 GiB
+2026-11-15 14:03:48 INFO vlmhall.run_rq3_features: [1000/14216] 0.409 s per question, ETA 90.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.97 of 11.94 GiB
+2026-11-15 14:03:57 INFO vlmhall.run_rq3_features: [1025/14216] 0.407 s per question, ETA 89.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.05 of 11.94 GiB
+2026-11-15 14:04:06 INFO vlmhall.run_rq3_features: [1050/14216] 0.406 s per question, ETA 89.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.07 of 11.94 GiB
+2026-11-15 14:04:15 INFO vlmhall.run_rq3_features: [1075/14216] 0.405 s per question, ETA 88.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.97 of 11.94 GiB
+2026-11-15 14:04:24 INFO vlmhall.run_rq3_features: [1100/14216] 0.404 s per question, ETA 88.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.97 of 11.94 GiB
+2026-11-15 14:04:34 INFO vlmhall.run_rq3_features: [1125/14216] 0.404 s per question, ETA 88.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.86 of 11.94 GiB
+2026-11-15 14:04:43 INFO vlmhall.run_rq3_features: [1150/14216] 0.403 s per question, ETA 87.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.75 of 11.94 GiB
+2026-11-15 14:04:53 INFO vlmhall.run_rq3_features: [1175/14216] 0.403 s per question, ETA 87.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.78 of 11.94 GiB
+2026-11-15 14:05:03 INFO vlmhall.run_rq3_features: [1200/14216] 0.403 s per question, ETA 87.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.71 of 11.94 GiB
+2026-11-15 14:05:14 INFO vlmhall.run_rq3_features: [1225/14216] 0.404 s per question, ETA 87.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.69 of 11.94 GiB
+2026-11-15 14:05:26 INFO vlmhall.run_rq3_features: [1250/14216] 0.405 s per question, ETA 87.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.69 of 11.94 GiB
+2026-11-15 14:05:38 INFO vlmhall.run_rq3_features: [1275/14216] 0.406 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.76 of 11.94 GiB
+2026-11-15 14:05:48 INFO vlmhall.run_rq3_features: [1300/14216] 0.407 s per question, ETA 87.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.76 of 11.94 GiB
+2026-11-15 14:05:59 INFO vlmhall.run_rq3_features: [1325/14216] 0.407 s per question, ETA 87.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.49 of 11.94 GiB
+2026-11-15 14:06:10 INFO vlmhall.run_rq3_features: [1350/14216] 0.408 s per question, ETA 87.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:06:23 INFO vlmhall.run_rq3_features: [1375/14216] 0.409 s per question, ETA 87.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.35 of 11.94 GiB
+2026-11-15 14:06:34 INFO vlmhall.run_rq3_features: [1400/14216] 0.410 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:06:46 INFO vlmhall.run_rq3_features: [1425/14216] 0.411 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:06:57 INFO vlmhall.run_rq3_features: [1450/14216] 0.412 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:07:09 INFO vlmhall.run_rq3_features: [1475/14216] 0.413 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:07:21 INFO vlmhall.run_rq3_features: [1500/14216] 0.414 s per question, ETA 87.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:07:33 INFO vlmhall.run_rq3_features: [1525/14216] 0.415 s per question, ETA 87.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:07:44 INFO vlmhall.run_rq3_features: [1550/14216] 0.416 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:07:55 INFO vlmhall.run_rq3_features: [1575/14216] 0.416 s per question, ETA 87.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:08:06 INFO vlmhall.run_rq3_features: [1600/14216] 0.417 s per question, ETA 87.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:08:18 INFO vlmhall.run_rq3_features: [1625/14216] 0.417 s per question, ETA 87.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.39 of 11.94 GiB
+2026-11-15 14:08:30 INFO vlmhall.run_rq3_features: [1650/14216] 0.418 s per question, ETA 87.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:08:41 INFO vlmhall.run_rq3_features: [1675/14216] 0.419 s per question, ETA 87.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:08:52 INFO vlmhall.run_rq3_features: [1700/14216] 0.419 s per question, ETA 87.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.34 of 11.94 GiB
+2026-11-15 14:09:04 INFO vlmhall.run_rq3_features: [1725/14216] 0.420 s per question, ETA 87.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.34 of 11.94 GiB
+2026-11-15 14:09:16 INFO vlmhall.run_rq3_features: [1750/14216] 0.421 s per question, ETA 87.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:09:27 INFO vlmhall.run_rq3_features: [1775/14216] 0.421 s per question, ETA 87.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:09:38 INFO vlmhall.run_rq3_features: [1800/14216] 0.421 s per question, ETA 87.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:09:49 INFO vlmhall.run_rq3_features: [1825/14216] 0.422 s per question, ETA 87.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.38 of 11.94 GiB
+2026-11-15 14:10:04 INFO vlmhall.run_rq3_features: [1850/14216] 0.424 s per question, ETA 87.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:10:16 INFO vlmhall.run_rq3_features: [1875/14216] 0.425 s per question, ETA 87.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:10:26 INFO vlmhall.run_rq3_features: [1900/14216] 0.425 s per question, ETA 87.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:10:37 INFO vlmhall.run_rq3_features: [1925/14216] 0.425 s per question, ETA 87.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.40 of 11.94 GiB
+2026-11-15 14:10:48 INFO vlmhall.run_rq3_features: [1950/14216] 0.425 s per question, ETA 86.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.24 of 11.94 GiB
+2026-11-15 14:10:59 INFO vlmhall.run_rq3_features: [1975/14216] 0.425 s per question, ETA 86.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:11:09 INFO vlmhall.run_rq3_features: [2000/14216] 0.425 s per question, ETA 86.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:11:20 INFO vlmhall.run_rq3_features: [2025/14216] 0.425 s per question, ETA 86.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:11:31 INFO vlmhall.run_rq3_features: [2050/14216] 0.425 s per question, ETA 86.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:11:43 INFO vlmhall.run_rq3_features: [2075/14216] 0.426 s per question, ETA 86.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:11:57 INFO vlmhall.run_rq3_features: [2100/14216] 0.427 s per question, ETA 86.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:12:12 INFO vlmhall.run_rq3_features: [2125/14216] 0.430 s per question, ETA 86.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.24 of 11.94 GiB
+2026-11-15 14:12:28 INFO vlmhall.run_rq3_features: [2150/14216] 0.432 s per question, ETA 86.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:12:41 INFO vlmhall.run_rq3_features: [2175/14216] 0.433 s per question, ETA 86.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:12:52 INFO vlmhall.run_rq3_features: [2200/14216] 0.433 s per question, ETA 86.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.36 of 11.94 GiB
+2026-11-15 14:13:04 INFO vlmhall.run_rq3_features: [2225/14216] 0.433 s per question, ETA 86.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:13:14 INFO vlmhall.run_rq3_features: [2250/14216] 0.433 s per question, ETA 86.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:13:25 INFO vlmhall.run_rq3_features: [2275/14216] 0.433 s per question, ETA 86.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:13:36 INFO vlmhall.run_rq3_features: [2300/14216] 0.433 s per question, ETA 86.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:13:46 INFO vlmhall.run_rq3_features: [2325/14216] 0.433 s per question, ETA 85.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.41 of 11.94 GiB
+2026-11-15 14:13:57 INFO vlmhall.run_rq3_features: [2350/14216] 0.433 s per question, ETA 85.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.34 of 11.94 GiB
+2026-11-15 14:14:08 INFO vlmhall.run_rq3_features: [2375/14216] 0.433 s per question, ETA 85.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:14:23 INFO vlmhall.run_rq3_features: [2400/14216] 0.435 s per question, ETA 85.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:14:37 INFO vlmhall.run_rq3_features: [2425/14216] 0.436 s per question, ETA 85.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:14:53 INFO vlmhall.run_rq3_features: [2450/14216] 0.438 s per question, ETA 85.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:15:01 WARNING vlmhall.device: SLOW CUDA image forward: 1.184 s > 1.0 s (S1: likely GPU memory spilling into system RAM; set 'CUDA - Sysmem Fallback Policy' to 'Prefer No Sysmem Fallback' and free VRAM)
+2026-11-15 14:15:07 INFO vlmhall.run_rq3_features: [2475/14216] 0.439 s per question, ETA 85.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:15:17 INFO vlmhall.run_rq3_features: [2500/14216] 0.439 s per question, ETA 85.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:15:28 INFO vlmhall.run_rq3_features: [2525/14216] 0.439 s per question, ETA 85.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.36 of 11.94 GiB
+2026-11-15 14:15:38 INFO vlmhall.run_rq3_features: [2550/14216] 0.439 s per question, ETA 85.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.34 of 11.94 GiB
+2026-11-15 14:15:49 INFO vlmhall.run_rq3_features: [2575/14216] 0.439 s per question, ETA 85.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:16:00 INFO vlmhall.run_rq3_features: [2600/14216] 0.438 s per question, ETA 84.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:16:12 INFO vlmhall.run_rq3_features: [2625/14216] 0.439 s per question, ETA 84.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:16:23 INFO vlmhall.run_rq3_features: [2650/14216] 0.439 s per question, ETA 84.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:16:34 INFO vlmhall.run_rq3_features: [2675/14216] 0.439 s per question, ETA 84.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:16:45 INFO vlmhall.run_rq3_features: [2700/14216] 0.439 s per question, ETA 84.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:16:56 INFO vlmhall.run_rq3_features: [2725/14216] 0.439 s per question, ETA 84.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:17:06 INFO vlmhall.run_rq3_features: [2750/14216] 0.439 s per question, ETA 83.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:17:17 INFO vlmhall.run_rq3_features: [2775/14216] 0.439 s per question, ETA 83.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.51 of 11.94 GiB
+2026-11-15 14:17:27 INFO vlmhall.run_rq3_features: [2800/14216] 0.438 s per question, ETA 83.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.35 of 11.94 GiB
+2026-11-15 14:17:37 INFO vlmhall.run_rq3_features: [2825/14216] 0.438 s per question, ETA 83.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:17:48 INFO vlmhall.run_rq3_features: [2850/14216] 0.438 s per question, ETA 83.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:17:59 INFO vlmhall.run_rq3_features: [2875/14216] 0.438 s per question, ETA 82.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:18:09 INFO vlmhall.run_rq3_features: [2900/14216] 0.438 s per question, ETA 82.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:18:20 INFO vlmhall.run_rq3_features: [2925/14216] 0.438 s per question, ETA 82.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:18:31 INFO vlmhall.run_rq3_features: [2950/14216] 0.438 s per question, ETA 82.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:18:43 INFO vlmhall.run_rq3_features: [2975/14216] 0.438 s per question, ETA 82.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.37 of 11.94 GiB
+2026-11-15 14:18:53 INFO vlmhall.run_rq3_features: [3000/14216] 0.438 s per question, ETA 81.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.36 of 11.94 GiB
+2026-11-15 14:19:04 INFO vlmhall.run_rq3_features: [3025/14216] 0.438 s per question, ETA 81.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:19:15 INFO vlmhall.run_rq3_features: [3050/14216] 0.438 s per question, ETA 81.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:19:25 INFO vlmhall.run_rq3_features: [3075/14216] 0.438 s per question, ETA 81.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:19:36 INFO vlmhall.run_rq3_features: [3100/14216] 0.438 s per question, ETA 81.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:19:47 INFO vlmhall.run_rq3_features: [3125/14216] 0.438 s per question, ETA 80.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:19:58 INFO vlmhall.run_rq3_features: [3150/14216] 0.438 s per question, ETA 80.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:20:09 INFO vlmhall.run_rq3_features: [3175/14216] 0.438 s per question, ETA 80.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:20:20 INFO vlmhall.run_rq3_features: [3200/14216] 0.437 s per question, ETA 80.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:20:30 INFO vlmhall.run_rq3_features: [3225/14216] 0.437 s per question, ETA 80.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:20:41 INFO vlmhall.run_rq3_features: [3250/14216] 0.437 s per question, ETA 79.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:20:51 INFO vlmhall.run_rq3_features: [3275/14216] 0.437 s per question, ETA 79.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:21:02 INFO vlmhall.run_rq3_features: [3300/14216] 0.437 s per question, ETA 79.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:21:14 INFO vlmhall.run_rq3_features: [3325/14216] 0.437 s per question, ETA 79.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:21:24 INFO vlmhall.run_rq3_features: [3350/14216] 0.437 s per question, ETA 79.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:21:35 INFO vlmhall.run_rq3_features: [3375/14216] 0.437 s per question, ETA 79.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:21:46 INFO vlmhall.run_rq3_features: [3400/14216] 0.437 s per question, ETA 78.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:21:57 INFO vlmhall.run_rq3_features: [3425/14216] 0.437 s per question, ETA 78.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:22:08 INFO vlmhall.run_rq3_features: [3450/14216] 0.437 s per question, ETA 78.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:22:18 INFO vlmhall.run_rq3_features: [3475/14216] 0.437 s per question, ETA 78.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:22:29 INFO vlmhall.run_rq3_features: [3500/14216] 0.437 s per question, ETA 78.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:22:40 INFO vlmhall.run_rq3_features: [3525/14216] 0.437 s per question, ETA 77.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:22:51 INFO vlmhall.run_rq3_features: [3550/14216] 0.437 s per question, ETA 77.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:23:02 INFO vlmhall.run_rq3_features: [3575/14216] 0.437 s per question, ETA 77.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:23:13 INFO vlmhall.run_rq3_features: [3600/14216] 0.437 s per question, ETA 77.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:23:24 INFO vlmhall.run_rq3_features: [3625/14216] 0.437 s per question, ETA 77.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:23:35 INFO vlmhall.run_rq3_features: [3650/14216] 0.437 s per question, ETA 77.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:23:47 INFO vlmhall.run_rq3_features: [3675/14216] 0.437 s per question, ETA 76.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:23:58 INFO vlmhall.run_rq3_features: [3700/14216] 0.437 s per question, ETA 76.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:24:08 INFO vlmhall.run_rq3_features: [3725/14216] 0.437 s per question, ETA 76.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:24:19 INFO vlmhall.run_rq3_features: [3750/14216] 0.437 s per question, ETA 76.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:24:30 INFO vlmhall.run_rq3_features: [3775/14216] 0.437 s per question, ETA 76.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:24:40 INFO vlmhall.run_rq3_features: [3800/14216] 0.437 s per question, ETA 75.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:24:51 INFO vlmhall.run_rq3_features: [3825/14216] 0.437 s per question, ETA 75.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:25:03 INFO vlmhall.run_rq3_features: [3850/14216] 0.437 s per question, ETA 75.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:25:14 INFO vlmhall.run_rq3_features: [3875/14216] 0.437 s per question, ETA 75.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:25:25 INFO vlmhall.run_rq3_features: [3900/14216] 0.437 s per question, ETA 75.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:25:36 INFO vlmhall.run_rq3_features: [3925/14216] 0.437 s per question, ETA 75.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:25:47 INFO vlmhall.run_rq3_features: [3950/14216] 0.437 s per question, ETA 74.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:25:59 INFO vlmhall.run_rq3_features: [3975/14216] 0.438 s per question, ETA 74.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:26:12 INFO vlmhall.run_rq3_features: [4000/14216] 0.438 s per question, ETA 74.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:26:24 INFO vlmhall.run_rq3_features: [4025/14216] 0.438 s per question, ETA 74.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.24 of 11.94 GiB
+2026-11-15 14:26:35 INFO vlmhall.run_rq3_features: [4050/14216] 0.438 s per question, ETA 74.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:26:46 INFO vlmhall.run_rq3_features: [4075/14216] 0.438 s per question, ETA 74.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:26:57 INFO vlmhall.run_rq3_features: [4100/14216] 0.438 s per question, ETA 73.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:27:07 INFO vlmhall.run_rq3_features: [4125/14216] 0.438 s per question, ETA 73.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:27:18 INFO vlmhall.run_rq3_features: [4150/14216] 0.438 s per question, ETA 73.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:27:29 INFO vlmhall.run_rq3_features: [4175/14216] 0.438 s per question, ETA 73.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:27:39 INFO vlmhall.run_rq3_features: [4200/14216] 0.438 s per question, ETA 73.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.24 of 11.94 GiB
+2026-11-15 14:27:50 INFO vlmhall.run_rq3_features: [4225/14216] 0.438 s per question, ETA 72.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.39 of 11.94 GiB
+2026-11-15 14:28:01 INFO vlmhall.run_rq3_features: [4250/14216] 0.438 s per question, ETA 72.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.35 of 11.94 GiB
+2026-11-15 14:28:12 INFO vlmhall.run_rq3_features: [4275/14216] 0.438 s per question, ETA 72.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:28:23 INFO vlmhall.run_rq3_features: [4300/14216] 0.438 s per question, ETA 72.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:28:34 INFO vlmhall.run_rq3_features: [4325/14216] 0.438 s per question, ETA 72.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:28:45 INFO vlmhall.run_rq3_features: [4350/14216] 0.438 s per question, ETA 72.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:28:56 INFO vlmhall.run_rq3_features: [4375/14216] 0.438 s per question, ETA 71.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:29:07 INFO vlmhall.run_rq3_features: [4400/14216] 0.438 s per question, ETA 71.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:29:18 INFO vlmhall.run_rq3_features: [4425/14216] 0.438 s per question, ETA 71.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:29:29 INFO vlmhall.run_rq3_features: [4450/14216] 0.438 s per question, ETA 71.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:29:39 INFO vlmhall.run_rq3_features: [4475/14216] 0.438 s per question, ETA 71.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.54 of 11.94 GiB
+2026-11-15 14:29:48 INFO vlmhall.run_rq3_features: [4500/14216] 0.438 s per question, ETA 70.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:29:59 INFO vlmhall.run_rq3_features: [4525/14216] 0.437 s per question, ETA 70.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:30:11 INFO vlmhall.run_rq3_features: [4550/14216] 0.438 s per question, ETA 70.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.35 of 11.94 GiB
+2026-11-15 14:30:22 INFO vlmhall.run_rq3_features: [4575/14216] 0.438 s per question, ETA 70.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:30:33 INFO vlmhall.run_rq3_features: [4600/14216] 0.438 s per question, ETA 70.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 14:30:44 INFO vlmhall.run_rq3_features: [4625/14216] 0.438 s per question, ETA 70.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:30:54 INFO vlmhall.run_rq3_features: [4650/14216] 0.438 s per question, ETA 69.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:31:05 INFO vlmhall.run_rq3_features: [4675/14216] 0.438 s per question, ETA 69.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:31:16 INFO vlmhall.run_rq3_features: [4700/14216] 0.438 s per question, ETA 69.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:31:27 INFO vlmhall.run_rq3_features: [4725/14216] 0.437 s per question, ETA 69.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:31:38 INFO vlmhall.run_rq3_features: [4750/14216] 0.437 s per question, ETA 69.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:31:48 INFO vlmhall.run_rq3_features: [4775/14216] 0.437 s per question, ETA 68.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:31:59 INFO vlmhall.run_rq3_features: [4800/14216] 0.437 s per question, ETA 68.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:32:10 INFO vlmhall.run_rq3_features: [4825/14216] 0.437 s per question, ETA 68.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:32:21 INFO vlmhall.run_rq3_features: [4850/14216] 0.437 s per question, ETA 68.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:32:31 INFO vlmhall.run_rq3_features: [4875/14216] 0.437 s per question, ETA 68.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:32:42 INFO vlmhall.run_rq3_features: [4900/14216] 0.437 s per question, ETA 67.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:32:53 INFO vlmhall.run_rq3_features: [4925/14216] 0.437 s per question, ETA 67.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:33:04 INFO vlmhall.run_rq3_features: [4950/14216] 0.437 s per question, ETA 67.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:33:14 INFO vlmhall.run_rq3_features: [4975/14216] 0.437 s per question, ETA 67.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:33:25 INFO vlmhall.run_rq3_features: [5000/14216] 0.437 s per question, ETA 67.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:33:36 INFO vlmhall.run_rq3_features: [5025/14216] 0.437 s per question, ETA 66.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:33:46 INFO vlmhall.run_rq3_features: [5050/14216] 0.437 s per question, ETA 66.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:33:57 INFO vlmhall.run_rq3_features: [5075/14216] 0.437 s per question, ETA 66.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:34:08 INFO vlmhall.run_rq3_features: [5100/14216] 0.437 s per question, ETA 66.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:34:19 INFO vlmhall.run_rq3_features: [5125/14216] 0.437 s per question, ETA 66.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:34:30 INFO vlmhall.run_rq3_features: [5150/14216] 0.437 s per question, ETA 66.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:34:41 INFO vlmhall.run_rq3_features: [5175/14216] 0.437 s per question, ETA 65.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:34:52 INFO vlmhall.run_rq3_features: [5200/14216] 0.437 s per question, ETA 65.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:35:03 INFO vlmhall.run_rq3_features: [5225/14216] 0.437 s per question, ETA 65.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:35:14 INFO vlmhall.run_rq3_features: [5250/14216] 0.437 s per question, ETA 65.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:35:25 INFO vlmhall.run_rq3_features: [5275/14216] 0.437 s per question, ETA 65.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:35:36 INFO vlmhall.run_rq3_features: [5300/14216] 0.437 s per question, ETA 64.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:35:47 INFO vlmhall.run_rq3_features: [5325/14216] 0.437 s per question, ETA 64.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:35:57 INFO vlmhall.run_rq3_features: [5350/14216] 0.437 s per question, ETA 64.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:36:08 INFO vlmhall.run_rq3_features: [5375/14216] 0.437 s per question, ETA 64.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:36:19 INFO vlmhall.run_rq3_features: [5400/14216] 0.437 s per question, ETA 64.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:36:30 INFO vlmhall.run_rq3_features: [5425/14216] 0.437 s per question, ETA 64.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:36:41 INFO vlmhall.run_rq3_features: [5450/14216] 0.437 s per question, ETA 63.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:36:52 INFO vlmhall.run_rq3_features: [5475/14216] 0.437 s per question, ETA 63.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:37:03 INFO vlmhall.run_rq3_features: [5500/14216] 0.437 s per question, ETA 63.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:37:13 INFO vlmhall.run_rq3_features: [5525/14216] 0.437 s per question, ETA 63.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:37:24 INFO vlmhall.run_rq3_features: [5550/14216] 0.437 s per question, ETA 63.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:37:35 INFO vlmhall.run_rq3_features: [5575/14216] 0.437 s per question, ETA 62.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:37:46 INFO vlmhall.run_rq3_features: [5600/14216] 0.437 s per question, ETA 62.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:37:57 INFO vlmhall.run_rq3_features: [5625/14216] 0.437 s per question, ETA 62.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:38:07 INFO vlmhall.run_rq3_features: [5650/14216] 0.437 s per question, ETA 62.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:38:18 INFO vlmhall.run_rq3_features: [5675/14216] 0.437 s per question, ETA 62.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:38:29 INFO vlmhall.run_rq3_features: [5700/14216] 0.437 s per question, ETA 62.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:38:40 INFO vlmhall.run_rq3_features: [5725/14216] 0.437 s per question, ETA 61.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:38:49 INFO vlmhall.run_rq3_features: [5750/14216] 0.436 s per question, ETA 61.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.37 of 11.94 GiB
+2026-11-15 14:38:59 INFO vlmhall.run_rq3_features: [5775/14216] 0.436 s per question, ETA 61.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:39:10 INFO vlmhall.run_rq3_features: [5800/14216] 0.436 s per question, ETA 61.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:39:21 INFO vlmhall.run_rq3_features: [5825/14216] 0.436 s per question, ETA 61.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:39:32 INFO vlmhall.run_rq3_features: [5850/14216] 0.436 s per question, ETA 60.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:39:41 INFO vlmhall.run_rq3_features: [5875/14216] 0.436 s per question, ETA 60.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:39:52 INFO vlmhall.run_rq3_features: [5900/14216] 0.436 s per question, ETA 60.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:40:03 INFO vlmhall.run_rq3_features: [5925/14216] 0.436 s per question, ETA 60.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.41 of 11.94 GiB
+2026-11-15 14:40:15 INFO vlmhall.run_rq3_features: [5950/14216] 0.436 s per question, ETA 60.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.34 of 11.94 GiB
+2026-11-15 14:40:25 INFO vlmhall.run_rq3_features: [5975/14216] 0.436 s per question, ETA 59.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:40:36 INFO vlmhall.run_rq3_features: [6000/14216] 0.436 s per question, ETA 59.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:40:47 INFO vlmhall.run_rq3_features: [6025/14216] 0.436 s per question, ETA 59.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:40:58 INFO vlmhall.run_rq3_features: [6050/14216] 0.436 s per question, ETA 59.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:41:09 INFO vlmhall.run_rq3_features: [6075/14216] 0.436 s per question, ETA 59.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:41:20 INFO vlmhall.run_rq3_features: [6100/14216] 0.436 s per question, ETA 59.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:41:31 INFO vlmhall.run_rq3_features: [6125/14216] 0.436 s per question, ETA 58.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:41:42 INFO vlmhall.run_rq3_features: [6150/14216] 0.436 s per question, ETA 58.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:41:53 INFO vlmhall.run_rq3_features: [6175/14216] 0.436 s per question, ETA 58.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:42:04 INFO vlmhall.run_rq3_features: [6200/14216] 0.436 s per question, ETA 58.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:42:15 INFO vlmhall.run_rq3_features: [6225/14216] 0.436 s per question, ETA 58.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:42:26 INFO vlmhall.run_rq3_features: [6250/14216] 0.436 s per question, ETA 57.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:42:37 INFO vlmhall.run_rq3_features: [6275/14216] 0.436 s per question, ETA 57.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:42:48 INFO vlmhall.run_rq3_features: [6300/14216] 0.436 s per question, ETA 57.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:42:59 INFO vlmhall.run_rq3_features: [6325/14216] 0.436 s per question, ETA 57.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:43:10 INFO vlmhall.run_rq3_features: [6350/14216] 0.436 s per question, ETA 57.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:43:21 INFO vlmhall.run_rq3_features: [6375/14216] 0.436 s per question, ETA 57.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:43:31 INFO vlmhall.run_rq3_features: [6400/14216] 0.436 s per question, ETA 56.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:43:42 INFO vlmhall.run_rq3_features: [6425/14216] 0.436 s per question, ETA 56.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:43:53 INFO vlmhall.run_rq3_features: [6450/14216] 0.436 s per question, ETA 56.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:44:04 INFO vlmhall.run_rq3_features: [6475/14216] 0.436 s per question, ETA 56.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:44:15 INFO vlmhall.run_rq3_features: [6500/14216] 0.436 s per question, ETA 56.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:44:26 INFO vlmhall.run_rq3_features: [6525/14216] 0.436 s per question, ETA 55.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:44:39 INFO vlmhall.run_rq3_features: [6550/14216] 0.437 s per question, ETA 55.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:44:53 INFO vlmhall.run_rq3_features: [6575/14216] 0.437 s per question, ETA 55.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:45:08 INFO vlmhall.run_rq3_features: [6600/14216] 0.438 s per question, ETA 55.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:45:21 INFO vlmhall.run_rq3_features: [6625/14216] 0.438 s per question, ETA 55.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:45:36 INFO vlmhall.run_rq3_features: [6650/14216] 0.439 s per question, ETA 55.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:45:52 INFO vlmhall.run_rq3_features: [6675/14216] 0.439 s per question, ETA 55.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:46:06 INFO vlmhall.run_rq3_features: [6700/14216] 0.440 s per question, ETA 55.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:46:21 INFO vlmhall.run_rq3_features: [6725/14216] 0.440 s per question, ETA 55.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:46:36 INFO vlmhall.run_rq3_features: [6750/14216] 0.441 s per question, ETA 54.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:46:51 INFO vlmhall.run_rq3_features: [6775/14216] 0.442 s per question, ETA 54.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:47:07 INFO vlmhall.run_rq3_features: [6800/14216] 0.442 s per question, ETA 54.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:47:21 INFO vlmhall.run_rq3_features: [6825/14216] 0.443 s per question, ETA 54.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:47:34 INFO vlmhall.run_rq3_features: [6850/14216] 0.443 s per question, ETA 54.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:47:48 INFO vlmhall.run_rq3_features: [6875/14216] 0.443 s per question, ETA 54.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:48:02 INFO vlmhall.run_rq3_features: [6900/14216] 0.444 s per question, ETA 54.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:48:16 INFO vlmhall.run_rq3_features: [6925/14216] 0.444 s per question, ETA 54.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 14:48:30 INFO vlmhall.run_rq3_features: [6950/14216] 0.445 s per question, ETA 53.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:48:44 INFO vlmhall.run_rq3_features: [6975/14216] 0.445 s per question, ETA 53.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:48:58 INFO vlmhall.run_rq3_features: [7000/14216] 0.445 s per question, ETA 53.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:49:11 INFO vlmhall.run_rq3_features: [7025/14216] 0.446 s per question, ETA 53.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:49:25 INFO vlmhall.run_rq3_features: [7050/14216] 0.446 s per question, ETA 53.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:49:38 INFO vlmhall.run_rq3_features: [7075/14216] 0.446 s per question, ETA 53.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:49:51 INFO vlmhall.run_rq3_features: [7100/14216] 0.447 s per question, ETA 53.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:50:05 INFO vlmhall.run_rq3_features: [7125/14216] 0.447 s per question, ETA 52.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:50:18 INFO vlmhall.run_rq3_features: [7150/14216] 0.447 s per question, ETA 52.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:50:31 INFO vlmhall.run_rq3_features: [7175/14216] 0.448 s per question, ETA 52.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:50:45 INFO vlmhall.run_rq3_features: [7200/14216] 0.448 s per question, ETA 52.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:50:59 INFO vlmhall.run_rq3_features: [7225/14216] 0.448 s per question, ETA 52.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:51:12 INFO vlmhall.run_rq3_features: [7250/14216] 0.449 s per question, ETA 52.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:51:27 INFO vlmhall.run_rq3_features: [7275/14216] 0.449 s per question, ETA 52.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:51:42 INFO vlmhall.run_rq3_features: [7300/14216] 0.450 s per question, ETA 51.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:51:59 INFO vlmhall.run_rq3_features: [7325/14216] 0.450 s per question, ETA 51.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:52:11 INFO vlmhall.run_rq3_features: [7350/14216] 0.450 s per question, ETA 51.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:52:23 INFO vlmhall.run_rq3_features: [7375/14216] 0.451 s per question, ETA 51.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:52:36 INFO vlmhall.run_rq3_features: [7400/14216] 0.451 s per question, ETA 51.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:52:51 INFO vlmhall.run_rq3_features: [7425/14216] 0.451 s per question, ETA 51.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:53:04 INFO vlmhall.run_rq3_features: [7450/14216] 0.452 s per question, ETA 50.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:53:17 INFO vlmhall.run_rq3_features: [7475/14216] 0.452 s per question, ETA 50.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:53:29 INFO vlmhall.run_rq3_features: [7500/14216] 0.452 s per question, ETA 50.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:53:40 INFO vlmhall.run_rq3_features: [7525/14216] 0.452 s per question, ETA 50.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:53:53 INFO vlmhall.run_rq3_features: [7550/14216] 0.452 s per question, ETA 50.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:54:06 INFO vlmhall.run_rq3_features: [7575/14216] 0.452 s per question, ETA 50.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.30 of 11.94 GiB
+2026-11-15 14:54:19 INFO vlmhall.run_rq3_features: [7600/14216] 0.453 s per question, ETA 49.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.31 of 11.94 GiB
+2026-11-15 14:54:35 INFO vlmhall.run_rq3_features: [7625/14216] 0.453 s per question, ETA 49.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:54:46 INFO vlmhall.run_rq3_features: [7650/14216] 0.453 s per question, ETA 49.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:54:57 INFO vlmhall.run_rq3_features: [7675/14216] 0.453 s per question, ETA 49.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:55:08 INFO vlmhall.run_rq3_features: [7700/14216] 0.453 s per question, ETA 49.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:55:19 INFO vlmhall.run_rq3_features: [7725/14216] 0.453 s per question, ETA 49.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:55:30 INFO vlmhall.run_rq3_features: [7750/14216] 0.453 s per question, ETA 48.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:55:41 INFO vlmhall.run_rq3_features: [7775/14216] 0.453 s per question, ETA 48.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:55:52 INFO vlmhall.run_rq3_features: [7800/14216] 0.453 s per question, ETA 48.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.24 of 11.94 GiB
+2026-11-15 14:56:03 INFO vlmhall.run_rq3_features: [7825/14216] 0.453 s per question, ETA 48.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:56:14 INFO vlmhall.run_rq3_features: [7850/14216] 0.453 s per question, ETA 48.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:56:25 INFO vlmhall.run_rq3_features: [7875/14216] 0.453 s per question, ETA 47.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:56:36 INFO vlmhall.run_rq3_features: [7900/14216] 0.453 s per question, ETA 47.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:56:47 INFO vlmhall.run_rq3_features: [7925/14216] 0.453 s per question, ETA 47.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:56:57 INFO vlmhall.run_rq3_features: [7950/14216] 0.453 s per question, ETA 47.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:57:08 INFO vlmhall.run_rq3_features: [7975/14216] 0.452 s per question, ETA 47.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:57:19 INFO vlmhall.run_rq3_features: [8000/14216] 0.452 s per question, ETA 46.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:57:30 INFO vlmhall.run_rq3_features: [8025/14216] 0.452 s per question, ETA 46.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:57:41 INFO vlmhall.run_rq3_features: [8050/14216] 0.452 s per question, ETA 46.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:57:52 INFO vlmhall.run_rq3_features: [8075/14216] 0.452 s per question, ETA 46.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:58:03 INFO vlmhall.run_rq3_features: [8100/14216] 0.452 s per question, ETA 46.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:58:14 INFO vlmhall.run_rq3_features: [8125/14216] 0.452 s per question, ETA 45.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:58:25 INFO vlmhall.run_rq3_features: [8150/14216] 0.452 s per question, ETA 45.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:58:35 INFO vlmhall.run_rq3_features: [8175/14216] 0.452 s per question, ETA 45.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 14:58:46 INFO vlmhall.run_rq3_features: [8200/14216] 0.452 s per question, ETA 45.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.26 of 11.94 GiB
+2026-11-15 14:58:58 INFO vlmhall.run_rq3_features: [8225/14216] 0.452 s per question, ETA 45.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:59:09 INFO vlmhall.run_rq3_features: [8250/14216] 0.452 s per question, ETA 44.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.29 of 11.94 GiB
+2026-11-15 14:59:20 INFO vlmhall.run_rq3_features: [8275/14216] 0.452 s per question, ETA 44.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:59:30 INFO vlmhall.run_rq3_features: [8300/14216] 0.452 s per question, ETA 44.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 14:59:42 INFO vlmhall.run_rq3_features: [8325/14216] 0.452 s per question, ETA 44.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 14:59:54 INFO vlmhall.run_rq3_features: [8350/14216] 0.452 s per question, ETA 44.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.25 of 11.94 GiB
+2026-11-15 15:00:07 INFO vlmhall.run_rq3_features: [8375/14216] 0.452 s per question, ETA 44.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:00:19 INFO vlmhall.run_rq3_features: [8400/14216] 0.452 s per question, ETA 43.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:00:31 INFO vlmhall.run_rq3_features: [8425/14216] 0.452 s per question, ETA 43.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.28 of 11.94 GiB
+2026-11-15 15:00:42 INFO vlmhall.run_rq3_features: [8450/14216] 0.452 s per question, ETA 43.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:00:53 INFO vlmhall.run_rq3_features: [8475/14216] 0.452 s per question, ETA 43.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:01:04 INFO vlmhall.run_rq3_features: [8500/14216] 0.452 s per question, ETA 43.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:01:15 INFO vlmhall.run_rq3_features: [8525/14216] 0.452 s per question, ETA 42.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:01:26 INFO vlmhall.run_rq3_features: [8550/14216] 0.452 s per question, ETA 42.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.27 of 11.94 GiB
+2026-11-15 15:01:36 INFO vlmhall.run_rq3_features: [8575/14216] 0.452 s per question, ETA 42.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.33 of 11.94 GiB
+2026-11-15 15:01:47 INFO vlmhall.run_rq3_features: [8600/14216] 0.452 s per question, ETA 42.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 15:01:58 INFO vlmhall.run_rq3_features: [8625/14216] 0.452 s per question, ETA 42.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 1.32 of 11.94 GiB
+2026-11-15 15:02:08 INFO vlmhall.run_rq3_features: [8650/14216] 0.452 s per question, ETA 41.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.12 of 11.94 GiB
+2026-11-15 15:02:17 INFO vlmhall.run_rq3_features: [8675/14216] 0.452 s per question, ETA 41.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.08 of 11.94 GiB
+2026-11-15 15:02:26 INFO vlmhall.run_rq3_features: [8700/14216] 0.451 s per question, ETA 41.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.09 of 11.94 GiB
+2026-11-15 15:02:35 INFO vlmhall.run_rq3_features: [8725/14216] 0.451 s per question, ETA 41.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.22 of 11.94 GiB
+2026-11-15 15:02:43 INFO vlmhall.run_rq3_features: [8750/14216] 0.451 s per question, ETA 41.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:02:52 INFO vlmhall.run_rq3_features: [8775/14216] 0.450 s per question, ETA 40.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:00 INFO vlmhall.run_rq3_features: [8800/14216] 0.450 s per question, ETA 40.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:08 INFO vlmhall.run_rq3_features: [8825/14216] 0.450 s per question, ETA 40.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:17 INFO vlmhall.run_rq3_features: [8850/14216] 0.449 s per question, ETA 40.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:25 INFO vlmhall.run_rq3_features: [8875/14216] 0.449 s per question, ETA 40.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:33 INFO vlmhall.run_rq3_features: [8900/14216] 0.449 s per question, ETA 39.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:42 INFO vlmhall.run_rq3_features: [8925/14216] 0.448 s per question, ETA 39.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:50 INFO vlmhall.run_rq3_features: [8950/14216] 0.448 s per question, ETA 39.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:03:58 INFO vlmhall.run_rq3_features: [8975/14216] 0.448 s per question, ETA 39.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:04:06 INFO vlmhall.run_rq3_features: [9000/14216] 0.447 s per question, ETA 38.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:04:15 INFO vlmhall.run_rq3_features: [9025/14216] 0.447 s per question, ETA 38.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:04:23 INFO vlmhall.run_rq3_features: [9050/14216] 0.447 s per question, ETA 38.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:04:26 WARNING vlmhall.run_rq3_features: existence q10065: eager p_yes 0.554878 vs reference sdpa p_yes 0.531210 (float16): |diff| 0.02367 > 0.02
+2026-11-15 15:04:31 INFO vlmhall.run_rq3_features: [9075/14216] 0.446 s per question, ETA 38.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.23 of 11.94 GiB
+2026-11-15 15:04:39 INFO vlmhall.run_rq3_features: [9100/14216] 0.446 s per question, ETA 38.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.39 of 11.94 GiB
+2026-11-15 15:04:47 INFO vlmhall.run_rq3_features: [9125/14216] 0.446 s per question, ETA 37.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.39 of 11.94 GiB
+2026-11-15 15:04:56 INFO vlmhall.run_rq3_features: [9150/14216] 0.445 s per question, ETA 37.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:05:04 INFO vlmhall.run_rq3_features: [9175/14216] 0.445 s per question, ETA 37.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.29 of 11.94 GiB
+2026-11-15 15:05:12 INFO vlmhall.run_rq3_features: [9200/14216] 0.445 s per question, ETA 37.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:05:20 INFO vlmhall.run_rq3_features: [9225/14216] 0.445 s per question, ETA 37.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:05:28 INFO vlmhall.run_rq3_features: [9250/14216] 0.444 s per question, ETA 36.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:05:36 INFO vlmhall.run_rq3_features: [9275/14216] 0.444 s per question, ETA 36.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:05:44 INFO vlmhall.run_rq3_features: [9300/14216] 0.444 s per question, ETA 36.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:05:52 INFO vlmhall.run_rq3_features: [9325/14216] 0.443 s per question, ETA 36.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:01 INFO vlmhall.run_rq3_features: [9350/14216] 0.443 s per question, ETA 35.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:09 INFO vlmhall.run_rq3_features: [9375/14216] 0.443 s per question, ETA 35.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:17 INFO vlmhall.run_rq3_features: [9400/14216] 0.442 s per question, ETA 35.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:25 INFO vlmhall.run_rq3_features: [9425/14216] 0.442 s per question, ETA 35.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:33 INFO vlmhall.run_rq3_features: [9450/14216] 0.442 s per question, ETA 35.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:41 INFO vlmhall.run_rq3_features: [9475/14216] 0.441 s per question, ETA 34.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:49 INFO vlmhall.run_rq3_features: [9500/14216] 0.441 s per question, ETA 34.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:06:57 INFO vlmhall.run_rq3_features: [9525/14216] 0.441 s per question, ETA 34.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:07:05 INFO vlmhall.run_rq3_features: [9550/14216] 0.440 s per question, ETA 34.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:07:13 INFO vlmhall.run_rq3_features: [9575/14216] 0.440 s per question, ETA 34.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:07:21 INFO vlmhall.run_rq3_features: [9600/14216] 0.440 s per question, ETA 33.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:07:29 INFO vlmhall.run_rq3_features: [9625/14216] 0.439 s per question, ETA 33.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.31 of 11.94 GiB
+2026-11-15 15:07:36 INFO vlmhall.run_rq3_features: [9650/14216] 0.439 s per question, ETA 33.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:07:44 INFO vlmhall.run_rq3_features: [9675/14216] 0.439 s per question, ETA 33.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:07:52 INFO vlmhall.run_rq3_features: [9700/14216] 0.438 s per question, ETA 33.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:00 INFO vlmhall.run_rq3_features: [9725/14216] 0.438 s per question, ETA 32.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:08 INFO vlmhall.run_rq3_features: [9750/14216] 0.438 s per question, ETA 32.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:16 INFO vlmhall.run_rq3_features: [9775/14216] 0.438 s per question, ETA 32.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:24 INFO vlmhall.run_rq3_features: [9800/14216] 0.437 s per question, ETA 32.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:32 INFO vlmhall.run_rq3_features: [9825/14216] 0.437 s per question, ETA 32.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:40 INFO vlmhall.run_rq3_features: [9850/14216] 0.437 s per question, ETA 31.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:48 INFO vlmhall.run_rq3_features: [9875/14216] 0.436 s per question, ETA 31.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:08:55 INFO vlmhall.run_rq3_features: [9900/14216] 0.436 s per question, ETA 31.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:03 INFO vlmhall.run_rq3_features: [9925/14216] 0.436 s per question, ETA 31.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:11 INFO vlmhall.run_rq3_features: [9950/14216] 0.435 s per question, ETA 31.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:19 INFO vlmhall.run_rq3_features: [9975/14216] 0.435 s per question, ETA 30.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:27 INFO vlmhall.run_rq3_features: [10000/14216] 0.435 s per question, ETA 30.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:34 INFO vlmhall.run_rq3_features: [10025/14216] 0.434 s per question, ETA 30.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:42 INFO vlmhall.run_rq3_features: [10050/14216] 0.434 s per question, ETA 30.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:50 INFO vlmhall.run_rq3_features: [10075/14216] 0.434 s per question, ETA 29.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:09:58 INFO vlmhall.run_rq3_features: [10100/14216] 0.433 s per question, ETA 29.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:05 INFO vlmhall.run_rq3_features: [10125/14216] 0.433 s per question, ETA 29.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:13 INFO vlmhall.run_rq3_features: [10150/14216] 0.433 s per question, ETA 29.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:21 INFO vlmhall.run_rq3_features: [10175/14216] 0.433 s per question, ETA 29.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:29 INFO vlmhall.run_rq3_features: [10200/14216] 0.432 s per question, ETA 28.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:37 INFO vlmhall.run_rq3_features: [10225/14216] 0.432 s per question, ETA 28.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:44 INFO vlmhall.run_rq3_features: [10250/14216] 0.432 s per question, ETA 28.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:10:52 INFO vlmhall.run_rq3_features: [10275/14216] 0.431 s per question, ETA 28.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:00 INFO vlmhall.run_rq3_features: [10300/14216] 0.431 s per question, ETA 28.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:06 WARNING vlmhall.run_rq3_features: existence q11324: eager p_yes 0.628189 vs reference sdpa p_yes 0.651355 (float16): |diff| 0.02317 > 0.02
+2026-11-15 15:11:08 INFO vlmhall.run_rq3_features: [10325/14216] 0.431 s per question, ETA 27.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:15 INFO vlmhall.run_rq3_features: [10350/14216] 0.431 s per question, ETA 27.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:23 INFO vlmhall.run_rq3_features: [10375/14216] 0.430 s per question, ETA 27.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:31 INFO vlmhall.run_rq3_features: [10400/14216] 0.430 s per question, ETA 27.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:11:39 INFO vlmhall.run_rq3_features: [10425/14216] 0.430 s per question, ETA 27.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:46 INFO vlmhall.run_rq3_features: [10450/14216] 0.429 s per question, ETA 26.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:11:54 INFO vlmhall.run_rq3_features: [10475/14216] 0.429 s per question, ETA 26.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:02 INFO vlmhall.run_rq3_features: [10500/14216] 0.429 s per question, ETA 26.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:10 INFO vlmhall.run_rq3_features: [10525/14216] 0.429 s per question, ETA 26.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:17 INFO vlmhall.run_rq3_features: [10550/14216] 0.428 s per question, ETA 26.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:25 INFO vlmhall.run_rq3_features: [10575/14216] 0.428 s per question, ETA 26.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:32 WARNING vlmhall.run_rq3_features: existence q11599: eager p_yes 0.032426 vs reference sdpa p_yes 0.060087 (float16): |diff| 0.02766 > 0.02
+2026-11-15 15:12:33 INFO vlmhall.run_rq3_features: [10600/14216] 0.428 s per question, ETA 25.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:41 INFO vlmhall.run_rq3_features: [10625/14216] 0.427 s per question, ETA 25.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:48 INFO vlmhall.run_rq3_features: [10650/14216] 0.427 s per question, ETA 25.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:12:56 INFO vlmhall.run_rq3_features: [10675/14216] 0.427 s per question, ETA 25.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:04 INFO vlmhall.run_rq3_features: [10700/14216] 0.427 s per question, ETA 25.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:13:12 INFO vlmhall.run_rq3_features: [10725/14216] 0.426 s per question, ETA 24.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:19 INFO vlmhall.run_rq3_features: [10750/14216] 0.426 s per question, ETA 24.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:27 INFO vlmhall.run_rq3_features: [10775/14216] 0.426 s per question, ETA 24.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:35 INFO vlmhall.run_rq3_features: [10800/14216] 0.425 s per question, ETA 24.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:42 INFO vlmhall.run_rq3_features: [10825/14216] 0.425 s per question, ETA 24.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:50 INFO vlmhall.run_rq3_features: [10850/14216] 0.425 s per question, ETA 23.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:13:58 INFO vlmhall.run_rq3_features: [10875/14216] 0.425 s per question, ETA 23.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:05 INFO vlmhall.run_rq3_features: [10900/14216] 0.424 s per question, ETA 23.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:13 INFO vlmhall.run_rq3_features: [10925/14216] 0.424 s per question, ETA 23.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:21 INFO vlmhall.run_rq3_features: [10950/14216] 0.424 s per question, ETA 23.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:28 INFO vlmhall.run_rq3_features: [10975/14216] 0.424 s per question, ETA 22.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:36 INFO vlmhall.run_rq3_features: [11000/14216] 0.423 s per question, ETA 22.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:44 INFO vlmhall.run_rq3_features: [11025/14216] 0.423 s per question, ETA 22.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:51 INFO vlmhall.run_rq3_features: [11050/14216] 0.423 s per question, ETA 22.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:14:59 INFO vlmhall.run_rq3_features: [11075/14216] 0.423 s per question, ETA 22.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:07 INFO vlmhall.run_rq3_features: [11100/14216] 0.422 s per question, ETA 21.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:14 INFO vlmhall.run_rq3_features: [11125/14216] 0.422 s per question, ETA 21.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:22 INFO vlmhall.run_rq3_features: [11150/14216] 0.422 s per question, ETA 21.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:30 INFO vlmhall.run_rq3_features: [11175/14216] 0.422 s per question, ETA 21.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:37 INFO vlmhall.run_rq3_features: [11200/14216] 0.421 s per question, ETA 21.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:45 INFO vlmhall.run_rq3_features: [11225/14216] 0.421 s per question, ETA 21.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:15:53 INFO vlmhall.run_rq3_features: [11250/14216] 0.421 s per question, ETA 20.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:01 INFO vlmhall.run_rq3_features: [11275/14216] 0.421 s per question, ETA 20.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:09 INFO vlmhall.run_rq3_features: [11300/14216] 0.420 s per question, ETA 20.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:17 INFO vlmhall.run_rq3_features: [11325/14216] 0.420 s per question, ETA 20.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:25 INFO vlmhall.run_rq3_features: [11350/14216] 0.420 s per question, ETA 20.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:32 INFO vlmhall.run_rq3_features: [11375/14216] 0.420 s per question, ETA 19.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:40 INFO vlmhall.run_rq3_features: [11400/14216] 0.419 s per question, ETA 19.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:48 INFO vlmhall.run_rq3_features: [11425/14216] 0.419 s per question, ETA 19.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:16:56 INFO vlmhall.run_rq3_features: [11450/14216] 0.419 s per question, ETA 19.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:04 INFO vlmhall.run_rq3_features: [11475/14216] 0.419 s per question, ETA 19.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:17:11 INFO vlmhall.run_rq3_features: [11500/14216] 0.418 s per question, ETA 18.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:19 INFO vlmhall.run_rq3_features: [11525/14216] 0.418 s per question, ETA 18.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:27 INFO vlmhall.run_rq3_features: [11550/14216] 0.418 s per question, ETA 18.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:35 INFO vlmhall.run_rq3_features: [11575/14216] 0.418 s per question, ETA 18.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:42 INFO vlmhall.run_rq3_features: [11600/14216] 0.417 s per question, ETA 18.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:50 INFO vlmhall.run_rq3_features: [11625/14216] 0.417 s per question, ETA 18.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:17:58 INFO vlmhall.run_rq3_features: [11650/14216] 0.417 s per question, ETA 17.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:18:05 INFO vlmhall.run_rq3_features: [11675/14216] 0.417 s per question, ETA 17.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:18:13 INFO vlmhall.run_rq3_features: [11700/14216] 0.417 s per question, ETA 17.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:18:21 INFO vlmhall.run_rq3_features: [11725/14216] 0.416 s per question, ETA 17.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:18:32 INFO vlmhall.run_rq3_features: [11750/14216] 0.416 s per question, ETA 17.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:18:43 INFO vlmhall.run_rq3_features: [11775/14216] 0.416 s per question, ETA 16.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:18:54 INFO vlmhall.run_rq3_features: [11800/14216] 0.416 s per question, ETA 16.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:19:06 INFO vlmhall.run_rq3_features: [11825/14216] 0.417 s per question, ETA 16.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:19:16 INFO vlmhall.run_rq3_features: [11850/14216] 0.417 s per question, ETA 16.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:19:29 INFO vlmhall.run_rq3_features: [11875/14216] 0.417 s per question, ETA 16.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:19:40 INFO vlmhall.run_rq3_features: [11900/14216] 0.417 s per question, ETA 16.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:19:51 INFO vlmhall.run_rq3_features: [11925/14216] 0.417 s per question, ETA 15.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:20:01 INFO vlmhall.run_rq3_features: [11950/14216] 0.417 s per question, ETA 15.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:20:12 INFO vlmhall.run_rq3_features: [11975/14216] 0.417 s per question, ETA 15.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:20:22 INFO vlmhall.run_rq3_features: [12000/14216] 0.417 s per question, ETA 15.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:20:34 INFO vlmhall.run_rq3_features: [12025/14216] 0.417 s per question, ETA 15.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:20:44 INFO vlmhall.run_rq3_features: [12050/14216] 0.417 s per question, ETA 15.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:20:54 INFO vlmhall.run_rq3_features: [12075/14216] 0.417 s per question, ETA 14.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:21:04 INFO vlmhall.run_rq3_features: [12100/14216] 0.417 s per question, ETA 14.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:21:14 INFO vlmhall.run_rq3_features: [12125/14216] 0.417 s per question, ETA 14.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:21:25 INFO vlmhall.run_rq3_features: [12150/14216] 0.417 s per question, ETA 14.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:21:34 INFO vlmhall.run_rq3_features: [12175/14216] 0.417 s per question, ETA 14.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:21:45 INFO vlmhall.run_rq3_features: [12200/14216] 0.417 s per question, ETA 14.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:21:55 INFO vlmhall.run_rq3_features: [12225/14216] 0.417 s per question, ETA 13.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:22:06 INFO vlmhall.run_rq3_features: [12250/14216] 0.417 s per question, ETA 13.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:22:19 INFO vlmhall.run_rq3_features: [12275/14216] 0.417 s per question, ETA 13.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:22:26 INFO vlmhall.run_rq3_features: [12300/14216] 0.417 s per question, ETA 13.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:22:36 INFO vlmhall.run_rq3_features: [12325/14216] 0.417 s per question, ETA 13.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:22:45 INFO vlmhall.run_rq3_features: [12350/14216] 0.417 s per question, ETA 13.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:22:56 INFO vlmhall.run_rq3_features: [12375/14216] 0.417 s per question, ETA 12.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:23:05 INFO vlmhall.run_rq3_features: [12400/14216] 0.417 s per question, ETA 12.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:23:14 INFO vlmhall.run_rq3_features: [12425/14216] 0.416 s per question, ETA 12.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:23:22 INFO vlmhall.run_rq3_features: [12450/14216] 0.416 s per question, ETA 12.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:23:31 INFO vlmhall.run_rq3_features: [12475/14216] 0.416 s per question, ETA 12.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:23:36 WARNING vlmhall.run_rq3_features: existence q13494: eager p_yes 0.449882 vs reference sdpa p_yes 0.426321 (float16): |diff| 0.02356 > 0.02
+2026-11-15 15:23:40 INFO vlmhall.run_rq3_features: [12500/14216] 0.416 s per question, ETA 11.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:23:49 INFO vlmhall.run_rq3_features: [12525/14216] 0.416 s per question, ETA 11.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:00 INFO vlmhall.run_rq3_features: [12550/14216] 0.416 s per question, ETA 11.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:07 INFO vlmhall.run_rq3_features: [12575/14216] 0.416 s per question, ETA 11.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:15 INFO vlmhall.run_rq3_features: [12600/14216] 0.415 s per question, ETA 11.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:22 INFO vlmhall.run_rq3_features: [12625/14216] 0.415 s per question, ETA 11.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:30 INFO vlmhall.run_rq3_features: [12650/14216] 0.415 s per question, ETA 10.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:38 INFO vlmhall.run_rq3_features: [12675/14216] 0.415 s per question, ETA 10.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:45 INFO vlmhall.run_rq3_features: [12700/14216] 0.415 s per question, ETA 10.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:24:53 INFO vlmhall.run_rq3_features: [12725/14216] 0.414 s per question, ETA 10.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:01 INFO vlmhall.run_rq3_features: [12750/14216] 0.414 s per question, ETA 10.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:08 INFO vlmhall.run_rq3_features: [12775/14216] 0.414 s per question, ETA 9.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:16 INFO vlmhall.run_rq3_features: [12800/14216] 0.414 s per question, ETA 9.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:26 INFO vlmhall.run_rq3_features: [12825/14216] 0.414 s per question, ETA 9.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:34 INFO vlmhall.run_rq3_features: [12850/14216] 0.414 s per question, ETA 9.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:42 INFO vlmhall.run_rq3_features: [12875/14216] 0.413 s per question, ETA 9.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:49 INFO vlmhall.run_rq3_features: [12900/14216] 0.413 s per question, ETA 9.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:25:57 INFO vlmhall.run_rq3_features: [12925/14216] 0.413 s per question, ETA 8.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:05 INFO vlmhall.run_rq3_features: [12950/14216] 0.413 s per question, ETA 8.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:13 INFO vlmhall.run_rq3_features: [12975/14216] 0.413 s per question, ETA 8.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:20 INFO vlmhall.run_rq3_features: [13000/14216] 0.412 s per question, ETA 8.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:28 INFO vlmhall.run_rq3_features: [13025/14216] 0.412 s per question, ETA 8.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:36 INFO vlmhall.run_rq3_features: [13050/14216] 0.412 s per question, ETA 8.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:44 INFO vlmhall.run_rq3_features: [13075/14216] 0.412 s per question, ETA 7.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:51 INFO vlmhall.run_rq3_features: [13100/14216] 0.412 s per question, ETA 7.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:26:59 INFO vlmhall.run_rq3_features: [13125/14216] 0.411 s per question, ETA 7.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:06 INFO vlmhall.run_rq3_features: [13150/14216] 0.411 s per question, ETA 7.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:14 INFO vlmhall.run_rq3_features: [13175/14216] 0.411 s per question, ETA 7.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:22 INFO vlmhall.run_rq3_features: [13200/14216] 0.411 s per question, ETA 7.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:29 INFO vlmhall.run_rq3_features: [13225/14216] 0.411 s per question, ETA 6.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:37 INFO vlmhall.run_rq3_features: [13250/14216] 0.410 s per question, ETA 6.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:45 INFO vlmhall.run_rq3_features: [13275/14216] 0.410 s per question, ETA 6.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:27:53 INFO vlmhall.run_rq3_features: [13300/14216] 0.410 s per question, ETA 6.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:00 INFO vlmhall.run_rq3_features: [13325/14216] 0.410 s per question, ETA 6.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:08 INFO vlmhall.run_rq3_features: [13350/14216] 0.410 s per question, ETA 5.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:16 INFO vlmhall.run_rq3_features: [13375/14216] 0.409 s per question, ETA 5.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:23 INFO vlmhall.run_rq3_features: [13400/14216] 0.409 s per question, ETA 5.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:31 INFO vlmhall.run_rq3_features: [13425/14216] 0.409 s per question, ETA 5.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:28:39 INFO vlmhall.run_rq3_features: [13450/14216] 0.409 s per question, ETA 5.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:46 INFO vlmhall.run_rq3_features: [13475/14216] 0.409 s per question, ETA 5.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:28:54 INFO vlmhall.run_rq3_features: [13500/14216] 0.408 s per question, ETA 4.9 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:02 INFO vlmhall.run_rq3_features: [13525/14216] 0.408 s per question, ETA 4.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:09 INFO vlmhall.run_rq3_features: [13550/14216] 0.408 s per question, ETA 4.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:17 INFO vlmhall.run_rq3_features: [13575/14216] 0.408 s per question, ETA 4.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:25 INFO vlmhall.run_rq3_features: [13600/14216] 0.408 s per question, ETA 4.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:33 INFO vlmhall.run_rq3_features: [13625/14216] 0.408 s per question, ETA 4.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:40 INFO vlmhall.run_rq3_features: [13650/14216] 0.407 s per question, ETA 3.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:48 INFO vlmhall.run_rq3_features: [13675/14216] 0.407 s per question, ETA 3.7 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:29:56 INFO vlmhall.run_rq3_features: [13700/14216] 0.407 s per question, ETA 3.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:04 INFO vlmhall.run_rq3_features: [13725/14216] 0.407 s per question, ETA 3.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:30:11 INFO vlmhall.run_rq3_features: [13750/14216] 0.407 s per question, ETA 3.2 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:19 INFO vlmhall.run_rq3_features: [13775/14216] 0.406 s per question, ETA 3.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:27 INFO vlmhall.run_rq3_features: [13800/14216] 0.406 s per question, ETA 2.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:34 INFO vlmhall.run_rq3_features: [13825/14216] 0.406 s per question, ETA 2.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:42 INFO vlmhall.run_rq3_features: [13850/14216] 0.406 s per question, ETA 2.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:50 INFO vlmhall.run_rq3_features: [13875/14216] 0.406 s per question, ETA 2.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:30:57 INFO vlmhall.run_rq3_features: [13900/14216] 0.406 s per question, ETA 2.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:31:05 INFO vlmhall.run_rq3_features: [13925/14216] 0.405 s per question, ETA 2.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:31:12 INFO vlmhall.run_rq3_features: [13950/14216] 0.405 s per question, ETA 1.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:31:20 INFO vlmhall.run_rq3_features: [13975/14216] 0.405 s per question, ETA 1.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:31:31 INFO vlmhall.run_rq3_features: [14000/14216] 0.405 s per question, ETA 1.5 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.33 of 11.94 GiB
+2026-11-15 15:31:43 INFO vlmhall.run_rq3_features: [14025/14216] 0.405 s per question, ETA 1.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:31:54 INFO vlmhall.run_rq3_features: [14050/14216] 0.405 s per question, ETA 1.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:32:05 INFO vlmhall.run_rq3_features: [14075/14216] 0.405 s per question, ETA 1.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:32:14 INFO vlmhall.run_rq3_features: [14100/14216] 0.405 s per question, ETA 0.8 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:32:25 INFO vlmhall.run_rq3_features: [14125/14216] 0.405 s per question, ETA 0.6 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:32:36 INFO vlmhall.run_rq3_features: [14150/14216] 0.405 s per question, ETA 0.4 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:32:46 INFO vlmhall.run_rq3_features: [14175/14216] 0.405 s per question, ETA 0.3 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:32:55 INFO vlmhall.run_rq3_features: [14200/14216] 0.405 s per question, ETA 0.1 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:33:01 INFO vlmhall.run_rq3_features: [14216/14216] 0.405 s per question, ETA 0.0 min; alloc 7.81 GiB, reserved 8.06 GiB, peak 8.03 GiB, free 2.34 of 11.94 GiB
+2026-11-15 15:33:01 INFO vlmhall.device: image forwards on cuda: n=14216, mean 0.284 s, median 0.293 s, max 1.184 s
+2026-11-15 15:33:01 WARNING vlmhall.device: 1 CUDA image forward(s) exceeded 1.0 s
+2026-11-15 15:33:02 INFO vlmhall.run_rq3_features: rows: 14216 of 14216 done (14216 written this run) in C:/Users/Manush/Desktop/VLM Project/results/internvl/rq3_features/amber_disc/rows.csv
+2026-11-15 15:33:02 INFO vlmhall.run_rq3_features: s per forward (rows): 0.28360496693866066; s per lens 0.0786665405177265
+2026-11-15 15:33:02 INFO vlmhall.run_rq3_features: attention mass range [0.0029814646113663, 0.6486586332321167], 0 outside [0, 1]; last-layer lens vs final gap max |diff| 1.5987211554602254e-14 (0 over 0.001); attention sum max err 2.849847078323364e-07
+2026-11-15 15:33:02 INFO vlmhall.run_rq3_features: eager vs reference sdpa p_yes: 14216 matched, max |diff| 0.027660541243634443, 4 over 0.02
+2026-11-15 15:33:02 INFO vlmhall.run_rq3_features: greedy check: 10/10 agree (PASS)
+2026-11-15 15:33:02 INFO vlmhall.run_rq3_features: meta written to C:/Users/Manush/Desktop/VLM Project/results/internvl/rq3_features/amber_disc/rows.meta.json
+END exit 0 2026-11-15T20:33:03Z

@@ -116,39 +116,58 @@ def _amber_table(splits, gts, preds, images=None) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- AMBER label rules
 
-def test_amber_fp_is_yes_on_existence_questions_only():
-    f = _amber_table(["existence", "existence", "existence", "attribute", "attribute", "relation"],
-                     [0, 0, 0, 0, 1, 0], [1, 0, 1, 1, 1, 1])
-    pop, t = D.amber_test_set(f, "fp")
-    assert pop == "existence"
-    assert list(t.split) == ["existence"] * 3  # attribute / relation "false yes" answers are not in the fp test
-    assert list(t.fp) == [1, 0, 1]  # fp = answered "yes"
-    assert list(t.question_id) == ["0", "1", "2"]
+AMBER_SPLITS = ["existence", "existence", "attribute", "attribute", "attribute", "relation", "relation", "relation"]
+AMBER_GT = [0, 0, 1, 0, 0, 1, 0, 1]
+AMBER_PRED = [1, 0, 1, 1, 0, 0, 1, 1]
 
 
-def test_amber_fp_refuses_existence_questions_with_gt_yes():
-    f = _amber_table(["existence", "existence", "attribute"], [0, 1, 1], [1, 1, 1])
-    with pytest.raises(ValueError, match="gt 'yes'"):
-        D.amber_test_set(f, "fp")
-    with pytest.raises(ValueError, match="existence"):
-        D.amber_test_set(_amber_table(["attribute"], [1], [0]), "fp")
+def test_amber_fp_all_is_the_pope_rule_on_every_split():
+    f = _amber_table(AMBER_SPLITS, AMBER_GT, AMBER_PRED)
+    f["fp"] = 0  # a stale column is overwritten from gt_yes / pred_yes
+    t = D.amber_test_set(f, "fp", "all")
+    assert list(t.split) == AMBER_SPLITS and list(t.question_id) == list(f.question_id)  # all items, all splits
+    assert list(t.fp) == [1, 0, 0, 1, 0, 0, 1, 0]  # gt "no" and answered "yes"; a gt-"yes" "yes" (TP) is 0
+    assert set(t.split[t.fp == 1]) == {"existence", "attribute", "relation"}  # FPs counted on every split
+    assert D.amber_test_set(f, "fp").equals(t)  # population defaults to "all"
+
+
+def test_amber_fp_pred_yes_is_fp_vs_tp_among_yes_answers_of_every_split():
+    f = _amber_table(AMBER_SPLITS, AMBER_GT, AMBER_PRED)
+    t = D.amber_test_set(f, "fp", "pred_yes")
+    assert (t.pred_yes == 1).all() and len(t) == sum(AMBER_PRED)  # only the "yes" answers
+    assert list(t.question_id) == [q for q, p in zip(f.question_id, AMBER_PRED, strict=True) if p]
+    assert list(t.split) == ["existence", "attribute", "attribute", "relation", "relation"]
+    assert list(t.fp) == [1, 0, 1, 1, 0]  # fp = gt "no"; both classes present once attribute/relation are in
+    with pytest.raises(ValueError, match="no AMBER items"):
+        D.amber_test_set(_amber_table(["existence", "attribute"], [0, 1], [0, 0]), "fp", "pred_yes")
+
+
+def test_amber_existence_gt_yes_follows_the_same_rule():
+    # no existence-only assumption remains: an existence question with gt "yes" is a TP / FN like any other item
+    f = _amber_table(["existence", "existence", "relation"], [1, 0, 0], [1, 1, 0])
+    assert list(D.amber_test_set(f, "fp", "all").fp) == [0, 1, 0]
+    assert list(D.amber_test_set(f, "fp", "pred_yes").fp) == [0, 1]
+    assert list(D.amber_test_set(f, "error", "all").error) == [0, 1, 0]
 
 
 def test_amber_error_is_any_wrong_answer_on_all_items():
     f = _amber_table(["existence", "existence", "attribute", "attribute", "relation", "relation"],
                      [0, 0, 1, 0, 1, 0], [1, 0, 0, 0, 1, 1])
     f["error"] = 0  # a stale column is overwritten from gt_yes / pred_yes
-    pop, t = D.amber_test_set(f, "error")
-    assert pop == "all"
+    t = D.amber_test_set(f, "error", "all")
     assert len(t) == len(f) and set(t.split) == {"existence", "attribute", "relation"}
     assert list(t.error) == [1, 0, 1, 0, 0, 1]
-    with pytest.raises(ValueError, match="no AMBER rule"):
-        D.amber_test_set(f, "fn")
+    for label, pop in (("fn", "all"), ("error", "pred_yes"), ("fp", "existence")):
+        with pytest.raises(ValueError, match="no AMBER rule"):
+            D.amber_test_set(f, label, pop)
+    with pytest.raises(ValueError, match="lack columns"):
+        D.amber_test_set(f.drop(columns="pred_yes"), "error", "all")
 
 
 def test_amber_tasks_and_zero_pass_sets():
-    assert D.AMBER_TEST_TASKS == {("fp", "all"): "existence", ("error", "all"): "all"}
-    assert ("fp", "pred_yes") in td.TASKS and ("fp", "pred_yes") not in D.AMBER_TEST_TASKS
+    assert D.AMBER_TEST_TASKS == {("fp", "all"): "all", ("error", "all"): "all", ("fp", "pred_yes"): "pred_yes"}
+    assert set(D.AMBER_TEST_TASKS) == set(td.TASKS)  # every POPE task has its AMBER test
+    assert "existence" not in D.AMBER_TEST_TASKS.values() and not hasattr(D, "AMBER_EXISTENCE")
     zp = D.zero_pass_sets(FEATURE_SETS_V2)
     assert list(zp) == ["confidence", "cheap", "onepass"]
     assert zp["onepass"] == FEATURE_SETS_V2["onepass"]
@@ -216,13 +235,18 @@ def test_final_detector_end_to_end_and_v1_rows_unchanged(tmp_path):
     assert td.main(_final_argv(p, out)) == 0
     t = pd.read_csv(out / "detector_final_pope_fake.csv")
     pope, amber = t[t.test_set == td.POPE_TEST], t[t.test_set == td.AMBER_TEST]
-    assert len(pope) == len(td.TASKS) * len(FEATURE_SETS_V2) and len(amber) == 2 * 3
+    assert len(pope) == len(td.TASKS) * len(FEATURE_SETS_V2) and len(amber) == 3 * 3
     assert set(amber.feature_set) == {"confidence", "cheap", "onepass"} and (amber.extra_passes == 0).all()
     got = set(zip(amber.label, amber.population, amber.test_population, strict=True))
-    assert got == {("fp", "all", "existence"), ("error", "all", "all")}
+    assert got == {("fp", "all", "all"), ("error", "all", "all"), ("fp", "pred_yes", "pred_yes")}
     man = pd.read_csv(p["amber_man"], dtype=str)
-    fp_n = amber[amber.label == "fp"].n_test.unique().tolist()
-    assert fp_n == [int((man.split == "existence").sum())]
+    a_one = onepass_features(pd.read_csv(p["amber_feats"], dtype=str, keep_default_na=False))
+    n_yes, n_fp = int(a_one.pred_yes.sum()), int(((a_one.gt_yes == 0) & (a_one.pred_yes == 1)).sum())
+    fp_all, fp_yes = amber[amber.population == "all"], amber[amber.population == "pred_yes"]
+    assert fp_all[fp_all.label == "fp"].n_test.unique().tolist() == [len(man)]  # every item, not existence only
+    assert fp_all[fp_all.label == "fp"].n_test_pos.unique().tolist() == [n_fp]
+    assert fp_yes.n_test.unique().tolist() == [n_yes] and fp_yes.n_test_pos.unique().tolist() == [n_fp]
+    assert 0 < n_fp < n_yes  # both classes among the "yes" answers
     assert amber[amber.label == "error"].n_test.unique().tolist() == [len(man)]
     assert (t[t.feature_set == "confidence"].auroc_diff_vs_confidence == 0).all()
     assert (t[t.feature_set == "cheap"].auroc_diff_vs_cheap == 0).all()
@@ -242,12 +266,17 @@ def test_final_detector_end_to_end_and_v1_rows_unchanged(tmp_path):
 
     preds = pd.read_csv(out / "detector_final_predictions_pope_fake.csv", dtype={"question_id": str})
     ap = preds[preds.test_set == td.AMBER_TEST]
-    assert set(ap.split[ap.label == "fp"]) == {"existence"}
+    assert set(ap.split[ap.label == "fp"]) == {"existence", "attribute", "relation"}
+    yes_keys = set(a_one.question_id[a_one.pred_yes == 1])
+    assert set(ap.question_id[ap.population == "pred_yes"]) == yes_keys
     assert set(preds.split[preds.test_set == td.POPE_TEST]) == {"adversarial"}
     md = (out / "detector_final_pope_fake.md").read_text(encoding="utf-8")
     assert "## POPE H3a test" in md and "## AMBER discriminative" in md and "Not run" not in md
     meta = json.loads((out / "detector_final_pope_fake.meta.json").read_text())
     assert meta["detector"] == "final" and meta["counts"]["amber"]["n"] == len(man)
+    assert meta["amber_tasks"] == {"fp/all": "fp/all", "error/all": "error/all", "fp/pred_yes": "fp/pred_yes"}
+    assert set(meta["amber_label_rules"]) == {"fp/all", "fp/pred_yes", "error/all"}
+    assert not any("pred_yes" in s or "existence" in s for s in meta["not_tested_on_amber"])
     assert meta["feature_rows"]["n_layers"] == [N_LAYERS] and meta["feature_rows"]["n_rows"]["amber"] == len(man)
     assert set(meta["feature_sets"]) == set(FEATURE_SETS_V2)
     for name in ("coefficients", "cv"):
@@ -340,7 +369,7 @@ def test_parse_args_model_sets_the_default_rows():
 
 
 def test_markdown_report_formats_rows_and_missing_values():
-    rec = {"test_set": td.AMBER_TEST, "label": "fp", "population": "all", "test_population": "existence",
+    rec = {"test_set": td.AMBER_TEST, "label": "fp", "population": "all", "test_population": "all",
            "feature_set": "onepass", "extra_passes": 0, "n_test": 10, "n_test_pos": 3, "small_n": True, "C": 0.1,
            **{f"{m}{s}": v for m in D.METRIC_NAMES for s, v in (("", 0.5), ("_ci_lo", 0.4), ("_ci_hi", 0.6))},
            **{f"auroc_diff_vs_{r}{s}": v for r in td.REFERENCE_SETS
