@@ -48,7 +48,9 @@ Totals (lead estimates; LIMIT checks set the real numbers):
   - chair_500 scoring failed on the first export (above); rescored with --score-only after the re-export: exit 0.
   - Projection: vcd about 4-5 h, pai about 3-4 h.
 - Started in the background after R21 in the same chain (checks/r21_r19_chain.sh; start time in docs/pipeline/logs/R19.start; logs R19_vcd.log, R19_pai.log). Between steps the chain waits while Valorant is running.
-- Status: RUNNING (queued behind R21 in the chain)
+- 2026-11-15 21:32Z: PAUSED on the user's "Stop" (Valorant running). The lead stopped the chain and killed the run_bench processes at amber_disc 8,500/14,216 of the vcd step (MME and HallusionBench vcd complete; log END exit 127). Resume = restart the chain's R19 steps from the same snapshot; ResumableCSV skips written rows. Check the last amber_disc_vcd row is intact on resume.
+- 2026-11-15 23:51Z: resumed on the user's "resume" with checks/r19_resume.sh (same snapshot and env; logs append to R19_vcd.log / R19_pai.log). The partial rows parsed cleanly before the restart (mme 2,114, hallusionbench 1,129, amber_disc 8,515; no malformed rows); the run logged "resuming: 8515 rows already" and continued with the remaining 5,701 amber_disc items.
+- Status: RUNNING (resumed)
 
 ## R20: llava Phase 4 on Kaggle (R4.5, R3 final, H9; lead via Chrome)
 - Command: bundle `.venv/Scripts/python scripts/make_kaggle_bundle.py --job phase4` (P4-3); on Kaggle `JOB=<job> bash kaggle/run_llava_phase4.sh`. Jobs and estimates:
@@ -67,7 +69,11 @@ Totals (lead estimates; LIMIT checks set the real numbers):
   - B: manushpatel08/notebookcb32997497 Version 2 "R20 B: bench vcd + pai, no AMBER (LIMIT then full)" (inputs: phase4, rq4repro). Cell: B=mme_perception,hallusionbench,chair_500,vqav2_1000; `LIMIT=5 JOB=bench_vcd BENCHMARK=$B` && `LIMIT=5 JOB=bench_pai BENCHMARK=$B`; then `JOB=bench_vcd BENCHMARK=$B`; `JOB=bench_pai BENCHMARK=$B`. Kaggle: Queued at submission and still Queued after 38 min (as R15 Version 1 in Phase 3). The lead stopped it (never ran; "Cancelled") and saved Version 3 "R20 B resubmit: bench vcd + pai, no AMBER" (same cell, same inputs, GPU T4 x2) at about 18:30 UTC; Kaggle showed "Running: just now".
   - The %%bash cell's output does not appear in Kaggle's live log; progress is read from the log after the version ends. A was still Running after 41 min, so its two LIMIT checks did not fail (a failure exits the cell).
 - Projection from R14-R16 Kaggle rates: A about 1.3 h + 3 h; B about 2.5 h + 2.3 h.
-- Status: RUNNING
+- Finished: A Version 2 "Successfully ran in 15476.7s" (4.3 h; output 37.28 MB); B Version 3 "Successfully ran in 19035.7s" (5.3 h; output 5.61 MB). Downloaded results.zip by the lead via Chrome: dist/kaggle_out_R20A/results.zip (10,350,322 bytes), dist/kaggle_out_R20B/results.zip (612,993 bytes).
+- Import (lead, 2026-11-15/16): `import_kaggle_results.py --zip <A|B> --model llava ... --dry-run`, then the same without --dry-run, for 11 sets: rq4 greedy pope_full_9000 (9,000 rows); rq3_features pope_analysis_1500 (1,500) and amber_disc (14,216); bench vcd and pai for mme_perception (2,114), hallusionbench (1,129), chair_500 (500), vqav2_1000 (1,000). All 11: missing 0, extra 0, duplicate 0, non-finite 0, wrong visual tokens 0; greedy 10/10 PASS where the meta has a greedy check (chair_500 and vqav2_1000: n/a).
+- P4-3 follow-up (llava p_yes vs results/llava/rq1, condition original, same 1,500 questions): rq3_features max |dp| 0.0109, mean 6.5e-4, 0 answer flips; rq4 greedy max |dp| 0.0098, 0 flips. llava AMBER accuracy from the features rows 0.809, equal to the R14 category accuracies weighted by n.
+- Not run (quota fallback): llava VCD/PAI on amber_disc and amber_gen.
+- Status: DONE
 
 ## R21: qwen and internvl RQ3 one-pass features (R3 final; laptop)
 - Command: `.venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest pope_full_9000 --out results/qwen/rq3_features/pope_full_9000 > docs/pipeline/logs/R21_qwen_pope.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model qwen --manifest amber_disc --out results/qwen/rq3_features/amber_disc > docs/pipeline/logs/R21_qwen_amber.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model internvl --manifest pope_analysis_1500 --out results/internvl/rq3_features/pope_analysis_1500 > docs/pipeline/logs/R21_internvl_pope.log 2>&1; .venv/Scripts/python scripts/run_rq3_features.py --model internvl --manifest amber_disc --out results/internvl/rq3_features/amber_disc > docs/pipeline/logs/R21_internvl_amber.log 2>&1`

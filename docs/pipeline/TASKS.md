@@ -189,7 +189,7 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
   3. Tests cover the AMBER label rules.
   4. pytest and ruff clean.
 - Dependencies: P4-2
-- Status: DONE (code; qwen and internvl registered), 2026-11-15. llava's run waits on R20. Earlier: reassigned once (AMBER fp labels).
+- Status: DONE, 2026-11-15: qwen, internvl and llava registered. llava (after R20): RESULTS.md lines 3165-3191, spot-check AMBER error/all confidence AUROC 0.7936 and fp/all 0.7237 recomputed from the raw rows (match). P4-6's clipped variant for llava: lines 3192-3218, yes_no_mass shift 3219-3221. Earlier: reassigned once (AMBER fp labels).
   - Changed: train_detector.py gains --features-rows (POPE plus optional AMBER rows), --amber-manifest, --model; writes detector_final_<manifest>.{csv,md,meta.json}; the v1 path is unchanged. vlmhall/detector.py adds evaluate_vs_refs, zero_pass_sets, amber_test_set, align_to_manifest, first_per_split, check_disjoint.
   - Tests: 15 new (AMBER label rules, AMBER kept out of training and CV, v1 equivalence, end-to-end); its files 68 pass. Full suite at that time: 956 pass, 4 fail, all 4 in P4-3's in-progress Kaggle tests.
   - Acceptance 1: v1 rerun for 3 models, 12/12 CSVs byte-identical. 2-3: tests. 4: clean on its files.

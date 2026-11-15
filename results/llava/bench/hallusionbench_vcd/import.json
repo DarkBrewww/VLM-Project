@@ -1,0 +1,151 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_R20B/results.zip --model llava --experiment bench --method vcd --manifest hallusionbench --source-note 'R20 notebook B (manushpatel08/notebookcb32997497 v3), Kaggle T4 x2, 2026-11-15'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_R20B/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "bench",
+    "--method",
+    "vcd",
+    "--manifest",
+    "hallusionbench",
+    "--source-note",
+    "R20 notebook B (manushpatel08/notebookcb32997497 v3), Kaggle T4 x2, 2026-11-15"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "bench",
+  "method": "vcd",
+  "run_folder": "bench/hallusionbench_vcd",
+  "limit": null,
+  "manifest": {
+    "name": "hallusionbench",
+    "path": "manifests/hallusionbench.csv",
+    "sha256": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "d54b314439dec1d468f7b2d3f60bb6ae850d0d06e9dd88d25eff5584c8c8a354",
+    "bytes": 612993,
+    "run_folder_in_source": "results/llava/bench/hallusionbench_vcd",
+    "members": {
+      "rows.csv": "results/llava/bench/hallusionbench_vcd/rows.csv",
+      "rows.meta.json": "results/llava/bench/hallusionbench_vcd/rows.meta.json",
+      "rows.log": "results/llava/bench/hallusionbench_vcd/rows.log"
+    }
+  },
+  "source_note": "R20 notebook B (manushpatel08/notebookcb32997497 v3), Kaggle T4 x2, 2026-11-15",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/bench/hallusionbench_vcd/rows.csv",
+      "bytes": 483003,
+      "sha256": "ed0bd6b3e78c5375af2d2c288fffda60f4d4e4d9dfa7bcb38d3fd4a4c0184ad3",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/bench/hallusionbench_vcd/rows.meta.json",
+      "bytes": 13584,
+      "sha256": "66f8a945e3c257f3a0d5f94924d9f41d87b87c7236239ed5dc8957a01fb4819d",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/bench/hallusionbench_vcd/rows.log",
+      "bytes": 15350,
+      "sha256": "5d7347f5308e086045948bc86db56028592cf85195071e478caa04dffc3235a2",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 1129,
+      "n_expected_rows": 1129,
+      "n_questions": 1129,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_method": 0,
+      "n_masked_neg_inf": {
+        "yes_logit": 35,
+        "no_logit": 115
+      },
+      "kind": "yesno",
+      "n_wrong_kind": 0,
+      "n_bad_generation": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "hallusionbench",
+        "sha256": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": null,
+      "method_settings": {
+        "method": "vcd",
+        "alpha": 1.0,
+        "beta": 0.2,
+        "noise_step": 500,
+        "max_new_tokens": 1024,
+        "num_diffusion_steps": 1000,
+        "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k",
+        "seed": 0,
+        "decode_cache": null
+      },
+      "decode_cache": null,
+      "seed": 0,
+      "benchmark": "hallusionbench",
+      "method": "vcd"
+    },
+    "experiment": "bench",
+    "method": "vcd",
+    "run_folder": "bench/hallusionbench_vcd",
+    "limit": null
+  },
+  "destination": "results/llava/bench/hallusionbench_vcd",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "dc3806cc88cddede9f16f302bb9cd297ee4239bf",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T23:54:49+00:00",
+  "imported_at_utc": "2026-11-15T23:54:49+00:00"
+}

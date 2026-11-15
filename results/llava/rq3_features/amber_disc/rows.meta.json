@@ -1,0 +1,483 @@
+{
+  "script": "scripts/run_rq3_features.py",
+  "experiment": "rq3_features",
+  "benchmark": "amber",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "n_layers": 32,
+  "condition": "original",
+  "image_mode": "letterbox",
+  "limit": null,
+  "random_choices": "none (the original condition; one deterministic forward per question)",
+  "rows_format": {
+    "key": "(benchmark, split, question_id); condition is always 'original'",
+    "attn_img_L<l>": "answer-query attention mass on the image-token keys at layer l, mean over heads (eager)",
+    "lens_gap_L<l>": "logit-lens yes - no gap of layer l's output hidden state at the answer position",
+    "attn_mass_sum_err": "max over layers of |image + text attention mass - 1| (1 = one softmax row)",
+    "ref_p_yes": "p_yes of the reference row (sdpa) with the same key when the reference rows have it, ref_abs_diff_p_yes = |p_yes - ref_p_yes|; empty otherwise",
+    "runtime_s": "seconds of the eager forward (with both captures)",
+    "lens_s": "seconds of the lens heads",
+    "greedy_text": "repr() of the greedy generation on the first 10 selected questions (H5); else empty"
+  },
+  "attention": {
+    "llm_attn_implementation": "eager",
+    "vision_attn_implementation": "unchanged (the loader's sdpa)",
+    "answer_query": "the last prompt position (the first assistant position, where the yes/no logits are read)",
+    "capture": "each LLM decoder layer's self_attn softmax weights, answer row, mean over heads in float32, summed over the image-token key positions (attn_img_L<l>) and over every other key (for attn_mass_sum_err); reduced inside each layer's hook, no attention map is stored",
+    "image_condition": "original (RQ1): the model's letterbox canvas",
+    "quantization": "none (SPEC I6)",
+    "attn_implementation": "eager",
+    "previous_attn_implementation": "sdpa"
+  },
+  "logit_lens": {
+    "hidden_state": "each LLM decoder layer's output hidden state at the answer position (forward hook on the layer)",
+    "map": "lm_head(final_norm(h)) in the model dtype, one position (as logits_to_keep=1): the model's own map from its last hidden state to logits, so the last layer repeats the final logits",
+    "score": "yes / no logit = logsumexp over the single-token yes / no variants (float32, vlmhall.scoring); lens_gap_L<l> = yes - no",
+    "layers": "0-based LLM decoder layers 0 .. n_layers - 1"
+  },
+  "condition_params": {
+    "original": {
+      "canvas": "letterbox",
+      "side": 336,
+      "pad_fill": [
+        122,
+        116,
+        104
+      ]
+    }
+  },
+  "device": "cuda",
+  "device_map": "auto",
+  "dtype": "float16",
+  "dtype_this_run": "float16",
+  "dtype_requested": "float16",
+  "fallback_dtype": "float32",
+  "dtype_rule": {
+    "allowed": {
+      "cuda": [
+        "float16",
+        "float32"
+      ],
+      "mps": [
+        "float16",
+        "float32"
+      ],
+      "cpu": [
+        "float32"
+      ]
+    },
+    "auto": {
+      "cuda": "float16",
+      "mps": "float16",
+      "cpu": "float32"
+    },
+    "rule": "the RQ3 feature pass reads attention under eager, so it never runs in bfloat16; use float16 on CUDA or float32 on CPU"
+  },
+  "dtypes_in_rows": [
+    "float16"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16"
+    ],
+    "chosen": "float16",
+    "n_probe_questions": 2,
+    "probe_forward": "the eager feature forward",
+    "loaded": [
+      "float16"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "question",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 6.424846204999994
+    }
+  ],
+  "model_info": {
+    "name": "llava",
+    "model_id": "llava-hf/llava-1.5-7b-hf",
+    "dtype": "float16",
+    "device": "cuda:0",
+    "image_side": 336,
+    "pad_fill": [
+      122,
+      116,
+      104
+    ],
+    "n_layers": 32,
+    "image_token_id": 32000,
+    "expected_visual_tokens": 576,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {},
+    "device_map": "auto",
+    "placement": {
+      "cuda:0": 18,
+      "cuda:1": 20
+    },
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          3869
+        ],
+        "yes": [
+          4874
+        ],
+        " Yes": [
+          29871,
+          3869
+        ]
+      },
+      "no": {
+        "No": [
+          1939
+        ],
+        "no": [
+          694
+        ],
+        " No": [
+          29871,
+          1939
+        ]
+      },
+      "yes_ids_used": [
+        3869,
+        4874
+      ],
+      "no_ids_used": [
+        694,
+        1939
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        3869
+      ],
+      "yes": [
+        4874
+      ],
+      " Yes": [
+        29871,
+        3869
+      ]
+    },
+    "no": {
+      "No": [
+        1939
+      ],
+      "no": [
+        694
+      ],
+      " No": [
+        29871,
+        1939
+      ]
+    },
+    "yes_ids_used": [
+      3869,
+      4874
+    ],
+    "no_ids_used": [
+      694,
+      1939
+    ]
+  },
+  "gpu": {
+    "name": "Tesla T4",
+    "vram_total_gib": 14.56219482421875,
+    "vram_free_gib_start": 14.45977783203125,
+    "max_memory_allocated_gib_end": 6.76391077041626,
+    "min_free_gb_required": 9.0,
+    "min_free_gb_checked_on": [
+      0,
+      1
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "Tesla T4",
+        "vram_free_gib": 14.45977783203125,
+        "vram_total_gib": 14.56219482421875
+      },
+      {
+        "index": 1,
+        "name": "Tesla T4",
+        "vram_free_gib": 14.45977783203125,
+        "vram_total_gib": 14.56219482421875
+      }
+    ],
+    "max_memory_allocated_gib_end_per_gpu": [
+      6.76391077041626,
+      6.921536445617676
+    ]
+  },
+  "s_per_forward": {
+    "forward": 0.5678030768148565,
+    "lens": 0.0426868268148565,
+    "source": "mean runtime_s / lens_s of this selection's rows in rows.csv",
+    "detail": {
+      "runtime_s": {
+        "n": 14216,
+        "mean_s": 0.5678030768148565,
+        "max_s": 0.61671
+      },
+      "lens_s": {
+        "n": 14216,
+        "mean_s": 0.0426868268148565,
+        "max_s": 0.05047
+      }
+    }
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 14216,
+      "mean_s": 0.5678030433001408,
+      "median_s": 0.5633526784995411,
+      "max_s": 0.6167148739996264
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 0
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0,
+      1
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 6.677734375,
+      "1": 6.818359375
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.134765625,
+      "1": 0.134765625
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 6.51247501373291,
+        "reserved_gib": 6.8125,
+        "max_allocated_gib": 6.76391077041626,
+        "free_gib": 7.61602783203125,
+        "total_gib": 14.56219482421875
+      },
+      "1": {
+        "allocated_gib": 6.66103458404541,
+        "reserved_gib": 6.953125,
+        "max_allocated_gib": 6.921536445617676,
+        "free_gib": 7.47930908203125,
+        "total_gib": 14.56219482421875
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 14216,
+    "aborted": null
+  },
+  "aborted": null,
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items": 10,
+    "by_condition": {
+      "original": {
+        "n": 10,
+        "agree": 10
+      }
+    },
+    "disagreements": []
+  },
+  "attention_range_check": {
+    "n_values": 454912,
+    "min": 0.0116919390857219,
+    "max": 0.6965858340263367,
+    "n_outside_0_1": 0,
+    "within_0_1": true
+  },
+  "attention_sum_check": {
+    "n": 14216,
+    "max_abs_err": 0.0001089591532945,
+    "tolerance": 0.01,
+    "within_tolerance": true
+  },
+  "lens_final_check": {
+    "n": 14216,
+    "max_abs_diff": 3.642919299551295e-15,
+    "n_over_tolerance": 0,
+    "tolerance": 0.001,
+    "within_tolerance": true
+  },
+  "reference": {
+    "path": null,
+    "filter": {
+      "method": "greedy"
+    },
+    "exists": false,
+    "sha256": null,
+    "n_reference_rows": 0,
+    "attn_implementation": "sdpa (the loader's)"
+  },
+  "reference_comparison": {
+    "n_rows": 14216,
+    "n_matched": 0,
+    "tolerance": 0.02,
+    "max_abs_diff": null,
+    "mean_abs_diff": null,
+    "n_over_tolerance": 0,
+    "within_tolerance": null,
+    "row_dtypes": [],
+    "reference_dtypes": []
+  },
+  "counts": {
+    "n_selected_questions": 14216,
+    "n_rows_done": 14216,
+    "complete": true,
+    "n_questions_scored_this_run": 14216,
+    "n_questions_todo_this_run": 14216,
+    "n_rows_written_this_run": 14216
+  },
+  "dataset": {
+    "repo": "junyangwang0410/AMBER",
+    "commit": "534babf6bbfcce2e735c26289dedfb21cef3c939",
+    "images": "/tmp/amber/image",
+    "images_url": "https://drive.google.com/file/d/1MaCHgtupcZUjf007anNl4_MV0o4DjXvl/view?usp=sharing",
+    "image_status": {
+      "image_dir": "/tmp/amber/image",
+      "n_images": 1004,
+      "n_present": 1004,
+      "n_missing": 0,
+      "missing_examples": [],
+      "manual_download": "https://drive.google.com/file/d/1MaCHgtupcZUjf007anNl4_MV0o4DjXvl/view?usp=sharing"
+    }
+  },
+  "outputs": {
+    "rows": "/kaggle/working/results/llava/rq3_features/amber_disc/rows.csv",
+    "meta": "/kaggle/working/results/llava/rq3_features/amber_disc/rows.meta.json",
+    "log": "/kaggle/working/results/llava/rq3_features/amber_disc/rows.log"
+  },
+  "wall_s_this_run": 9661.749868316001,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-15T19:01:36+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_rq3_features.py --model llava --manifest amber_disc --device cuda --device-map auto --dtype float16 --ref-rows none --out /kaggle/working/results/llava/rq3_features/amber_disc/rows.csv --min-free-gb 9 --amber-images /tmp/amber/image",
+      "device": "cuda",
+      "device_map": "auto",
+      "dtype": "float16",
+      "gpu_name": "Tesla T4",
+      "n_gpus_visible": 2,
+      "n_questions_scored": 14216,
+      "n_rows_written": 14216,
+      "mean_s_forward": 0.5678030433001408,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 6.424846204999994
+        }
+      ],
+      "max_memory_allocated_gib": 6.76391077041626,
+      "max_memory_allocated_gib_per_gpu": [
+        6.76391077041626,
+        6.921536445617676
+      ],
+      "fallbacks": [],
+      "memory_guard": {
+        "enabled": true,
+        "device_indices": [
+          0,
+          1
+        ],
+        "growth_warn_gib": 1.0,
+        "min_free_gib": 0.5,
+        "baseline_reserved_gib": {
+          "0": 6.677734375,
+          "1": 6.818359375
+        },
+        "max_reserved_growth_gib": {
+          "0": 0.134765625,
+          "1": 0.134765625
+        },
+        "last": {
+          "0": {
+            "allocated_gib": 6.51247501373291,
+            "reserved_gib": 6.8125,
+            "max_allocated_gib": 6.76391077041626,
+            "free_gib": 7.61602783203125,
+            "total_gib": 14.56219482421875
+          },
+          "1": {
+            "allocated_gib": 6.66103458404541,
+            "reserved_gib": 6.953125,
+            "max_allocated_gib": 6.921536445617676,
+            "free_gib": 7.47930908203125,
+            "total_gib": 14.56219482421875
+          }
+        },
+        "warned_growth": false,
+        "n_checks": 14216,
+        "aborted": null
+      },
+      "aborted": null
+    }
+  ],
+  "env": {
+    "python": "3.13.16",
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "torch": "2.11.0+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "Tesla T4",
+    "vram_total_gib": 14.56219482421875,
+    "vram_free_gib": 14.45977783203125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_rq3_features.py --model llava --manifest amber_disc --device cuda --device-map auto --dtype float16 --ref-rows none --out /kaggle/working/results/llava/rq3_features/amber_disc/rows.csv --min-free-gb 9 --amber-images /tmp/amber/image",
+  "argv": [
+    "scripts/run_rq3_features.py",
+    "--model",
+    "llava",
+    "--manifest",
+    "amber_disc",
+    "--device",
+    "cuda",
+    "--device-map",
+    "auto",
+    "--dtype",
+    "float16",
+    "--ref-rows",
+    "none",
+    "--out",
+    "/kaggle/working/results/llava/rq3_features/amber_disc/rows.csv",
+    "--min-free-gb",
+    "9",
+    "--amber-images",
+    "/tmp/amber/image"
+  ],
+  "python_executable": "/usr/bin/python3",
+  "manifest": {
+    "name": "amber_disc",
+    "path": "/tmp/vlmhall_kaggle_phase4/manifests/amber_disc.csv",
+    "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-15T19:01:36+00:00",
+  "written_at_utc": "2026-11-15T21:42:38+00:00"
+}

@@ -1,0 +1,132 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_R20A/results.zip --model llava --experiment rq4 --method greedy --manifest pope_full_9000 --source-note 'R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_R20A/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "rq4",
+    "--method",
+    "greedy",
+    "--manifest",
+    "pope_full_9000",
+    "--source-note",
+    "R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "rq4",
+  "method": "greedy",
+  "run_folder": "rq4/greedy",
+  "limit": null,
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "2bc9ed2317e012c7756b78f82b76ad6e3a3977891bb8172f782a1a0c1fdfd45d",
+    "bytes": 10350322,
+    "run_folder_in_source": "results/llava/rq4/greedy",
+    "members": {
+      "rows.csv": "results/llava/rq4/greedy/rows.csv",
+      "rows.meta.json": "results/llava/rq4/greedy/rows.meta.json",
+      "rows.log": "results/llava/rq4/greedy/rows.log"
+    }
+  },
+  "source_note": "R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/rq4/greedy/rows.csv",
+      "bytes": 2909073,
+      "sha256": "9a1a1462c2385a58d4ebb0dd458c19e5a31101ec7fa8ce32c220654c30a8ac11",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/rq4/greedy/rows.meta.json",
+      "bytes": 9604,
+      "sha256": "11a5055f252f3eaf11ce6f54df41a25db32da8ff2d3566fcfe8019eb3839b46b",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/rq4/greedy/rows.log",
+      "bytes": 93809,
+      "sha256": "c49691eb5303065a7dbacb268b41452cd96e69630255821f55a469bede4615ed",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 9000,
+      "n_expected_rows": 9000,
+      "n_questions": 9000,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "pope_full_9000",
+        "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": null,
+      "method": "greedy",
+      "conditions": [
+        "original"
+      ]
+    },
+    "experiment": "rq4",
+    "method": "greedy",
+    "run_folder": "rq4/greedy",
+    "limit": null
+  },
+  "destination": "results/llava/rq4/greedy",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "dc3806cc88cddede9f16f302bb9cd297ee4239bf",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T23:54:37+00:00",
+  "imported_at_utc": "2026-11-15T23:54:38+00:00"
+}

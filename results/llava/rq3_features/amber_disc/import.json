@@ -1,0 +1,133 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_R20A/results.zip --model llava --experiment rq3_features --manifest amber_disc --source-note 'R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_R20A/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "rq3_features",
+    "--manifest",
+    "amber_disc",
+    "--source-note",
+    "R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "rq3_features",
+  "method": null,
+  "run_folder": "rq3_features/amber_disc",
+  "limit": null,
+  "manifest": {
+    "name": "amber_disc",
+    "path": "manifests/amber_disc.csv",
+    "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "2bc9ed2317e012c7756b78f82b76ad6e3a3977891bb8172f782a1a0c1fdfd45d",
+    "bytes": 10350322,
+    "run_folder_in_source": "results/llava/rq3_features/amber_disc",
+    "members": {
+      "rows.csv": "results/llava/rq3_features/amber_disc/rows.csv",
+      "rows.meta.json": "results/llava/rq3_features/amber_disc/rows.meta.json",
+      "rows.log": "results/llava/rq3_features/amber_disc/rows.log"
+    }
+  },
+  "source_note": "R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/rq3_features/amber_disc/rows.csv",
+      "bytes": 21272244,
+      "sha256": "e267cf1ee0a557b3e241629624757e258356098129693f66437eb0d9c8883b11",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/rq3_features/amber_disc/rows.meta.json",
+      "bytes": 12986,
+      "sha256": "63aac0df8ab9e4e646f2b855eec1acb9fadb34fc9f8246744064a386e7a2bf3c",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/rq3_features/amber_disc/rows.log",
+      "bytes": 153810,
+      "sha256": "0d46d774b878f8ee33f6592bedc0a59b541af5ac0b83fa98b358a63d713b87c6",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 14216,
+      "n_expected_rows": 14216,
+      "n_questions": 14216,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_n_layers": 0,
+      "n_feature_columns": 64,
+      "n_nonfinite_features": 0,
+      "attn_implementation_expected": "eager",
+      "n_wrong_attn_or_dtype": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "amber_disc",
+        "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": 32,
+      "benchmark": "amber",
+      "dtype": "float16"
+    },
+    "experiment": "rq3_features",
+    "method": null,
+    "run_folder": "rq3_features/amber_disc",
+    "limit": null
+  },
+  "destination": "results/llava/rq3_features/amber_disc",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "dc3806cc88cddede9f16f302bb9cd297ee4239bf",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T23:54:43+00:00",
+  "imported_at_utc": "2026-11-15T23:54:44+00:00"
+}

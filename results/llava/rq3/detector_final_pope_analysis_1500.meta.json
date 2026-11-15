@@ -1,0 +1,344 @@
+{
+  "script": "scripts/train_detector.py",
+  "model": "llava-hf/llava-1.5-7b-hf",
+  "manifest_name": "pope_analysis_1500",
+  "detector": "final",
+  "limit": null,
+  "limit_rule": null,
+  "n_boot": 1000,
+  "seed": 0,
+  "tasks": [
+    [
+      "fp",
+      "all"
+    ],
+    [
+      "error",
+      "all"
+    ],
+    [
+      "fp",
+      "pred_yes"
+    ]
+  ],
+  "feature_sets": {
+    "confidence": [
+      "top1"
+    ],
+    "cheap": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass"
+    ],
+    "cheap_text": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image"
+    ],
+    "full": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_gray",
+      "kl_gray",
+      "gap_shift_gray",
+      "p_yes_gray",
+      "flip_blur_low",
+      "kl_blur_low",
+      "gap_shift_blur_low",
+      "p_yes_blur_low",
+      "flip_blur_high",
+      "kl_blur_high",
+      "gap_shift_blur_high",
+      "p_yes_blur_high",
+      "flip_shuffle4",
+      "kl_shuffle4",
+      "gap_shift_shuffle4",
+      "p_yes_shuffle4",
+      "flip_random_image",
+      "kl_random_image",
+      "gap_shift_random_image",
+      "p_yes_random_image",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image"
+    ],
+    "onepass": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "attn_bin1",
+      "attn_bin2",
+      "attn_bin3",
+      "attn_bin4",
+      "attn_bin5",
+      "attn_bin6",
+      "attn_bin7",
+      "attn_bin8",
+      "lens_bin1",
+      "lens_bin2",
+      "lens_bin3",
+      "lens_bin4",
+      "lens_bin5",
+      "lens_bin6",
+      "lens_bin7",
+      "lens_bin8",
+      "lens_commit"
+    ],
+    "full_v2": [
+      "p_yes",
+      "top1",
+      "entropy",
+      "gap",
+      "abs_gap",
+      "pred_yes",
+      "yes_no_mass",
+      "flip_gray",
+      "kl_gray",
+      "gap_shift_gray",
+      "p_yes_gray",
+      "flip_blur_low",
+      "kl_blur_low",
+      "gap_shift_blur_low",
+      "p_yes_blur_low",
+      "flip_blur_high",
+      "kl_blur_high",
+      "gap_shift_blur_high",
+      "p_yes_blur_high",
+      "flip_shuffle4",
+      "kl_shuffle4",
+      "gap_shift_shuffle4",
+      "p_yes_shuffle4",
+      "flip_random_image",
+      "kl_random_image",
+      "gap_shift_random_image",
+      "p_yes_random_image",
+      "flip_no_image",
+      "kl_no_image",
+      "gap_shift_no_image",
+      "p_yes_no_image",
+      "attn_bin1",
+      "attn_bin2",
+      "attn_bin3",
+      "attn_bin4",
+      "attn_bin5",
+      "attn_bin6",
+      "attn_bin7",
+      "attn_bin8",
+      "lens_bin1",
+      "lens_bin2",
+      "lens_bin3",
+      "lens_bin4",
+      "lens_bin5",
+      "lens_bin6",
+      "lens_bin7",
+      "lens_bin8",
+      "lens_commit"
+    ]
+  },
+  "extra_passes": {
+    "confidence": 0,
+    "cheap": 0,
+    "cheap_text": 1,
+    "full": 6,
+    "onepass": 0,
+    "full_v2": 6
+  },
+  "test_sets": {
+    "pope_h3a_test": "adversarial questions of the H3a test images; all sets",
+    "amber_disc": "amber_disc; sets ['confidence', 'cheap', 'onepass']"
+  },
+  "training_data": "POPE H3a train only (random + popular questions of the train images); C by grouped CV on it; AMBER items are test-only",
+  "amber_tasks": {
+    "fp/all": "fp/all",
+    "error/all": "error/all",
+    "fp/pred_yes": "fp/pred_yes"
+  },
+  "amber_label_rules": {
+    "fp/all": "gt 'no' and answered 'yes'; population every AMBER item (all splits)",
+    "fp/pred_yes": "gt 'no'; population the AMBER items answered 'yes' (all splits)",
+    "error/all": "any wrong answer; population every AMBER item (all splits)"
+  },
+  "not_tested_on_amber": [
+    "cheap_text, full, full_v2: no counterfactual passes on AMBER"
+  ],
+  "answer_features": {
+    "pope": "RQ1 rows (as v1)",
+    "amber": "the rq3_features eager pass (same rows as the one-pass features)"
+  },
+  "feature_rows": {
+    "files": [
+      "results/llava/rq3_features/pope_analysis_1500/rows.csv",
+      "results/llava/rq3_features/amber_disc/rows.csv"
+    ],
+    "n_rows": {
+      "amber": 14216,
+      "pope": 1500
+    },
+    "n_layers": [
+      32
+    ],
+    "dtype": [
+      "float16"
+    ],
+    "attn_implementation": [
+      "eager"
+    ],
+    "pope_pred_disagree_eager_vs_rq1": 0,
+    "amber_ref_abs_diff_p_yes_max": null
+  },
+  "c_grid": [
+    0.001,
+    0.0031622776601683794,
+    0.01,
+    0.03162277660168379,
+    0.1,
+    0.31622776601683794,
+    1.0
+  ],
+  "cv_folds": 5,
+  "target_recall": 0.9,
+  "small_n_threshold": 20,
+  "metric_names": [
+    "auroc",
+    "p_at_90r",
+    "ece"
+  ],
+  "reference_sets": [
+    "confidence",
+    "cheap"
+  ],
+  "inputs": {
+    "results/llava/rq1/rows.csv": "3829fb47d41a5732489f31db7c26643656df9ea6dfd00017d50b462894d90535",
+    "manifests/pope_analysis_1500.csv": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195",
+    "manifests/pope_h3a_partition.csv": "89e97977cf5ac2562af1a0621205cf5520de8157a571d2d72775ff73c1d398b8",
+    "results/llava/rq3_features/pope_analysis_1500/rows.csv": "84b5857d86c509e627e20676665a26e100e578031f622f306a3dc2befe3764e3",
+    "results/llava/rq3_features/amber_disc/rows.csv": "e267cf1ee0a557b3e241629624757e258356098129693f66437eb0d9c8883b11",
+    "manifests/amber_disc.csv": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "counts": {
+    "all": {
+      "n": 1500,
+      "n_images": 330,
+      "TN": 706,
+      "TP": 558,
+      "FN": 192,
+      "FP": 44
+    },
+    "train": {
+      "n": 504,
+      "n_images": 167,
+      "TN": 243,
+      "TP": 188,
+      "FN": 60,
+      "FP": 13
+    },
+    "test": {
+      "n": 248,
+      "n_images": 163,
+      "TN": 112,
+      "TP": 92,
+      "FN": 34,
+      "FP": 10
+    },
+    "amber": {
+      "n": 14216,
+      "n_images": 1004,
+      "TN": 8272,
+      "TP": 3229,
+      "FN": 1560,
+      "FP": 1155
+    },
+    "amber_by_split": {
+      "attribute": {
+        "n": 7628,
+        "n_images": 1004,
+        "TN": 3175,
+        "TP": 2951,
+        "FN": 863,
+        "FP": 639
+      },
+      "existence": {
+        "n": 4924,
+        "n_images": 1004,
+        "TN": 4415,
+        "FP": 509
+      },
+      "relation": {
+        "n": 1664,
+        "n_images": 1004,
+        "FN": 697,
+        "TN": 682,
+        "TP": 278,
+        "FP": 7
+      }
+    }
+  },
+  "outputs": {
+    "metrics": "C:/Users/Manush/Desktop/VLM Project/results/llava/rq3/detector_final_pope_analysis_1500.csv",
+    "report": "C:/Users/Manush/Desktop/VLM Project/results/llava/rq3/detector_final_pope_analysis_1500.md",
+    "coefficients": "C:/Users/Manush/Desktop/VLM Project/results/llava/rq3/detector_final_coefficients_pope_analysis_1500.csv",
+    "cv": "C:/Users/Manush/Desktop/VLM Project/results/llava/rq3/detector_final_cv_pope_analysis_1500.csv",
+    "predictions": "C:/Users/Manush/Desktop/VLM Project/results/llava/rq3/detector_final_predictions_pope_analysis_1500.csv"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/train_detector.py --model llava --manifest manifests/pope_analysis_1500.csv --features-rows results/llava/rq3_features/pope_analysis_1500/rows.csv results/llava/rq3_features/amber_disc/rows.csv --amber-manifest manifests/amber_disc.csv",
+  "argv": [
+    "scripts/train_detector.py",
+    "--model",
+    "llava",
+    "--manifest",
+    "manifests/pope_analysis_1500.csv",
+    "--features-rows",
+    "results/llava/rq3_features/pope_analysis_1500/rows.csv",
+    "results/llava/rq3_features/amber_disc/rows.csv",
+    "--amber-manifest",
+    "manifests/amber_disc.csv"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "git_commit": "dc3806cc88cddede9f16f302bb9cd297ee4239bf",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T23:55:26+00:00",
+  "written_at_utc": "2026-11-15T23:57:03+00:00"
+}

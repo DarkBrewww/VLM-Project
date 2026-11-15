@@ -1,0 +1,133 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --zip dist/kaggle_out_R20A/results.zip --model llava --experiment rq3_features --manifest pope_analysis_1500 --source-note 'R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--zip",
+    "dist/kaggle_out_R20A/results.zip",
+    "--model",
+    "llava",
+    "--experiment",
+    "rq3_features",
+    "--manifest",
+    "pope_analysis_1500",
+    "--source-note",
+    "R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "rq3_features",
+  "method": null,
+  "run_folder": "rq3_features/pope_analysis_1500",
+  "limit": null,
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "manifests/pope_analysis_1500.csv",
+    "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+  },
+  "source": {
+    "kind": "zip",
+    "name": "results.zip",
+    "sha256": "2bc9ed2317e012c7756b78f82b76ad6e3a3977891bb8172f782a1a0c1fdfd45d",
+    "bytes": 10350322,
+    "run_folder_in_source": "results/llava/rq3_features/pope_analysis_1500",
+    "members": {
+      "rows.csv": "results/llava/rq3_features/pope_analysis_1500/rows.csv",
+      "rows.meta.json": "results/llava/rq3_features/pope_analysis_1500/rows.meta.json",
+      "rows.log": "results/llava/rq3_features/pope_analysis_1500/rows.log"
+    }
+  },
+  "source_note": "R20 notebook A (manushpatel08/notebook1f2595afdb v2), Kaggle T4 x2, 2026-11-15",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/rq3_features/pope_analysis_1500/rows.csv",
+      "bytes": 2345354,
+      "sha256": "84b5857d86c509e627e20676665a26e100e578031f622f306a3dc2befe3764e3",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/rq3_features/pope_analysis_1500/rows.meta.json",
+      "bytes": 12631,
+      "sha256": "ef1ddaff8965af99c0fdfdf7c54a92dee7b4a4c8da3677e5f7464573570ff38f",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/rq3_features/pope_analysis_1500/rows.log",
+      "bytes": 20559,
+      "sha256": "6643a4e636dac52dbd537cac41c0ef002ff796e94d9ddeac86678b1b66205fcf",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 1500,
+      "n_expected_rows": 1500,
+      "n_questions": 1500,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_n_layers": 0,
+      "n_feature_columns": 64,
+      "n_nonfinite_features": 0,
+      "attn_implementation_expected": "eager",
+      "n_wrong_attn_or_dtype": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "pope_analysis_1500",
+        "sha256": "addf95ebfeac314b051e07633cfe246f0c20cea2dbbcf8da556b8b66c6d84195"
+      },
+      "limit": null,
+      "greedy_check": {
+        "agree": 10,
+        "n": 10,
+        "passed": true,
+        "rule": ">= 9/10 agree"
+      },
+      "n_layers": 32,
+      "benchmark": "pope",
+      "dtype": "float16"
+    },
+    "experiment": "rq3_features",
+    "method": null,
+    "run_folder": "rq3_features/pope_analysis_1500",
+    "limit": null
+  },
+  "destination": "results/llava/rq3_features/pope_analysis_1500",
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "dc3806cc88cddede9f16f302bb9cd297ee4239bf",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-15T23:54:40+00:00",
+  "imported_at_utc": "2026-11-15T23:54:40+00:00"
+}
