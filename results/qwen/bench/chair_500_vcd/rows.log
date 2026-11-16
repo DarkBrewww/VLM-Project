@@ -1,0 +1,6 @@
+2026-11-15 23:31:33 INFO vlmhall.run_bench: == chair_500: 500 item(s), method vcd (decode cache on), prompt <question>
+2026-11-15 23:33:14 INFO vlmhall.run_bench: [chair_500 25/500] 4.02 s per item, ETA 31.8 min; alloc 7.02 GiB, reserved 7.18 GiB, peak 7.11 GiB, free 3.54 of 11.94 GiB
+2026-11-15 23:34:54 INFO vlmhall.run_bench: [chair_500 50/500] 4.01 s per item, ETA 30.1 min; alloc 7.02 GiB, reserved 7.18 GiB, peak 7.11 GiB, free 3.54 of 11.94 GiB
+2026-11-15 23:36:28 WARNING vlmhall.run_bench: float16 gave NaN/inf logits on chair_500 val2014 q477671: FALLING BACK TO float32 for this item only, then reloading float16
+2026-11-15 23:47:11 INFO vlmhall.run_bench: == chair_500: 427 item(s), method vcd (decode cache on), prompt <question>
+2026-11-15 23:47:12 WARNING vlmhall.run_bench: float16 gave NaN/inf logits on chair_500 val2014 q477671: FALLING BACK TO float32 for this item only, then reloading float16

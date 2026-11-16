@@ -1,0 +1,17 @@
+2026-11-15 18:52:56 INFO vlmhall.run_bench: command: scripts/run_bench.py --model qwen --benchmark all --method pai --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench'
+2026-11-15 18:52:56 INFO vlmhall.run_bench: git at start: {'git_commit': None, 'git_dirty': None, 'git_dirty_paths': None}
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\mme_perception_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: mme_perception: 2114 of 2114 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\hallusionbench_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: hallusionbench: 1129 of 1129 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_disc_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: amber_disc: 14216 of 14216 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_gen_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: amber_gen: 1004 of 1004 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_gen_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\chair_500_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: chair_500: 500 of 500 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\vqav2_1000_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: vqav2_1000: 1000 of 1000 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/vqav2_1000_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-11-15 18:52:56 INFO vlmhall.run_bench: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-11-15 18:52:56 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB

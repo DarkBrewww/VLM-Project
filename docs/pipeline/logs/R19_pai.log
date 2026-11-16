@@ -1,0 +1,130 @@
+PAUSED for Valorant 2026-11-15T21:32:00Z
+PAUSED for Valorant 2026-11-15T21:34:01Z
+PAUSED for Valorant 2026-11-15T21:36:02Z
+PAUSED for Valorant 2026-11-15T21:38:02Z
+PAUSED for Valorant 2026-11-15T21:40:03Z
+PAUSED for Valorant 2026-11-15T21:42:04Z
+PAUSED for Valorant 2026-11-15T21:44:04Z
+PAUSED for Valorant 2026-11-15T21:46:05Z
+PAUSED for Valorant 2026-11-15T21:48:06Z
+PAUSED for Valorant 2026-11-15T21:50:07Z
+PAUSED for Valorant 2026-11-15T21:52:08Z
+PAUSED for Valorant 2026-11-15T21:54:08Z
+PAUSED for Valorant 2026-11-15T21:56:09Z
+PAUSED for Valorant 2026-11-15T21:58:10Z
+PAUSED for Valorant 2026-11-15T22:00:11Z
+PAUSED for Valorant 2026-11-15T22:02:11Z
+PAUSED for Valorant 2026-11-15T22:04:12Z
+PAUSED for Valorant 2026-11-15T22:06:13Z
+PAUSED for Valorant 2026-11-15T22:08:14Z
+PAUSED for Valorant 2026-11-15T22:10:14Z
+PAUSED for Valorant 2026-11-15T22:12:15Z
+PAUSED for Valorant 2026-11-15T22:14:16Z
+PAUSED for Valorant 2026-11-15T22:16:17Z
+PAUSED for Valorant 2026-11-15T22:18:17Z
+PAUSED for Valorant 2026-11-15T22:20:18Z
+PAUSED for Valorant 2026-11-15T22:22:19Z
+PAUSED for Valorant 2026-11-15T22:24:20Z
+PAUSED for Valorant 2026-11-15T22:26:21Z
+PAUSED for Valorant 2026-11-15T22:28:21Z
+PAUSED for Valorant 2026-11-15T22:30:22Z
+PAUSED for Valorant 2026-11-15T22:32:23Z
+PAUSED for Valorant 2026-11-15T22:34:24Z
+PAUSED for Valorant 2026-11-15T22:36:24Z
+PAUSED for Valorant 2026-11-15T22:38:25Z
+PAUSED for Valorant 2026-11-15T22:40:26Z
+PAUSED for Valorant 2026-11-15T22:42:27Z
+PAUSED for Valorant 2026-11-15T22:44:27Z
+PAUSED for Valorant 2026-11-15T22:46:28Z
+PAUSED for Valorant 2026-11-15T22:48:29Z
+PAUSED for Valorant 2026-11-15T22:50:30Z
+PAUSED for Valorant 2026-11-15T22:52:30Z
+PAUSED for Valorant 2026-11-15T22:54:31Z
+PAUSED for Valorant 2026-11-15T22:56:32Z
+PAUSED for Valorant 2026-11-15T22:58:33Z
+PAUSED for Valorant 2026-11-15T23:00:34Z
+PAUSED for Valorant 2026-11-15T23:02:34Z
+PAUSED for Valorant 2026-11-15T23:04:35Z
+PAUSED for Valorant 2026-11-15T23:06:36Z
+PAUSED for Valorant 2026-11-15T23:08:37Z
+PAUSED for Valorant 2026-11-15T23:10:38Z
+PAUSED for Valorant 2026-11-15T23:12:39Z
+PAUSED for Valorant 2026-11-15T23:14:39Z
+PAUSED for Valorant 2026-11-15T23:16:40Z
+PAUSED for Valorant 2026-11-15T23:18:40Z
+PAUSED for Valorant 2026-11-15T23:20:41Z
+PAUSED for Valorant 2026-11-15T23:22:42Z
+PAUSED for Valorant 2026-11-15T23:24:43Z
+PAUSED for Valorant 2026-11-15T23:26:44Z
+PAUSED for Valorant 2026-11-15T23:28:45Z
+PAUSED for Valorant 2026-11-15T23:30:46Z
+PAUSED for Valorant 2026-11-15T23:32:46Z
+PAUSED for Valorant 2026-11-15T23:34:47Z
+PAUSED for Valorant 2026-11-15T23:36:48Z
+PAUSED for Valorant 2026-11-15T23:38:49Z
+PAUSED for Valorant 2026-11-15T23:40:49Z
+PAUSED for Valorant 2026-11-15T23:42:50Z
+PAUSED for Valorant 2026-11-15T23:44:51Z
+PAUSED for Valorant 2026-11-15T23:46:52Z
+PAUSED for Valorant 2026-11-15T23:48:52Z
+PAUSED for Valorant 2026-11-15T23:50:53Z
+START R19_pai 2026-11-15T23:52:54Z
+2026-11-15 18:52:56 INFO vlmhall.run_bench: command: scripts/run_bench.py --model qwen --benchmark all --method pai --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench'
+2026-11-15 18:52:56 INFO vlmhall.run_bench: git at start: {'git_commit': None, 'git_dirty': None, 'git_dirty_paths': None}
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\mme_perception_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: mme_perception: 2114 of 2114 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\hallusionbench_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: hallusionbench: 1129 of 1129 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_disc_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: amber_disc: 14216 of 14216 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_gen_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: amber_gen: 1004 of 1004 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_gen_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\chair_500_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: chair_500: 500 of 500 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\vqav2_1000_pai\rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: vqav2_1000: 1000 of 1000 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/vqav2_1000_pai/rows.csv
+2026-11-15 18:52:56 INFO vlmhall.run_bench: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-11-15 18:52:56 INFO vlmhall.run_bench: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-11-15 18:52:56 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Fetching 2 files:   0%|          | 0/2 [00:00<?, ?it/s]Fetching 2 files: 100%|##########| 2/2 [00:00<00:00, 799.07it/s]
+[W1115 18:53:06.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 7509901312 bytes (free: 11561598976, total: 12820480000).
+[W1115 18:53:06.000000000 CUDACachingAllocator.cpp:3934] memory allocation failed with OOM on device 0 while trying to allocate 7509901312 bytes (free: 11561598976, total: 12820480000).
+Traceback (most recent call last):
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\scripts\run_bench.py", line 580, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\scripts\run_bench.py", line 568, in main
+    return run(args, cmd, out_root, loader or models.load_model, sources or B.Sources(), Path(manifest_dir),
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\scripts\run_bench.py", line 348, in run
+    chosen = finite_probe(probe, dtypes)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\vlmhall\device.py", line 137, in finite_probe
+    if all_finite(fn(name)):
+                  ^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\scripts\run_bench.py", line 340, in probe
+    bundle = load(dt)
+             ^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\scripts\run_bench.py", line 314, in load
+    b = loader(args.model, device, dt, **rp.loader_kwargs("letterbox", device_map))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\vlmhall\models.py", line 665, in load_model
+    return loaders[name](device, dtype, side, image_mode, device_map)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\vlmhall\models.py", line 463, in _load_qwen
+    model, placement, input_device = _from_pretrained(Qwen2_5_VLForConditionalGeneration, mid, device, dtype,
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\checks\r19r21_src_a265d89\vlmhall\models.py", line 434, in _from_pretrained
+    model = cls.from_pretrained(mid, dtype=DTYPES[dtype], attn_implementation="sdpa",
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\.venv\Lib\site-packages\transformers\modeling_utils.py", line 4313, in from_pretrained
+    loading_info, disk_offload_index = cls._load_pretrained_model(model, state_dict, checkpoint_files, load_config)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Manush\Desktop\VLM Project\.venv\Lib\site-packages\transformers\modeling_utils.py", line 4393, in _load_pretrained_model
+    caching_allocator_warmup(model, expanded_device_map, load_config.hf_quantizer)
+  File "C:\Users\Manush\Desktop\VLM Project\.venv\Lib\site-packages\transformers\modeling_utils.py", line 5064, in caching_allocator_warmup
+    _ = torch.empty(int(byte_count // 2), dtype=torch.float16, device=device, requires_grad=False)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 6.99 GiB. GPU 0 has a total capacity of 11.94 GiB of which 10.77 GiB is free. Process 2340 has 17179869184.00 GiB memory in use. Process 7420 has 17179869184.00 GiB memory in use. Process 6908 has 17179869184.00 GiB memory in use. Process 14888 has 17179869184.00 GiB memory in use. Process 14988 has 17179869184.00 GiB memory in use. Process 17736 has 17179869184.00 GiB memory in use. Process 18668 has 17179869184.00 GiB memory in use. Process 19880 has 17179869184.00 GiB memory in use. Process 24164 has 17179869184.00 GiB memory in use. Process 24844 has 17179869184.00 GiB memory in use. Process 24908 has 17179869184.00 GiB memory in use. Process 19776 has 17179869184.00 GiB memory in use. Process 26828 has 17179869184.00 GiB memory in use. Process 3872 has 17179869184.00 GiB memory in use. Process 26760 has 17179869184.00 GiB memory in use. Process 15796 has 17179869184.00 GiB memory in use. Process 26656 has 17179869184.00 GiB memory in use. Process 26668 has 17179869184.00 GiB memory in use. Process 31040 has 17179869184.00 GiB memory in use. Process 32236 has 17179869184.00 GiB memory in use. Process 32296 has 17179869184.00 GiB memory in use. Process 34040 has 17179869184.00 GiB memory in use. Process 33820 has 17179869184.00 GiB memory in use. Process 33960 has 17179869184.00 GiB memory in use. Process 33512 has 17179869184.00 GiB memory in use. Process 35328 has 17179869184.00 GiB memory in use. Process 37764 has 17179869184.00 GiB memory in use. Process 38472 has 17179869184.00 GiB memory in use. Process 38180 has 17179869184.00 GiB memory in use. Process 39276 has 17179869184.00 GiB memory in use. Process 40836 has 17179869184.00 GiB memory in use. Process 17564 has 17179869184.00 GiB memory in use. Process 41384 has 17179869184.00 GiB memory in use. Process 8128 has 17179869184.00 GiB memory in use. Process 32932 has 17179869184.00 GiB memory in use. Process 44708 has 17179869184.00 GiB memory in use. Process 37140 has 17179869184.00 GiB memory in use. Process 65004 has 17179869184.00 GiB memory in use. Process 59900 has 17179869184.00 GiB memory in use. Process 61956 has 17179869184.00 GiB memory in use. Process 66728 has 17179869184.00 GiB memory in use. Process 17668 has 17179869184.00 GiB memory in use. Process 69444 has 17179869184.00 GiB memory in use. Including non-PyTorch memory, this process has 17179869184.00 GiB memory in use. Of the allocated memory 0 bytes is allocated by PyTorch, and 0 bytes is reserved by PyTorch but unallocated. If reserved but unallocated memory is large try setting PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True to avoid fragmentation.  See documentation for Memory Management  (https://docs.pytorch.org/docs/stable/notes/cuda.html#optimizing-memory-usage-with-pytorch-cuda-alloc-conf)
+END exit 1 2026-11-15T23:53:07Z

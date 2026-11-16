@@ -1,0 +1,486 @@
+benchmark,split,question_id,method,image_id,kind,question,gt_answer,pred_answer,correct,yes_logit,no_logit,p_yes,yes_no_mass,top_token,greedy_text,n_new_tokens,stopped_on_eos,max_new_tokens,method_applied,yes_plausible,no_plausible,two_way_fallback,n_forwards,runtime_s,n_visual_tokens,model,dtype,prompt_template
+chair,val2014,574200,vcd,COCO_val2014_000000574200,generative,Please help me describe the image in detail.,,"The image depicts a street scene with several school buses parked along a chain-link fence. The buses are primarily yellow with black trim and have large rearview mirrors on each side. The buses appear to be lined up in a row, possibly awaiting pick-ups or drop-offs. 
+
+In the foreground, there is a street with",,,,,,,,64,0,64,1,,,,128,3.74663,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,496801,vcd,COCO_val2014_000000496801,generative,Please help me describe the image in detail.,,"The image shows a healthy and nutritious breakfast setup on a speckled granite countertop. Here's a detailed description of the objects present in the image:
+
+1. **Silk Pure Almond Milk**: On the left side of the image, there is a carton of Silk Pure Almond Milk. The carton",,,,,,,,64,0,64,1,,,,128,3.89049,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,86135,vcd,COCO_val2014_000000086135,generative,Please help me describe the image in detail.,,"The image depicts a close-up view of a bicycle from a top-down perspective. The bicycle appears to be a BMX (Bicycle for Mountain Biking) bike, characterized by its compact size, handlebar design, and specialized components. The bicycle frame is black, and the seat is not visible in the frame.",,,,,,,,64,0,64,1,,,,128,3.86973,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,207458,vcd,COCO_val2014_000000207458,generative,Please help me describe the image in detail.,,"The image captures a young skateboarder mid-air performing a trick in a park-like setting. Here's a detailed description of the objects and elements present in the image:
+
+1. **Skateboarder**:
+   - The skateboarder is a young individual with short, dark hair.
+   - He is wearing a black",,,,,,,,64,0,64,1,,,,128,3.79938,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,576822,vcd,COCO_val2014_000000576822,generative,Please help me describe the image in detail.,,"The image depicts an outdoor scene at what appears to be a zoo or wildlife sanctuary. In the foreground, there are two giraffes standing behind a wooden fence. The giraffes have long necks and distinctive patterns of brown patches separated by lighter lines. They are interacting with a hanging feed, likely a type of",,,,,,,,64,0,64,1,,,,128,3.77621,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,366502,vcd,COCO_val2014_000000366502,generative,Please help me describe the image in detail.,,"The image depicts a young person skateboarding indoors. The individual is in mid-air, performing a trick, with both feet off the skateboard. The skateboarder is wearing a white and blue striped t-shirt, grey sweatpants, and grey sneakers. The skateboard has white wheels.
+
+In the background, there is a wooden floor",,,,,,,,64,0,64,1,,,,128,3.72075,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,569437,vcd,COCO_val2014_000000569437,generative,Please help me describe the image in detail.,,"The image captures a dynamic action moment in an outdoor skateboarding competition. The scene is set against the backdrop of a stadium or an open public space, with a crowd of spectators gathered around the perimeter of the skateboarding area. The photograph is in black and white, lending it a timeless and classic feel.
+
+### Detailed Description",,,,,,,,64,0,64,1,,,,128,3.75613,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,126877,vcd,COCO_val2014_000000126877,generative,Please help me describe the image in detail.,,"The image shows a round-shaped birthday cake designed to celebrate a 65th birthday for a father. The cake features a man engaged in fishing, sitting by a pond with a fishing rod. He is depicted in a green vest, brown pants, and a red cap, holding a fish in his hands. The pond",,,,,,,,64,0,64,1,,,,128,3.83143,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,77270,vcd,COCO_val2014_000000077270,generative,Please help me describe the image in detail.,,"The image depicts a charming and creative centerpiece placed on a table. The centerpiece consists of a hand-crocheted bunny and a crocheted chicken, both positioned inside a clear glass vase. The bunny is light blue and gray, with a cheerful expression, while the chicken is gray with white accents. They are surrounded",,,,,,,,64,0,64,1,,,,128,3.63298,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,389595,vcd,COCO_val2014_000000389595,generative,Please help me describe the image in detail.,,"The image depicts a cozy indoor scene, likely during the holiday season, as evidenced by the presence of Christmas stockings hanging on a mantel above a fireplace. The mantle is adorned with a television set displaying a scene from a movie or TV show, showing two people, one of whom appears to be a man. The room",,,,,,,,64,0,64,1,,,,128,3.69815,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,349438,vcd,COCO_val2014_000000349438,generative,Please help me describe the image in detail.,,"The image captures an action-packed moment at a skatepark, specifically focusing on a skateboarder performing a trick in mid-air above the bowl of the skatepark. Here's a detailed description of the image:
+
+### Skatepark Setting
+- **Skatepark Structure**: The skatepark features a large, curved bowl made of",,,,,,,,64,0,64,1,,,,128,3.74754,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,540253,vcd,COCO_val2014_000000540253,generative,Please help me describe the image in detail.,,"The image depicts a classroom or seminar setting where a group of individuals appears to be participating in a computer-related activity or training session. The scene is set in a room with wooden walls, likely constructed from logs, suggesting a rustic or traditional style of architecture. The room has several windows, allowing natural light to flood the space",,,,,,,,64,0,64,1,,,,128,3.78557,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,148282,vcd,COCO_val2014_000000148282,generative,Please help me describe the image in detail.,,"The image depicts an outdoor market scene. In the foreground, there is a baby stroller, with a baby sitting in it. The baby appears to be wearing a striped outfit and is looking forward. The stroller has a white seat with a blue handle.
+
+To the left of the image, there is a vendor's",,,,,,,,64,0,64,1,,,,128,3.72998,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,341921,vcd,COCO_val2014_000000341921,generative,Please help me describe the image in detail.,,"The image depicts a serene playground scene, featuring several distinct elements that contribute to its overall atmosphere. The playground is situated in an open area, likely part of a larger park, surrounded by lush green trees and grass. The trees in the background suggest that the playground is located in a suburban or residential area, providing a natural",,,,,,,,64,0,64,1,,,,128,3.67138,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,100539,vcd,COCO_val2014_000000100539,generative,Please help me describe the image in detail.,,"The image shows a scene with a blue Hyundai pickup truck parked under a large tree with abundant green leaves. The truck's bed is loaded with various items. 
+
+1. **Items in the Truck Bed**:
+   - **Bicycles**: There are two bicycles loaded on the truck bed. They are secured with ropes",,,,,,,,64,0,64,1,,,,128,3.72094,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,293574,vcd,COCO_val2014_000000293574,generative,Please help me describe the image in detail.,,"The image depicts a beautifully arranged centerpiece for a table setting, likely at an event such as a wedding, reception, or formal gathering. The centerpiece is placed in a rectangular vase made of a translucent material, possibly glass or crystal, with a green floral arrangement at the base. This base consists of lush, light green hydr",,,,,,,,64,0,64,1,,,,128,3.67202,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,105975,vcd,COCO_val2014_000000105975,generative,Please help me describe the image in detail.,,"The image depicts a close-up of an elephant in a natural, open environment, likely a savanna or grassland. The elephant is actively spraying dust from its mouth, which is a common behavior used for cooling off and removing parasites. The dust cloud is visible, indicating the action in progress. The elephant's skin appears",,,,,,,,64,0,64,1,,,,128,3.91491,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,400994,vcd,COCO_val2014_000000400994,generative,Please help me describe the image in detail.,,"The image shows a bird, likely a duck, with a close-up view focusing on its neck and head. The bird has a distinctive appearance with a combination of brown and white feathers. Its beak is bright yellow and extends downward, curving slightly at the tip. The bird's neck is curved, with the head",,,,,,,,64,0,64,1,,,,128,3.65029,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,143236,vcd,COCO_val2014_000000143236,generative,Please help me describe the image in detail.,,"The image displays three bowls containing different types of vegetables, arranged on a green placemat. Each bowl contains a distinct ingredient:
+
+1. The top left bowl contains finely grated orange carrots. The carrots appear to be freshly grated, with no visible liquid, indicating they might have been recently prepared.
+
+2. The top right bowl",,,,,,,,64,0,64,1,,,,128,3.72086,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,394460,vcd,COCO_val2014_000000394460,generative,Please help me describe the image in detail.,,"The image depicts a living room setting, featuring several children engaged in a video game. The room is spacious, with a large window allowing ample natural light to flood the space. The window is divided into two sections by a decorative cornice with sheer curtains. The left section of the window has white curtains, while the right",,,,,,,,64,0,64,1,,,,128,3.81608,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,72813,vcd,COCO_val2014_000000072813,generative,Please help me describe the image in detail.,,"The image depicts a cozy bedroom scene with a brown dog sitting on a bed. The bed is covered with a white sheet and has a pillow placed on it. The dog, which appears to be a Labrador Retriever or a similar breed, is wearing a red collar and is sitting with its front paws extended forward",,,,,,,,64,0,64,1,,,,128,3.67646,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,559315,vcd,COCO_val2014_000000559315,generative,Please help me describe the image in detail.,,"The image depicts a bustling street scene in what appears to be a city in Israel, as suggested by the architectural style and the presence of a Star of David, a symbol often associated with Jewish heritage. The photograph is taken from an elevated vantage point, providing a wide view of the scene. The focal point of the",,,,,,,,64,0,64,1,,,,128,3.6814,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,559101,vcd,COCO_val2014_000000559101,generative,Please help me describe the image in detail.,,"The image shows a baby seated in a colorful baby bouncer chair. The baby appears to be of mixed race and is holding a red toy near its mouth, seemingly about to take a bite. The baby is wearing a blue long-sleeve shirt with white and green patterns. The bouncer chair has a vibrant,",,,,,,,,64,0,64,1,,,,128,3.63952,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,487050,vcd,COCO_val2014_000000487050,generative,Please help me describe the image in detail.,,"The image depicts a statue of a baseball player in mid-swing, positioned on a small stone platform. The player is dressed in a vintage baseball uniform, which includes a light-colored jersey, pants, socks, and a cap. The jersey is short-sleeved, and the pants have a belt. The player is",,,,,,,,64,0,64,1,,,,128,3.63127,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,75032,vcd,COCO_val2014_000000075032,generative,Please help me describe the image in detail.,,"The image depicts two individuals engaging in a dynamic activity on a paved road. Both individuals are wearing casual attire suitable for physical activity, including shorts and T-shirts. The person on the left is wearing a white T-shirt, black shorts, and a helmet with goggles. The person on the right is dressed in a red T",,,,,,,,64,0,64,1,,,,128,3.82792,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,367680,vcd,COCO_val2014_000000367680,generative,Please help me describe the image in detail.,,"The image depicts a street scene featuring various vehicles and urban architecture. Here’s a detailed description of the objects present in the image:
+
+1. **Vehicles**: 
+    - **Truck**: There is a blue and white truck parked on the side of the road. The truck appears to be a commercial vehicle, likely",,,,,,,,64,0,64,1,,,,128,3.70944,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,399249,vcd,COCO_val2014_000000399249,generative,Please help me describe the image in detail.,,"The image depicts a busy urban street scene. In the foreground, there is a street with various elements that contribute to the bustling atmosphere. 
+
+Starting from the left side, there is a silver minivan with a visible license plate. The vehicle is parked or moving slowly, as indicated by the slight blur of the wheels.",,,,,,,,64,0,64,1,,,,128,3.76008,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,362368,vcd,COCO_val2014_000000362368,generative,Please help me describe the image in detail.,,"The image features a young child outdoors, likely in a park or playground, enjoying a large ice cream sundae. The child is dressed in a bright red T-shirt, which has some graphic or text on the front, although the specific details of the text are not clearly visible. The child has dark hair and is holding",,,,,,,,64,0,64,1,,,,128,3.70889,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,113461,vcd,COCO_val2014_000000113461,generative,Please help me describe the image in detail.,,"The image depicts a cozy living room scene with a focus on a white, cushioned sofa that occupies the central portion of the image. The sofa is adorned with various items, including a red blanket, a stuffed dog, and several stuffed animals. The red blanket is draped over the sofa, covering part of the white cushions",,,,,,,,64,0,64,1,,,,128,3.69569,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,437126,vcd,COCO_val2014_000000437126,generative,Please help me describe the image in detail.,,"The image shows a gray cat peeking out from behind a car seat. The cat has striking green eyes and appears to be looking directly at the camera with a curious expression. The car seat is upholstered in a light gray material, and the cat's paw is visible, resting on the edge of the seat. The",,,,,,,,64,0,64,1,,,,128,3.66067,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,184703,vcd,COCO_val2014_000000184703,generative,Please help me describe the image in detail.,,"The image depicts an urban street scene on a rainy day. The perspective is from the sidewalk, looking towards the intersection. The weather is clearly overcast, indicated by the gray skies and the use of umbrellas by pedestrians.
+
+**Foreground:**
+- A person is walking on the sidewalk towards the viewer. This individual is",,,,,,,,64,0,64,1,,,,128,3.76772,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,103127,vcd,COCO_val2014_000000103127,generative,Please help me describe the image in detail.,,"The image depicts the interior of a car, focusing on the driver's side. The primary elements in the image are the car's dashboard, the rearview mirror, and the view through the rearview mirror. Here is a detailed breakdown of each element:
+
+1. **Dashboard:**
+   - The dashboard features a digital",,,,,,,,64,0,64,1,,,,128,3.73659,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,220808,vcd,COCO_val2014_000000220808,generative,Please help me describe the image in detail.,,"The image depicts a waiting area, likely within a transportation hub such as a train or bus station. The ceiling is tiled with a grid pattern, and fluorescent lights are embedded within the ceiling panels, providing ample illumination. The walls are adorned with large glass windows that allow natural light to filter in, and there are multiple signs",,,,,,,,64,0,64,1,,,,128,3.76936,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,19025,vcd,COCO_val2014_000000019025,generative,Please help me describe the image in detail.,,"The image depicts a double-decker bus traveling on a road. The bus is white with blue and black accents. The upper deck of the bus has rows of red seats, and the lower deck has a mix of red and white seats. On the front of the bus, there is an electronic display board indicating the destination",,,,,,,,64,0,64,1,,,,128,3.89259,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,358389,vcd,COCO_val2014_000000358389,generative,Please help me describe the image in detail.,,"The image depicts a young man seated in what appears to be an auditorium or conference hall. He is focused on his laptop, which is open on his lap. The laptop screen is partially visible and seems to be displaying some content, although the exact details are not clear. The young man has light brown or blonde hair",,,,,,,,64,0,64,1,,,,128,3.76614,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,219848,vcd,COCO_val2014_000000219848,generative,Please help me describe the image in detail.,,"The image depicts a scene where two individuals are engaged in a recreational activity on a body of water. They are seated in an inflatable boat, which is primarily blue with a white stripe running along the middle. The boat is equipped with two oars, each being held by one of the individuals. The person on the left",,,,,,,,64,0,64,1,,,,128,3.78824,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,153307,vcd,COCO_val2014_000000153307,generative,Please help me describe the image in detail.,,"The image showcases a clear glass vase with a rounded, slightly bulbous shape, placed against a solid blue background. The vase is filled with water, which is visible at the bottom, and it holds a vibrant flower arrangement composed entirely of bright yellow flowers.
+
+The flowers in the vase are Alstroemerias, also known",,,,,,,,64,0,64,1,,,,128,3.69729,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,9186,vcd,COCO_val2014_000000009186,generative,Please help me describe the image in detail.,,"The image depicts a display case or a section of a shop showcasing a collection of white ceramic vases and other decorative items. The display is set within a well-lit, modern interior environment, possibly a boutique or a showroom. The background reveals part of a glass wall or a partition, through which another room or the",,,,,,,,64,0,64,1,,,,128,3.87548,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,131280,vcd,COCO_val2014_000000131280,generative,Please help me describe the image in detail.,,"The image is a composite of two separate photographs of a young boy engaged in a baseball game. The photographs are arranged side by side, with the left photograph featuring a player from the left team and the right photograph featuring a player from the right team. Both photographs capture the boy from the back, allowing for a clear view",,,,,,,,64,0,64,1,,,,128,3.68042,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,530620,vcd,COCO_val2014_000000530620,generative,Please help me describe the image in detail.,,"The image depicts a scene set in an outdoor parking lot under a partly cloudy sky. In the foreground, a group of people is engaged in the process of inflating a large hot air balloon. The balloon is partially inflated and rests on a cart with wheels, which is being pushed by the individuals. The cart appears to",,,,,,,,64,0,64,1,,,,128,3.6312,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,282847,vcd,COCO_val2014_000000282847,generative,Please help me describe the image in detail.,,"The image depicts an outdoor scene in what appears to be a park or recreational area. The primary focus of the image is a group of individuals engaged in a frisbee game. The setting is a grassy field with a mix of short and long grass, indicating a well-maintained sports field. There is a",,,,,,,,64,0,64,1,,,,128,3.69273,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,303026,vcd,COCO_val2014_000000303026,generative,Please help me describe the image in detail.,,"The image depicts a person sitting on a wooden bench in an outdoor setting. The individual is wearing a sleeveless white top and dark pants. The bench is situated in a wooded area with lush green foliage surrounding it. The background features tall trees with dense green leaves, indicating a forest or park environment. The lighting suggests it",,,,,,,,64,0,64,1,,,,128,3.62075,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,106411,vcd,COCO_val2014_000000106411,generative,Please help me describe the image in detail.,,"The image depicts a man sitting at a small outdoor table on a balcony overlooking a scenic ocean view. The balcony is adorned with a yellow-painted wall, which contrasts with the vibrant blue of the sea. The man, who appears to be middle-aged, is wearing a striped, short-sleeved shirt and shorts.",,,,,,,,64,0,64,1,,,,128,3.70833,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,366003,vcd,COCO_val2014_000000366003,generative,Please help me describe the image in detail.,,"The image shows a hot dog with a unique topping. The hot dog is placed in a yellow bun and is generously covered with a bright orange sauce that appears to be cheese or chili cheese. The hot dog also has a piece of crispy, fried food, likely bacon, resting on top of the cheese sauce. The hot",,,,,,,,64,0,64,1,,,,128,3.67575,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,24396,vcd,COCO_val2014_000000024396,generative,Please help me describe the image in detail.,,"The image features a custom Triumph motorcycle, prominently displayed on what appears to be a trade show or exhibition floor. The motorcycle is painted in a matte green color, with black accents on the seat and fenders. The Triumph logo is clearly visible on the fuel tank. The bike has a retro, café racer style, with",,,,,,,,64,0,64,1,,,,128,3.70143,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,44989,vcd,COCO_val2014_000000044989,generative,Please help me describe the image in detail.,,"The image depicts a serene and peaceful bedroom setting with a large bed as the focal point. The bed is covered with a white, slightly rumpled bedspread, creating a sense of comfort and relaxation. Atop the bed, there is a book lying flat, its pages facing upward. The book appears to be closed and",,,,,,,,64,0,64,1,,,,128,3.66693,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,276552,vcd,COCO_val2014_000000276552,generative,Please help me describe the image in detail.,,"The image depicts a casual dining scene in what appears to be a pizzeria or a casual eatery. The primary focus is on a man and a woman seated at a dining table. 
+
+**Man:**
+- The man is seated on the left side of the image. 
+- He has a short beard and",,,,,,,,64,0,64,1,,,,128,3.81821,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,480408,vcd,COCO_val2014_000000480408,generative,Please help me describe the image in detail.,,"The image shows a man sitting on a horse, likely in a ranch or equestrian setting. He is wearing a wide-brimmed black cowboy hat, a gray hoodie, blue jeans, and a brown saddle with a fringed blanket underneath. The horse has a brown coat with a mane and tail that appears to",,,,,,,,64,0,64,1,,,,128,3.74574,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,35760,vcd,COCO_val2014_000000035760,generative,Please help me describe the image in detail.,,"The image depicts a tall, cylindrical clock tower situated near a waterfront. The tower is made of stone and has two prominent clock faces on its front side, each displaying the same time. The clock faces are round with black Roman numerals and white hands, indicating a classic design. The tower stands prominently against a backdrop of",,,,,,,,64,0,64,1,,,,128,3.70779,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,561337,vcd,COCO_val2014_000000561337,generative,Please help me describe the image in detail.,,"The image depicts a surfer riding a wave. The surfer is positioned on a surfboard, which is cutting through the water, creating a small splash as it moves. The surfer is wearing black swim trunks and appears to be in a crouched stance, which is a common posture for maintaining balance on",,,,,,,,64,0,64,1,,,,128,3.74962,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,47181,vcd,COCO_val2014_000000047181,generative,Please help me describe the image in detail.,,"The image depicts an outdoor scene on a grassy field during what appears to be a sunny day, likely in the spring or early summer, as suggested by the budding trees and the attire of the people present. There are several individuals engaged in an activity that resembles Ultimate Frisbee, a sport played with a flying disc",,,,,,,,64,0,64,1,,,,128,3.76686,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,1404,vcd,COCO_val2014_000000001404,generative,Please help me describe the image in detail.,,"The image shows a young child sitting on a dark brown leather couch. The child has short brown hair and is wearing a black hoodie with red trim. They are holding two large teddy bears, one in each arm. The teddy bear on the left is larger and has a darker brown color with a light brown patch",,,,,,,,64,0,64,1,,,,128,3.68303,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,372294,vcd,COCO_val2014_000000372294,generative,Please help me describe the image in detail.,,"The image features a domestic scene with a dog comfortably seated in a modern, black leather office chair. The dog, which appears to be a Basset Hound, has a light-colored coat with some darker spots, and is wearing a green collar. The dog's ears are floppy, and it has a relaxed expression,",,,,,,,,64,0,64,1,,,,128,3.71995,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,473153,vcd,COCO_val2014_000000473153,generative,Please help me describe the image in detail.,,"The image depicts a picturesque church scene under a clear blue sky. The church is constructed primarily from light-colored stone, with a prominent bell tower rising above the rest of the building. The tower is adorned with a weather vane at the top, indicating the wind direction. The clock face is visible on the tower, providing",,,,,,,,64,0,64,1,,,,128,3.72257,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,158133,vcd,COCO_val2014_000000158133,generative,Please help me describe the image in detail.,,"The image depicts an outdoor winter sports scene, specifically focusing on a snowboarding activity. Here is a detailed description of the objects present in the image:
+
+1. **Snowboarder in Mid-Air**: A snowboarder is captured in the midst of performing a trick, likely a jump or a spin, as he",,,,,,,,64,0,64,1,,,,128,3.71404,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,566027,vcd,COCO_val2014_000000566027,generative,Please help me describe the image in detail.,,"The image depicts a small dog standing in the grass near a yellow fire hydrant. The dog appears to be looking directly at the camera, with its tongue out, giving it a playful and happy expression. The fire hydrant is prominently featured in the foreground, with its bright yellow color contrasting against the green grass. The",,,,,,,,64,0,64,1,,,,128,3.82603,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,343496,vcd,COCO_val2014_000000343496,generative,Please help me describe the image in detail.,,"The image depicts an urban street scene featuring several key elements. The primary focus is on a pedestrian crossing a road at a crosswalk. A woman, dressed in winter clothing including a coat and scarf, is walking across the street. She carries a plastic bag and a purse.
+
+The street itself appears to be relatively quiet with",,,,,,,,64,0,64,1,,,,128,3.99615,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,261207,vcd,COCO_val2014_000000261207,generative,Please help me describe the image in detail.,,"The image shows a partially peeled banana being held by a hand. The banana is yellow with some brown spots, indicating it is ripe. The skin has been peeled back to reveal the white interior of the banana, which has a few small white pieces of banana peeling adhering to it. The hand holding the banana appears",,,,,,,,64,0,64,1,,,,128,4.04919,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,332377,vcd,COCO_val2014_000000332377,generative,Please help me describe the image in detail.,,"The image features a wooden table with two glazed donuts and a paper bag. The donuts are placed on paper napkins, and the bag appears to contain more donuts or pastries. One of the donuts, positioned at the bottom of the image, has a bright red glaze, while the other don",,,,,,,,64,0,64,1,,,,128,4.19774,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,4700,vcd,COCO_val2014_000000004700,generative,Please help me describe the image in detail.,,"The image depicts a lively scene from a soccer match, likely a youth soccer game, given the young participants and the casual attire. The focal point of the image is a soccer ball, which is in mid-air and appears to be kicked by a player in a red jersey. The player who kicked the ball is wearing red",,,,,,,,64,0,64,1,,,,128,3.91981,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,303847,vcd,COCO_val2014_000000303847,generative,Please help me describe the image in detail.,,"The image features a wooden elephant figurine and a book titled ""I Am America (And So Can You!)"" by Stephen Colbert. The elephant is crafted with fine craftsmanship, displaying a rich, polished wood finish that gives it a warm, natural appearance. It stands upright on two legs, with its trunk curved slightly upwards",,,,,,,,64,0,64,1,,,,128,3.87179,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,192787,vcd,COCO_val2014_000000192787,generative,Please help me describe the image in detail.,,"The image depicts a young man sitting at a desk, taking a selfie with his smartphone. The man is wearing a short-sleeved, checkered shirt and appears to be smiling at the camera. He is also wearing headphones, which are hanging around his neck. The background is relatively simple, featuring a beige wall,",,,,,,,,64,0,64,1,,,,128,3.99882,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,444926,vcd,COCO_val2014_000000444926,generative,Please help me describe the image in detail.,,"The image depicts a vibrant scene from what appears to be an indoor motorcycle exhibition or trade show. The focal point is an orange and black Harley-Davidson motorcycle, prominently displayed on a wooden platform. The motorcycle features a sleek design with chrome details and a large engine, characteristic of Harley's sportster models. The exhaust",,,,,,,,64,0,64,1,,,,128,3.8729,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,404687,vcd,COCO_val2014_000000404687,generative,Please help me describe the image in detail.,,"The image shows a person wearing a gray t-shirt and a colorful necktie. The tie features an illustration of Wonder Woman from the DC Comics universe. The design includes Wonder Woman's iconic outfit, which consists of a red and blue bodysuit, a blue helmet with a red and yellow emblem, and red boots.",,,,,,,,64,0,64,1,,,,128,3.72855,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,570548,vcd,COCO_val2014_000000570548,generative,Please help me describe the image in detail.,,"The image shows a lunch box containing a packed meal. The lunch box appears to be made of plastic and is open, revealing its contents. Inside the lunch box, there is a slice of whole grain bread on the left side and a banana on the right side. The bread looks freshly baked and has a golden brown crust",,,,,,,,64,0,64,1,,,,128,3.66099,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,133464,vcd,COCO_val2014_000000133464,generative,Please help me describe the image in detail.,,"The image depicts a workspace setup placed on a balcony or terrace, overlooking a scenic view. The primary focus of the image is a Dell laptop, which is open and facing the window. The laptop's screen is turned off, and its keyboard is visible. To the right of the laptop, there are two remote controls lying",,,,,,,,64,0,64,1,,,,128,3.70671,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,210458,vcd,COCO_val2014_000000210458,generative,Please help me describe the image in detail.,,"The image depicts a zebra in what appears to be a zoo enclosure or a wildlife sanctuary. The zebra is positioned in the foreground, facing slightly to the right, and grazing on the ground. Its body is predominantly covered in black and white stripes, which are characteristic of zebras, and its tail is swaying",,,,,,,,64,0,64,1,,,,128,3.70441,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,114871,vcd,COCO_val2014_000000114871,generative,Please help me describe the image in detail.,,"The image shows a white plate with a single ripe banana and two pieces of what appears to be tofu on it. The banana is yellow and has a few dark spots, indicating it is ripe. The tofu pieces are light beige in color, with a slightly rough texture, and they are positioned next to the banana. The",,,,,,,,64,0,64,1,,,,128,3.68675,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,294423,vcd,COCO_val2014_000000294423,generative,Please help me describe the image in detail.,,"The image features two giraffes standing side by side in an outdoor environment, likely a natural habitat or a zoo. The giraffe on the left is taller and has a more pronounced neck, with its long legs visible beneath its body. Its coat is a pattern of irregularly shaped, light brown patches separated by darker",,,,,,,,64,0,64,1,,,,128,3.82518,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,289343,vcd,COCO_val2014_000000289343,generative,Please help me describe the image in detail.,,"The image depicts a street scene captured in black and white, providing a stark, timeless quality to the photograph. The primary focus is on a cyclist who is riding a bicycle down a street. The cyclist is dressed in formal attire, including a suit and tie, suggesting a contrast between the casual act of riding a bike and",,,,,,,,64,0,64,1,,,,128,3.66073,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,137961,vcd,COCO_val2014_000000137961,generative,Please help me describe the image in detail.,,"The image features a gray cat resting on a wooden chair. The cat is lying on its side on the cushioned seat of the chair, which has a woven straw or similar material covering the cushion. The cat's eyes are open, and it appears to be looking to the side with a relaxed and calm expression. The",,,,,,,,64,0,64,1,,,,128,3.7621,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,334483,vcd,COCO_val2014_000000334483,generative,Please help me describe the image in detail.,,"The image depicts a lively outdoor birthday party in a residential backyard. The scene is set on a grassy area with a house visible in the background. The house has a white exterior and a dark-colored roof. The party is centered around a table covered with a green tablecloth, laden with various items.
+
+At the forefront",,,,,,,,64,0,64,1,,,,128,3.80621,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"
+chair,val2014,577149,vcd,COCO_val2014_000000577149,generative,Please help me describe the image in detail.,,"The image depicts a natural, outdoor scene featuring three zebras. The zebras are standing on a dirt road that cuts through a savanna-like landscape. The environment is characterized by tall, dry grasses, sparse bushes, and a few trees with a relatively sparse canopy, indicative of a dry, possibly semi-arid",,,,,,,,64,0,64,1,,,,128,3.71616,256,Qwen/Qwen2.5-VL-3B-Instruct,float16,"<|im_start|>system
+You are a helpful assistant.<|im_end|>
+<|im_start|>user
+<|vision_start|><|image_pad|><|vision_end|>Please help me describe the image in detail.<|im_end|>
+<|im_start|>assistant
+"

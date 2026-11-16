@@ -1,0 +1,1 @@
+benchmark,split,question_id,method,image_id,kind,question,gt_answer,pred_answer,correct,yes_logit,no_logit,p_yes,yes_no_mass,top_token,greedy_text,n_new_tokens,stopped_on_eos,max_new_tokens,method_applied,yes_plausible,no_plausible,two_way_fallback,n_forwards,runtime_s,n_visual_tokens,model,dtype,prompt_template
