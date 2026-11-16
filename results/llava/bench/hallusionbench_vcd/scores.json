@@ -1,0 +1,93 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "hallusionbench",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "vcd",
+  "method_settings": {
+    "method": "vcd",
+    "alpha": 1.0,
+    "beta": 0.2,
+    "noise_step": 500,
+    "max_new_tokens": 1024,
+    "num_diffusion_steps": 1000,
+    "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k",
+    "seed": 0,
+    "decode_cache": null
+  },
+  "limit": null,
+  "rows": {
+    "path": "results/llava/bench/hallusionbench_vcd/rows.csv",
+    "sha256": "ed0bd6b3e78c5375af2d2c288fffda60f4d4e4d9dfa7bcb38d3fd4a4c0184ad3",
+    "n_rows_scored": 1129,
+    "n_selected": 1129,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 1129,
+    "mean_s_per_sample": 0.8761229140832595,
+    "median_s_per_sample": 1.01495,
+    "max_s_per_sample": 1.30925,
+    "mean_forwards": 1.8423383525243577,
+    "s_per_forward": 0.4755494086538461
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "hallusionbench",
+  "scorer_source": "github.com/tianyi-lab/HallusionBench@744007c232c292942c7f80eb61edb2465482da31 utils.py, gpt4v_benchmark.py",
+  "n_rows": 1129,
+  "scores": {
+    "n_questions": 1129,
+    "all_accuracy": 0.5031000885739593,
+    "n_pairs": 455,
+    "pair_accuracy": 0.16263736263736264,
+    "n_figures": 346,
+    "figure_accuracy": 0.20520231213872833
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark mme_perception,hallusionbench,chair_500,vqav2_1000 --method vcd --score-only --out results/llava/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "mme_perception,hallusionbench,chair_500,vqav2_1000",
+    "--method",
+    "vcd",
+    "--score-only",
+    "--out",
+    "results/llava/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "hallusionbench",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/hallusionbench.csv",
+    "sha256": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf"
+  },
+  "git_commit": "72961c2675769e267004cfa9e7a12367dcca6eef",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-16T00:00:26+00:00",
+  "written_at_utc": "2026-11-16T00:00:27+00:00"
+}

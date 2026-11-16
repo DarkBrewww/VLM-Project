@@ -1,0 +1,105 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "vqav2_1000",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "pai",
+  "method_settings": {
+    "method": "pai",
+    "alpha": 0.2,
+    "gamma": 1.1,
+    "start_layer": 2,
+    "end_layer": null,
+    "first_token": "official",
+    "cfg_cutoff": 0.1,
+    "use_cfg": true,
+    "max_new_tokens": 512,
+    "decoding": "greedy",
+    "decode_cache": "on"
+  },
+  "limit": null,
+  "rows": {
+    "path": "results/llava/bench/vqav2_1000_pai/rows.csv",
+    "sha256": "68ee3ce59e2c76d44d65a8f24d6098ea45ac5cebf42b8bb5d6fdb99a26a8b28d",
+    "n_rows_scored": 1000,
+    "n_selected": 1000,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 1000,
+    "mean_s_per_sample": 0.8764983999999999,
+    "median_s_per_sample": 0.806415,
+    "max_s_per_sample": 1.76684,
+    "mean_forwards": 5.276,
+    "s_per_forward": 0.16612934040940106,
+    "mean_new_tokens": 2.638,
+    "max_new_tokens_seen": 9,
+    "s_per_new_token": 0.3322586808188021,
+    "n_stopped_on_eos": 1000
+  },
+  "greedy_check": null,
+  "scorer": "vqav2",
+  "scorer_source": "github.com/GT-Vision-Lab/VQA@a013f0043c1e2cdc995922dfe257f7149aa9af06 PythonEvaluationTools/vqaEvaluation/vqaEval.py",
+  "n_rows": 1000,
+  "scoring_options": {
+    "normalize_unanimous": true
+  },
+  "scores": {
+    "n": 1000,
+    "accuracy": 0.7504000000000001,
+    "by_answer_type": {
+      "number": {
+        "n": 131,
+        "accuracy": 0.586259541984733
+      },
+      "other": {
+        "n": 493,
+        "accuracy": 0.6703853955375254
+      },
+      "yes/no": {
+        "n": 376,
+        "accuracy": 0.9124999999999999
+      }
+    }
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark mme_perception,hallusionbench,chair_500,vqav2_1000 --method pai --score-only --out results/llava/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "mme_perception,hallusionbench,chair_500,vqav2_1000",
+    "--method",
+    "pai",
+    "--score-only",
+    "--out",
+    "results/llava/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "vqav2_1000",
+    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/vqav2_1000.csv",
+    "sha256": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+  },
+  "git_commit": "72961c2675769e267004cfa9e7a12367dcca6eef",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-16T00:00:39+00:00",
+  "written_at_utc": "2026-11-16T00:00:49+00:00"
+}
