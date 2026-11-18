@@ -108,7 +108,9 @@ Phase 4 files: docs/pipeline/archive/phase4_{CONTEXT,TASKS,RUNS}.md.
 - Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/sections/06_benchmarks.md reports/final/sections/07_rq3.md reports/final/sections/08_rq4.md reports/final/sections/09_discussion_limitations.md reports/final/sections/10_conclusion.md` -> 0 unmatched, 0 placeholders
 - Acceptance: as P5-5a (1, 3); negative results stated as found (I5); every paired claim gives n and CI.
 - Dependencies: P5-1
-- Status: IN PROGRESS (dispatched 2026-11-18, round 3)
+- Status: DONE (2026-11-18).
+  - Builder: 06_benchmarks (Tables 15-17, Fig 11), 07_rq3 (Tables 18-22, Fig 12), 08_rq4 (Tables 23-28, Fig 13; R4.7 decision; 8,500 vs 7,975; PAI no-op; llava AMBER gap), 09_discussion_limitations (incl. an I5 list), 10_conclusion. check_report_numbers on the 5 files: 1931 tokens, 0 unmatched, 0 placeholders; every citation is in 12_references.md; pytest 1141 passed, 1 skipped; ruff clean.
+  - Lead in-context check: the RQ4 answer paragraph (VCD -0.85 [0.30, 1.32] / -1.42 points; control -1.14 / -1.81; PAI +0.00 (9/9) and +0.04 (10/7); qwen CHAIR_s +4.40 / +6.00; AMBER Hal +13.55 / +4.38; llava CHAIR_s +1.00 / -0.60; VQAv2 -3.63 / -6.09; llava HallusionBench pair +3.96 / +3.74) = RESULTS lines 3310-3403. RQ3 answer (cheap 0.948 vs 0.849 qwen; AMBER 0.914, 0.901) = lines 3078-3085, 3172. The PAI mechanism (boost starts at the second generated token under the official code, so the first answer token gets CFG only) matches vlmhall/decoding/pai.py's documented reading of the official repo; the prompt-format explanation is marked untested.
 
 ## P5-6: Final slides draft (D2)
 - Type: WRITE
@@ -119,7 +121,8 @@ Phase 4 files: docs/pipeline/archive/phase4_{CONTEXT,TASKS,RUNS}.md.
 - Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/slides.md` -> 0 unmatched; `scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx`
 - Acceptance: 0 unmatched; builds; one slide per RQ result at least.
 - Dependencies: P5-5a, P5-5b
-- Status: TODO
+- Status: DONE (2026-11-18).
+  - Builder: reports/final/slides.md (16 slides with speaker notes: title, RQs, method, POPE/H9, RQ1 raw, RQ1 matched, RQ1 fragility/nulls, RQ2 band, RQ2 FP vs TP, benchmarks, RQ3 POPE, RQ3 AMBER, RQ4 POPE, RQ4 other benchmarks, synthesis, limitations; R2.5 on slide 8); slides.pptx built (16 slides, 8 figures; d4_all_ok); check_report_numbers 327 tokens, 0 unmatched; every slide number also appears verbatim in the sections. pytest 1141 passed, 1 skipped; ruff clean.
 
 ## P5-7: Line endings for sha-pinned text files (fix task, from P5-3)
 - Type: BUILD
@@ -135,6 +138,16 @@ Phase 4 files: docs/pipeline/archive/phase4_{CONTEXT,TASKS,RUNS}.md.
 
 ## Order
 - Round 1: P5-1 (CPU) + P5-2 (GPU quick check). Round 2: P5-3 + P5-4 (CPU). Round 3: P5-5a + P5-5b. Round 4: P5-6. Then the lead: regenerate figures/, assemble and build reports/final/report.{md,pdf}, fresh-clone check, verification, HANDOFF, commit and push.
+
+## Integration checks (lead)
+- Fresh-clone check, 2026-11-18 (PLAN Phase 5 acceptance), on commit f3da99a: `git clone -c core.autocrlf=true <repo> checks/fresh_clone` (the worst case on Windows).
+  - external/chair_synonyms.txt checks out LF, sha256 b685537b... = vlmhall.bench_metrics.CHAIR_SYNONYMS_SHA256; read_chair_synonyms passes (P5-7 fix confirmed). The clone imports its own vlmhall.
+  - `scripts/make_figures.py --out checks/fresh_clone_figs` from the clone: 16/16 rendered, all 16 PNGs byte-identical to figures/.
+  - Environment: not reinstalled (no package installs in this phase); the .venv matches all 21 pins of requirements.txt (pip freeze); pymupdf comes with markdown-pdf.
+  - pytest in the clone: 1140 passed, 2 skipped; the extra skip is tests/test_layout.py:46 ('checks/ is git-ignored scratch and absent (fresh clone)'), by design.
+- Report build: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_report.py --src reports/final/sections/00_front.md ... 12_references.md (all 12, in name order) --out reports/final/report.pdf --assembled reports/final/report.md`: 53 pages, 13 figures, d4_all_ok true. `check_report_numbers.py --src reports/final/report.md reports/final/slides.md`: 4495 numeric tokens, 0 unmatched, 0 placeholders.
+- Layout look (pages 8 and 48 rendered): tables fit, figures and footer (commit) fine. Thin light-grey bars appear at the top of a few lines; the midterm PDF has the same renderer artifact (1,396 such bars), so it is not new: a polish item for the buffer.
+- Full verification (main repo, 2026-11-18): pytest 1141 passed, 1 skipped; `ruff check vlmhall scripts tests demo` clean.
 
 ## Incident log
 (task | cause | action)

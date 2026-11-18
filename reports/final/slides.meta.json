@@ -1,0 +1,287 @@
+{
+  "script": "scripts/build_slides.py",
+  "device": "cpu (document build; no model)",
+  "dtype": null,
+  "source": {
+    "path": "reports/final/slides.md",
+    "sha256": "f271c729fc6e8c71a8afcdb857aae94bbd8f3c3bc150cecd0ff1f72c65c8c9a8"
+  },
+  "out": {
+    "path": "reports/final/slides.pptx",
+    "sha256": "1b03078cb088f2b1c3f5f508840e39d89860943ee61dd2e8bf553e52b6c415c2",
+    "n_slides": 16
+  },
+  "commit_note": "commit f3da99a83756",
+  "limit": null,
+  "image_root": ".",
+  "slide_size_in": [
+    13.33299978127734,
+    7.5
+  ],
+  "slides": [
+    {
+      "index": 1,
+      "line": 1,
+      "title": "Looking Without Seeing",
+      "n_blocks": 3,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": true
+    },
+    {
+      "index": 2,
+      "line": 13,
+      "title": "Do hallucinated answers look at the image?",
+      "n_blocks": 6,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 3,
+      "line": 27,
+      "title": "Method: one harness, counterfactual images, logit scoring",
+      "n_blocks": 6,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 4,
+      "line": 41,
+      "title": "POPE baselines match published numbers on the full set",
+      "n_blocks": 4,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 5,
+      "line": 55,
+      "title": "RQ1 raw: hallucinated \"yes\" answers barely depend on the image",
+      "n_blocks": 3,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 6,
+      "line": 68,
+      "title": "RQ1 matched: most of the reliance gap is a confidence effect",
+      "n_blocks": 4,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 7,
+      "line": 82,
+      "title": "RQ1 matched: the fragility of FP answers is mostly margin too",
+      "n_blocks": 5,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 8,
+      "line": 95,
+      "title": "RQ2: single-layer knockout barely moves the average answer",
+      "n_blocks": 5,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 9,
+      "line": 110,
+      "title": "RQ2: hallucinated answers swing with depth",
+      "n_blocks": 5,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 10,
+      "line": 125,
+      "title": "Beyond POPE: six benchmarks under the same harness",
+      "n_blocks": 5,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 11,
+      "line": 140,
+      "title": "RQ3: a one-pass detector beats confidence, and nothing beats it",
+      "n_blocks": 5,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 12,
+      "line": 155,
+      "title": "RQ3 on AMBER: FP detection transfers, except for internvl",
+      "n_blocks": 4,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 13,
+      "line": 167,
+      "title": "RQ4: VCD lowers POPE accuracy and loses to a yes-rate shift",
+      "n_blocks": 5,
+      "n_images": 1,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 14,
+      "line": 182,
+      "title": "RQ4 beyond POPE: worse qwen captions, VQAv2 losses for VCD",
+      "n_blocks": 5,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 15,
+      "line": 195,
+      "title": "Together: a hallucinated \"yes\" is mainly an unsure answer",
+      "n_blocks": 5,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    },
+    {
+      "index": 16,
+      "line": 208,
+      "title": "Limitations and null results",
+      "n_blocks": 5,
+      "n_images": 0,
+      "has_notes": true,
+      "title_slide": false
+    }
+  ],
+  "images": [
+    {
+      "slide": 4,
+      "src": "figures/pope_baseline_pope_full_9000.png",
+      "line": 44,
+      "path": "figures/pope_baseline_pope_full_9000.png",
+      "sha256": "74dcf6903a173bfd87ce26e8ba05636e5c3cb4ef19f7e3dfe18391b83ff33858",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "pope_baseline_pope_full_9000",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 5,
+      "src": "figures/rq1_fp_vs_tp_pope_full_9000.png",
+      "line": 58,
+      "path": "figures/rq1_fp_vs_tp_pope_full_9000.png",
+      "sha256": "08f89cda498cce3f28fa468ef51d6d7a3332b7dfb8cfa2ad3bc154503f5422cb",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq1_fp_vs_tp_pope_full_9000",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 6,
+      "src": "figures/rq1_confidence_matched.png",
+      "line": 71,
+      "path": "figures/rq1_confidence_matched.png",
+      "sha256": "56418869b7a5d1b1e24e57fb83c3c7385262773546759d7fabb5b8d9e00a3dcd",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq1_confidence_matched",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 8,
+      "src": "figures/rq2_cross_family.png",
+      "line": 98,
+      "path": "figures/rq2_cross_family.png",
+      "sha256": "c4361383ab184e48bee27858d381c2f418cd7aa019dad88d873f46963db8bac1",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq2_cross_family",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 9,
+      "src": "figures/rq2_knockout_fp_vs_tp.png",
+      "line": 113,
+      "path": "figures/rq2_knockout_fp_vs_tp.png",
+      "sha256": "d36520b681623aeac3f6c0e98aa1c49855c12fe5b39d2f03293cc734eb1cf63c",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq2_knockout_fp_vs_tp",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 10,
+      "src": "figures/bench_baselines.png",
+      "line": 128,
+      "path": "figures/bench_baselines.png",
+      "sha256": "d9feb686dfb206bd9c7d4d1dad802b87e3ec429b645b1d44e2d5254356ccea52",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "bench_baselines",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 11,
+      "src": "figures/rq3_detector_final.png",
+      "line": 143,
+      "path": "figures/rq3_detector_final.png",
+      "sha256": "13ee1bbd23a617a23af63d3e0143ebed2d1f1bb79939cbd19188cec21d581772",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq3_detector_final",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 13,
+      "src": "figures/rq4_vs_greedy.png",
+      "line": 170,
+      "path": "figures/rq4_vs_greedy.png",
+      "sha256": "8b42df96ba98d8b5b9a6d9d00b1b6c4357b260e67799e9a5aa5efaa65553b4c8",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "rq4_vs_greedy",
+        "status": "ok"
+      }
+    }
+  ],
+  "d4_all_ok": true,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python-pptx": "1.0.2",
+    "pillow": "12.3.0"
+  },
+  "command": "scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx",
+  "argv": [
+    "scripts/build_slides.py",
+    "--src",
+    "reports/final/slides.md",
+    "--out",
+    "reports/final/slides.pptx"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "f3da99a83756ab535e284cf7593159bdd7a6928b",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-18T19:10:47+00:00",
+  "written_at_utc": "2026-11-18T19:10:48+00:00"
+}

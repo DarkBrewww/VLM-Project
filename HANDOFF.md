@@ -479,3 +479,99 @@ Final detector (P4-5), FP vs all other answers, AUROC [95% CI]:
 1. Freeze on Nov 21.
 2. Phase 5: report, figures and demo toward Dec 10, every number from RESULTS.md.
 3. Optional, on the user's call: llava AMBER VCD/PAI on Kaggle after the quota resets (about 14 GPU-h).
+
+## 2026-11-18: Phase 5 first full draft complete (report, figures, demo, README, slides; lead, /lead session)
+
+**Phase completed:** Phase 5 to a complete first draft, on the user's "Do as much as possible start". All tasks are done:
+- P5-1: Phase 3-4 figures.
+- P5-2: demo CLI.
+- P5-3: README.
+- P5-4: multi-file report build.
+- P5-5a/b: final report draft in 12 section files.
+- P5-6: slides draft.
+- P5-7: .gitattributes fix.
+
+No experiment runs; every number comes from the frozen Phase 0-4 results. Deferred to the user: R22 (llava AMBER VCD/PAI on Kaggle) and A1 (API reference). Pipeline files: `docs/pipeline/{CONTEXT,TASKS,RUNS}.md`; Phase 4's are in `docs/pipeline/archive/phase4_*.md`.
+
+Verification on 2026-11-18:
+- `pytest -q` gives 1141 passed and 1 skipped; `ruff check vlmhall scripts tests demo` is clean.
+- **Fresh-clone check** (PLAN acceptance), on commit f3da99a with `git clone -c core.autocrlf=true`:
+  - `external/chair_synonyms.txt` checks out LF and passes its sha256 check.
+  - `make_figures.py` regenerates all 16 figures byte-identical to `figures/`.
+  - pytest in the clone gives 1140 passed and 2 skipped; the extra skip is the designed `checks/`-absent test.
+  - The environment was not reinstalled (no package installs in this phase), but the .venv matches all 21 pins of `requirements.txt`.
+
+**Deliverables:**
+- `reports/final/`:
+  - `sections/00_front.md` to `12_references.md`, one file per section for its owner to revise;
+  - `report.md`, assembled by `build_report.py --assembled`;
+  - `report.pdf`, 53 pages with 13 figures;
+  - `slides.md` and `slides.pptx`, 16 slides with speaker notes.
+- `figures/`: 16 figures. New: `bench_baselines`, `rq1_confidence_matched`, `rq3_detector_final`, `rq4_vs_greedy`.
+- `demo/demo.py` and `demo/README.md`: an image + question, or a POPE item, gives:
+  - the answer and p_yes;
+  - p_yes, flip and KL under the six RQ1 conditions;
+  - the final detector's FP score;
+  - greedy / VCD / PAI answers.
+
+  On qwen adversarial/556 it reproduces every stored value with |diff| 0.
+- `README.md`:
+  - setup for Windows CUDA, macOS MPS and Kaggle;
+  - one command per experiment (all 28 scripts pass `--help`);
+  - rebuild steps, the demo, the integrity rules and the GitHub workflow.
+
+**Requirements:**
+
+| ID | Status |
+|---|---|
+| D2 | partially met: a complete draft of the report, code, demo and slides. Open: team revision, presentation split and rehearsal, final submission by Dec 10. |
+| D3 | met. `check_report_numbers.py` on `report.md` + `slides.md`: 4495 numeric tokens, 0 unmatched, 0 placeholders. |
+| D4 | met. Every figure comes from `make_figures.py` and `results/`, and a fresh clone regenerates them byte-identically. |
+| D5 | met. README; the install itself was not re-run (see above). |
+| R2.5 | met. Section 5 and slide 8 state that attention maps are descriptive and knockout carries the causal claim. |
+
+**Correction to earlier sections:**
+- **Margin confound.**
+  - The Phase 3 (limitation 4) and Phase 4 sections say the RQ1/RQ2 margin confound is uncontrolled. That is wrong for RQ1.
+  - Adwait's `scripts/analyze_confidence_matched.py` (Oct 27-28) is registered at RESULTS.md lines 2790-2873 for all three models.
+  - Matching each FP to TP answers with a similar starting yes-no gap keeps 0.168 / 0.203 / 0.156 of the raw no_image KL difference (qwen / internvl / llava; lines 2806, 2824, 2842). The matched difference excludes zero for qwen and llava, not internvl. The shuffle4 flip difference survives only for qwen: 0.114 [0.025, 0.201] (line 2799).
+  - The RQ2 knockout contrasts are not matched. The final report leads RQ1 with the matched reading, and the team doc was corrected.
+- **Detector on AMBER.** The Phase 4 section quotes onepass AUROCs for the detector on AMBER. The cheap set transfers better (qwen 0.914, llava 0.901; lines 3085, 3172), and the report uses those.
+
+**Key results** (unchanged from Phases 1-4; the report's main messages, with their RESULTS.md lines):
+- **RQ1:** hallucinated "yes" answers are mainly low-confidence answers, with a small remaining image-reliance deficit in qwen and llava (lines 2799-2842).
+- **RQ2:** the image-access bands are weak and overlap across families only at relative depth 0.406-0.417 (line 2787).
+- **RQ3:** the cheap 7-feature detector beats confidence alone on POPE H3a: qwen AUROC 0.948 vs 0.849 (lines 3079, 3078). It transfers to AMBER for qwen and llava, not for internvl.
+- **RQ4:** neither VCD nor PAI reduces hallucination against greedy and the matched control (lines 3310-3403). The one gain is VCD on llava's HallusionBench pairs, +3.96 points (lines 3358, 3390).
+
+**Incidents** (TASKS.md):
+- **P5-2:** a resumed demo run printed "device cpu" although its rows came from CUDA float16. One reassignment; the results were unaffected.
+- **P5-3:** the builder found that `.gitattributes` missed `external/chair_synonyms.txt`, the root cause of the Phase 4 R19/R21 CRLF incident. Fixed by P5-7, with a guard test.
+- **P5-5a:** the builder may not read the proposal PDF, so the lead checked the citations. All 15 proposal references are present and identical. Added beyond the proposal: Geva et al. 2023 (knockout) and nostalgebraist 2020 (logit lens).
+- **Lead documentation error:** the outdated margin-confound claim above; corrected here and in the team doc.
+
+**Deviations from the plan:**
+- Phase 5 ran Nov 18 (PLAN: Nov 11-14).
+- The demo is a CLI, not a notebook: Jupyter is not installed and no packages were added. It toggles greedy / VCD / PAI instead of layer-PAI (R4.4 dropped).
+- The slides were drafted now instead of in the buffer.
+- The report is split into section files so each owner can revise their own.
+- Slack: 3 days to the Nov 21 freeze, 13 days to the Dec 1 full-draft target, 22 days to the Dec 10 deadline.
+
+**Known limitations:**
+1. **The report is a lead-written first draft (53 pages).**
+   - The owners still have to revise their sections.
+   - The course page limit is unknown.
+   - The author order is the midterm's until the team decides.
+2. **The team should confirm the two added citations:** Geva et al. 2023 and the logit-lens post.
+3. **The demo refits the cheap detector on CPU**, because the fitted scaler was not saved. The refit matches the stored scores to about 1e-16 on all three models.
+4. **The PDF renderer draws thin grey bars** at the top of some lines. The midterm PDF has the same artifact; it is a polish item.
+5. **The llava AMBER VCD/PAI gap** and internvl's absence from RQ4 are stated in the report.
+
+**Recommended next step:**
+1. The team decides on R22 (before the Nov 21 freeze) and A1, and settles the page limit, author order and presenters (team doc).
+2. Each owner revises their section file on a branch and opens a pull request, for the full draft on main by Dec 1.
+3. Rebuild with:
+   - `scripts/build_report.py --src reports/final/sections/*.md --out reports/final/report.pdf --assembled reports/final/report.md`;
+   - `scripts/check_report_numbers.py --src reports/final/report.md reports/final/slides.md` (it must report 0 unmatched);
+   - `scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx`.
+4. Dec 2-10: review, polish, a rerun only if a reviewer asks for one, rehearsal, and submission.
