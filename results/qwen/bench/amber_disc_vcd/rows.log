@@ -571,3 +571,4 @@ Answer the question using a single word.
 2026-11-15 19:22:46 INFO vlmhall.run_bench: [amber_disc 5675/5701] 0.32 s per item, ETA 0.1 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
 2026-11-15 19:22:56 INFO vlmhall.run_bench: [amber_disc 5700/5701] 0.32 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
 2026-11-15 19:22:56 INFO vlmhall.run_bench: [amber_disc 5701/5701] 0.32 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
+2026-11-17 18:25:20 INFO vlmhall.run_bench: amber_disc: 14216 of 14216 rows done (0 written this run); s per sample 0.26777604741136746, s per forward 0.13388802370568373; greedy check 10/10 (PASS); meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_vcd/rows.meta.json

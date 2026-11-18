@@ -1,0 +1,443 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "chair_500",
+  "benchmark_spec": {
+    "name": "chair_500",
+    "benchmark": "chair",
+    "kind": "generative",
+    "prompt": "verbatim",
+    "user_text": "<question>",
+    "prompt_source": "the manifest question verbatim: PAI's CHAIR prompt (github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair_eval.py:94)",
+    "max_new_tokens": 64,
+    "max_new_tokens_source": "PLAN Phase 3 (CHAIR-500, max 64 new tokens; task P3-3)",
+    "scorer": "github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair.py (a Python 3 port of github.com/LisaAnne/Hallucination@6e4d33c4bedf6dfcd24c61bf527f40714717be47 utils/chair.py)"
+  },
+  "kind": "generative",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "pai",
+  "method_settings": {
+    "method": "pai",
+    "alpha": 0.2,
+    "gamma": 1.1,
+    "start_layer": 2,
+    "end_layer": null,
+    "first_token": "official",
+    "cfg_cutoff": 0.1,
+    "use_cfg": true,
+    "max_new_tokens": 512,
+    "decoding": "greedy",
+    "decode_cache": "on"
+  },
+  "method_params": {
+    "method": "pai",
+    "settings": {
+      "alpha": 0.2,
+      "gamma": 1.1,
+      "start_layer": 2,
+      "end_layer": null,
+      "first_token": "official",
+      "cfg_cutoff": 0.1,
+      "use_cfg": true,
+      "max_new_tokens": 512,
+      "decoding": "greedy"
+    },
+    "n_layers": 36,
+    "boosted_layers": [
+      2,
+      36
+    ],
+    "boosted_layer_rule": "range(start_layer, end_layer), 0-based; end_layer None = the model's layer count",
+    "first_boosted_step": 1,
+    "published_defaults": {
+      "alpha": 0.2,
+      "gamma": 1.1,
+      "start_layer": 2,
+      "end_layer": 32,
+      "first_token": "official",
+      "cfg_cutoff": 0.1,
+      "use_cfg": true,
+      "max_new_tokens": 512,
+      "decoding": "greedy"
+    },
+    "matches_published": false,
+    "attn_implementation": "vlmhall_pai_eager",
+    "repo": "https://github.com/LALBJ/PAI",
+    "commit": "9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58",
+    "sources": {
+      "pope_command": "README.md:65 (pope_eval.py --pope-type random --use-attn --alpha 0.2 --use-cfg --gamma 1.1 --start-layer 2 --end-layer 32)",
+      "alpha": "README.md:65 (--alpha 0.2); argparse default 0.2 at pope_eval.py:50",
+      "gamma": "README.md:65 (--gamma 1.1); argparse default 2 at pope_eval.py:53",
+      "layers": "README.md:65 (--start-layer 2 --end-layer 32); defaults at pope_eval.py:54-55; range(start_layer, end_layer) at attention.py:122",
+      "decoding": "pope_eval.py:47-48 (--beam 1, --sample off), :134-143 (generate do_sample=args.sample, num_beams=args.beam, max_new_tokens=args.max_tokens)",
+      "max_new_tokens": "pope_eval.py:56 (--max-tokens 512)",
+      "boost": "attention.py:57-59 (scores / sqrt(head_dim)), :67-75 (+ mask, clamp at finfo.min), :90-94 (attn_weights[:, :, -1, img_start:img_end] = |w| * alpha + w), :97-99 (float32 softmax)",
+      "boost_switch": "attention.py:78-90 (boost iff use_attn and not use_cfg), :120-128 (llama_modify sets use_attn, alpha, use_cfg, img_start_idx, img_end_idx on layers start..end-1); pope_eval.py:113-122 (called per question with args.use_cfg)",
+      "cfg": "CFG.py:29 (log_softmax of the conditional scores), :30-31 (gamma == 1 returns them), :32-33 and :48-49 (use_cfg True during the text-only forward, False after), :35-47 (text-only stream with its own cache), :51 (log_softmax), :53 (cutoff = log(0.1) + max), :54-57 (gamma * (c - u) + u, masked to -inf)",
+      "uncond_prompt": "model_loader.py:253-294 (bos + the prompt text before and after <ImageHere>, no image)",
+      "image_positions": "model_loader.py:121-122 (img_start_idx = len(text before the image) + 1, img_end_idx = start + 576)",
+      "prompt": "constants.py:14 ('USER: <ImageHere> <question> ASSISTANT:'), :27 (SYSTEM_MESSAGE), pope_eval.py:94-96 (SYSTEM_MESSAGE + template for llava-1.5); no answer-format instruction",
+      "questions": "pope_eval.py:65-70, 104-112 and eval_data_loader.py:70-108 (pope_coco/chat files, 6 questions per image, each asked as its own single-round prompt)",
+      "image": "pope_eval.py:69 (trans = the CLIP image processor: shortest-edge resize and centre crop), model_loader.py:88",
+      "parser": "pope_ans.py:11-24 (drop '.' and ','; split on spaces; 'No' / 'not' / 'no' / 'NO' or a word ending in \"n't\" -> no, else yes)",
+      "seed": "pope_eval.py:18-27 (seed 927; irrelevant for greedy decoding)"
+    },
+    "protocol_differences": [
+      "prompt: ours is '<question>\\nAnswer the question using a single word.' in the model's own chat template; PAI sends the bare question after LLaVA's system message ('USER: <image> <question> ASSISTANT:') with no format instruction",
+      "scoring: ours reads yes / no from the PAI scores at the first answer position; PAI generates up to 512 tokens greedily and parses the whole answer for negations (pope_answer)",
+      "image: ours is the letterbox canvas (S4; llava's 336 canvas uses LLaVA's pad fill); PAI's POPE loader resizes the shortest edge to 336 and centre-crops",
+      "questions: PAI's POPE files are pope_coco/chat (6 questions per image); ours are the lmms-lab POPE questions of the manifest",
+      "decoding: cache-free in scripts/run_pope.py and in run_bench.py --decode-cache off (vlmhall.decoding); run_bench.py --decode-cache on (its default) keeps a KV cache per stream, as PAI decodes",
+      "checkpoint: llava-hf/llava-1.5-7b-hf (transformers) instead of liuhaotian/llava-v1.5-7b (LLaVA code)"
+    ]
+  },
+  "method_seed_rule": null,
+  "method_summary": {
+    "n_rows": 74,
+    "n_method_not_applied": 0
+  },
+  "decode_cache": "on",
+  "decode_cache_flag": "on",
+  "decode_cache_rule": "vcd / pai on a generative benchmark: on = a KV cache per stream (vlmhall.decoding.Stream), off = cache-free; None = does not apply (greedy, or yes/no items scored at the first answer position)",
+  "generation": {
+    "max_new_tokens": 64,
+    "pick": "argmax over the PAI scores (PAI's published decoding), with a KV cache per stream",
+    "decode_cache": "on",
+    "stop": "the model's eos ids (vlmhall.decoding.eos_token_ids)",
+    "repetition_penalty": 1.0,
+    "text": "decoded without special tokens, stripped"
+  },
+  "key_columns": [
+    "benchmark",
+    "split",
+    "question_id",
+    "method"
+  ],
+  "limit": 74,
+  "seed": 0,
+  "image_mode": "letterbox",
+  "device": "cuda",
+  "device_map": null,
+  "dtype": "float32",
+  "dtype_this_run": "float32",
+  "dtype_requested": "auto",
+  "fallback_dtype": "float32",
+  "dtypes_in_rows": [
+    "float16",
+    "float32"
+  ],
+  "dtype_probe": {
+    "dtypes_tried": [
+      "float16",
+      "float32"
+    ],
+    "chosen": "float32",
+    "benchmark": "chair_500",
+    "n_probe_items": 1,
+    "loaded": [
+      "float16",
+      "float32"
+    ]
+  },
+  "fallbacks": [],
+  "fallback_scope": "item",
+  "model_loads_this_run": [
+    {
+      "dtype": "float16",
+      "load_s": 10.812774600000012
+    },
+    {
+      "dtype": "float32",
+      "load_s": 8.63724749999983
+    }
+  ],
+  "model_info": {
+    "name": "qwen",
+    "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+    "dtype": "float32",
+    "device": "cuda",
+    "image_side": 448,
+    "pad_fill": [
+      123,
+      117,
+      104
+    ],
+    "n_layers": 36,
+    "image_token_id": 151655,
+    "expected_visual_tokens": 256,
+    "prompt_suffix": "Answer the question using a single word.",
+    "image_mode": "letterbox",
+    "image_kwargs": {},
+    "device_map": null,
+    "placement": {},
+    "token_ids": {
+      "yes": {
+        "Yes": [
+          9454
+        ],
+        "yes": [
+          9693
+        ],
+        " Yes": [
+          7414
+        ]
+      },
+      "no": {
+        "No": [
+          2753
+        ],
+        "no": [
+          2152
+        ],
+        " No": [
+          2308
+        ]
+      },
+      "yes_ids_used": [
+        7414,
+        9454,
+        9693
+      ],
+      "no_ids_used": [
+        2152,
+        2308,
+        2753
+      ]
+    }
+  },
+  "model_info_source": "this run",
+  "token_ids": {
+    "yes": {
+      "Yes": [
+        9454
+      ],
+      "yes": [
+        9693
+      ],
+      " Yes": [
+        7414
+      ]
+    },
+    "no": {
+      "No": [
+        2753
+      ],
+      "no": [
+        2152
+      ],
+      " No": [
+        2308
+      ]
+    },
+    "yes_ids_used": [
+      7414,
+      9454,
+      9693
+    ],
+    "no_ids_used": [
+      2152,
+      2308,
+      2753
+    ]
+  },
+  "gpu": {
+    "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib_start": 10.767578125,
+    "max_memory_allocated_gib_end": 14.09560251235962,
+    "max_memory_allocated_gib_end_per_gpu": [
+      14.09560251235962
+    ],
+    "devices_start": [
+      {
+        "index": 0,
+        "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+        "vram_free_gib": 10.767578125,
+        "vram_total_gib": 11.94000244140625
+      }
+    ],
+    "min_free_gb_required": 9.0
+  },
+  "latency": {
+    "n_rows": 74,
+    "mean_s_per_sample": 4.82865081081081,
+    "median_s_per_sample": 4.748595,
+    "max_s_per_sample": 10.36075,
+    "mean_forwards": 128.0,
+    "s_per_forward": 0.037723834459459454,
+    "mean_new_tokens": 64.0,
+    "max_new_tokens_seen": 64,
+    "s_per_new_token": 0.07544766891891891,
+    "n_stopped_on_eos": 0,
+    "source": "runtime_s / n_forwards / n_new_tokens of this selection's rows in rows.csv (per-sample latency, R4.5)"
+  },
+  "timing_this_run": {
+    "image": {
+      "n": 64,
+      "mean_s": 0.10781884531251507,
+      "median_s": 0.06631620000007388,
+      "max_s": 2.667333100000178
+    },
+    "text": {
+      "n": 64,
+      "mean_s": 0.054006109375023925,
+      "median_s": 0.05174515000021529,
+      "max_s": 0.13247339999998076
+    },
+    "gate": {
+      "device": "cuda",
+      "threshold_s": 1.0,
+      "n_slow_image": 1
+    }
+  },
+  "memory_guard_this_run": {
+    "enabled": true,
+    "device_indices": [
+      0
+    ],
+    "growth_warn_gib": 1.0,
+    "min_free_gib": 0.5,
+    "baseline_reserved_gib": {
+      "0": 14.111328125
+    },
+    "max_reserved_growth_gib": {
+      "0": 0.052734375
+    },
+    "last": {
+      "0": {
+        "allocated_gib": 14.019298076629639,
+        "reserved_gib": 14.1640625,
+        "max_allocated_gib": 14.09560251235962,
+        "free_gib": 0.0,
+        "total_gib": 11.94000244140625
+      }
+    },
+    "warned_growth": false,
+    "n_checks": 1,
+    "aborted": "only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume."
+  },
+  "aborted": "only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume.",
+  "greedy_check": null,
+  "counts": {
+    "n_selected": 74,
+    "n_rows_done": 74,
+    "complete": true,
+    "n_todo_this_run": 1,
+    "n_scored_this_run": 1,
+    "n_rows_written_this_run": 1
+  },
+  "dataset": {
+    "images": "C:/Users/Manush/Desktop/VLM Project/checks/data_cache/coco/val2014",
+    "url": "http://images.cocodataset.org/val2014/{file_name}",
+    "download": true
+  },
+  "outputs": {
+    "rows": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.csv",
+    "meta": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.meta.json",
+    "log": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.log"
+  },
+  "wall_s_this_run": 34.343157399999654,
+  "runs": [
+    {
+      "started_at_utc": "2026-11-17T23:23:50+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark chair_500 --method pai --limit 73",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_items_scored": 73,
+      "n_rows_written": 73,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 11.580516999999872
+        }
+      ],
+      "max_memory_allocated_gib": 7.071229457855225,
+      "fallbacks": [],
+      "aborted": null,
+      "method_stats": {
+        "rows_method_not_applied": 0,
+        "first_token_forwards": 146
+      },
+      "decode_cache_flag": "on",
+      "decode_cache": "on"
+    },
+    {
+      "started_at_utc": "2026-11-17T23:30:18+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark chair_500 --method pai --limit 74",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float32",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_items_scored": 1,
+      "n_rows_written": 1,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 10.812774600000012
+        },
+        {
+          "dtype": "float32",
+          "load_s": 8.63724749999983
+        }
+      ],
+      "max_memory_allocated_gib": 14.09560251235962,
+      "fallbacks": [],
+      "aborted": "only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume.",
+      "method_stats": {
+        "rows_method_not_applied": 0,
+        "first_token_forwards": 2
+      },
+      "decode_cache_flag": "on",
+      "decode_cache": "on"
+    }
+  ],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cuda",
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 10.767578125,
+    "max_memory_allocated_gib": 0.0,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark chair_500 --method pai --limit 74",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--out",
+    "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench",
+    "--benchmark",
+    "chair_500",
+    "--method",
+    "pai",
+    "--limit",
+    "74"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "chair_500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/checks/r19r21_src_a265d89/manifests/chair_500.csv",
+    "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-17T23:30:18+00:00",
+  "written_at_utc": "2026-11-17T23:30:52+00:00"
+}

@@ -1,0 +1,93 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "chair_500",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "vcd",
+  "method_settings": {
+    "method": "vcd",
+    "alpha": 1.0,
+    "beta": 0.2,
+    "noise_step": 500,
+    "max_new_tokens": 1024,
+    "num_diffusion_steps": 1000,
+    "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k",
+    "seed": 0,
+    "decode_cache": "on"
+  },
+  "limit": null,
+  "rows": {
+    "path": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_vcd/rows.csv",
+    "sha256": "eb5d9f9eb145509248831a029b3049a35075ea1a2e616448e99c77000d9b4ebb",
+    "n_rows_scored": 500,
+    "n_selected": 500,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 500,
+    "mean_s_per_sample": 3.78722642,
+    "median_s_per_sample": 3.53394,
+    "max_s_per_sample": 117.76908,
+    "mean_forwards": 128.0,
+    "s_per_forward": 0.02958770640625,
+    "mean_new_tokens": 64.0,
+    "max_new_tokens_seen": 64,
+    "s_per_new_token": 0.0591754128125,
+    "n_stopped_on_eos": 0
+  },
+  "greedy_check": null,
+  "scorer": "chair",
+  "scorer_source": "github.com/LALBJ/PAI@9bbd8bd57a0b0923f996197e4bd3e02cc10b8d58 chair.py (a Python 3 port of github.com/LisaAnne/Hallucination@6e4d33c4bedf6dfcd24c61bf527f40714717be47 utils/chair.py)",
+  "n_rows": 500,
+  "scores": {
+    "n_captions": 500,
+    "chair_s": 0.16,
+    "chair_i": 0.07068607068607069,
+    "recall": 0.4136191677175284,
+    "n_hallucinated_captions": 80,
+    "n_mentions": 1443,
+    "n_hallucinated_mentions": 102,
+    "n_gt_objects": 1586,
+    "n_recalled_objects": 656
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --benchmark all --method vcd --score-only --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench'",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--benchmark",
+    "all",
+    "--method",
+    "vcd",
+    "--score-only",
+    "--out",
+    "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "chair_500",
+    "path": "C:/Users/Manush/Desktop/VLM Project/checks/r19r21_src_a265d89/manifests/chair_500.csv",
+    "sha256": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-17T23:24:09+00:00",
+  "written_at_utc": "2026-11-17T23:24:27+00:00"
+}

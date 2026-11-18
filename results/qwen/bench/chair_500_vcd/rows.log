@@ -4,3 +4,29 @@
 2026-11-15 23:36:28 WARNING vlmhall.run_bench: float16 gave NaN/inf logits on chair_500 val2014 q477671: FALLING BACK TO float32 for this item only, then reloading float16
 2026-11-15 23:47:11 INFO vlmhall.run_bench: == chair_500: 427 item(s), method vcd (decode cache on), prompt <question>
 2026-11-15 23:47:12 WARNING vlmhall.run_bench: float16 gave NaN/inf logits on chair_500 val2014 q477671: FALLING BACK TO float32 for this item only, then reloading float16
+2026-11-17 17:53:10 INFO vlmhall.run_bench: == chair_500: 1 item(s), method vcd (decode cache on), prompt <question>
+2026-11-17 17:54:06 WARNING vlmhall.device: SLOW CUDA image forward: 56.050 s > 1.0 s (S1: likely GPU memory spilling into system RAM; set 'CUDA - Sysmem Fallback Policy' to 'Prefer No Sysmem Fallback' and free VRAM)
+2026-11-17 17:55:01 WARNING vlmhall.device: SLOW CUDA image forward: 55.855 s > 1.0 s (S1: likely GPU memory spilling into system RAM; set 'CUDA - Sysmem Fallback Policy' to 'Prefer No Sysmem Fallback' and free VRAM)
+2026-11-17 17:55:08 ERROR vlmhall.run_bench: ABORTING the run: only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.35 GiB, peak 14.12 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume.
+2026-11-17 17:55:08 INFO vlmhall.run_bench: [chair_500 1/1] 118.04 s per item, ETA 0.0 min; alloc 14.02 GiB, reserved 14.35 GiB, peak 14.12 GiB, free 0.00 of 11.94 GiB
+2026-11-17 17:55:08 INFO vlmhall.run_bench: chair_500: 74 of 74 rows done (1 written this run); s per sample 5.300011486486487, s per forward 0.04140633973817568; meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_vcd/rows.meta.json
+2026-11-17 17:56:28 INFO vlmhall.run_bench: == chair_500: 426 item(s), method vcd (decode cache on), prompt <question>
+2026-11-17 17:58:00 INFO vlmhall.run_bench: [chair_500 25/426] 3.68 s per item, ETA 24.6 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 17:59:36 INFO vlmhall.run_bench: [chair_500 50/426] 3.77 s per item, ETA 23.6 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:01:10 INFO vlmhall.run_bench: [chair_500 75/426] 3.76 s per item, ETA 22.0 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:02:45 INFO vlmhall.run_bench: [chair_500 100/426] 3.77 s per item, ETA 20.5 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:04:20 INFO vlmhall.run_bench: [chair_500 125/426] 3.78 s per item, ETA 19.0 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:05:55 INFO vlmhall.run_bench: [chair_500 150/426] 3.78 s per item, ETA 17.4 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:07:30 INFO vlmhall.run_bench: [chair_500 175/426] 3.78 s per item, ETA 15.8 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:09:04 INFO vlmhall.run_bench: [chair_500 200/426] 3.78 s per item, ETA 14.2 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:10:39 INFO vlmhall.run_bench: [chair_500 225/426] 3.78 s per item, ETA 12.7 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:12:13 INFO vlmhall.run_bench: [chair_500 250/426] 3.78 s per item, ETA 11.1 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:13:48 INFO vlmhall.run_bench: [chair_500 275/426] 3.78 s per item, ETA 9.5 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:15:22 INFO vlmhall.run_bench: [chair_500 300/426] 3.78 s per item, ETA 7.9 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:16:57 INFO vlmhall.run_bench: [chair_500 325/426] 3.78 s per item, ETA 6.4 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:18:33 INFO vlmhall.run_bench: [chair_500 350/426] 3.79 s per item, ETA 4.8 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:20:08 INFO vlmhall.run_bench: [chair_500 375/426] 3.79 s per item, ETA 3.2 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:21:43 INFO vlmhall.run_bench: [chair_500 400/426] 3.79 s per item, ETA 1.6 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:23:19 INFO vlmhall.run_bench: [chair_500 425/426] 3.79 s per item, ETA 0.1 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:23:22 INFO vlmhall.run_bench: [chair_500 426/426] 3.79 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.08 GiB, free 3.61 of 11.94 GiB
+2026-11-17 18:23:23 INFO vlmhall.run_bench: chair_500: 500 of 500 rows done (426 written this run); s per sample 3.78722642, s per forward 0.02958770640625; meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_vcd/rows.meta.json

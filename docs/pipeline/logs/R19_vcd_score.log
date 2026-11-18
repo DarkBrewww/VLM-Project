@@ -1,0 +1,14 @@
+2026-11-17 18:24:09 INFO vlmhall.run_bench: command: scripts/run_bench.py --model qwen --benchmark all --method vcd --score-only --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench'
+2026-11-17 18:24:09 INFO vlmhall.run_bench: git at start: {'git_commit': None, 'git_dirty': None, 'git_dirty_paths': None}
+2026-11-17 18:24:09 INFO vlmhall.run_bench: mme_perception: 0 of 2114 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_vcd/rows.csv
+2026-11-17 18:24:09 INFO vlmhall.run_bench: hallusionbench: 0 of 1129 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_vcd/rows.csv
+2026-11-17 18:24:09 INFO vlmhall.run_bench: amber_disc: 0 of 14216 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_vcd/rows.csv
+2026-11-17 18:24:09 INFO vlmhall.run_bench: amber_gen: 0 of 1004 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_gen_vcd/rows.csv
+2026-11-17 18:24:09 INFO vlmhall.run_bench: chair_500: 0 of 500 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_vcd/rows.csv
+2026-11-17 18:24:09 INFO vlmhall.run_bench: vqav2_1000: 0 of 1000 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/vqav2_1000_vcd/rows.csv
+2026-11-17 18:24:09 INFO vlmhall.run_bench: mme_perception scores (2114 rows): {'perception_total': 1546.5052020808323, 'n_subtasks': 10} -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_vcd/scores.json
+2026-11-17 18:24:09 INFO vlmhall.run_bench: hallusionbench scores (1129 rows): {'all_accuracy': 0.6350752878653676, 'pair_accuracy': 0.2989010989010989, 'figure_accuracy': 0.3554913294797688} -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_vcd/scores.json
+2026-11-17 18:24:10 INFO vlmhall.run_bench: amber_disc scores (14216 rows): {'accuracy': 0.8703573438379291, 'f1': 0.9026052951434761} -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_vcd/scores.json
+2026-11-17 18:24:22 INFO vlmhall.run_bench: amber_gen scores (1004 rows): {'chair': 0.09713495853229455, 'cover': 0.6917306661903911, 'hal': 0.5647410358565738, 'cog': 0.06133225020308692} -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_gen_vcd/scores.json
+2026-11-17 18:24:27 INFO vlmhall.run_bench: chair_500 scores (500 rows): {'chair_s': 0.16, 'chair_i': 0.07068607068607069, 'recall': 0.4136191677175284} -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_vcd/scores.json
+2026-11-17 18:24:27 INFO vlmhall.run_bench: vqav2_1000 scores (1000 rows): {'accuracy': 0.7431} -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/vqav2_1000_vcd/scores.json

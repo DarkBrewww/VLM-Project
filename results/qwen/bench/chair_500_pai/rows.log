@@ -1,0 +1,10 @@
+2026-11-17 18:24:02 INFO vlmhall.run_bench: == chair_500: 73 item(s), method pai (decode cache on), prompt <question>
+2026-11-17 18:26:06 INFO vlmhall.run_bench: [chair_500 25/73] 4.93 s per item, ETA 3.9 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-17 18:28:08 INFO vlmhall.run_bench: [chair_500 50/73] 4.92 s per item, ETA 1.9 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-17 18:30:01 INFO vlmhall.run_bench: [chair_500 73/73] 4.91 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.11 GiB, peak 7.07 GiB, free 3.62 of 11.94 GiB
+2026-11-17 18:30:01 INFO vlmhall.run_bench: chair_500: 73 of 73 rows done (73 written this run); s per sample 4.752868630136986, s per forward 0.0371317861729452; meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.meta.json
+2026-11-17 18:30:41 INFO vlmhall.run_bench: == chair_500: 1 item(s), method pai (decode cache on), prompt <question>
+2026-11-17 18:30:44 WARNING vlmhall.device: SLOW CUDA image forward: 2.667 s > 1.0 s (S1: likely GPU memory spilling into system RAM; set 'CUDA - Sysmem Fallback Policy' to 'Prefer No Sysmem Fallback' and free VRAM)
+2026-11-17 18:30:52 ERROR vlmhall.run_bench: ABORTING the run: only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume.
+2026-11-17 18:30:52 INFO vlmhall.run_bench: [chair_500 1/1] 10.52 s per item, ETA 0.0 min; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB
+2026-11-17 18:30:52 INFO vlmhall.run_bench: chair_500: 74 of 74 rows done (1 written this run); s per sample 4.82865081081081, s per forward 0.037723834459459454; meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.meta.json
