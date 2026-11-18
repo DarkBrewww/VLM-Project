@@ -23,9 +23,13 @@
     "rq2_knockout",
     "rq2_knockout_fp_vs_tp",
     "rq2_attention_fp_vs_tp",
-    "rq2_cross_family"
+    "rq2_cross_family",
+    "bench_baselines",
+    "rq1_confidence_matched",
+    "rq3_detector_final",
+    "rq4_vs_greedy"
   ],
-  "n_rendered": 12,
+  "n_rendered": 16,
   "n_skipped": 0,
   "figures": [
     {
@@ -106,11 +110,11 @@
       "not_reportable": false,
       "caption": "RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest pope_analysis_1500. Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap (counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). Counterfactuals in SPEC R1.1 order. n questions per model and column: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500; llava: adversarial 500, popular 500, random 500, pooled 1500. FP counts (S3): qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47; llava: adversarial 21, popular 13, random 10, pooled 44. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -159,11 +163,11 @@
       "not_reportable": false,
       "caption": "RQ1 reliance metrics (SPEC R1.2) by counterfactual condition, all questions, manifest pope_full_9000. Rows: flip rate (fraction of questions whose yes/no prediction differs from the original image's); KL(original || counterfactual) in nats on the 2-way yes/no softmax; shift in the yes-no logit gap (counterfactual minus original, logits). Columns: POPE splits and all splits pooled. Points: means; error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). Counterfactuals in SPEC R1.1 order. n questions per model and column: qwen: adversarial 3000, popular 3000, random 3000, pooled 9000. FP counts (S3): qwen: adversarial 112, popular 62, random 16, pooled 190. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -247,11 +251,11 @@
         "qwen: 36 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (popular 18, random 18)",
         "internvl: 18 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (random 18)"
       ],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       },
       "small_n": {
         "min_group_n": 10,
@@ -313,11 +317,11 @@
       "not_reportable": false,
       "caption": "RQ1 primary contrast (SPEC R1.3): FP vs TP, manifest pope_full_9000. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TP questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TP per model and column (S3): qwen: adversarial 112/1179, popular 62/1179, random 16/1179, pooled 190/3537. FP and TP share the predicted answer ('yes'), so this is the primary contrast (S2). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       },
       "small_n": {
         "min_group_n": 10,
@@ -406,11 +410,11 @@
         "qwen: 36 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (popular 18, random 18)",
         "internvl: 18 point(s) with n < 10 in a group drawn hollow, CI bar dotted without caps (random 18)"
       ],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       },
       "small_n": {
         "min_group_n": 10,
@@ -472,11 +476,11 @@
       "not_reportable": false,
       "caption": "RQ1 secondary contrast: FP vs TN, manifest pope_full_9000. Outcome labels (TP/FP/TN/FN, 'yes' = positive) come from the original condition. Each point is diff = mean over FP questions minus mean over TN questions of the per-question reliance metric (rows: flip, KL(original || counterfactual) in nats, yes-no logit-gap shift in logits) for one counterfactual; columns: POPE splits and all splits pooled. Error bars: unpaired bootstrap 95% percentile CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000). n_FP / n_TN per model and column (S3): qwen: adversarial 112/1388, popular 62/1438, random 16/1484, pooled 190/4310. S2: FP vs TN is confounded by construction. The text-only prior says 'yes' on most questions, so KL against it is low for any 'yes' answer; FP (said yes) and TN (said no) differ in the predicted answer. FP vs TP (same predicted answer) is the primary contrast. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       },
       "small_n": {
         "min_group_n": 10,
@@ -562,11 +566,11 @@
       "not_reportable": false,
       "caption": "POPE baseline of the original condition (H9), manifest pope_analysis_1500: accuracy and F1 ('yes' = positive) per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000; replicates with an undefined metric left out). n questions per model and split: qwen: adversarial 500, popular 500, random 500, pooled 1500; internvl: adversarial 500, popular 500, random 500, pooled 1500; llava: adversarial 500, popular 500, random 500, pooled 1500. FP counts: qwen: adversarial 16, popular 6, random 1, pooled 23; internvl: adversarial 22, popular 16, random 9, pooled 47; llava: adversarial 21, popular 13, random 10, pooled 44. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -615,11 +619,11 @@
       "not_reportable": false,
       "caption": "POPE baseline of the original condition (H9), manifest pope_full_9000: accuracy and F1 ('yes' = positive) per split and pooled over the splits (one confusion matrix). Error bars: 95% percentile bootstrap CIs written by analyze_rq1 (adversarial, popular, random: iid; pooled: cluster:item_key; n_boot=1000; replicates with an undefined metric left out). n questions per model and split: qwen: adversarial 3000, popular 3000, random 3000, pooled 9000. FP counts: qwen: adversarial 112, popular 62, random 16, pooled 190. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -700,11 +704,11 @@
       "not_reportable": false,
       "caption": "RQ2 attention knockout (SPEC R2.2, R2.3): per model, the drop in log p(gt) when the image-token keys are masked at one LLM layer (all heads, the answer and later positions), drop = \u2212mean \u0394 log p(gt) over all analysed questions, \u0394 against the unmasked run; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Tinted columns: the image-access band (R2.3: layers whose drop CI excludes 0 and whose mean drop is at least 10% of the maximum mean drop); dashed line: that threshold. Bands per model: qwen: R2.3 band: layers 8, 12, 14, 17, 20\u201321, 26; internvl: R2.3 band: layers 1\u20134, 11, 17, 19; llava: R2.3 band: layers 2, 13, 15, 25, 27, 29\u201330. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115; llava: L = 32, n = 300, FP = 44, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -827,11 +831,11 @@
       "not_reportable": false,
       "caption": "RQ2 FP vs TP (primary contrast, SPEC R2.4): per model and LLM layer, the knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one layer) for FP (hallucinated 'yes') and TP questions, groups from the model's own unmasked prediction; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Right panels: diff = mean(FP) \u2212 mean(TP) per layer with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). Tinted columns: the all-question image-access band (R2.3). n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115; llava: n_FP = 44, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -933,11 +937,11 @@
       "not_reportable": false,
       "caption": "RQ2 FP vs TP (primary contrast, SPEC R2.4): per model and LLM layer, the attention mass from the answer position to the image tokens (mean over heads, eager attention) for FP (hallucinated 'yes') and TP questions, groups from the model's own unmasked prediction; manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Right panels: diff = mean(FP) \u2212 mean(TP) per layer with an unpaired bootstrap 95% CI (rq2_contrasts_by_layer.csv). This figure is descriptive (R2.5): attention mass shows where the answer position attends, not whether the answer uses it; the knockout carries the causal claim. n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115; llava: n_FP = 44, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
       }
     },
     {
@@ -1025,11 +1029,338 @@
       "not_reportable": false,
       "caption": "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at the centre of the layer's interval [l/L, (l+1)/L); manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Bottom strip: each model's band (relative_runs in its summary.json) and the overlap regions of \u2265 2 families (rq2_cross_model.json); grey columns in the top panel mark the same regions. Verdict: consistent. analyze_rq2 summary: Image-access band across families: consistent; InternVL3, LLaVA-1.5 overlap at relative depth 0.062-0.094; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.406; Qwen2.5-VL, InternVL3, LLaVA-1.5 overlap at relative depth 0.406-0.417; InternVL3, LLaVA-1.5 overlap at relative depth 0.417-0.429; Qwen2.5-VL, LLaVA-1.5 overlap at relative depth 0.472-0.500; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115; llava: L = 32, n = 300, FP = 44, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py",
+      "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-        "git_dirty": false,
-        "git_dirty_paths": 0
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      }
+    },
+    {
+      "id": "bench_baselines",
+      "kind": "bench_baselines",
+      "description": "greedy headline metric per benchmark x model with 95% CIs (MME perception total, HallusionBench all / pair accuracy, AMBER disc accuracy, AMBER gen Hal, CHAIR-500 CHAIR_s, VQAv2 accuracy)",
+      "manifest": "mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "manifests_found": [
+        "mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000"
+      ],
+      "files": {
+        "png": {
+          "name": "bench_baselines.png",
+          "sha256": "d9feb686dfb206bd9c7d4d1dad802b87e3ec429b645b1d44e2d5254356ccea52"
+        },
+        "pdf": {
+          "name": "bench_baselines.pdf",
+          "sha256": "c7b9562d0a7d92dd7fa7a345942454388f9ee270af159962ae727eefb41b255f"
+        }
+      },
+      "inputs": [
+        {
+          "model": "cross-model",
+          "manifest": "mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
+          "kind": "bench_baselines",
+          "path": "results/bench_baselines/bench_baselines.csv",
+          "sha256": "7c2d908229ddbe0dc3158331c4823c8961d5c51aa35280f593092bc7129f0a1b"
+        },
+        {
+          "model": "cross-model",
+          "manifest": "mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
+          "kind": "meta",
+          "path": "results/bench_baselines/bench_baselines.meta.json",
+          "sha256": "07345cfe90eaa24a96b14828b6036fadbb08cfbd1d60db23a253f02db4d003ec"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "Benchmark baselines (greedy decoding): the headline metric per benchmark and model from results/bench_baselines/bench_baselines.csv (analyze_bench). Panels: MME perception total (mme_perception perception_total); HallusionBench all-question accuracy (hallusionbench all_accuracy); HallusionBench pair accuracy (hallusionbench pair_accuracy); AMBER disc. accuracy (amber_disc accuracy); AMBER generative Hal (amber_gen hal); CHAIR-500 CHAIR_s (chair_500 chair_s); VQAv2-1000 accuracy (vqav2_1000 accuracy). Error bars: 95% percentile bootstrap CIs written by analyze_bench (n_boot=1000; resampled units: mme_perception: cluster:image, within subtask; hallusionbench: cluster:set (category, subcategory, set_id); amber_disc: iid:question; amber_gen: iid:response; chair_500: iid:caption; vqav2_1000: iid:question). Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. n scored per panel and model: mme_perception perception_total: qwen 2114, internvl 2114, llava 2114; hallusionbench all_accuracy: qwen 1129, internvl 1129, llava 1129; hallusionbench pair_accuracy: qwen 1129, internvl 1129, llava 1129; amber_disc accuracy: qwen 14216, internvl 14216, llava 14216; amber_gen hal: qwen 1004, internvl 1004, llava 1004; chair_500 chair_s: qwen 500, internvl 500, llava 500; vqav2_1000 accuracy: qwen 1000, internvl 1000, llava 1000. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "input_manifests_sha256": {
+        "mme_perception": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
+        "hallusionbench": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf",
+        "amber_disc": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d",
+        "amber_gen": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7",
+        "chair_500": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13",
+        "vqav2_1000": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+      }
+    },
+    {
+      "id": "rq1_confidence_matched",
+      "kind": "rq1_confidence_matched",
+      "description": "FP - TP difference per model, raw vs margin-matched (quantile bins), with CIs, for no_image (KL, flip) and shuffle4 (flip)",
+      "manifest": "pope_full_9000 (qwen), pope_analysis_1500 (internvl, llava)",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500",
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "rq1_confidence_matched.png",
+          "sha256": "56418869b7a5d1b1e24e57fb83c3c7385262773546759d7fabb5b8d9e00a3dcd"
+        },
+        "pdf": {
+          "name": "rq1_confidence_matched.pdf",
+          "sha256": "674721e90bfe82e22d041354f0188fb40790c365c207ca814a8a4f5a9c27482e"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "confidence_matched",
+          "path": "results/qwen/rq1/rq1_confidence_matched_pope_full_9000.csv",
+          "sha256": "0dc3209fe1efc8cd819be2deb9139a4b90bdb9e1e62620d2aaf65193848b5171"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "meta",
+          "path": "results/qwen/rq1/rq1_confidence_matched_pope_full_9000.meta.json",
+          "sha256": "b089a41d28e5e81c68e6341be64239fa1a8926cd1b075ecedae5708821950604"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "confidence_matched",
+          "path": "results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.csv",
+          "sha256": "86e691ed0dfe4576d3a31dd9b2d0859a69bc8487924aea90ce84091a7fa43b2c"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "meta",
+          "path": "results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.meta.json",
+          "sha256": "6629a7074eeedf8372bedc2eeafd929fd543748d15037ced58a9b5f57be1ce95"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "confidence_matched",
+          "path": "results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.csv",
+          "sha256": "f0198fe306464258e063c5ee129549a3e3f6a34754fa37a86e7fe0fce010bd49"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "meta",
+          "path": "results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.meta.json",
+          "sha256": "6ffdba83c1defe138850a401d095dd804b68c9710160ce83c31ea9f360d8da9b"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ1 FP vs TP contrast, raw and margin-matched (confidence-confound check; analyze_confidence_matched): per model, mean(FP) \u2212 mean(TP) of the per-question reliance metric for no_image kl, no_image flip, shuffle4 flip. raw: all FP vs all TP (the pooled analyze_rq1 contrast); margin-matched: each FP compared only with TP whose original yes\u2212no logit gap falls in the same of 5 quantile bins of the FP gaps (edges fixed from the full FP sample; TP outside them unused), bins weighted by their FP share. Error bars: unpaired bootstrap 95% CIs written by analyze_confidence_matched (cluster:item_key; n_boot=1000); the edges stay fixed across replicates, so the matched CI ignores their uncertainty. n_FP/n_TP per model (S3): qwen 190/3537 (TP used 2632; pope_full_9000); internvl 47/615 (TP used 267; pope_analysis_1500); llava 44/558 (TP used 438; pope_analysis_1500). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "small_n": {
+        "min_group_n": 10,
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {}
+      }
+    },
+    {
+      "id": "rq3_detector_final",
+      "kind": "rq3_detector_final",
+      "description": "final detector test AUROC with CI by feature set per model: test POPE H3a and test AMBER disc; task FP vs all other answers and any error vs correct",
+      "manifest": "pope_full_9000 (qwen), pope_analysis_1500 (internvl, llava)",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500",
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "rq3_detector_final.png",
+          "sha256": "13ee1bbd23a617a23af63d3e0143ebed2d1f1bb79939cbd19188cec21d581772"
+        },
+        "pdf": {
+          "name": "rq3_detector_final.pdf",
+          "sha256": "c6969de5312836b7c607565b17345afb0241f3f852ca21c3f113b258dfd1e928"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "detector_final",
+          "path": "results/qwen/rq3/detector_final_pope_full_9000.csv",
+          "sha256": "b88b4f5f40b2e6acfefb933c823efaf7f5ad57d924b512fa8dd2423b240bf91b"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "meta",
+          "path": "results/qwen/rq3/detector_final_pope_full_9000.meta.json",
+          "sha256": "45e242fd92ba735307b5ae6e989fd42617f2c2f2388def1770d95e5cb2cf1001"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "detector_final",
+          "path": "results/internvl/rq3/detector_final_pope_analysis_1500.csv",
+          "sha256": "d28d64ee958b44953f7e14b9402ac5b7473bb1b0925893c0e7d69d0401bcda84"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "meta",
+          "path": "results/internvl/rq3/detector_final_pope_analysis_1500.meta.json",
+          "sha256": "97dbb46be957f2f2081e106cde87f6bf65475c75001660fcc4a001021ee22f0c"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "detector_final",
+          "path": "results/llava/rq3/detector_final_pope_analysis_1500.csv",
+          "sha256": "5abbe4c901a5f4c9e9208fb5e970faa3c47c1031f52b6bd3c3ca5557b7afc833"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "meta",
+          "path": "results/llava/rq3/detector_final_pope_analysis_1500.meta.json",
+          "sha256": "14b9f4d35466273c4aaec0aac925aa6205bf66a28bb6d6c8c2cf2df2d5ab04a0"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ3 final hallucination detector (train_detector): test AUROC with 95% cluster bootstrap CIs (cluster:image_id; n_boot=1000) by feature set and model. Columns: test POPE H3a; test AMBER discriminative (pope_h3a_test: adversarial questions of the H3a test images; all sets | amber_disc: amber_disc; sets ['confidence', 'cheap', 'onepass']). Rows: task: FP vs all other answers (label fp, population all); any error vs correct (label error, population all). Training: POPE H3a train only (random + popular questions of the train images); C by grouped CV on it; AMBER items are test-only. Feature sets: confidence (n_features 1, extra_passes 0), cheap (n_features 7, extra_passes 0), onepass (n_features 24, extra_passes 0), full_v2 (n_features 48, extra_passes 6). Positives/n test per panel and model (S3): qwen fp/all/pope_h3a_test: 55/1500; internvl fp/all/pope_h3a_test: 8/248; llava fp/all/pope_h3a_test: 10/248; qwen fp/all/amber_disc: 733/14216; internvl fp/all/amber_disc: 1228/14216; llava fp/all/amber_disc: 1155/14216; qwen error/all/pope_h3a_test: 213/1500; internvl error/all/pope_h3a_test: 32/248; llava error/all/pope_h3a_test: 44/248; qwen error/all/amber_disc: 1649/14216; internvl error/all/amber_disc: 2001/14216; llava error/all/amber_disc: 2715/14216. Hollow markers: small_n (fewer than 20 test positives): internvl: fp/all/pope_h3a_test: confidence, cheap, onepass, full_v2; llava: fp/all/pope_h3a_test: confidence, cheap, onepass, full_v2. 'not tested': cheap_text, full, full_v2: no counterfactual passes on AMBER. Dotted line: chance (AUROC 0.5). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [
+        "qwen, internvl, llava: no fp/all/amber_disc row for feature set full_v2 (not tested)",
+        "qwen, internvl, llava: no error/all/amber_disc row for feature set full_v2 (not tested)"
+      ],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "small_n": {
+        "threshold": "20",
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {
+          "internvl": [
+            "fp/all/pope_h3a_test: confidence, cheap, onepass, full_v2"
+          ],
+          "llava": [
+            "fp/all/pope_h3a_test: confidence, cheap, onepass, full_v2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "rq4_vs_greedy",
+      "kind": "rq4_vs_greedy",
+      "description": "forest plot of VCD and PAI minus greedy (paired CIs) per model x headline metric, R4.6 regression bounds drawn, cells without a complete row labelled 'not run'",
+      "manifest": "pope_full_9000 minus pope_tune_500, mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
+      "models_expected": [
+        "qwen",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "llava"
+      ],
+      "manifests_found": [
+        "pope_full_9000 minus pope_tune_500, mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000"
+      ],
+      "files": {
+        "png": {
+          "name": "rq4_vs_greedy.png",
+          "sha256": "8b42df96ba98d8b5b9a6d9d00b1b6c4357b260e67799e9a5aa5efaa65553b4c8"
+        },
+        "pdf": {
+          "name": "rq4_vs_greedy.pdf",
+          "sha256": "73b59497bc02bd582ebb546e3e268c5799b7d1ca27f0abf413b3a2453afa70d8"
+        }
+      },
+      "inputs": [
+        {
+          "model": "cross-model",
+          "manifest": "pope_full_9000 minus pope_tune_500, mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
+          "kind": "rq4_full",
+          "path": "results/rq4_full/rq4_full.csv",
+          "sha256": "9c894ee71f9d3c43f0dcdc082b7628c83408767b2e6051dff7f3c011f04648a5"
+        },
+        {
+          "model": "cross-model",
+          "manifest": "pope_full_9000 minus pope_tune_500, mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
+          "kind": "meta",
+          "path": "results/rq4_full/rq4_full.meta.json",
+          "sha256": "c9f84704214e642e951df1f1d7298a7edd609a9722c2d0369bb03ae0632214e6"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "RQ4 full evaluation (analyze_rq4_full, results/rq4_full/rq4_full.csv, section vs_greedy, status complete): per model and headline metric, VCD and PAI minus greedy on the items both have, with paired bootstrap 95% CIs (n_boot=1000). Rows: POPE pooled accuracy (pope pooled accuracy); MME perception total (mme_perception all perception_total); HallusionBench pair accuracy (hallusionbench all pair_accuracy); AMBER discriminative accuracy (amber_disc all accuracy); AMBER generative Hal (amber_gen all hal); CHAIR-500 CHAIR_s (chair_500 all chair_s); VQAv2-1000 accuracy (vqav2_1000 all accuracy). Dashed lines: the R4.6 regression bounds (mme_perception perception_total \u00b120; vqav2_1000 accuracy \u00b10.01; rq4_full.csv section regression). R4.6 regression flags (on the point estimate): qwen VCD mme_perception perception_total: fail; qwen PAI mme_perception perception_total: pass; qwen VCD vqav2_1000 accuracy: fail; qwen PAI vqav2_1000 accuracy: pass; llava VCD mme_perception perception_total: pass; llava PAI mme_perception perception_total: pass; llava VCD vqav2_1000 accuracy: fail; llava PAI vqav2_1000 accuracy: pass. Paired bases: pope pooled: paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500; item_key clusters resampled; mme_perception all: paired on the same n=2114 items (cluster:image, within subtask units resampled, the same draws for both); hallusionbench all: paired on the same n=1129 items (cluster:set (category, subcategory, set_id) units resampled, the same draws for both); amber_disc all: paired on the same n=14216 items (iid:question units resampled, the same draws for both); amber_gen all: paired on the same n=1004 items (iid:response units resampled, the same draws for both); chair_500 all: paired on the same n=500 items (iid:caption units resampled, the same draws for both); vqav2_1000 all: paired on the same n=1000 items (iid:question units resampled, the same draws for both). n per cell: qwen VCD pope: 8500; llava VCD pope: 8500; qwen PAI pope: 8500; llava PAI pope: 8500; qwen VCD mme_perception: 2114; llava VCD mme_perception: 2114; qwen PAI mme_perception: 2114; llava PAI mme_perception: 2114; qwen VCD hallusionbench: 1129; llava VCD hallusionbench: 1129; qwen PAI hallusionbench: 1129; llava PAI hallusionbench: 1129; qwen VCD amber_disc: 14216; qwen PAI amber_disc: 14216; qwen VCD amber_gen: 1004; qwen PAI amber_gen: 1004; qwen VCD chair_500: 500; llava VCD chair_500: 500; qwen PAI chair_500: 500; llava PAI chair_500: 500; qwen VCD vqav2_1000: 1000; llava VCD vqav2_1000: 1000; qwen PAI vqav2_1000: 1000; llava PAI vqav2_1000: 1000. Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. rq4_full.csv names models by key; the checkpoints are the project's. Not drawn: llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items); llava VCD amber_gen hal: not run (status missing: vcd input missing: results/llava/bench/amber_gen_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_gen hal: not run (status missing: pai input missing: results/llava/bench/amber_gen_pai/rows.csv not found; needs greedy and method rows on shared items). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [
+        "llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items)",
+        "llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items)",
+        "llava VCD amber_gen hal: not run (status missing: vcd input missing: results/llava/bench/amber_gen_vcd/rows.csv not found; needs greedy and method rows on shared items)",
+        "llava PAI amber_gen hal: not run (status missing: pai input missing: results/llava/bench/amber_gen_pai/rows.csv not found; needs greedy and method rows on shared items)"
+      ],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_dirty": true,
+        "git_dirty_paths": 2
+      },
+      "input_manifests_sha256": {
+        "pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+        "pope_tune_500": "0a7f5790982be7a93abbfb44cce3577b1ac7560c96f9e22e818029b19897c2f7",
+        "mme_perception": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
+        "hallusionbench": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf",
+        "amber_disc": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d",
+        "amber_gen": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7",
+        "chair_500": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13",
+        "vqav2_1000": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
       }
     }
   ],
@@ -1102,15 +1433,17 @@
     "max_memory_allocated_gib": null,
     "PYTORCH_ENABLE_MPS_FALLBACK": "1"
   },
-  "command": "scripts/make_figures.py",
+  "command": "scripts/make_figures.py --out figures/",
   "argv": [
-    "scripts/make_figures.py"
+    "scripts/make_figures.py",
+    "--out",
+    "figures/"
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "6c707427c74baaa309afc3ec0f0e33d3d8fbd26f",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-10-19T21:32:18+00:00",
-  "written_at_utc": "2026-10-19T21:32:28+00:00"
+  "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-18T18:21:12+00:00",
+  "written_at_utc": "2026-11-18T18:21:24+00:00"
 }

@@ -237,6 +237,125 @@ def test_build_report_missing_image_fails(project: Path) -> None:
     assert br.main(["--src", str(project / "nope.md"), "--out", str(out)]) == 2
 
 
+# ------------------------------------------------------------------------------------------------- multi-file report
+
+SECTION_1 = "# Final fixture\n\nIntro text.\n\n## 1. Results\n\n![wide figure](figures/wide.png)\n\n\n"
+SECTION_2 = "## 2. Local image\n\nBody text.\n\n<img src=\"local/tall.png\" width=\"120\">\n"
+SECTION_3 = "## 3. No trailing newline\n\nlast line"
+
+
+@pytest.fixture()
+def sections(project: Path) -> list[Path]:
+    """reports/final/sections/{01,02,03}_*.md; 02 uses an image next to it (sections/local/tall.png)."""
+    d = project / "reports" / "final" / "sections"
+    d.mkdir(parents=True)
+    _png(d / "local" / "tall.png", (100, 300), (30, 200, 30))
+    out = []
+    for name, text in (("01_intro.md", SECTION_1), ("02_local.md", SECTION_2), ("03_end.md", SECTION_3)):
+        (d / name).write_text(text, encoding="utf-8")
+        out.append(d / name)
+    return out
+
+
+def test_join_sources_and_locate() -> None:
+    for single in (REPORT_MD, "no newline", "two trailing\n\n\n", ""):
+        assert br.join_sources([single]) == (single, [0])
+    joined, starts = br.join_sources([SECTION_1, SECTION_2, SECTION_3])
+    assert joined == SECTION_1.rstrip("\n") + "\n\n" + SECTION_2.rstrip("\n") + "\n\n" + SECTION_3
+    assert "\n\n\n" not in joined  # exactly one blank line between files
+    for t, s in zip([SECTION_1, SECTION_2, SECTION_3], starts, strict=True):
+        assert joined[s:].startswith(t.rstrip("\n"))
+    assert br.join_sources(["a", "b\n"]) == ("a\n\nb\n", [0, 3])
+    off = joined.index("local/tall.png")
+    assert br.locate(joined, starts, off) == (1, 5)  # line 5 of the second file
+    assert br.locate(joined, starts, 0) == (0, 1) and br.locate(joined, starts, starts[2]) == (2, 1)
+    assert br.locate(joined, starts, joined.index("last line")) == (2, 3)
+    with pytest.raises(ValueError):
+        br.join_sources([])
+
+
+def test_collect_images_uses_each_source_folder(project: Path, sections: list[Path]) -> None:
+    joined, starts = br.join_sources([s.read_text(encoding="utf-8") for s in sections])
+    refs, paths, where, problems = br.collect_images(joined, sections, starts, project)
+    assert problems == [] and [r.src for r in refs] == ["figures/wide.png", "local/tall.png"]
+    local = sections[1].parent / "local" / "tall.png"
+    assert paths == [(project / "figures" / "wide.png").resolve(), local.resolve()]
+    assert where == [(0, 7), (1, 5)]
+    # the same reference from another folder does not resolve; the problem names that file and its own line
+    other = project / "reports" / "final" / "elsewhere.md"
+    _, _, _, problems = br.collect_images(joined, [sections[0], other, sections[2]], starts, project)
+    assert len(problems) == 1 and problems[0].endswith("elsewhere.md:5: image 'local/tall.png': file not found")
+    # repointing for a file saved in reports/final/: only the section-relative image moves
+    md, n = br.repoint_images(joined, refs, paths, project / "reports" / "final", project)
+    assert n == 1 and md == joined.replace('src="local/tall.png"', 'src="sections/local/tall.png"')
+    assert br.repoint_images(joined, refs, paths, sections[0].parent, project) == (joined, 0)
+
+
+def test_build_report_multi_src_and_assembled(project: Path, sections: list[Path]) -> None:
+    out = project / "out" / "final.pdf"
+    assembled = project / "reports" / "final" / "report.md"
+    argv = ["--src", *map(str, sections[:2]), "--src", str(sections[2]), "--out", str(out), "--root", str(project),
+            "--assembled", str(assembled)]
+    assert br.main(argv) == 0 and out.is_file() and assembled.is_file()
+    doc = pymupdf.open(out)
+    try:
+        text = "".join(p.get_text() for p in doc)
+        assert all(s in text for s in ("Intro text.", "Body text.", "last line"))
+        assert sum(len(p.get_images()) for p in doc) == 2
+        assert [row[:2] for row in doc.get_toc()] == [[1, "Final fixture"], [2, "1. Results"], [2, "2. Local image"],
+                                                      [2, "3. No trailing newline"]]
+        n_pages = doc.page_count
+    finally:
+        doc.close()
+    joined, _ = br.join_sources([s.read_text(encoding="utf-8") for s in sections])
+    md = assembled.read_bytes().decode("utf-8")
+    assert md == joined.replace('src="local/tall.png"', 'src="sections/local/tall.png"') and "\r" not in md
+    meta = json.loads((project / "out" / "final.meta.json").read_text(encoding="utf-8"))
+    assert [s["path"] for s in meta["sources"]] == [s.as_posix() for s in sections]
+    assert [s["sha256"] for s in meta["sources"]] == [sha256_file(s) for s in sections]
+    assert meta["source"]["path"] is None and len(meta["source"]["sha256"]) == 64
+    assert meta["assembled"] == {"path": assembled.as_posix(), "sha256": sha256_file(assembled),
+                                 "images_repointed": 1}
+    assert [(im["src"], im["source"], im["line"]) for im in meta["images"]] == [
+        ("figures/wide.png", sections[0].as_posix(), 7), ("local/tall.png", sections[1].as_posix(), 5)]
+    assert meta["title"] == "Final fixture" and meta["out"]["pages"] == n_pages
+    # the assembled file builds on its own to the same document
+    out2 = project / "out" / "from_assembled.pdf"
+    assert br.main(["--src", str(assembled), "--out", str(out2), "--root", str(project)]) == 0
+    meta2 = json.loads((project / "out" / "from_assembled.meta.json").read_text(encoding="utf-8"))
+    assert meta2["out"]["pages"] == n_pages and [im["path"] for im in meta2["images"]] == [
+        im["path"] for im in meta["images"]]
+    assert meta2["assembled"] is None and meta2["sources"] == [meta2["source"]]
+
+
+def test_build_report_single_src_assembled_is_a_copy(project: Path) -> None:
+    src = project / "reports" / "midterm" / "report.md"
+    copy = project / "out" / "assembled.md"
+    out = project / "out" / "report.pdf"
+    assert br.main(["--src", str(src), "--out", str(out), "--root", str(project), "--assembled", str(copy)]) == 0
+    assert copy.read_bytes().decode("utf-8") == src.read_text(encoding="utf-8")  # same text, "\n" line ends
+    meta = json.loads((project / "out" / "report.meta.json").read_text(encoding="utf-8"))
+    assert meta["sources"] == [meta["source"]] and meta["source"]["sha256"] == sha256_file(src)
+    assert meta["assembled"]["images_repointed"] == 0 and meta["source"]["path"] == src.as_posix()
+    assert all("source" not in im for im in meta["images"])  # single-src image rows keep their midterm shape
+
+
+def test_build_report_multi_src_errors(project: Path, sections: list[Path], capsys: pytest.CaptureFixture[str]
+                                       ) -> None:
+    out = project / "out" / "bad.pdf"
+    assembled = project / "out" / "bad.md"
+    base = ["--out", str(out), "--root", str(project), "--assembled", str(assembled)]
+    assert br.main(["--src", str(sections[0]), str(project / "nope.md"), *base]) == 2
+    assert br.main(["--src", *map(str, sections), "--out", str(out), "--assembled", str(sections[1])]) == 2
+    assert sections[1].read_text(encoding="utf-8") == SECTION_2
+    bad = sections[0].parent / "04_bad.md"
+    bad.write_text("## 4. Bad\n\ntext\n\n![x](figures/missing.png)\n", encoding="utf-8")
+    capsys.readouterr()
+    assert br.main(["--src", *map(str, sections), str(bad), *base]) == 1
+    assert not out.exists() and not assembled.exists()
+    assert "04_bad.md:5: image 'figures/missing.png': file not found" in capsys.readouterr().out
+
+
 # ------------------------------------------------------------------------------------------------- slides parsing
 
 def test_parse_slides() -> None:

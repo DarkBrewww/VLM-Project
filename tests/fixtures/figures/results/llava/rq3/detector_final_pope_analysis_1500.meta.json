@@ -1,0 +1,23 @@
+{
+  "script": "scripts/train_detector.py",
+  "model": "llava-hf/llava-1.5-7b-hf",
+  "manifest_name": "pope_analysis_1500",
+  "detector": "final",
+  "limit": null,
+  "n_boot": 1000,
+  "seed": 0,
+  "small_n_threshold": 20,
+  "test_sets": {
+    "pope_h3a_test": "adversarial questions of the H3a test images; all sets",
+    "amber_disc": "amber_disc; sets ['confidence', 'cheap', 'onepass']"
+  },
+  "training_data": "POPE H3a train only (synthetic fixture)",
+  "not_tested_on_amber": [
+    "cheap_text, full, full_v2: no counterfactual passes on AMBER"
+  ],
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "manifests/pope_analysis_1500.csv",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

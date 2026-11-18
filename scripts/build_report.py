@@ -1,7 +1,14 @@
-r"""Build the midterm report PDF from its Markdown source with markdown-pdf (SPEC D1).
+r"""Build a report PDF (midterm, final) from one or more Markdown sources with markdown-pdf (SPEC D1, D2).
 
-Images: the target of every `![alt](path)` (and `<img src="path">`) outside code is resolved against the Markdown
-file's folder first, then against --root (default: the project root), so `figures/x.png` in
+Sources: --src takes one or more Markdown files (`--src a.md b.md` or `--src a.md --src b.md`), joined in the given
+order with one blank line between (the trailing newlines of every file but the last are replaced by that blank line).
+A single --src is rendered exactly as written. --assembled PATH also writes the joined Markdown that was rendered
+(after --limit) to PATH, e.g. reports/final/report.md from reports/final/sections/NN_*.md; an image reference that
+would not find the same file from PATH's folder is rewritten relative to that folder (the rest stay as written).
+--assembled may not name one of the --src files.
+
+Images: the target of every `![alt](path)` (and `<img src="path">`) outside code is resolved against the folder of
+the Markdown file it was written in first, then against --root (default: the project root), so `figures/x.png` in
 reports/midterm/report.md finds the scripts/make_figures.py output in figures/. A missing or remote (http, data:)
 image is an error (exit 1, nothing written). Each image is looked up in the manifest.json next to it (SPEC D4): its
 status ("ok": listed by scripts/make_figures.py with the same sha256 and reportable; otherwise no_manifest,
@@ -9,21 +16,28 @@ not_in_manifest, sha256_mismatch, not_reportable, ...) is logged as a warning an
 Every page gets a footer: the git commit the build ran on (with "+ uncommitted changes" when tracked files outside
 results/ and docs/pipeline/ differ from HEAD) on the left, "page i of n" on the right.
 
-Outputs: --out PDF (written atomically) and <out stem>.meta.json next to it (vlmhall.io.write_meta: command,
-environment, git state at start; source and image sha256 + D4 status, page count, output sha256). The command is
-logged to stdout. --limit K keeps the first K sections (a section starts at a level-1 or level-2 heading).
+Outputs: --out PDF (written atomically), the --assembled Markdown (atomically, UTF-8, "\n" line ends) and
+<out stem>.meta.json next to the PDF (vlmhall.io.write_meta: command, environment, git state at start; "source" =
+the Markdown rendered (the --src file; for several files path null and the sha256 of the joined UTF-8 text),
+"sources" = every --src path and sha256 in order, "assembled" = path, sha256 and number of repointed images (or null),
+image sha256 + D4 status with the line in the file it was written in ("source" names that file when there are several
+--src), page count, output sha256). The command is logged to stdout. --limit K keeps the first K sections of the
+joined text (a section starts at a level-1 or level-2 heading).
 This script does not check numbers; run scripts/check_report_numbers.py on the source (SPEC I1).
 
-Exit codes: 0 built; 1 missing / remote image or the PDF could not be written; 2 missing source.
+Exit codes: 0 built; 1 missing / remote image or the PDF / assembled Markdown could not be written; 2 missing source
+or --assembled names a --src file.
 
     .venv/Scripts/python scripts/build_report.py --src reports/midterm/report.md --out reports/midterm/report.pdf
-    .venv/Scripts/python scripts/build_report.py --src checks/report_sample/report.md \
-        --out checks/report_sample/report.pdf
+    .venv/Scripts/python scripts/build_report.py --src reports/final/sections/*.md \
+        --assembled reports/final/report.md --out reports/final/report.pdf
 """
 
 from __future__ import annotations
 
 import argparse
+import bisect
+import hashlib
 import io
 import json
 import logging
@@ -120,6 +134,30 @@ def resolve_image(src: str, md_dir: Path, root: Path) -> Path | None:
     return None
 
 
+def join_sources(texts: Sequence[str]) -> tuple[str, list[int]]:
+    """`texts` joined in order with one blank line between, and the offset where each one starts in the result.
+
+    The trailing newlines of every text but the last are replaced by the blank line; a single text comes back
+    unchanged (a one-file build renders exactly that file)."""
+    if not texts:
+        raise ValueError("join_sources needs at least one text")
+    chunks: list[str] = []
+    starts: list[int] = []
+    pos = 0
+    for i, t in enumerate(texts):
+        chunk = t if i == len(texts) - 1 else t.rstrip("\n") + "\n\n"
+        starts.append(pos)
+        chunks.append(chunk)
+        pos += len(chunk)
+    return "".join(chunks), starts
+
+
+def locate(text: str, starts: Sequence[int], offset: int) -> tuple[int, int]:
+    """(index of the source holding `offset` of the joined `text`, 1-based line of `offset` within that source)."""
+    i = max(0, bisect.bisect_right(starts, offset) - 1)
+    return i, text.count("\n", starts[i], offset) + 1
+
+
 def heading_sections(text: str, max_level: int = 2) -> list[int]:
     """Character offsets where a level-1..max_level heading starts (outside code)."""
     masked = mask_code(text)
@@ -159,6 +197,16 @@ def rewrite_images(text: str, refs: Sequence[ImageRef], paths: Sequence[Path], b
             rel = f"<{rel}>"
         out = out[:ref.start] + rel + out[ref.end:]
     return out
+
+
+def repoint_images(text: str, refs: Sequence[ImageRef], paths: Sequence[Path], md_dir: Path,
+                   root: Path) -> tuple[str, int]:
+    """`text` for a Markdown file saved in `md_dir`: every image reference that would not resolve to its file from
+    there (md_dir, then root) is rewritten relative to md_dir; the rest are kept as written. Returns (text, n moved)."""
+    moved = [(r, p) for r, p in zip(refs, paths, strict=True) if resolve_image(r.src, md_dir, root) != p]
+    if not moved:
+        return text, 0
+    return rewrite_images(text, [r for r, _ in moved], [p for _, p in moved], md_dir), len(moved)
 
 
 def common_base(paths: Sequence[Path], default: Path) -> Path:
@@ -218,29 +266,41 @@ def figure_provenance(path: Path) -> dict[str, Any]:
     return rec
 
 
-def collect_images(text: str, md_path: Path, root: Path) -> tuple[list[ImageRef], list[Path], list[str]]:
-    """(references, resolved paths, problems) for every image in `text`; problems name file:line and src."""
+def collect_images(text: str, md_paths: Sequence[Path], starts: Sequence[int], root: Path
+                   ) -> tuple[list[ImageRef], list[Path], list[tuple[int, int]], list[str]]:
+    """(references, resolved paths, (source index, line in that source) per reference, problems) for every image in
+    the joined `text` (`starts` from join_sources). Each image resolves against the folder of its own source, then
+    `root`; paths holds the resolved ones (all of them when there are no problems); problems name file:line and src."""
     refs = find_images(text)
     paths: list[Path] = []
+    where: list[tuple[int, int]] = []
     problems: list[str] = []
     for ref in refs:
-        p = resolve_image(ref.src, md_path.parent, root)
+        i, line = locate(text, starts, ref.start)
+        where.append((i, line))
+        p = resolve_image(ref.src, md_paths[i].parent, root)
         if p is None:
             why = "remote images are not allowed" if is_remote(ref.src) else "file not found"
-            problems.append(f"{display(md_path)}:{ref.line}: image {ref.src!r}: {why}")
+            problems.append(f"{display(md_paths[i])}:{line}: image {ref.src!r}: {why}")
         else:
             paths.append(p)
-    return refs, paths, problems
+    return refs, paths, where, problems
 
 
-def image_records(paths: Sequence[Path], refs: Sequence[ImageRef]) -> list[dict[str, Any]]:
+def image_records(paths: Sequence[Path], refs: Sequence[ImageRef], where: Sequence[tuple[int, int]],
+                  names: Sequence[str]) -> list[dict[str, Any]]:
+    """Meta row per image: src, line in the file it was written in, path, sha256, D4 provenance; with several
+    sources (`names`) the row also has "source" (that file)."""
     recs = []
-    for ref, p in zip(refs, paths, strict=True):
+    for ref, p, (i, line) in zip(refs, paths, where, strict=True):
         prov = figure_provenance(p)
         if prov["status"] != "ok":
-            log.warning("image %s (line %d): SPEC D4 status %s (manifest %s)", display(p), ref.line, prov["status"],
-                        prov["manifest"])
-        recs.append({"src": ref.src, "line": ref.line, "path": display(p), "sha256": sha256_file(p), "d4": prov})
+            log.warning("image %s (%s:%d): SPEC D4 status %s (manifest %s)", display(p), names[i], line,
+                        prov["status"], prov["manifest"])
+        rec: dict[str, Any] = {"src": ref.src, "line": line, "path": display(p), "sha256": sha256_file(p), "d4": prov}
+        if len(names) > 1:
+            rec["source"] = names[i]
+        recs.append(rec)
     return recs
 
 
@@ -326,8 +386,12 @@ def stdout_logging() -> logging.Handler:
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    p.add_argument("--src", required=True, help="Markdown source (e.g. reports/midterm/report.md)")
+    p.add_argument("--src", required=True, nargs="+", action="extend",
+                   help="Markdown source(s), joined in order with a blank line between "
+                        "(e.g. reports/midterm/report.md, or reports/final/sections/*.md)")
     p.add_argument("--out", required=True, help="output PDF (e.g. reports/midterm/report.pdf)")
+    p.add_argument("--assembled", default=None,
+                   help="also write the joined Markdown here (e.g. reports/final/report.md); not one of the --src")
     p.add_argument("--root", default=".", help="second base folder for relative image paths (default: project root)")
     p.add_argument("--limit", type=int, default=None, help="keep only the first K sections (level-1/2 headings)")
     args = p.parse_args(argv)
@@ -342,33 +406,57 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
     handler = stdout_logging()
     try:
         log.info("command: %s", shlex.join(cmd))
-        src, out, root = resolve(args.src), resolve(args.out), resolve(args.root)
-        if not src.is_file():
-            log.error("source %s not found", display(src))
+        srcs, out, root = [resolve(s) for s in args.src], resolve(args.out), resolve(args.root)
+        missing = [s for s in srcs if not s.is_file()]
+        for s in missing:
+            log.error("source %s not found", display(s))
+        if missing:
             return 2
-        full = src.read_text(encoding="utf-8")
-        text = limit_sections(full, args.limit)
-        refs, paths, problems = collect_images(text, src, root)
+        assembled = resolve(args.assembled) if args.assembled else None
+        if assembled is not None and any(assembled.resolve() == s.resolve() for s in srcs):
+            log.error("--assembled %s is one of the --src files; refusing to overwrite it", display(assembled))
+            return 2
+        names = [display(s) for s in srcs]
+        joined, starts = join_sources([s.read_text(encoding="utf-8") for s in srcs])
+        text = limit_sections(joined, args.limit)
+        refs, paths, where, problems = collect_images(text, srcs, starts, root)
         for msg in problems:
             log.error(msg)
         if problems:
             log.error("%d image problem(s); nothing written", len(problems))
             return 1
-        images = image_records(paths, refs)
-        base = common_base(paths, src.parent)
+        images = image_records(paths, refs, where, names)
+        base = common_base(paths, srcs[0].parent)
         footer = footer_text(git)
-        title = first_title(text, src.stem)
+        title = first_title(text, srcs[0].stem)
         data, n_pages = render_pdf(rewrite_images(text, refs, paths, base), base, title, footer)
         try:
             write_atomic(out, data)
         except OSError as e:  # e.g. the PDF is open in a viewer on Windows
             log.error("could not write %s: %s", display(out), e)
             return 1
+        assembled_rec = None
+        if assembled is not None:
+            md, n_moved = repoint_images(text, refs, paths, assembled.parent, root)
+            try:
+                write_atomic(assembled, md.encode("utf-8"))
+            except OSError as e:
+                log.error("could not write %s: %s", display(assembled), e)
+                return 1
+            if n_moved:
+                log.info("%d image reference(s) rewritten relative to %s", n_moved, display(assembled.parent))
+            assembled_rec = {"path": display(assembled), "sha256": sha256_file(assembled), "images_repointed": n_moved}
+        if len(srcs) == 1:
+            source = {"path": names[0], "sha256": sha256_file(srcs[0])}
+        else:
+            source = {"path": None, "sha256": hashlib.sha256(joined.encode("utf-8")).hexdigest()}
         meta = {
             "script": SCRIPT,
             "device": "cpu (document build; no model)",
             "dtype": None,
-            "source": {"path": display(src), "sha256": sha256_file(src)},
+            "source": source,
+            "sources": [{"path": n, "sha256": sha256_file(s)} for n, s in zip(names, srcs, strict=True)],
+            "assembled": assembled_rec,
             "out": {"path": display(out), "sha256": sha256_file(out), "pages": n_pages},
             "title": title,
             "footer": footer,
@@ -380,8 +468,8 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "borders_pt": list(BORDERS),
         }
         write_meta(meta_path(out), meta, env=doc_env("markdown-pdf", "pymupdf"), argv=cmd, started_at=started, git=git)
-        log.info("wrote %s (%d page(s), %d image(s)) and %s", display(out), n_pages, len(images),
-                 display(meta_path(out)))
+        log.info("wrote %s (%d page(s), %d image(s), %d source(s)) and %s", display(out), n_pages, len(images),
+                 len(srcs), display(meta_path(out)))
         return 0
     finally:
         logging.getLogger("vlmhall").removeHandler(handler)

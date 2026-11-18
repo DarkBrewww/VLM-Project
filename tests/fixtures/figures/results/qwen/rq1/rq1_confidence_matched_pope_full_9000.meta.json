@@ -1,0 +1,14 @@
+{
+  "script": "scripts/analyze_confidence_matched.py",
+  "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "manifest_name": "pope_full_9000",
+  "limit": null,
+  "n_bins": 5,
+  "n_boot": 1000,
+  "seed": 0,
+  "manifest": {
+    "name": "pope_full_9000",
+    "path": "manifests/pope_full_9000.csv",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

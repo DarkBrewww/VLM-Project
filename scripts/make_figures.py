@@ -1,4 +1,5 @@
-"""Figures from results/ only (SPEC D4): the RQ1 figures (P2-5a) and the RQ2 figures (P2-5b).
+"""Figures from results/ only (SPEC D4): the RQ1 figures (P2-5a), the RQ2 figures (P2-5b) and the Phase 3-4
+figures (P5-1).
 
 RQ1 inputs (read only): scripts/analyze_rq1.py outputs in <results>/<model>/rq1/, i.e. summary_<m>.json plus the
 table a figure needs (rq1_condition_metrics_<m>.csv, rq1_contrasts_<m>.csv or pope_baseline_<m>.csv), for
@@ -6,6 +7,11 @@ m = pope_analysis_1500 (qwen, internvl, llava: the 3-model figures) and m = pope
 RQ2 inputs (read only): scripts/analyze_rq2.py outputs in <results>/<model>/rq2/ (summary.json, rq2_band.csv,
 rq2_knockout_by_layer.csv, rq2_attention_by_layer.csv, rq2_contrasts_by_layer.csv) and <results>/rq2_cross_model.json,
 for qwen, internvl and llava on pope_rq2_300 (SPEC R2.1; outputs for another manifest render, flagged not reportable).
+Phase 3-4 inputs (read only; each with its .meta.json, both hashed in manifest.json):
+  results/bench_baselines/bench_baselines.csv (analyze_bench), <results>/<model>/rq1/rq1_confidence_matched_<m>.csv
+  (analyze_confidence_matched), <results>/<model>/rq3/detector_final_<m>.csv (train_detector, final detector) with
+  m = pope_full_9000 for qwen and pope_analysis_1500 for internvl and llava, and results/rq4_full/rq4_full.csv
+  (analyze_rq4_full; qwen and llava).
 A model whose files are missing is skipped with a logged note, never faked; a figure with no model left is skipped.
 
 Registry FIGURES (in this order; --limit K takes the first K entries); one render function per figure kind:
@@ -21,6 +27,20 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
                              FP - TP; descriptive (R2.5: attention is descriptive, the knockout is causal)
   8. rq2_cross_family        drop curves of all models on relative depth l/L, each model's band and the cross-family
                              consistency verdict of rq2_cross_model.json (R2.3)
+  9. bench_baselines         greedy headline metric per benchmark x model with its 95% CI (MME perception total,
+                             HallusionBench all / pair accuracy, AMBER disc accuracy, AMBER gen Hal, CHAIR-500 CHAIR_s,
+                             VQAv2 accuracy)
+ 10. rq1_confidence_matched  FP - TP difference per model, raw vs margin-matched (quantile bins of the FP logit gap),
+                             with CIs, for no_image (KL, flip) and shuffle4 (flip)
+ 11. rq3_detector_final      test AUROC with CI by feature set (confidence, cheap, onepass, full_v2) per model; columns
+                             test POPE H3a and test AMBER discriminative; rows task FP vs all other answers and any
+                             error vs correct
+ 12. rq4_vs_greedy           forest plot of paired VCD / PAI minus greedy diffs with CIs per model x headline metric,
+                             the R4.6 regression bounds of rq4_full.csv (section regression) drawn, cells without a
+                             complete row labelled "not run"
+Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written); a cell without a complete
+row is labelled, never drawn. Every drawn marker and CI bar carries a gid "<figure>|<panel>|<model>|<role>" so that
+the tests read the plotted values back.
 RQ1 figures have one column per split plus pooled (R1.3 per split) and counterfactuals in R1.1 order. Every point
 is a value analyze_rq1 wrote, with its 95% bootstrap CI as error bar (per split: questions iid; pooled: item_key
 clusters). Each model has one fixed Okabe-Ito colour, marker and x offset in every figure. In the contrast figures
@@ -76,6 +96,7 @@ from matplotlib.figure import Figure  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 from matplotlib.ticker import MaxNLocator  # noqa: E402
+from matplotlib.transforms import blended_transform_factory  # noqa: E402
 
 from vlmhall import rq1, rq2  # noqa: E402
 from vlmhall.device import env_info  # noqa: E402
@@ -229,6 +250,7 @@ class ModelTable:
     files: list[InputFile]
     manifest_sha256: str | None = None
     notes: list[str] = field(default_factory=list)
+    pope_manifest: bool = True  # manifest / manifest_sha256 name a POPE manifest (manifest.json pope_manifests_sha256)
 
 
 @dataclass
@@ -250,6 +272,7 @@ class FigureInputs:
     extra_files: list[InputFile] = field(default_factory=list)  # figure-level inputs (rq2_cross_model.json)
     flagged: bool = False  # a figure-level input makes the figure not reportable
     cross: dict[str, Any] | None = None  # rq2_cross_model.json (figure rq2_cross_family)
+    record: dict[str, Any] = field(default_factory=dict)  # extra manifest.json fields (Phase 3-4: input manifests)
 
     @property
     def not_reportable(self) -> bool:
@@ -1300,6 +1323,665 @@ def render_rq2_cross(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     return Rendered(fig, _rq2_caption_tail(caption, inputs), notes)
 
 
+# --------------------------------------------------------------------------- Phase 3-4 inputs (P5-1)
+
+P34_SOURCES: dict[str, str] = {"bench_baselines": "analyze_bench", "confidence_matched": "analyze_confidence_matched",
+                               "detector_final": "train_detector", "rq4_full": "analyze_rq4_full"}
+P34_POPE_MANIFESTS: dict[str, str] = {"qwen": FULL_9000, "internvl": ANALYSIS_1500, "llava": ANALYSIS_1500}
+POPE_MANIFEST_TEXT = "pope_full_9000 (qwen), pope_analysis_1500 (internvl, llava)"
+BENCHMARKS: tuple[str, ...] = ("mme_perception", "hallusionbench", "amber_disc", "amber_gen", "chair_500",
+                               "vqav2_1000")
+BENCH_MANIFEST_TEXT = ", ".join(BENCHMARKS)
+RQ4_MANIFEST_TEXT = f"pope_full_9000 minus pope_tune_500, {BENCH_MANIFEST_TEXT}"
+RQ4_MODELS: tuple[str, ...] = ("qwen", "llava")  # the models analyze_rq4_full evaluates
+# shared tables (one CSV for every model) under the results root; per-model tables: (<model>/<dir>, file pattern)
+P34_SHARED: dict[str, str] = {"bench_baselines": "bench_baselines/bench_baselines.csv",
+                              "rq4_full": "rq4_full/rq4_full.csv"}
+P34_PER_MODEL: dict[str, tuple[str, str]] = {"confidence_matched": ("rq1", "rq1_confidence_matched_{manifest}.csv"),
+                                             "detector_final": ("rq3", "detector_final_{manifest}.csv")}
+META_SUFFIX = ".meta.json"
+# columns read per table: text (non-empty), optional text (may be empty), numeric (empty = NaN), bool (True/False)
+P34_COLUMNS: dict[str, dict[str, tuple[str, ...]]] = {
+    "bench_baselines": {"text": ("model", "benchmark", "metric", "status"),
+                        "optional": ("scale", "resampling", "model_id", "limit", "note"),
+                        "numeric": ("n_manifest", "n_scored", "estimate", "ci_lo", "ci_hi", "n_units", "n_boot"),
+                        "bool": ()},
+    "confidence_matched": {"text": ("model", "manifest", "counterfactual", "metric", "resampling"), "optional": (),
+                           "numeric": ("n_fp", "n_tp", "tp_used", "raw_diff", "raw_ci_lo", "raw_ci_hi",
+                                       "matched_diff", "matched_ci_lo", "matched_ci_hi", "n_bins", "n_boot"),
+                           "bool": ()},
+    "detector_final": {"text": ("model", "manifest", "test_set", "label", "population", "feature_set", "resampling"),
+                       "optional": (),
+                       "numeric": ("n_features", "extra_passes", "n_test", "n_test_pos", "auroc", "auroc_ci_lo",
+                                   "auroc_ci_hi", "n_boot"),
+                       "bool": ("small_n",)},
+    "rq4_full": {"text": ("section", "model", "benchmark", "scope", "method", "metric", "status"),
+                 "optional": ("compared_to", "scale", "basis", "resampling", "threshold", "regression_flag", "note",
+                              "limit"),
+                 "numeric": ("n", "diff", "diff_ci_lo", "diff_ci_hi", "n_boot"),
+                 "bool": ()},
+}
+NOT_RUN = "not run"
+NOT_TESTED = "not tested"
+
+
+@dataclass
+class SourceModel(ModelTable):
+    """One model's rows of a Phase 3-4 table and the table's .meta.json."""
+    meta: dict[str, Any] = field(default_factory=dict)
+
+
+def meta_path_of(csv: Path) -> Path:
+    """<name>.csv -> <name>.meta.json (the scripts' meta next to their table)."""
+    return csv.with_name(csv.stem + META_SUFFIX)
+
+
+def read_p34_table(path: Path, kind: str) -> pd.DataFrame:
+    """A Phase 3-4 CSV read as text (keep_default_na=False: 'n/a', 'None' stay text), its P34_COLUMNS checked;
+    numeric columns as float (empty cell = NaN, undefined), bool columns parsed, the rest stripped text."""
+    where = _display(path)
+    try:
+        df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
+        raise FigureInputError(f"{where} is not a readable CSV: {e}") from e
+    cols = P34_COLUMNS[kind]
+    missing = [c for group in cols.values() for c in group if c not in df.columns]
+    if missing:
+        raise FigureInputError(f"{where} lacks column(s) {missing} (expected {P34_SOURCES[kind]} {kind} output)")
+    for c in cols["numeric"]:
+        s = df[c].astype(str).str.strip()
+        try:
+            df[c] = pd.to_numeric(s.where(s != "", np.nan), errors="raise").astype(float)
+        except (ValueError, TypeError) as e:
+            raise FigureInputError(f"{where}: column {c!r} is not numeric ({e})") from e
+    for c in (*cols["text"], *cols["optional"]):
+        df[c] = df[c].astype(str).str.strip()
+    for c in cols["text"]:
+        if df[c].eq("").any():
+            raise FigureInputError(f"{where}: column {c!r} has empty cells")
+    for c in cols["bool"]:
+        df[c] = parse_bool_column(df[c], where, c)
+    return df
+
+
+def one_row(df: pd.DataFrame, where: str, **match: str) -> pd.Series | None:
+    """The single row of df whose columns equal `match`; None if there is none; FigureInputError if several."""
+    hit = np.ones(len(df), dtype=bool)
+    for col, value in match.items():
+        hit &= df[col].to_numpy() == value
+    if hit.sum() > 1:
+        raise FigureInputError(f"{where}: {int(hit.sum())} rows with {match} (expected one)")
+    return df[hit].iloc[0] if hit.any() else None
+
+
+def status_label(status: str | None) -> str:
+    """The label of a cell without a drawn value: 'not run' (no row, or status missing), 'n/a' (not defined), or
+    '<status>: not drawn' (e.g. partial or error)."""
+    if status in (None, "", "missing"):
+        return NOT_RUN
+    if status == "n/a":
+        return "n/a"
+    return f"{status}: not drawn"
+
+
+def manifest_sha_notes(manifests: Any, where: str) -> tuple[dict[str, str | None], list[str]]:
+    """({name: sha256} of a meta.json 'manifests' mapping, notes for each that differs from manifests/<name>.csv)."""
+    shas: dict[str, str | None] = {}
+    notes: list[str] = []
+    if not isinstance(manifests, Mapping):
+        return shas, [f"{where} lists no input manifests"]
+    for name, rec in manifests.items():
+        sha = rec.get("sha256") if isinstance(rec, Mapping) else None
+        shas[str(name)] = sha
+        frozen = PROJECT_ROOT / "manifests" / f"{name}.csv"
+        frozen_sha = _frozen_manifest_sha256(frozen)
+        if frozen_sha is not None and sha != frozen_sha:
+            notes.append(f"{where}: manifest {name} sha256 differs from {_display(frozen)}")
+    return shas, notes
+
+
+def load_shared_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    """A table that holds every model's rows (bench_baselines.csv, rq4_full.csv) and its .meta.json, split by the
+    model column; both files are figure-level inputs. --limit runs (meta or limit column) are not reportable."""
+    out = FigureInputs()
+    source = P34_SOURCES[spec.table]
+    csv = results_root / P34_SHARED[spec.table]
+    meta_path = meta_path_of(csv)
+    missing = [_display(p) for p in (csv, meta_path) if not p.exists()]
+    if missing:
+        for m in models:
+            out.skipped[m] = f"no {source} output ({', '.join(missing)} not found)"
+        return out
+    where = _display(csv)
+    table = read_p34_table(csv, spec.table)
+    meta = read_summary(meta_path)
+    if meta.get("limit") is not None:
+        out.notes.append(f"{source} ran with --limit {meta['limit']} ({_display(meta_path)}; not reportable)")
+    limits = sorted(set(table["limit"]) - {""})
+    if limits:
+        out.notes.append(f"{where} has rows made with limit {limits[:3]} (not reportable)")
+    out.flagged = bool(out.notes)
+    for m in models:
+        rows = table[table["model"] == m].reset_index(drop=True)
+        if rows.empty:
+            out.skipped[m] = f"{where} has no rows for {m}"
+            continue
+        ids = sorted(set(rows["model_id"]) - {""}) if "model_id" in rows.columns else []
+        if len(ids) > 1:
+            raise FigureInputError(f"{where}: rows of {m} name checkpoints {ids}, expected one")
+        notes = []
+        if ids and ids[0] != OUR_CHECKPOINTS.get(m):
+            notes.append(f"{m}: rows are for checkpoint {ids[0]!r}, expected {OUR_CHECKPOINTS.get(m)!r}")
+        out.tables[m] = SourceModel(model=m, manifest=spec.manifest, kind=spec.table, table=rows,
+                                    checkpoint=ids[0] if ids else OUR_CHECKPOINTS.get(m, ""), not_reportable=False,
+                                    files=[], notes=notes, pope_manifest=False, meta=meta)
+    if out.tables:
+        out.extra_files += [InputFile("cross-model", spec.manifest, spec.table, csv, sha256_file(csv)),
+                            InputFile("cross-model", spec.manifest, "meta", meta_path, sha256_file(meta_path))]
+        shas, notes = manifest_sha_notes(meta.get("manifests"), _display(meta_path))
+        out.record["input_manifests_sha256"] = shas
+        out.notes += notes
+    return out
+
+
+def load_per_model_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    """Each model's table (<model>/rq1/rq1_confidence_matched_<m>.csv, <model>/rq3/detector_final_<m>.csv; m from
+    P34_POPE_MANIFESTS) and its .meta.json, both per-model inputs; manifest and checkpoint checked against the meta."""
+    out = FigureInputs()
+    source = P34_SOURCES[spec.table]
+    sub, pattern = P34_PER_MODEL[spec.table]
+    for m in models:
+        manifest = P34_POPE_MANIFESTS[m]
+        csv = results_root / m / sub / pattern.format(manifest=manifest)
+        meta_path = meta_path_of(csv)
+        missing = [_display(p) for p in (csv, meta_path) if not p.exists()]
+        if missing:
+            out.skipped[m] = f"no {source} output ({', '.join(missing)} not found)"
+            continue
+        where, meta_where = _display(csv), _display(meta_path)
+        table = read_p34_table(csv, spec.table)
+        meta = read_summary(meta_path)
+        manifests = sorted(set(table["manifest"]))
+        if manifests not in ([], [manifest]) or meta.get("manifest_name") != manifest:
+            raise FigureInputError(f"{where} / {meta_where} are for manifest(s) {manifests} / "
+                                   f"{meta.get('manifest_name')!r}, expected {manifest!r}")
+        checkpoints = sorted(set(table["model"]))
+        if len(checkpoints) > 1 or (checkpoints and meta.get("model") != checkpoints[0]):
+            raise FigureInputError(f"{where} model(s) {checkpoints} do not match {meta_where}'s {meta.get('model')!r}")
+        if table.empty:
+            out.skipped[m] = f"{where} has no rows"
+            continue
+        notes: list[str] = []
+        not_reportable = False
+        if meta.get("limit") is not None:
+            notes.append(f"{m}: {source} ran with --limit {meta['limit']} (not reportable)")
+            not_reportable = True
+        if checkpoints[0] != OUR_CHECKPOINTS.get(m):
+            notes.append(f"{m}: rows are for checkpoint {checkpoints[0]!r}, expected {OUR_CHECKPOINTS.get(m)!r}")
+        man = meta.get("manifest") if isinstance(meta.get("manifest"), dict) else {}
+        manifest_sha = man.get("sha256")
+        frozen = PROJECT_ROOT / "manifests" / f"{manifest}.csv"
+        frozen_sha = _frozen_manifest_sha256(frozen)
+        if frozen_sha is not None and manifest_sha != frozen_sha:
+            notes.append(f"{m}: {meta_where} manifest sha256 differs from {_display(frozen)}")
+        files = [InputFile(m, manifest, spec.table, csv, sha256_file(csv)),
+                 InputFile(m, manifest, "meta", meta_path, sha256_file(meta_path))]
+        out.tables[m] = SourceModel(model=m, manifest=manifest, kind=spec.table, table=table, checkpoint=checkpoints[0],
+                                    not_reportable=not_reportable, files=files, manifest_sha256=manifest_sha,
+                                    notes=notes, meta=meta)
+    return out
+
+
+# --------------------------------------------------------------------------- Phase 3-4 drawing
+
+
+def draw_tagged(ax: Axes, pos: Sequence[float] | np.ndarray, est: Sequence[float] | np.ndarray,
+                lo: Sequence[float] | np.ndarray, hi: Sequence[float] | np.ndarray, model: str, gid: str, *,
+                offset: float = 0.0, hollow: Sequence[bool] | np.ndarray | None = None,
+                horizontal: bool = False) -> tuple[int, int]:
+    """draw_points for the Phase 3-4 figures: markers at the estimates and 95% CI bars with caps at pos + offset on
+    the category axis (x; y when horizontal, for forest plots); hollow points get an open marker and a dotted bar
+    without caps. Artists carry gid '<gid>|marker', '<gid>|ci' (one segment per bar) and '<gid>|cap'. Returns (points
+    not drawn, points without a CI bar)."""
+    p = np.asarray(pos, dtype=float) + offset
+    e, a, b = (np.asarray(v, dtype=float) for v in (est, lo, hi))
+    point, bar = ci_masks(e, a, b)
+    open_ = np.zeros_like(point) if hollow is None else np.asarray(hollow, dtype=bool)
+    if open_.shape != point.shape:
+        raise ValueError(f"hollow has shape {open_.shape}, expected {point.shape}")
+    color = MODEL_COLORS[model]
+    seg, cap = (ax.hlines, ax.vlines) if horizontal else (ax.vlines, ax.hlines)
+    solid, dotted = bar & ~open_, bar & open_
+    if solid.any():
+        seg(p[solid], a[solid], b[solid], colors=color, linewidth=1.1, zorder=2).set_gid(f"{gid}|ci")
+        for v in (a[solid], b[solid]):
+            cap(v, p[solid] - CAP_HALF_WIDTH, p[solid] + CAP_HALF_WIDTH, colors=color, linewidth=1.1,
+                zorder=2).set_gid(f"{gid}|cap")
+    if dotted.any():
+        seg(p[dotted], a[dotted], b[dotted], colors=color, linewidth=0.9, linestyles=":", zorder=2).set_gid(
+            f"{gid}|ci")
+    for mask, face, edge, width in ((point & ~open_, color, "white", 0.5), (point & open_, "white", color, 0.9)):
+        if mask.any():
+            xs, ys = (e[mask], p[mask]) if horizontal else (p[mask], e[mask])
+            (line,) = ax.plot(xs, ys, linestyle="none", marker=MODEL_MARKERS[model], markersize=4.5,
+                              markerfacecolor=face, markeredgecolor=edge, markeredgewidth=width, color=color,
+                              zorder=3)
+            line.set_gid(f"{gid}|marker")
+    return int((~point).sum()), int((point & ~bar).sum())
+
+
+def cell_text(ax: Axes, pos: float, text: str, gid: str, *, horizontal: bool = False) -> None:
+    """A label (e.g. 'not run') where a cell has no drawn value: at x = pos, mid-height, vertical; or (horizontal,
+    forest plots) at y = pos, mid-width."""
+    if horizontal:
+        transform, xy, rotation = blended_transform_factory(ax.transAxes, ax.transData), (0.5, pos), 0
+    else:
+        transform, xy, rotation = blended_transform_factory(ax.transData, ax.transAxes), (pos, 0.5), 90
+    ax.text(*xy, text, transform=transform, ha="center", va="center", rotation=rotation, fontsize=FOOTNOTE_FONTSIZE,
+            color="0.35", zorder=4).set_gid(f"{gid}|cell")
+
+
+def p34_footnote(lines: Sequence[str], width_in: float) -> list[str]:
+    """wrap_footnote with a margin for the wider glyphs of the Phase 3-4 footnotes (−, ±)."""
+    return wrap_footnote(lines, width_in * 0.9)
+
+
+def _p34_title(title: str, inputs: FigureInputs) -> str:
+    return title + ("\n[NOT REPORTABLE: --limit or inconsistent input; see caption]" if inputs.not_reportable else "")
+
+
+def _p34_skipped(inputs: FigureInputs, spec: FigureSpec) -> list[str]:
+    return [f"Not shown: {m} (no {spec.source} output)." for m in inputs.skipped]
+
+
+def _p34_where(inputs: FigureInputs, spec: FigureSpec, model: str | None = None) -> str:
+    """The display path of the figure's table (shared) or of `model`'s table."""
+    files = inputs.extra_files if model is None else inputs.tables[model].files
+    return next(_display(f.path) for f in files if f.kind == spec.table)
+
+
+def _p34_caption_tail(caption: str, inputs: FigureInputs, spec: FigureSpec) -> str:
+    parts = [caption, "Models: " + ", ".join(f"{m} = {t.checkpoint}" for m, t in inputs.tables.items()) + "."]
+    if inputs.skipped:
+        parts.append(f"Not shown (no {spec.source} output): " + ", ".join(inputs.skipped) + ".")
+    if inputs.not_reportable:
+        reasons = [n for t in inputs.tables.values() for n in t.notes if "not reportable" in n]
+        reasons += [n for n in inputs.notes if "not reportable" in n]
+        parts.append("NOT REPORTABLE: " + "; ".join(reasons) + ".")
+    return " ".join(parts)
+
+
+def _metas(inputs: FigureInputs) -> list[dict[str, Any]]:
+    return [t.meta for t in inputs.tables.values() if isinstance(t, SourceModel)]
+
+
+def _distinct(values: Iterable[Any]) -> str:
+    """Distinct non-empty values joined by ' | ' (in first-seen order)."""
+    return " | ".join(dict.fromkeys(str(v) for v in values if v not in (None, "")))
+
+
+# --------------------------------------------------------------------------- Phase 3-4 figure kinds
+
+# (benchmark, metric, label); lower-is-better metrics are marked in the panel title
+BENCH_PANELS: tuple[tuple[str, str, str], ...] = (
+    ("mme_perception", "perception_total", "MME perception total"),
+    ("hallusionbench", "all_accuracy", "HallusionBench all-question accuracy"),
+    ("hallusionbench", "pair_accuracy", "HallusionBench pair accuracy"),
+    ("amber_disc", "accuracy", "AMBER disc. accuracy"),
+    ("amber_gen", "hal", "AMBER generative Hal"),
+    ("chair_500", "chair_s", "CHAIR-500 CHAIR_s"),
+    ("vqav2_1000", "accuracy", "VQAv2-1000 accuracy"),
+)
+LOWER_IS_BETTER: frozenset[tuple[str, str]] = frozenset({("amber_gen", "hal"), ("chair_500", "chair_s")})
+CM_PANELS: tuple[tuple[str, str], ...] = (("no_image", "kl"), ("no_image", "flip"), ("shuffle4", "flip"))
+CM_COLUMNS: tuple[tuple[str, str, str, str], ...] = (("raw_diff", "raw_ci_lo", "raw_ci_hi", "raw"),
+                                                     ("matched_diff", "matched_ci_lo", "matched_ci_hi",
+                                                      "margin-matched"))
+DET_FEATURE_SETS: tuple[str, ...] = ("confidence", "cheap", "onepass", "full_v2")
+DET_TEST_SETS: tuple[tuple[str, str], ...] = (("pope_h3a_test", "test POPE H3a"),
+                                              ("amber_disc", "test AMBER discriminative"))
+DET_TASKS: tuple[tuple[str, str, str], ...] = (("fp", "all", "task: FP vs all other answers"),
+                                               ("error", "all", "any error vs correct"))
+CHANCE_AUROC = 0.5
+# (benchmark, scope, metric, label)
+RQ4_PANELS: tuple[tuple[str, str, str, str], ...] = (
+    ("pope", "pooled", "accuracy", "POPE pooled accuracy"),
+    ("mme_perception", "all", "perception_total", "MME perception total"),
+    ("hallusionbench", "all", "pair_accuracy", "HallusionBench pair accuracy"),
+    ("amber_disc", "all", "accuracy", "AMBER discriminative accuracy"),
+    ("amber_gen", "all", "hal", "AMBER generative Hal"),
+    ("chair_500", "all", "chair_s", "CHAIR-500 CHAIR_s"),
+    ("vqav2_1000", "all", "accuracy", "VQAv2-1000 accuracy"),
+)
+RQ4_METHODS: tuple[str, ...] = ("vcd", "pai")
+RQ4_REFERENCE = "greedy"
+METHOD_LABELS: dict[str, str] = {"vcd": "VCD", "pai": "PAI"}
+BOUND_STYLE: dict[str, Any] = {"color": "0.25", "linewidth": 0.8, "linestyle": (0, (4, 2)), "zorder": 1}
+
+
+def regression_bounds(table: pd.DataFrame, where: str) -> dict[tuple[str, str], str]:
+    """{(benchmark, metric): threshold as written} of the rq4_full.csv regression rows (R4.6); FigureInputError if a
+    benchmark's rows disagree or a threshold is not a number."""
+    reg = table[(table["section"] == "regression") & (table["threshold"] != "")]
+    out: dict[tuple[str, str], str] = {}
+    for (bench, metric), d in reg.groupby(["benchmark", "metric"], sort=False):
+        values = sorted(set(d["threshold"]))
+        if len(values) != 1:
+            raise FigureInputError(f"{where}: regression thresholds {values} for {bench} {metric}, expected one")
+        try:
+            float(values[0])
+        except ValueError as e:
+            raise FigureInputError(f"{where}: regression threshold {values[0]!r} is not a number") from e
+        out[(str(bench), str(metric))] = values[0]
+    return out
+
+
+def _better_text(bench: str, metric: str) -> str:
+    return "lower is better" if (bench, metric) in LOWER_IS_BETTER else ""
+
+
+def _lower_sentence(panels: Iterable[tuple[str, str, str]]) -> str:
+    """'Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others.' for (bench, metric,
+    label) panels."""
+    low = [label for bench, metric, label in panels if (bench, metric) in LOWER_IS_BETTER]
+    return f"Lower is better for {', '.join(low)}; higher for the others." if low else "Higher is better."
+
+
+def render_bench_baselines(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 9: the greedy headline metric per benchmark (panel) and model (x) with its 95% CI (analyze_bench)."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    where = _p34_where(inputs, spec)
+    models = list(tables)
+    x = np.arange(len(models), dtype=float)
+    ncols = 4
+    nrows = -(-len(BENCH_PANELS) // ncols)
+    width = 7.5
+    rows_all = pd.concat(tables.values())
+    panels = {(b, mt) for b, mt, _ in BENCH_PANELS}
+    keys = list(zip(rows_all["benchmark"], rows_all["metric"], strict=True))
+    used = rows_all[[k in panels for k in keys]]
+    complete = used[used["status"] == "complete"]
+    units = "; ".join(f"{b}: {_distinct(complete.loc[complete['benchmark'] == b, 'resampling'])}"
+                      for b in dict.fromkeys(p[0] for p in BENCH_PANELS) if (complete["benchmark"] == b).any())
+    n_boot = n_range(complete["n_boot"])
+    footnote = [f"Points: greedy-decoding estimate; bars: 95% percentile bootstrap CIs written by analyze_bench "
+                f"(n_boot={n_boot}; resampled units: {units}). Panel titles: n scored per model. A cell without a "
+                f"complete row is labelled '{NOT_RUN}' (or its status), not drawn.", *_p34_skipped(inputs, spec)]
+    fig = new_figure(width, 0.3 + 2.0 * nrows,
+                     _p34_title("Benchmark baselines: greedy headline metric per benchmark and model", inputs), inputs,
+                     p34_footnote(footnote, width))
+    axes = fig.subplots(nrows, ncols, squeeze=False).ravel()
+    notes: list[str] = []
+    undrawn: list[str] = []
+    listing: list[str] = []
+    for ax, (bench, metric, label) in zip(axes, BENCH_PANELS, strict=False):
+        ns: list[float] = []
+        cells: list[str] = []
+        scales: list[str] = []
+        for i, (m, t) in enumerate(tables.items()):
+            key = f"{spec.fig_id}|{bench}/{metric}|{m}"
+            r = one_row(t, where, benchmark=bench, metric=metric)
+            if r is None or r["status"] != "complete":
+                status = None if r is None else str(r["status"])
+                cell_text(ax, x[i], status_label(status), key)
+                undrawn.append(f"{m} {bench} {metric}: {status_label(status)} "
+                               f"({'no row' if r is None else f'status {status}'})")
+                continue
+            a, b = draw_tagged(ax, [x[i]], [r["estimate"]], [r["ci_lo"]], [r["ci_hi"]], m, key)
+            notes += _missing_notes(m, a, b, where)
+            ns.append(float(r["n_scored"]))
+            cells.append(f"{m} {n_range([r['n_scored']])}")
+            scales.append(str(r["scale"]))
+        sub = "; ".join(s for s in (f"n = {n_range(ns)}", _better_text(bench, metric)) if s)
+        ax.set_title(f"{label}\n{sub}", loc="center")
+        ax.set_xticks(x, models)
+        ax.set_xlim(-0.6, len(models) - 0.4)
+        ax.set_ylabel(_distinct(scales))
+        listing.append(f"{bench} {metric}: " + (", ".join(cells) if cells else "none"))
+    for ax in axes[len(BENCH_PANELS):]:
+        ax.set_axis_off()
+    notes += undrawn
+    caption = (
+        f"Benchmark baselines (greedy decoding): the headline metric per benchmark and model from {where} "
+        "(analyze_bench). Panels: " + "; ".join(f"{label} ({b} {mt})" for b, mt, label in BENCH_PANELS) + ". "
+        f"Error bars: 95% percentile bootstrap CIs written by analyze_bench (n_boot={n_boot}; resampled units: "
+        f"{units}). {_lower_sentence(BENCH_PANELS)} n scored per panel and model: " + "; ".join(listing) + ".")
+    if undrawn:
+        caption += " Cells not drawn: " + "; ".join(undrawn) + "."
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, dict(inputs.record))
+
+
+def render_confidence_matched(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 10: FP - TP per model, raw vs margin-matched, with CIs (analyze_confidence_matched)."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    rows_all = pd.concat(tables.values())
+    x = np.arange(len(CM_COLUMNS), dtype=float)
+    width = 7.5
+    n_bins, n_boot = n_range(rows_all["n_bins"]), n_range(rows_all["n_boot"])
+    resampling = _distinct(rows_all["resampling"])
+    counts = {m: f"{n_range(t['n_fp'])}/{n_range(t['n_tp'])} (TP used {n_range(t['tp_used'])}; "
+                 f"{inputs.tables[m].manifest})" for m, t in tables.items()}
+    footnote = [f"Points: mean(FP) − mean(TP) of the per-question metric, outcomes from the original image. raw: all "
+                f"FP vs all TP; margin-matched: FP vs TP within {n_bins} quantile bins of the FP original yes−no logit "
+                "gap, bins weighted by their FP share. Bars: unpaired bootstrap 95% CIs written by "
+                f"analyze_confidence_matched ({resampling}; n_boot={n_boot}). Thin lines join a model's two points.",
+                "n_FP/n_TP: " + "; ".join(f"{m} {c}" for m, c in counts.items()) + "."]
+    if any(bool(small_group_mask(t["n_fp"], t["n_tp"]).any()) for t in tables.values()):
+        footnote.append(SMALL_N_SENTENCE)
+    footnote += _p34_skipped(inputs, spec)
+    fig = new_figure(width, 2.5, _p34_title("RQ1 FP vs TP, raw vs margin-matched (confidence-confound check)",
+                                            inputs), inputs, p34_footnote(footnote, width))
+    axes = fig.subplots(1, len(CM_PANELS), squeeze=False)[0]
+    notes: list[str] = []
+    hollow_cells: dict[str, list[str]] = {}
+    for ax, (cf, metric) in zip(axes, CM_PANELS, strict=True):
+        ax.axhline(0.0, color="0.6", linewidth=0.6, zorder=1)
+        for m, t in tables.items():
+            key = f"{spec.fig_id}|{cf}/{metric}|{m}"
+            where = _p34_where(inputs, spec, m)
+            off = MODEL_OFFSETS[m]
+            r = one_row(t, where, counterfactual=cf, metric=metric)
+            if r is None:
+                cell_text(ax, float(x.mean()) + off, NOT_RUN, key)
+                notes.append(f"{m}: no {cf} {metric} row in {where} ({NOT_RUN})")
+                continue
+            est, lo, hi = (np.array([r[c[k]] for c in CM_COLUMNS], dtype=float) for k in range(3))
+            hollow = small_group_mask([r["n_fp"]] * len(x), [r["n_tp"]] * len(x))
+            if hollow.any():
+                hollow_cells.setdefault(m, []).append(f"{cf} {metric}")
+            if np.isfinite(est).all():
+                ax.plot(x + off, est, color=MODEL_COLORS[m], linewidth=0.7, alpha=0.5, zorder=1)[0].set_gid(
+                    f"{key}|link")
+            a, b = draw_tagged(ax, x, est, lo, hi, m, key, offset=off, hollow=hollow)
+            notes += _missing_notes(m, a, b, where)
+        ax.set_title(f"{cf}: {METRIC_SHORT[metric]}", loc="center")
+        ax.set_xticks(x, [c[3] for c in CM_COLUMNS])
+        ax.set_xlim(-0.6, len(x) - 0.4)
+        ax.set_ylabel(f"FP − TP difference\n{METRIC_SHORT[metric]}")
+    caption = (
+        "RQ1 FP vs TP contrast, raw and margin-matched (confidence-confound check; analyze_confidence_matched): per "
+        "model, mean(FP) − mean(TP) of the per-question reliance metric for "
+        + ", ".join(f"{cf} {metric}" for cf, metric in CM_PANELS)
+        + ". raw: all FP vs all TP (the pooled analyze_rq1 contrast); margin-matched: each FP compared only with TP "
+        f"whose original yes−no logit gap falls in the same of {n_bins} quantile bins of the FP gaps (edges fixed from "
+        "the full FP sample; TP outside them unused), bins weighted by their FP share. Error bars: unpaired bootstrap "
+        f"95% CIs written by analyze_confidence_matched ({resampling}; n_boot={n_boot}); the edges stay fixed across "
+        "replicates, so the matched CI ignores their uncertainty. n_FP/n_TP per model (S3): "
+        + "; ".join(f"{m} {c}" for m, c in counts.items()) + ".")
+    if hollow_cells:
+        caption += f" {SMALL_N_SENTENCE} Hollow per model: " + "; ".join(
+            f"{m}: {', '.join(c)}" for m, c in hollow_cells.items()) + "."
+    record = {"small_n": {"min_group_n": MIN_GROUP_N, "style": SMALL_N_STYLE, "hollow_points": hollow_cells}}
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, record)
+
+
+def render_detector_final(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 11: final-detector test AUROC with CI by feature set and model; columns test sets, rows tasks."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    metas = _metas(inputs)
+    rows_all = pd.concat(tables.values())
+    x = np.arange(len(DET_FEATURE_SETS), dtype=float)
+    width = 7.5
+    n_boot, resampling = n_range(rows_all["n_boot"]), _distinct(rows_all["resampling"])
+    threshold = n_range([mt.get("small_n_threshold") for mt in metas])
+    not_tested_why = _distinct(r for mt in metas for r in (mt.get("not_tested_on_amber") or []))
+    training = _distinct(mt.get("training_data") for mt in metas)
+    footnote = [f"Points: test AUROC of the final detector; bars: 95% cluster bootstrap CIs written by train_detector "
+                f"({resampling}; n_boot={n_boot}). Dotted line: chance ({CHANCE_AUROC}). Hollow markers: flagged "
+                f"small_n by train_detector (fewer than {threshold} test positives). '{NOT_TESTED}': no row for that "
+                f"feature set ({not_tested_why or 'not in the table'}). Titles: positives/n test per model.",
+                *_p34_skipped(inputs, spec)]
+    fig = new_figure(width, 0.3 + 2.15 * len(DET_TASKS),
+                     _p34_title("RQ3 final detector: test AUROC by feature set", inputs), inputs,
+                     p34_footnote(footnote, width))
+    axes = fig.subplots(len(DET_TASKS), len(DET_TEST_SETS), sharey=True, squeeze=False)
+    notes: list[str] = []
+    listing: list[str] = []
+    hollow_cells: dict[str, list[str]] = {}
+    for i, (label, population, task_label) in enumerate(DET_TASKS):
+        for j, (test_set, set_label) in enumerate(DET_TEST_SETS):
+            ax = axes[i][j]
+            ax.axhline(CHANCE_AUROC, color="0.6", linewidth=0.6, linestyle=":", zorder=1)
+            panel = f"{label}/{population}/{test_set}"
+            absent: dict[int, list[str]] = {}
+            header: list[str] = []
+            for m, t in tables.items():
+                key = f"{spec.fig_id}|{panel}|{m}"
+                where = _p34_where(inputs, spec, m)
+                d = t[(t["label"] == label) & (t["population"] == population) & (t["test_set"] == test_set)
+                      & t["feature_set"].isin(DET_FEATURE_SETS)]
+                v = aligned(d, "feature_set", DET_FEATURE_SETS, ("auroc", "auroc_ci_lo", "auroc_ci_hi"))
+                flags = dict(zip(d["feature_set"], d["small_n"], strict=True))
+                hollow = np.array([bool(flags.get(f, False)) for f in DET_FEATURE_SETS])
+                missing = [k for k, f in enumerate(DET_FEATURE_SETS) if f not in flags]
+                a, b = draw_tagged(ax, x, v["auroc"], v["auroc_ci_lo"], v["auroc_ci_hi"], m, key,
+                                   offset=MODEL_OFFSETS[m], hollow=hollow)
+                notes += _missing_notes(m, a - len(missing), b, where)  # absent rows are labelled, not noted twice
+                for k in missing:
+                    absent.setdefault(k, []).append(m)
+                drawn_hollow = [f for f, h, e in zip(DET_FEATURE_SETS, hollow, v["auroc"], strict=True)
+                                if h and np.isfinite(e)]
+                if drawn_hollow:
+                    hollow_cells.setdefault(m, []).append(f"{panel}: {', '.join(drawn_hollow)}")
+                if not d.empty:
+                    pos = f"{n_range(d['n_test_pos'])}/{n_range(d['n_test'])}"
+                    header.append(f"{m} {pos}")
+                    listing.append(f"{m} {panel}: {pos}")
+            for k, ms in absent.items():
+                fs = DET_FEATURE_SETS[k]
+                if len(ms) == len(tables):
+                    cell_text(ax, x[k], NOT_TESTED, f"{spec.fig_id}|{panel}|{fs}")
+                else:
+                    for m in ms:
+                        cell_text(ax, x[k] + MODEL_OFFSETS[m], NOT_TESTED, f"{spec.fig_id}|{panel}|{fs}|{m}")
+                notes.append(f"{', '.join(ms)}: no {panel} row for feature set {fs} ({NOT_TESTED})")
+            ax.set_title(f"{set_label}: {task_label}\npositives/n: " + ", ".join(header), loc="center")
+            ax.set_xticks(x, list(DET_FEATURE_SETS))
+            ax.set_xlim(-0.6, len(x) - 0.4)
+            if j == 0:
+                ax.set_ylabel(f"test AUROC\n({task_label})")
+            if i == len(DET_TASKS) - 1:
+                ax.set_xlabel("feature set")
+    sets = rows_all[rows_all["feature_set"].isin(DET_FEATURE_SETS)]
+    fs_text = ", ".join(
+        f"{fs} (n_features {n_range(sets.loc[sets['feature_set'] == fs, 'n_features'])}, "
+        f"extra_passes {n_range(sets.loc[sets['feature_set'] == fs, 'extra_passes'])})"
+        for fs in DET_FEATURE_SETS if (sets["feature_set"] == fs).any())
+    test_sets = _distinct(f"{k}: {v}" for mt in metas for k, v in (mt.get("test_sets") or {}).items())
+    hollow_text = "; ".join(f"{m}: {'; '.join(c)}" for m, c in hollow_cells.items()) or "none"
+    caption = (
+        "RQ3 final hallucination detector (train_detector): test AUROC with 95% cluster bootstrap CIs "
+        f"({resampling}; n_boot={n_boot}) by feature set and model. Columns: "
+        + "; ".join(lbl for _, lbl in DET_TEST_SETS) + f" ({test_sets}). Rows: "
+        + "; ".join(f"{lbl} (label {lab}, population {pop})" for lab, pop, lbl in DET_TASKS)
+        + f". Training: {training}. Feature sets: {fs_text}. Positives/n test per panel and model (S3): "
+        + "; ".join(listing) + f". Hollow markers: small_n (fewer than {threshold} test positives): {hollow_text}. "
+        f"'{NOT_TESTED}': {not_tested_why or 'no row for the feature set'}. Dotted line: chance "
+        f"(AUROC {CHANCE_AUROC}).")
+    record = {"small_n": {"threshold": threshold, "style": SMALL_N_STYLE, "hollow_points": hollow_cells}}
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, record)
+
+
+def render_rq4_vs_greedy(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Figure 12: forest plot of method - greedy (paired CIs) per model and headline metric for VCD and PAI, the R4.6
+    regression bounds drawn, cells without a complete row labelled (analyze_rq4_full, section vs_greedy)."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    where = _p34_where(inputs, spec)
+    rows_all = pd.concat(tables.values())
+    bounds = regression_bounds(rows_all, where)
+    models = list(tables)
+    ys = {m: float(len(models) - 1 - i) for i, m in enumerate(models)}
+    width = 7.5
+    vs = rows_all[(rows_all["section"] == "vs_greedy") & (rows_all["compared_to"] == RQ4_REFERENCE)
+                  & rows_all["method"].isin(RQ4_METHODS)]
+    done = vs[vs["status"] == "complete"]
+    n_boot = n_range(done["n_boot"])
+    drawn_bounds = {k: v for k, v in bounds.items() if k in {(p[0], p[2]) for p in RQ4_PANELS}}
+    bound_text = "; ".join(f"{b} {mt} ±{v}" for (b, mt), v in drawn_bounds.items()) or "none"
+    lower = _lower_sentence([(b, mt, label) for b, _, mt, label in RQ4_PANELS])
+    footnote = [f"Points: method − {RQ4_REFERENCE} on the items both have; bars: paired bootstrap 95% CIs written by "
+                f"analyze_rq4_full (n_boot={n_boot}). Solid grey line: no change. Dashed lines: R4.6 regression bounds "
+                f"from rq4_full.csv section regression ({bound_text}). {lower} '{NOT_RUN}': no complete vs_greedy "
+                "row.", *_p34_skipped(inputs, spec)]
+    fig = new_figure(width, 0.3 + 0.95 * len(RQ4_PANELS),
+                     _p34_title(f"RQ4: VCD and PAI minus {RQ4_REFERENCE} per headline metric (paired; R4.5, R4.6)",
+                                inputs), inputs, p34_footnote(footnote, width))
+    axes = fig.subplots(len(RQ4_PANELS), len(RQ4_METHODS), sharex="row", sharey=True, squeeze=False)
+    notes: list[str] = []
+    undrawn: list[str] = []
+    listing: list[str] = []
+    for r, (bench, scope, metric, label) in enumerate(RQ4_PANELS):
+        bound = bounds.get((bench, metric))
+        for c, method in enumerate(RQ4_METHODS):
+            ax = axes[r][c]
+            panel = f"{bench}/{scope}/{metric}/{method}"
+            ax.axvline(0.0, color="0.6", linewidth=0.6, zorder=1)
+            if bound is not None:
+                for sign in (-1.0, 1.0):
+                    ax.axvline(sign * float(bound), **BOUND_STYLE).set_gid(f"{spec.fig_id}|{panel}|bound")
+            scales: list[str] = []
+            for m in models:
+                key = f"{spec.fig_id}|{panel}|{m}"
+                row = one_row(tables[m], where, section="vs_greedy", compared_to=RQ4_REFERENCE, benchmark=bench,
+                              scope=scope, metric=metric, method=method)
+                if row is None or row["status"] != "complete":
+                    status = None if row is None else str(row["status"])
+                    cell_text(ax, ys[m], status_label(status), key, horizontal=True)
+                    why = "no row" if row is None else f"status {status}" + (f": {row['note']}" if row["note"] else "")
+                    undrawn.append(f"{m} {METHOD_LABELS[method]} {bench} {metric}: {status_label(status)} ({why})")
+                    continue
+                a, b = draw_tagged(ax, [ys[m]], [row["diff"]], [row["diff_ci_lo"]], [row["diff_ci_hi"]], m, key,
+                                   horizontal=True)
+                notes += _missing_notes(m, a, b, where)
+                scales.append(str(row["scale"]))
+                listing.append(f"{m} {METHOD_LABELS[method]} {bench}: {n_range([row['n']])}")
+            extra = "; ".join(s for s in (_distinct(scales), _better_text(bench, metric)) if s)
+            ax.set_title(f"{METHOD_LABELS[method]} − {RQ4_REFERENCE}: {label}" + (f" ({extra})" if extra else ""),
+                         loc="left")
+            ax.set_yticks(list(ys.values()), list(ys))
+            ax.set_ylim(-0.6, len(models) - 0.4)
+            ax.xaxis.set_major_locator(MaxNLocator(nbins=6))
+            if r == len(RQ4_PANELS) - 1:
+                ax.set_xlabel(f"method − {RQ4_REFERENCE} (metric units)")
+    notes += undrawn
+    reg = rows_all[(rows_all["section"] == "regression") & rows_all["method"].isin(RQ4_METHODS)
+                   & (rows_all["compared_to"] == RQ4_REFERENCE)]
+    flags = "; ".join(f"{x.model} {METHOD_LABELS[x.method]} {x.benchmark} {x.metric}: {x.regression_flag}"
+                      for x in reg.itertuples() if x.regression_flag) or "none"
+    bases = "; ".join(f"{b} {sc}: {_distinct(done.loc[(done['benchmark'] == b) & (done['scope'] == sc), 'basis'])}"
+                      for b, sc, _, _ in RQ4_PANELS if ((done["benchmark"] == b) & (done["scope"] == sc)).any())
+    caption = (
+        f"RQ4 full evaluation (analyze_rq4_full, {where}, section vs_greedy, status complete): per model and headline "
+        f"metric, VCD and PAI minus {RQ4_REFERENCE} on the items both have, with paired bootstrap 95% CIs "
+        f"(n_boot={n_boot}). Rows: " + "; ".join(f"{label} ({b} {sc} {mt})" for b, sc, mt, label in RQ4_PANELS)
+        + f". Dashed lines: the R4.6 regression bounds ({bound_text}; rq4_full.csv section regression). R4.6 "
+        f"regression flags (on the point estimate): {flags}. Paired bases: {bases}. n per cell: "
+        + "; ".join(listing) + f". {lower} rq4_full.csv names models by key; the checkpoints are the project's.")
+    if undrawn:
+        caption += " Not drawn: " + "; ".join(undrawn) + "."
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, dict(inputs.record))
+
+
 # --------------------------------------------------------------------------- registry
 
 
@@ -1339,7 +2021,33 @@ def rq2_specs() -> tuple[FigureSpec, ...]:
                  for kind, desc, table, extra, load, render, select in kinds)
 
 
-FIGURES: tuple[FigureSpec, ...] = (*rq1_specs(), *rq2_specs())
+def p34_specs() -> tuple[FigureSpec, ...]:
+    return (
+        FigureSpec(fig_id="bench_baselines", kind="bench_baselines",
+                   description="greedy headline metric per benchmark x model with 95% CIs (MME perception total, "
+                               "HallusionBench all / pair accuracy, AMBER disc accuracy, AMBER gen Hal, CHAIR-500 "
+                               "CHAIR_s, VQAv2 accuracy)",
+                   manifest=BENCH_MANIFEST_TEXT, models=MODELS, table="bench_baselines", load=load_shared_inputs,
+                   render=render_bench_baselines, source=P34_SOURCES["bench_baselines"]),
+        FigureSpec(fig_id="rq1_confidence_matched", kind="rq1_confidence_matched",
+                   description="FP - TP difference per model, raw vs margin-matched (quantile bins), with CIs, for "
+                               "no_image (KL, flip) and shuffle4 (flip)",
+                   manifest=POPE_MANIFEST_TEXT, models=MODELS, table="confidence_matched", load=load_per_model_inputs,
+                   render=render_confidence_matched, source=P34_SOURCES["confidence_matched"]),
+        FigureSpec(fig_id="rq3_detector_final", kind="rq3_detector_final",
+                   description="final detector test AUROC with CI by feature set per model: test POPE H3a and test "
+                               "AMBER disc; task FP vs all other answers and any error vs correct",
+                   manifest=POPE_MANIFEST_TEXT, models=MODELS, table="detector_final", load=load_per_model_inputs,
+                   render=render_detector_final, source=P34_SOURCES["detector_final"]),
+        FigureSpec(fig_id="rq4_vs_greedy", kind="rq4_vs_greedy",
+                   description="forest plot of VCD and PAI minus greedy (paired CIs) per model x headline metric, "
+                               "R4.6 regression bounds drawn, cells without a complete row labelled 'not run'",
+                   manifest=RQ4_MANIFEST_TEXT, models=RQ4_MODELS, table="rq4_full", load=load_shared_inputs,
+                   render=render_rq4_vs_greedy, source=P34_SOURCES["rq4_full"]),
+    )
+
+
+FIGURES: tuple[FigureSpec, ...] = (*rq1_specs(), *rq2_specs(), *p34_specs())
 if len({s.fig_id for s in FIGURES}) != len(FIGURES):
     raise RuntimeError("figure ids in FIGURES must be unique")
 
@@ -1379,7 +2087,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--models", nargs="+", choices=MODELS, default=list(MODELS), help="models to include")
     p.add_argument("--results", "--results-root", dest="results", default="results",
                    help="results root holding <model>/rq1/ (analyze_rq1), <model>/rq2/ and rq2_cross_model.json "
-                        "(analyze_rq2) outputs (default results/)")
+                        "(analyze_rq2), bench_baselines/, <model>/rq1/rq1_confidence_matched_*, "
+                        "<model>/rq3/detector_final_* and rq4_full/ outputs (default results/)")
     args = p.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         p.error(f"--limit must be >= 1, got {args.limit}")
@@ -1437,7 +2146,8 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
                 files = save_figure(rendered.fig, out_dir, spec.fig_id)
             notes = [n for t in inputs.tables.values() for n in t.notes] + inputs.notes + rendered.notes
             for t in inputs.tables.values():
-                pope_manifests[f"{t.model}/{t.manifest}"] = t.manifest_sha256
+                if t.pope_manifest:
+                    pope_manifests[f"{t.model}/{t.manifest}"] = t.manifest_sha256
             rec.update(status="rendered", models=list(inputs.tables),
                        manifests_found=sorted({t.manifest for t in inputs.tables.values()}), files=files,
                        inputs=[f.record() for f in inputs.files],

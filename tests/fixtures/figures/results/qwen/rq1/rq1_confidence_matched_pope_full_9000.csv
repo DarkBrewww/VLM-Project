@@ -1,0 +1,10 @@
+model,manifest,counterfactual,metric,n_fp,n_tp,n_clusters_fp,n_clusters_tp,fp_mean,tp_mean,raw_diff,raw_ci_lo,raw_ci_hi,matched_diff,matched_ci_lo,matched_ci_hi,matched_ci_excludes_0,share_of_raw_remaining,tp_used,tp_per_bin,fp_per_bin,n_bins,n_boot,seed,resampling
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,gray,flip,40,300,38,100,0.5,0.8,-0.3,-0.35,-0.24,-0.098,-0.178,-0.028,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,gray,kl,40,300,38,100,0.5,0.73,-0.23,-0.28,-0.17,-0.0747,-0.1547,-0.0047,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,gray,gap_shift,40,300,38,100,0.5,0.66,-0.16,-0.21,-0.1,-0.0513,-0.1313,0.0187,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,shuffle4,flip,40,300,38,100,0.5,0.59,-0.09,-0.14,-0.03,-0.028,-0.108,0.042,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,shuffle4,kl,40,300,38,100,0.5,0.52,-0.02,-0.07,0.04,-0.0047,-0.0847,0.0653,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,shuffle4,gap_shift,40,300,38,100,0.5,0.45,0.05,0.0,0.11,0.0187,-0.0613,0.0887,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,no_image,flip,40,300,38,100,0.5,0.38,0.12,0.07,0.18,0.042,-0.038,0.112,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,no_image,kl,40,300,38,100,0.5,0.31,0.19,0.14,0.25,0.0653,-0.0147,0.1353,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+Qwen/Qwen2.5-VL-3B-Instruct,pope_full_9000,no_image,gap_shift,40,300,38,100,0.5,0.24,0.26,0.21,0.32,0.0887,0.0087,0.1587,False,,210,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key

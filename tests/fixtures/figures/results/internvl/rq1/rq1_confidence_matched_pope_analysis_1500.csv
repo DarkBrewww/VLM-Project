@@ -1,0 +1,10 @@
+model,manifest,counterfactual,metric,n_fp,n_tp,n_clusters_fp,n_clusters_tp,fp_mean,tp_mean,raw_diff,raw_ci_lo,raw_ci_hi,matched_diff,matched_ci_lo,matched_ci_hi,matched_ci_excludes_0,share_of_raw_remaining,tp_used,tp_per_bin,fp_per_bin,n_bins,n_boot,seed,resampling
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,gray,flip,8,90,6,30,0.5,0.789,-0.289,-0.339,-0.229,-0.0943,-0.1743,-0.0243,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,gray,kl,8,90,6,30,0.5,0.719,-0.219,-0.269,-0.159,-0.071,-0.151,-0.001,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,gray,gap_shift,8,90,6,30,0.5,0.649,-0.149,-0.199,-0.089,-0.0477,-0.1277,0.0223,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,shuffle4,flip,8,90,6,30,0.5,0.579,-0.079,-0.129,-0.019,-0.0243,-0.1043,0.0457,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,shuffle4,kl,8,90,6,30,0.5,0.509,-0.009,-0.059,0.051,-0.001,-0.081,0.069,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,shuffle4,gap_shift,8,90,6,30,0.5,0.439,0.061,0.011,0.121,0.0223,-0.0577,0.0923,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,no_image,flip,8,90,6,30,0.5,0.369,0.131,0.081,0.191,0.0457,-0.0343,0.1157,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,no_image,kl,8,90,6,30,0.5,0.299,0.201,0.151,0.261,0.069,-0.011,0.139,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key
+OpenGVLab/InternVL3-2B-hf,pope_analysis_1500,no_image,gap_shift,8,90,6,30,0.5,0.229,0.271,0.221,0.331,0.0923,0.0123,0.1623,False,,61,1/2/3/4/5,1/1/2/2/2,5,1000,0,cluster:item_key

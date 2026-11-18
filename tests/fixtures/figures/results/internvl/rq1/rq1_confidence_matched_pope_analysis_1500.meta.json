@@ -1,0 +1,14 @@
+{
+  "script": "scripts/analyze_confidence_matched.py",
+  "model": "OpenGVLab/InternVL3-2B-hf",
+  "manifest_name": "pope_analysis_1500",
+  "limit": null,
+  "n_bins": 5,
+  "n_boot": 1000,
+  "seed": 0,
+  "manifest": {
+    "name": "pope_analysis_1500",
+    "path": "manifests/pope_analysis_1500.csv",
+    "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+  }
+}

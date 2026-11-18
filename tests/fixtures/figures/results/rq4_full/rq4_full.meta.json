@@ -1,0 +1,48 @@
+{
+  "script": "scripts/analyze_rq4_full.py",
+  "models": [
+    "qwen",
+    "llava"
+  ],
+  "methods": [
+    "vcd",
+    "pai"
+  ],
+  "limit": null,
+  "n_boot": 1000,
+  "seed": 0,
+  "manifests": {
+    "pope_full_9000": {
+      "path": "manifests/pope_full_9000.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "pope_tune_500": {
+      "path": "manifests/pope_tune_500.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "mme_perception": {
+      "path": "manifests/mme_perception.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "hallusionbench": {
+      "path": "manifests/hallusionbench.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "amber_disc": {
+      "path": "manifests/amber_disc.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "amber_gen": {
+      "path": "manifests/amber_gen.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "chair_500": {
+      "path": "manifests/chair_500.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "vqav2_1000": {
+      "path": "manifests/vqav2_1000.csv",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  }
+}

@@ -40,6 +40,10 @@ RQ1_IDS = [f"{k}_{m}" for k in KINDS for m in MANIFESTS]
 RQ2_IDS = ["rq2_knockout", "rq2_knockout_fp_vs_tp", "rq2_attention_fp_vs_tp", "rq2_cross_family"]
 RQ2_KINDS_OF = {"rq2_knockout": ["rq2_band"], "rq2_knockout_fp_vs_tp": ["rq2_knockout", "rq2_contrasts", "rq2_band"],
                 "rq2_attention_fp_vs_tp": ["rq2_attention", "rq2_contrasts"], "rq2_cross_family": ["rq2_band"]}
+P34_IDS = ["bench_baselines", "rq1_confidence_matched", "rq3_detector_final", "rq4_vs_greedy"]
+P34_SOURCES = {"bench_baselines": "analyze_bench", "rq1_confidence_matched": "analyze_confidence_matched",
+               "rq3_detector_final": "train_detector", "rq4_vs_greedy": "analyze_rq4_full"}
+P34_ROOT = ROOT / "tests" / "fixtures" / "figures" / "results"  # tests/fixtures/figures/make_fixtures.py
 
 
 def _load(name: str) -> ModuleType:
@@ -95,12 +99,12 @@ def _manifest(out: Path) -> dict[str, Any]:
 
 
 def test_registry_order_ids_and_style(mf: ModuleType) -> None:
-    assert [s.fig_id for s in mf.FIGURES] == RQ1_IDS + RQ2_IDS  # RQ1 first and unchanged; RQ2 appended
+    assert [s.fig_id for s in mf.FIGURES] == RQ1_IDS + RQ2_IDS + P34_IDS  # RQ1, RQ2 unchanged; Phase 3-4 appended
     for s in mf.FIGURES[:len(RQ1_IDS)]:
         assert s.models == (("qwen", "internvl", "llava") if s.manifest == "pope_analysis_1500" else ("qwen",))
         assert s.table == TABLE_OF_KIND[s.kind] and callable(s.load) and callable(s.render)
         assert s.source == "analyze_rq1" and s.extra_tables == ()
-    for s in mf.FIGURES[len(RQ1_IDS):]:
+    for s in mf.FIGURES[len(RQ1_IDS):len(RQ1_IDS) + len(RQ2_IDS)]:
         assert s.models == ("qwen", "internvl", "llava") and s.manifest == "pope_rq2_300"
         assert s.source == "analyze_rq2" and [s.table, *s.extra_tables] == RQ2_KINDS_OF[s.fig_id]
     assert mf.MODEL_COLORS == {"qwen": "#0072B2", "internvl": "#E69F00", "llava": "#009E73"}  # Okabe-Ito
@@ -240,7 +244,7 @@ def test_parse_bool_column(mf: ModuleType) -> None:
 
 def test_renders_every_figure_with_one_model_missing(full_run: dict[str, Any]) -> None:
     out, man, figs = full_run["out"], full_run["manifest"], full_run["figures"]
-    assert man["n_rendered"] == 8 and man["n_skipped"] == 4 and man["stale_files"] == []
+    assert man["n_rendered"] == 8 and man["n_skipped"] == 4 + len(P34_IDS) and man["stale_files"] == []
     assert man["registry"] == list(figs)
     for fid in RQ2_IDS:  # no analyze_rq2 outputs in this results root
         assert figs[fid]["status"] == "skipped"
@@ -355,7 +359,9 @@ def test_no_results_renders_nothing_and_exits_0(mf: ModuleType, tmp_path: Path) 
     assert all(f["status"] == "skipped" and f["reason"] == "no analyze_rq1 output for any selected model"
                for f in man["figures"][:len(RQ1_IDS)])
     assert all(f["status"] == "skipped" and f["reason"] == "no analyze_rq2 output for any selected model"
-               for f in man["figures"][len(RQ1_IDS):])
+               for f in man["figures"][len(RQ1_IDS):len(RQ1_IDS) + len(RQ2_IDS)])
+    for f in man["figures"][len(RQ1_IDS) + len(RQ2_IDS):]:
+        assert f["status"] == "skipped" and f["reason"] == f"no {P34_SOURCES[f['id']]} output for any selected model"
     assert not list(out.glob("*.png")) and not list(out.glob("*.pdf"))
     assert "no figure rendered" in (out / "make_figures.log").read_text(encoding="utf-8")
 
@@ -596,3 +602,308 @@ def test_rq1_figures_unchanged_when_rq2_outputs_are_present(mf: ModuleType, resu
     assert [f for f in RQ1_IDS + RQ2_IDS if figs[f]["status"] == "rendered"] == RQ1_IDS + RQ2_IDS
     for fid in RQ1_IDS:
         assert figs[fid]["files"] == full_run["figures"][fid]["files"]  # byte-identical RQ1 outputs
+
+
+# --------------------------------------------------------------------------- Phase 3-4 figures (P5-1)
+
+
+def _p34_csv(rel: str) -> pd.DataFrame:
+    return pd.read_csv(P34_ROOT / rel, dtype=str, keep_default_na=False)
+
+
+def _floats(values: Any) -> np.ndarray:
+    return np.array([float(v) for v in values], dtype=float)
+
+
+def _gid_artists(fig: Figure, gid: str) -> list[Any]:
+    return [a for a in fig.findobj() if a.get_gid() == gid]
+
+
+def _all_gids(fig: Figure) -> list[str]:
+    return [g for a in fig.findobj() if (g := a.get_gid())]
+
+
+def plotted(fig: Figure, key: str, horizontal: bool = False) -> tuple[np.ndarray, ...]:
+    """(category positions, estimates, CI low, CI high) that draw_tagged drew under gid `key`, by position."""
+    xy = np.concatenate([ln.get_xydata() for ln in _gid_artists(fig, f"{key}|marker")])
+    if horizontal:
+        xy = xy[:, ::-1]
+    xy = xy[np.argsort(xy[:, 0])]
+    segs = np.array([s for c in _gid_artists(fig, f"{key}|ci") for s in c.get_segments()], dtype=float)
+    if horizontal:
+        segs = segs[:, :, ::-1]
+    segs = segs[np.argsort(segs[:, 0, 0])]
+    np.testing.assert_array_equal(segs[:, 0, 0], xy[:, 0])  # one bar per point, at the point's position
+    return xy[:, 0], xy[:, 1], segs[:, 0, 1], segs[:, 1, 1]
+
+
+def _cell_texts(fig: Figure, key: str) -> list[str]:
+    return [t.get_text() for t in _gid_artists(fig, f"{key}|cell")]
+
+
+def _close(got: np.ndarray, want: Any) -> None:
+    np.testing.assert_allclose(got, _floats(want), rtol=1e-12, atol=0)
+
+
+def _render_p34(mf: ModuleType, fid: str, root: Path = P34_ROOT) -> tuple[Any, Any]:
+    spec = _spec(mf, fid)
+    inputs = spec.load(root, list(spec.models), spec)
+    return inputs, spec.render(inputs, spec)
+
+
+@pytest.fixture(scope="module")
+def p34_run(mf: ModuleType, tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
+    out = tmp_path_factory.mktemp("make_figures_p34_out") / "figures"
+    assert mf.main(["--results", str(P34_ROOT), "--out", str(out)]) == 0
+    manifest = _manifest(out)
+    return {"out": out, "manifest": manifest, "figures": {f["id"]: f for f in manifest["figures"]}}
+
+
+def test_p34_registry_entries(mf: ModuleType) -> None:
+    specs = mf.FIGURES[len(RQ1_IDS) + len(RQ2_IDS):]
+    assert [s.fig_id for s in specs] == P34_IDS
+    for s in specs:
+        assert s.kind == s.fig_id and s.source == P34_SOURCES[s.fig_id] and s.extra_tables == ()
+        assert s.models == (("qwen", "llava") if s.fig_id == "rq4_vs_greedy" else ("qwen", "internvl", "llava"))
+    assert mf.P34_POPE_MANIFESTS == {"qwen": "pope_full_9000", "internvl": "pope_analysis_1500",
+                                     "llava": "pope_analysis_1500"}
+    assert list(mf.DET_FEATURE_SETS) == ["confidence", "cheap", "onepass", "full_v2"]
+    assert [(b, m) for b, m, _ in mf.BENCH_PANELS] == [
+        ("mme_perception", "perception_total"), ("hallusionbench", "all_accuracy"), ("hallusionbench", "pair_accuracy"),
+        ("amber_disc", "accuracy"), ("amber_gen", "hal"), ("chair_500", "chair_s"), ("vqav2_1000", "accuracy")]
+    assert [(b, sc, m) for b, sc, m, _ in mf.RQ4_PANELS] == [
+        ("pope", "pooled", "accuracy"), ("mme_perception", "all", "perception_total"),
+        ("hallusionbench", "all", "pair_accuracy"), ("amber_disc", "all", "accuracy"), ("amber_gen", "all", "hal"),
+        ("chair_500", "all", "chair_s"), ("vqav2_1000", "all", "accuracy")]
+
+
+def test_p34_pure_helpers(mf: ModuleType) -> None:
+    assert [mf.status_label(s) for s in (None, "", "missing", "n/a", "partial")] == [
+        "not run", "not run", "not run", "n/a", "partial: not drawn"]
+    df = pd.DataFrame({"a": ["x", "x", "y"], "b": ["1", "2", "1"]})
+    assert mf.one_row(df, "w", a="y")["b"] == "1" and mf.one_row(df, "w", a="z") is None
+    with pytest.raises(mf.FigureInputError, match="2 rows"):
+        mf.one_row(df, "w", a="x")
+    assert mf.meta_path_of(Path("d/rq4_full.csv")) == Path("d/rq4_full.meta.json")
+    reg = pd.DataFrame({"section": ["regression"] * 3 + ["vs_greedy"], "benchmark": ["mme", "mme", "vqa", "mme"],
+                        "metric": ["total", "total", "acc", "total"], "threshold": ["20", "20", "0.01", "5"]})
+    assert mf.regression_bounds(reg, "w") == {("mme", "total"): "20", ("vqa", "acc"): "0.01"}
+    with pytest.raises(mf.FigureInputError, match="regression thresholds"):
+        mf.regression_bounds(reg.assign(threshold=["20", "25", "0.01", "5"]), "w")
+    fig = Figure()
+    ax = fig.subplots()
+    assert mf.draw_tagged(ax, [0.0, 1.0], [0.5, np.nan], [0.1, 0.2], [0.9, 0.8], "qwen", "g", horizontal=True) == (1, 0)
+    (seg,) = [s for c in _gid_artists(fig, "g|ci") for s in c.get_segments()]
+    np.testing.assert_array_equal(seg, [[0.1, 0.0], [0.9, 0.0]])  # horizontal bar at y = 0 from CI low to high
+
+
+@pytest.mark.parametrize(("change", "message"), [
+    ("drop_ci_hi", "lacks column(s) ['ci_hi']"),
+    ("text_estimate", "column 'estimate' is not numeric"),
+    ("empty_benchmark", "column 'benchmark' has empty cells"),
+])
+def test_read_p34_table_rejects_malformed_tables(mf: ModuleType, tmp_path: Path, change: str, message: str) -> None:
+    df = _p34_csv("bench_baselines/bench_baselines.csv")
+    df = (df.drop(columns=["ci_hi"]) if change == "drop_ci_hi" else
+          df.assign(estimate="high") if change == "text_estimate" else df.assign(benchmark=""))
+    path = tmp_path / "bench_baselines.csv"
+    df.to_csv(path, index=False)
+    with pytest.raises(mf.FigureInputError) as e:
+        mf.read_p34_table(path, "bench_baselines")
+    assert message in str(e.value)
+
+
+def test_read_p34_table_keeps_text_values(mf: ModuleType) -> None:
+    df = mf.read_p34_table(P34_ROOT / "rq4_full" / "rq4_full.csv", "rq4_full")
+    assert "n/a" in set(df["status"]) and "n/a" in set(df["regression_flag"])  # not parsed as missing values
+    assert df["diff"].dtype == float and df.loc[df["status"] == "missing", "diff"].isna().all()
+    assert set(df.loc[df["section"] == "regression", "threshold"]) == {"20", "0.01"}  # kept as written
+
+
+def test_p34_figures_render_and_record_inputs(p34_run: dict[str, Any]) -> None:
+    out, man, figs = p34_run["out"], p34_run["manifest"], p34_run["figures"]
+    assert man["n_rendered"] == len(P34_IDS) and man["stale_files"] == []
+    assert [f for f in figs if figs[f]["status"] == "rendered"] == P34_IDS
+    expected = {
+        "bench_baselines": [("cross-model", "bench_baselines", "bench_baselines/bench_baselines.csv"),
+                            ("cross-model", "meta", "bench_baselines/bench_baselines.meta.json")],
+        "rq1_confidence_matched": [
+            (m, k, f"{m}/rq1/rq1_confidence_matched_{n}{'.csv' if k == 'confidence_matched' else '.meta.json'}")
+            for m, n in (("qwen", "pope_full_9000"), ("internvl", "pope_analysis_1500"))
+            for k in ("confidence_matched", "meta")],
+        "rq3_detector_final": [
+            (m, k, f"{m}/rq3/detector_final_{n}{'.csv' if k == 'detector_final' else '.meta.json'}")
+            for m, n in (("qwen", "pope_full_9000"), ("llava", "pope_analysis_1500"))
+            for k in ("detector_final", "meta")],
+        "rq4_vs_greedy": [("cross-model", "rq4_full", "rq4_full/rq4_full.csv"),
+                          ("cross-model", "meta", "rq4_full/rq4_full.meta.json")],
+    }
+    prefix = "tests/fixtures/figures/results/"
+    for fid in P34_IDS:
+        rec = figs[fid]
+        png, pdf = out / rec["files"]["png"]["name"], out / rec["files"]["pdf"]["name"]
+        assert png.name == f"{fid}.png" and pdf.read_bytes()[:5] == b"%PDF-"
+        assert rec["files"]["png"]["sha256"] == sha256_file(png) and rec["files"]["pdf"]["sha256"] == sha256_file(pdf)
+        with Image.open(png) as im:
+            assert im.info["dpi"] == pytest.approx((300, 300), abs=0.01)
+        assert [(i["model"], i["kind"], i["path"]) for i in rec["inputs"]] == [
+            (m, k, prefix + p) for m, k, p in expected[fid]]
+        for i in rec["inputs"]:  # every input path with its sha256
+            assert i["sha256"] == sha256_file(ROOT / i["path"])
+        assert rec["not_reportable"] is True and "NOT REPORTABLE" not in rec["caption"]  # fixture root only
+        assert rec["command"] == man["command"] and all(rec["git"][k] == man[k] for k in GIT_FIELDS)
+    assert list(figs["rq1_confidence_matched"]["models_skipped"]) == ["llava"]
+    assert "Not shown (no analyze_confidence_matched output): llava." in figs["rq1_confidence_matched"]["caption"]
+    assert list(figs["rq3_detector_final"]["models_skipped"]) == ["internvl"]
+    assert figs["rq4_vs_greedy"]["models"] == ["qwen", "llava"] and figs["rq4_vs_greedy"]["models_skipped"] == {}
+    for fid in ("bench_baselines", "rq4_vs_greedy"):  # benchmark manifests from the meta; placeholders differ
+        shas = figs[fid]["input_manifests_sha256"]
+        assert "mme_perception" in shas and set(shas.values()) == {"0" * 64}
+        assert any("manifest mme_perception sha256 differs from manifests/mme_perception.csv" in n
+                   for n in figs[fid]["notes"])
+    assert set(man["pope_manifests_sha256"]) == {"qwen/pope_full_9000", "internvl/pope_analysis_1500",
+                                                 "llava/pope_analysis_1500"}  # no benchmark entries
+
+
+def test_bench_baselines_plots_the_csv_values(mf: ModuleType) -> None:
+    _, rendered = _render_p34(mf, "bench_baselines")
+    fig, df = rendered.fig, _p34_csv("bench_baselines/bench_baselines.csv")
+    drawn = 0
+    for bench, metric, _ in mf.BENCH_PANELS:
+        for i, m in enumerate(mf.MODELS):
+            row = df[(df["model"] == m) & (df["benchmark"] == bench) & (df["metric"] == metric)].iloc[0]
+            key = f"bench_baselines|{bench}/{metric}|{m}"
+            if row["status"] != "complete":  # llava chair_500: status missing
+                assert (m, bench) == ("llava", "chair_500") and _cell_texts(fig, key) == ["not run"]
+                assert _gid_artists(fig, f"{key}|marker") == []
+                continue
+            pos, est, lo, hi = plotted(fig, key)
+            assert pos.tolist() == [float(i)]
+            _close(est, [row["estimate"]])
+            _close(lo, [row["ci_lo"]])
+            _close(hi, [row["ci_hi"]])
+            drawn += 1
+    assert drawn == 20 and sum(g.endswith("|marker") for g in _all_gids(fig)) == drawn  # amber_disc f1 not drawn
+    assert "llava chair_500 chair_s: not run (status missing)" in rendered.caption
+
+
+def test_confidence_matched_plots_the_csv_values(mf: ModuleType) -> None:
+    inputs, rendered = _render_p34(mf, "rq1_confidence_matched")
+    fig = rendered.fig
+    assert list(inputs.tables) == ["qwen", "internvl"] and list(inputs.skipped) == ["llava"]
+    for cf, metric in mf.CM_PANELS:
+        for m, manifest in (("qwen", "pope_full_9000"), ("internvl", "pope_analysis_1500")):
+            df = _p34_csv(f"{m}/rq1/rq1_confidence_matched_{manifest}.csv")
+            row = df[(df["counterfactual"] == cf) & (df["metric"] == metric)].iloc[0]
+            key = f"rq1_confidence_matched|{cf}/{metric}|{m}"
+            pos, est, lo, hi = plotted(fig, key)
+            np.testing.assert_allclose(pos, np.array([0.0, 1.0]) + mf.MODEL_OFFSETS[m])
+            _close(est, [row["raw_diff"], row["matched_diff"]])
+            _close(lo, [row["raw_ci_lo"], row["matched_ci_lo"]])
+            _close(hi, [row["raw_ci_hi"], row["matched_ci_hi"]])
+            (link,) = _gid_artists(fig, f"{key}|link")
+            _close(link.get_ydata(), [row["raw_diff"], row["matched_diff"]])
+            (marker,) = _gid_artists(fig, f"{key}|marker")  # internvl n_FP = 8 < 10: hollow
+            face = to_rgba(marker.get_markerfacecolor())
+            assert face == (to_rgba("white") if m == "internvl" else to_rgba(mf.MODEL_COLORS[m]))
+    assert sum(g.endswith("|marker") for g in _all_gids(fig)) == 2 * len(mf.CM_PANELS)  # other rows not drawn
+    assert rendered.record["small_n"]["hollow_points"] == {"internvl": [f"{c} {m}" for c, m in mf.CM_PANELS]}
+    assert "qwen 40/300 (TP used 210; pope_full_9000); internvl 8/90 (TP used 61; pope_analysis_1500)" in (
+        rendered.caption)
+
+
+def test_detector_final_plots_the_csv_values(mf: ModuleType) -> None:
+    inputs, rendered = _render_p34(mf, "rq3_detector_final")
+    fig = rendered.fig
+    assert list(inputs.tables) == ["qwen", "llava"] and list(inputs.skipped) == ["internvl"]
+    drawn = 0
+    for label, population, _ in mf.DET_TASKS:
+        for test_set, _ in mf.DET_TEST_SETS:
+            panel = f"{label}/{population}/{test_set}"
+            for m, manifest in (("qwen", "pope_full_9000"), ("llava", "pope_analysis_1500")):
+                df = _p34_csv(f"{m}/rq3/detector_final_{manifest}.csv")
+                d = df[(df["label"] == label) & (df["population"] == population) & (df["test_set"] == test_set)]
+                d = d.set_index("feature_set").reindex([f for f in mf.DET_FEATURE_SETS if f in set(d["feature_set"])])
+                key = f"rq3_detector_final|{panel}|{m}"
+                pos, est, lo, hi = plotted(fig, key)
+                want = [k + mf.MODEL_OFFSETS[m] for k, f in enumerate(mf.DET_FEATURE_SETS) if f in d.index]
+                np.testing.assert_allclose(pos, want)
+                _close(est, d["auroc"])
+                _close(lo, d["auroc_ci_lo"])
+                _close(hi, d["auroc_ci_hi"])
+                drawn += len(d)
+                faces = {to_rgba(ln.get_markerfacecolor()) for ln in _gid_artists(fig, f"{key}|marker")}
+                assert faces == ({to_rgba("white")} if set(d["small_n"]) == {"True"} else
+                                 {to_rgba(mf.MODEL_COLORS[m])})  # llava POPE FP: 10 positives, small_n
+            if test_set == "amber_disc":  # full_v2 has no AMBER rows for any model
+                assert _cell_texts(fig, f"rq3_detector_final|{panel}|full_v2") == ["not tested"]
+    assert drawn == 2 * 2 * (4 + 3)
+    assert sum(len(a.get_xydata()) for a in fig.findobj(Line2D) if (a.get_gid() or "").endswith("|marker")) == drawn
+    assert not any("pred_yes" in g or "cheap_text" in g for g in _all_gids(fig))
+    assert rendered.record["small_n"]["hollow_points"] == {
+        "llava": ["fp/all/pope_h3a_test: confidence, cheap, onepass, full_v2"]}
+
+
+def test_rq4_vs_greedy_plots_the_csv_values(mf: ModuleType) -> None:
+    _, rendered = _render_p34(mf, "rq4_vs_greedy")
+    fig, df = rendered.fig, _p34_csv("rq4_full/rq4_full.csv")
+    ys = {"qwen": 1.0, "llava": 0.0}
+    drawn = 0
+    for bench, scope, metric, _ in mf.RQ4_PANELS:
+        for method in mf.RQ4_METHODS:
+            panel = f"{bench}/{scope}/{metric}/{method}"
+            for m, y in ys.items():
+                row = df[(df["section"] == "vs_greedy") & (df["compared_to"] == "greedy") & (df["model"] == m)
+                         & (df["benchmark"] == bench) & (df["scope"] == scope) & (df["metric"] == metric)
+                         & (df["method"] == method)].iloc[0]
+                key = f"rq4_vs_greedy|{panel}|{m}"
+                if row["status"] != "complete":  # llava AMBER disc / gen: status missing
+                    assert m == "llava" and bench in ("amber_disc", "amber_gen")
+                    assert _cell_texts(fig, key) == ["not run"] and _gid_artists(fig, f"{key}|marker") == []
+                    continue
+                pos, est, lo, hi = plotted(fig, key, horizontal=True)
+                assert pos.tolist() == [y]
+                _close(est, [row["diff"]])
+                _close(lo, [row["diff_ci_lo"]])
+                _close(hi, [row["diff_ci_hi"]])
+                drawn += 1
+            bounds = _gid_artists(fig, f"rq4_vs_greedy|{panel}|bound")
+            reg = df[(df["section"] == "regression") & (df["benchmark"] == bench) & (df["metric"] == metric)]
+            if bench in ("mme_perception", "vqav2_1000"):
+                (thr,) = set(reg["threshold"])
+                assert sorted(b.get_xdata()[0] for b in bounds) == [-float(thr), float(thr)]
+            else:
+                assert bounds == [] and reg.empty
+    assert drawn == 2 * 7 * 2 - 4 and sum(g.endswith("|marker") for g in _all_gids(fig)) == drawn
+    assert not any("rebalance" in g or "random" in g for g in _all_gids(fig))  # other methods and scopes not drawn
+    assert "mme_perception perception_total ±20; vqav2_1000 accuracy ±0.01" in rendered.caption
+    assert "llava VCD amber_disc accuracy: not run (status missing: vcd input missing" in rendered.caption
+    assert "qwen VCD mme_perception perception_total: fail" in rendered.caption
+
+
+def test_p34_malformed_input_exits_1(mf: ModuleType, tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(P34_ROOT, root)
+    p = root / "bench_baselines" / "bench_baselines.csv"
+    pd.read_csv(p, dtype=str, keep_default_na=False).drop(columns=["ci_hi"]).to_csv(p, index=False)
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(root), "--out", str(out)]) == 1
+    assert "lacks column(s) ['ci_hi'] (expected analyze_bench bench_baselines output)" in (
+        out / "make_figures.log").read_text(encoding="utf-8")
+
+
+def test_p34_limit_runs_are_flagged_not_reportable(mf: ModuleType, tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(P34_ROOT, root)
+    for rel in ("qwen/rq1/rq1_confidence_matched_pope_full_9000.meta.json", "rq4_full/rq4_full.meta.json"):
+        meta = json.loads((root / rel).read_text(encoding="utf-8"))
+        meta["limit"] = 5
+        (root / rel).write_text(json.dumps(meta), encoding="utf-8")
+    inputs, rendered = _render_p34(mf, "rq1_confidence_matched", root)
+    assert inputs.not_reportable and not inputs.tables["internvl"].not_reportable
+    assert "NOT REPORTABLE: qwen: analyze_confidence_matched ran with --limit 5 (not reportable)" in rendered.caption
+    assert any("[NOT REPORTABLE" in t for t in _texts(rendered.fig))
+    inputs, rendered = _render_p34(mf, "rq4_vs_greedy", root)
+    assert inputs.flagged and "NOT REPORTABLE: analyze_rq4_full ran with --limit 5" in rendered.caption
+    inputs, _ = _render_p34(mf, "bench_baselines", root)
+    assert not inputs.not_reportable
