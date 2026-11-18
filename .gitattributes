@@ -4,5 +4,8 @@
 manifests/** -text
 results/** -text
 smoke_test/results/** -text
+# Other text files whose sha256 the code pins (a CRLF checkout fails the check; R19/R21 incident, Phase 4).
+# tests/test_gitattributes.py fails if a tracked file pinned in vlmhall/ or scripts/ is missing here.
+external/chair_synonyms.txt -text
 # Shell scripts run on Linux (Kaggle): always LF in the working copy, whatever core.autocrlf says.
 *.sh text eol=lf

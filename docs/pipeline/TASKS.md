@@ -94,7 +94,10 @@ Phase 4 files: docs/pipeline/archive/phase4_{CONTEXT,TASKS,RUNS}.md.
   2. RQ1 leads with the margin-matched reading; R2.5 sentence present; null results kept.
   3. Each section stands alone as a file its owner can revise.
 - Dependencies: P5-1
-- Status: IN PROGRESS (dispatched 2026-11-18, round 3)
+- Status: DONE (2026-11-18); the builder reported PARTIAL only because it may not read the proposal PDF, so the lead did the citation check.
+  - Builder: 00_front, 01_introduction, 02_related_work, 03_setup, 04_rq1 (opens with the margin-matched answer; H9 incl. llava on pope_full_9000; matched tables), 05_rq2 (margin caveat; R2.5 sentence), 12_references. check_report_numbers on the 7 files: 2237 tokens, 0 unmatched, 0 placeholders; 10 figure paths exist; pytest 1106 passed, 1 skipped; ruff clean. Numbering ends at Table 14 / Figure 10 (passed to P5-5b).
+  - Lead citation check (proposal pp. 3, extracted with pymupdf): all 15 proposal references are in 12_references.md with the same authors, titles, venues and years. Added beyond the proposal: Geva et al. 2023 (knockout; midterm open decision) and nostalgebraist 2020 (logit lens), plus the published-number source tags [L15], [OC], [LMMS], [IVL3]. Team to confirm Geva and the logit lens.
+  - Lead spot-check of the abstract: cheap-set detector AMBER FP AUROC qwen 0.913807 (RESULTS line 3085) and llava 0.901292 (line 3172) = the abstract's 0.914 and 0.901; RQ1 matched no_image KL shares 0.168/0.203/0.156 = lines 2806, 2824, 2842.
 
 ## P5-5b: Final report draft, part 2 (benchmarks, RQ3, RQ4, discussion)
 - Type: WRITE
@@ -127,7 +130,8 @@ Phase 4 files: docs/pipeline/archive/phase4_{CONTEXT,TASKS,RUNS}.md.
 - Quick check: `git -c core.autocrlf=true clone <repo root> checks/p5_7_clone` after the change is committed by the lead is the lead's check; the builder runs the new test and `git check-attr -a external/chair_synonyms.txt`.
 - Acceptance: 1. every sha-pinned text file is `-text` (git check-attr shows text: unset); 2. the test passes and fails on a fixture without the entry; 3. pytest and ruff clean.
 - Dependencies: none
-- Status: TODO (waiting for a free builder slot)
+- Status: DONE (2026-11-18).
+  - Builder: .gitattributes adds `external/chair_synonyms.txt -text`; tests/test_gitattributes.py (35 tests) scans 825 tracked files for text files whose sha256 equals a 64-hex literal in vlmhall/ or scripts/ (18 pinned hashes; 1 tracked pinned text file; the rest pin downloaded files in the git-ignored data cache) and fails when the entry is removed; `git check-attr` shows text: unset. pytest 1141 passed, 1 skipped; ruff clean. The working copy was already LF, so it is unchanged.
 
 ## Order
 - Round 1: P5-1 (CPU) + P5-2 (GPU quick check). Round 2: P5-3 + P5-4 (CPU). Round 3: P5-5a + P5-5b. Round 4: P5-6. Then the lead: regenerate figures/, assemble and build reports/final/report.{md,pdf}, fresh-clone check, verification, HANDOFF, commit and push.
