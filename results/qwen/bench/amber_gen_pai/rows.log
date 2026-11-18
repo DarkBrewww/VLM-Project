@@ -18,3 +18,27 @@
 2026-11-17 22:35:08 INFO vlmhall.run_bench: [amber_gen 50/636] 11.94 s per item, ETA 116.6 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
 2026-11-17 22:40:29 INFO vlmhall.run_bench: [amber_gen 75/636] 12.24 s per item, ETA 114.4 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
 2026-11-17 22:47:17 INFO vlmhall.run_bench: [amber_gen 100/636] 13.26 s per item, ETA 118.5 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 08:30:24 INFO vlmhall.run_bench: == amber_gen: 523 item(s), method pai (decode cache on), prompt <question>
+2026-11-18 08:34:39 INFO vlmhall.run_bench: [amber_gen 25/523] 10.18 s per item, ETA 84.5 min; alloc 7.02 GiB, reserved 7.13 GiB, peak 7.07 GiB, free 3.59 of 11.94 GiB
+2026-11-18 08:38:30 INFO vlmhall.run_bench: [amber_gen 50/523] 9.71 s per item, ETA 76.5 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 08:42:31 INFO vlmhall.run_bench: == amber_gen: 466 item(s), method pai (decode cache on), prompt <question>
+2026-11-18 08:46:25 INFO vlmhall.run_bench: [amber_gen 25/466] 9.37 s per item, ETA 68.8 min; alloc 7.02 GiB, reserved 7.14 GiB, peak 7.08 GiB, free 3.58 of 11.94 GiB
+2026-11-18 08:50:20 INFO vlmhall.run_bench: [amber_gen 50/466] 9.38 s per item, ETA 65.1 min; alloc 7.02 GiB, reserved 7.14 GiB, peak 7.08 GiB, free 3.58 of 11.94 GiB
+2026-11-18 08:55:14 INFO vlmhall.run_bench: [amber_gen 75/466] 10.17 s per item, ETA 66.3 min; alloc 7.02 GiB, reserved 7.14 GiB, peak 7.08 GiB, free 3.58 of 11.94 GiB
+2026-11-18 09:00:46 INFO vlmhall.run_bench: [amber_gen 100/466] 10.95 s per item, ETA 66.8 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 09:05:08 INFO vlmhall.run_bench: [amber_gen 125/466] 10.86 s per item, ETA 61.7 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 09:10:44 INFO vlmhall.run_bench: [amber_gen 150/466] 11.29 s per item, ETA 59.4 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 09:14:19 INFO vlmhall.run_bench: [amber_gen 175/466] 10.90 s per item, ETA 52.9 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 09:19:08 INFO vlmhall.run_bench: [amber_gen 200/466] 10.99 s per item, ETA 48.7 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-18 09:23:13 INFO vlmhall.run_bench: [amber_gen 225/466] 10.86 s per item, ETA 43.6 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.10 GiB, free 3.57 of 11.94 GiB
+2026-11-18 09:29:18 INFO vlmhall.run_bench: [amber_gen 250/466] 11.23 s per item, ETA 40.4 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:34:50 INFO vlmhall.run_bench: [amber_gen 275/466] 11.42 s per item, ETA 36.3 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:38:56 INFO vlmhall.run_bench: [amber_gen 300/466] 11.28 s per item, ETA 31.2 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:42:06 INFO vlmhall.run_bench: [amber_gen 325/466] 11.00 s per item, ETA 25.9 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:45:19 INFO vlmhall.run_bench: [amber_gen 350/466] 10.77 s per item, ETA 20.8 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:48:19 INFO vlmhall.run_bench: [amber_gen 375/466] 10.53 s per item, ETA 16.0 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:51:33 INFO vlmhall.run_bench: [amber_gen 400/466] 10.36 s per item, ETA 11.4 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:55:16 INFO vlmhall.run_bench: [amber_gen 425/466] 10.27 s per item, ETA 7.0 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 09:59:12 INFO vlmhall.run_bench: [amber_gen 450/466] 10.22 s per item, ETA 2.7 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 10:01:39 INFO vlmhall.run_bench: [amber_gen 466/466] 10.19 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-18 10:43:13 INFO vlmhall.run_bench: amber_gen: 1004 of 1004 rows done (466 written this run); s per sample 11.006749681274899, s per forward 0.037330930403821336; meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_gen_pai/rows.meta.json

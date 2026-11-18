@@ -1,0 +1,94 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "hallusionbench",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "pai",
+  "method_settings": {
+    "method": "pai",
+    "alpha": 0.2,
+    "gamma": 1.1,
+    "start_layer": 2,
+    "end_layer": null,
+    "first_token": "official",
+    "cfg_cutoff": 0.1,
+    "use_cfg": true,
+    "max_new_tokens": 512,
+    "decoding": "greedy",
+    "decode_cache": null
+  },
+  "limit": null,
+  "rows": {
+    "path": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_pai/rows.csv",
+    "sha256": "daa7c9bec961f2a4b326491388e3be84a3df8e056e874ad83266c726fe5c9184",
+    "n_rows_scored": 1129,
+    "n_selected": 1129,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 1129,
+    "mean_s_per_sample": 0.14728807794508414,
+    "median_s_per_sample": 0.1658,
+    "max_s_per_sample": 0.22419,
+    "mean_forwards": 1.8423383525243577,
+    "s_per_forward": 0.07994626923076924
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "hallusionbench",
+  "scorer_source": "github.com/tianyi-lab/HallusionBench@744007c232c292942c7f80eb61edb2465482da31 utils.py, gpt4v_benchmark.py",
+  "n_rows": 1129,
+  "scores": {
+    "n_questions": 1129,
+    "all_accuracy": 0.6395039858281665,
+    "n_pairs": 455,
+    "pair_accuracy": 0.2989010989010989,
+    "n_figures": 346,
+    "figure_accuracy": 0.3786127167630058
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 3.73046875,
+    "max_memory_allocated_gib": 7.215380668640137,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark all --method pai",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--out",
+    "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench",
+    "--benchmark",
+    "all",
+    "--method",
+    "pai"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "hallusionbench",
+    "path": "C:/Users/Manush/Desktop/VLM Project/checks/r19r21_src_a265d89/manifests/hallusionbench.csv",
+    "sha256": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-18T13:42:14+00:00",
+  "written_at_utc": "2026-11-18T15:43:13+00:00"
+}

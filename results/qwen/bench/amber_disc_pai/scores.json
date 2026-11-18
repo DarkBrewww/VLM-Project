@@ -1,0 +1,158 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "amber_disc",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "pai",
+  "method_settings": {
+    "method": "pai",
+    "alpha": 0.2,
+    "gamma": 1.1,
+    "start_layer": 2,
+    "end_layer": null,
+    "first_token": "official",
+    "cfg_cutoff": 0.1,
+    "use_cfg": true,
+    "max_new_tokens": 512,
+    "decoding": "greedy",
+    "decode_cache": null
+  },
+  "limit": null,
+  "rows": {
+    "path": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_pai/rows.csv",
+    "sha256": "cc28c7106516e6cade7d590dbfd54c12e4b4eda61407010c6ea4e37766c569cc",
+    "n_rows_scored": 14216,
+    "n_selected": 14216,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 14216,
+    "mean_s_per_sample": 0.16539186550365784,
+    "median_s_per_sample": 0.16493,
+    "max_s_per_sample": 0.24055,
+    "mean_forwards": 2.0,
+    "s_per_forward": 0.08269593275182892
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "amber",
+  "scorer_source": "github.com/junyangwang0410/AMBER@534babf6bbfcce2e735c26289dedfb21cef3c939 inference.py, data/relation.json, data/safe_words.txt",
+  "n_rows": 14216,
+  "scores": {
+    "overall": {
+      "n": 14216,
+      "accuracy": 0.8845666854248734,
+      "precision": 0.9054363674234535,
+      "recall": 0.922244616526997,
+      "f1": 0.913763203531452,
+      "n_truth_no": 9427,
+      "n_pred_no": 9602,
+      "n_right_no": 8694
+    },
+    "existence": {
+      "n": 4924,
+      "accuracy": 0.954102355808286,
+      "precision": 1.0,
+      "recall": 0.954102355808286,
+      "f1": 0.9765121596341717,
+      "n_truth_no": 4924,
+      "n_pred_no": 4698,
+      "n_right_no": 4698
+    },
+    "attribute": {
+      "n": 7628,
+      "accuracy": 0.8576297850026219,
+      "precision": 0.841,
+      "recall": 0.8820136339800734,
+      "f1": 0.8610186844125929,
+      "n_truth_no": 3814,
+      "n_pred_no": 4000,
+      "n_right_no": 3364
+    },
+    "state": {
+      "n": 4764,
+      "accuracy": 0.834592779177162,
+      "precision": 0.8247758761206194,
+      "recall": 0.8497061293031066,
+      "f1": 0.837055417700579,
+      "n_truth_no": 2382,
+      "n_pred_no": 2454,
+      "n_right_no": 2024
+    },
+    "number": {
+      "n": 2072,
+      "accuracy": 0.9087837837837838,
+      "precision": 0.8791405550581916,
+      "recall": 0.9478764478764479,
+      "f1": 0.9122155132373433,
+      "n_truth_no": 1036,
+      "n_pred_no": 1117,
+      "n_right_no": 982
+    },
+    "action": {
+      "n": 792,
+      "accuracy": 0.8623737373737373,
+      "precision": 0.8344988344988346,
+      "recall": 0.9040404040404041,
+      "f1": 0.8678787878787879,
+      "n_truth_no": 396,
+      "n_pred_no": 429,
+      "n_right_no": 358
+    },
+    "relation": {
+      "n": 1664,
+      "accuracy": 0.8022836538461539,
+      "precision": 0.6991150442477876,
+      "recall": 0.9172714078374455,
+      "f1": 0.7934714375392341,
+      "n_truth_no": 689,
+      "n_pred_no": 904,
+      "n_right_no": 632
+    }
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 3.73046875,
+    "max_memory_allocated_gib": 7.215380668640137,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark all --method pai",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--out",
+    "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench",
+    "--benchmark",
+    "all",
+    "--method",
+    "pai"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "amber_disc",
+    "path": "C:/Users/Manush/Desktop/VLM Project/checks/r19r21_src_a265d89/manifests/amber_disc.csv",
+    "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-18T13:42:14+00:00",
+  "written_at_utc": "2026-11-18T15:43:13+00:00"
+}

@@ -94,7 +94,7 @@
   },
   "method_seed_rule": null,
   "method_summary": {
-    "n_rows": 74,
+    "n_rows": 500,
     "n_method_not_applied": 0
   },
   "decode_cache": "on",
@@ -114,13 +114,13 @@
     "question_id",
     "method"
   ],
-  "limit": 74,
+  "limit": null,
   "seed": 0,
   "image_mode": "letterbox",
   "device": "cuda",
   "device_map": null,
-  "dtype": "float32",
-  "dtype_this_run": "float32",
+  "dtype": "float16",
+  "dtype_this_run": "float16",
   "dtype_requested": "auto",
   "fallback_dtype": "float32",
   "dtypes_in_rows": [
@@ -129,15 +129,13 @@
   ],
   "dtype_probe": {
     "dtypes_tried": [
-      "float16",
-      "float32"
+      "float16"
     ],
-    "chosen": "float32",
-    "benchmark": "chair_500",
-    "n_probe_items": 1,
+    "chosen": "float16",
+    "benchmark": "amber_gen",
+    "n_probe_items": 2,
     "loaded": [
-      "float16",
-      "float32"
+      "float16"
     ]
   },
   "fallbacks": [],
@@ -145,17 +143,13 @@
   "model_loads_this_run": [
     {
       "dtype": "float16",
-      "load_s": 10.812774600000012
-    },
-    {
-      "dtype": "float32",
-      "load_s": 8.63724749999983
+      "load_s": 14.627002199999993
     }
   ],
   "model_info": {
     "name": "qwen",
     "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
-    "dtype": "float32",
+    "dtype": "float16",
     "device": "cuda",
     "image_side": 448,
     "pad_fill": [
@@ -245,9 +239,9 @@
     "name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
     "vram_total_gib": 11.94000244140625,
     "vram_free_gib_start": 10.767578125,
-    "max_memory_allocated_gib_end": 14.09560251235962,
+    "max_memory_allocated_gib_end": 7.215380668640137,
     "max_memory_allocated_gib_end_per_gpu": [
-      14.09560251235962
+      7.215380668640137
     ],
     "devices_start": [
       {
@@ -260,35 +254,35 @@
     "min_free_gb_required": 9.0
   },
   "latency": {
-    "n_rows": 74,
-    "mean_s_per_sample": 4.82865081081081,
-    "median_s_per_sample": 4.748595,
+    "n_rows": 500,
+    "mean_s_per_sample": 4.935740440000001,
+    "median_s_per_sample": 4.940145,
     "max_s_per_sample": 10.36075,
-    "mean_forwards": 128.0,
-    "s_per_forward": 0.037723834459459454,
-    "mean_new_tokens": 64.0,
+    "mean_forwards": 127.956,
+    "s_per_forward": 0.03857373190784333,
+    "mean_new_tokens": 63.978,
     "max_new_tokens_seen": 64,
-    "s_per_new_token": 0.07544766891891891,
-    "n_stopped_on_eos": 0,
+    "s_per_new_token": 0.07714746381568666,
+    "n_stopped_on_eos": 1,
     "source": "runtime_s / n_forwards / n_new_tokens of this selection's rows in rows.csv (per-sample latency, R4.5)"
   },
   "timing_this_run": {
     "image": {
-      "n": 64,
-      "mean_s": 0.10781884531251507,
-      "median_s": 0.06631620000007388,
-      "max_s": 2.667333100000178
+      "n": 89619,
+      "mean_s": 0.04601227517936941,
+      "median_s": 0.04348909999998796,
+      "max_s": 0.6027558000000113
     },
     "text": {
-      "n": 64,
-      "mean_s": 0.054006109375023925,
-      "median_s": 0.05174515000021529,
-      "max_s": 0.13247339999998076
+      "n": 89619,
+      "mean_s": 0.031847240450128766,
+      "median_s": 0.031370700000024954,
+      "max_s": 0.3870678999999768
     },
     "gate": {
       "device": "cuda",
       "threshold_s": 1.0,
-      "n_slow_image": 1
+      "n_slow_image": 0
     }
   },
   "memory_guard_this_run": {
@@ -299,33 +293,33 @@
     "growth_warn_gib": 1.0,
     "min_free_gib": 0.5,
     "baseline_reserved_gib": {
-      "0": 14.111328125
+      "0": 7.08984375
     },
     "max_reserved_growth_gib": {
-      "0": 0.052734375
+      "0": 0.283203125
     },
     "last": {
       "0": {
-        "allocated_gib": 14.019298076629639,
-        "reserved_gib": 14.1640625,
-        "max_allocated_gib": 14.09560251235962,
-        "free_gib": 0.0,
+        "allocated_gib": 7.024802207946777,
+        "reserved_gib": 7.373046875,
+        "max_allocated_gib": 7.215380668640137,
+        "free_gib": 3.3515625,
         "total_gib": 11.94000244140625
       }
     },
     "warned_growth": false,
-    "n_checks": 1,
-    "aborted": "only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume."
+    "n_checks": 1892,
+    "aborted": null
   },
-  "aborted": "only 0.00 GiB VRAM free on GPU 0 after chair_500 val2014 q477671 (minimum 0.50 GiB; alloc 14.02 GiB, reserved 14.16 GiB, peak 14.10 GiB, free 0.00 of 11.94 GiB): the model no longer fits and Windows spills GPU memory into system RAM, so every forward slows down (S1). Stopping cleanly; the rows written so far are kept. Free VRAM (close apps that use the GPU) and rerun the same command to resume.",
+  "aborted": null,
   "greedy_check": null,
   "counts": {
-    "n_selected": 74,
-    "n_rows_done": 74,
+    "n_selected": 500,
+    "n_rows_done": 500,
     "complete": true,
-    "n_todo_this_run": 1,
-    "n_scored_this_run": 1,
-    "n_rows_written_this_run": 1
+    "n_todo_this_run": 426,
+    "n_scored_this_run": 426,
+    "n_rows_written_this_run": 426
   },
   "dataset": {
     "images": "C:/Users/Manush/Desktop/VLM Project/checks/data_cache/coco/val2014",
@@ -337,7 +331,7 @@
     "meta": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.meta.json",
     "log": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.log"
   },
-  "wall_s_this_run": 34.343157399999654,
+  "wall_s_this_run": 7258.4432525,
   "runs": [
     {
       "started_at_utc": "2026-11-17T23:23:50+00:00",
@@ -398,6 +392,34 @@
       },
       "decode_cache_flag": "on",
       "decode_cache": "on"
+    },
+    {
+      "started_at_utc": "2026-11-18T13:42:14+00:00",
+      "git_commit": null,
+      "git_dirty": null,
+      "git_dirty_paths": null,
+      "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark all --method pai",
+      "device": "cuda",
+      "device_map": null,
+      "dtype": "float16",
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+      "n_items_scored": 426,
+      "n_rows_written": 426,
+      "model_loads": [
+        {
+          "dtype": "float16",
+          "load_s": 14.627002199999993
+        }
+      ],
+      "max_memory_allocated_gib": 7.215380668640137,
+      "fallbacks": [],
+      "aborted": null,
+      "method_stats": {
+        "rows_method_not_applied": 0,
+        "first_token_forwards": 3784
+      },
+      "decode_cache_flag": "on",
+      "decode_cache": "on"
     }
   ],
   "env": {
@@ -415,7 +437,7 @@
     "max_memory_allocated_gib": 0.0,
     "PYTORCH_ENABLE_MPS_FALLBACK": "1"
   },
-  "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark chair_500 --method pai --limit 74",
+  "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark all --method pai",
   "argv": [
     "scripts/run_bench.py",
     "--model",
@@ -423,11 +445,9 @@
     "--out",
     "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench",
     "--benchmark",
-    "chair_500",
+    "all",
     "--method",
-    "pai",
-    "--limit",
-    "74"
+    "pai"
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": {
@@ -438,6 +458,6 @@
   "git_commit": null,
   "git_dirty": null,
   "git_dirty_paths": null,
-  "started_at_utc": "2026-11-17T23:30:18+00:00",
-  "written_at_utc": "2026-11-17T23:30:52+00:00"
+  "started_at_utc": "2026-11-18T13:42:14+00:00",
+  "written_at_utc": "2026-11-18T15:43:13+00:00"
 }

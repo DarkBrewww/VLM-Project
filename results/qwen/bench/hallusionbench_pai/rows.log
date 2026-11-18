@@ -60,3 +60,4 @@ Answer the question using a single word.
 2026-11-17 18:41:27 INFO vlmhall.run_bench: [hallusionbench 1100/1129] 0.17 s per item, ETA 0.1 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
 2026-11-17 18:41:28 INFO vlmhall.run_bench: [hallusionbench 1125/1129] 0.17 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
 2026-11-17 18:41:28 INFO vlmhall.run_bench: [hallusionbench 1129/1129] 0.17 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
+2026-11-18 10:43:12 INFO vlmhall.run_bench: hallusionbench: 1129 of 1129 rows done (0 written this run); s per sample 0.14728807794508414, s per forward 0.07994626923076924; greedy check 10/10 (PASS); meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_pai/rows.meta.json

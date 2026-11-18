@@ -1,0 +1,144 @@
+{
+  "script": "scripts/analyze_rq4_full.py",
+  "device": "cpu (analysis only; no model loaded)",
+  "dtype": null,
+  "limit": null,
+  "models": [
+    "qwen",
+    "llava"
+  ],
+  "inputs": {
+    "published": {
+      "path": "external/published_pope.csv",
+      "sha256": "af94f539ec36925045c0c03ad455aaec886e64116856e01fb3fd1ca7ad9337f0"
+    },
+    "readme": {
+      "path": "external/README.md",
+      "sha256": "1795a452611f19bba819c64e273d514aad922f22f3caa9bea2910739337b81f6"
+    },
+    "our_baselines": [
+      {
+        "model": "qwen",
+        "manifest": "pope_full_9000",
+        "status": "ok",
+        "checkpoint": "Qwen/Qwen2.5-VL-3B-Instruct",
+        "files": {
+          "rows": "results/qwen/rq1/rows.csv",
+          "manifest": "manifests/pope_full_9000.csv"
+        },
+        "sha256": {
+          "rows": "3e9c2cc4b8f2d5bada2d4941e6b788fa088633f10807adeb7071463742ef537c",
+          "manifest": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+        },
+        "notes": [
+          "values computed by this script from the greedy rows results/qwen/rq1/rows.csv (condition original) on pope_full_9000 with analyze_rq1's functions (vlmhall.rq1.prepare, pope_baseline, pope_mean_of_splits; n_boot=1000, seed=0); 'analyze_rq1' in the CI labels names those functions",
+          "manifest manifests/pope_full_9000.csv (results/qwen/rq1/rows.meta.json (manifest pope_full_9000, sha256 checked))"
+        ],
+        "mean_of_splits_ci": "joint bootstrap (vlmhall.rq1.pope_mean_of_splits on the greedy rows)",
+        "source": "greedy rows"
+      },
+      {
+        "model": "llava",
+        "manifest": "pope_full_9000",
+        "status": "ok",
+        "checkpoint": "llava-hf/llava-1.5-7b-hf",
+        "files": {
+          "rows": "results/llava/rq4/greedy/rows.csv",
+          "manifest": "manifests/pope_full_9000.csv"
+        },
+        "sha256": {
+          "rows": "9a1a1462c2385a58d4ebb0dd458c19e5a31101ec7fa8ce32c220654c30a8ac11",
+          "manifest": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
+        },
+        "notes": [
+          "values computed by this script from the greedy rows results/llava/rq4/greedy/rows.csv (condition original) on pope_full_9000 with analyze_rq1's functions (vlmhall.rq1.prepare, pope_baseline, pope_mean_of_splits; n_boot=1000, seed=0); 'analyze_rq1' in the CI labels names those functions",
+          "manifest manifests/pope_full_9000.csv (results/llava/rq4/greedy/rows.meta.json (manifest pope_full_9000, sha256 checked))"
+        ],
+        "mean_of_splits_ci": "joint bootstrap (vlmhall.rq1.pope_mean_of_splits on the greedy rows)",
+        "source": "greedy rows"
+      }
+    ]
+  },
+  "manifests": {
+    "qwen/pope_full_9000": {
+      "name": "pope_full_9000",
+      "sha256_in_summary": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "sha256_frozen_file": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "match": true
+    },
+    "llava/pope_full_9000": {
+      "name": "pope_full_9000",
+      "sha256_in_summary": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "sha256_frozen_file": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+      "match": true
+    }
+  },
+  "tolerance_pts": "3",
+  "compared_metrics": [
+    "accuracy",
+    "f1"
+  ],
+  "definitions": {
+    "per_split": "our value for the split vs the published value for the same split",
+    "mean_of_splits": "mean of our 3 per-split values (adversarial, popular, random), computed by this script",
+    "pooled": "analyze_rq1 'pooled' row: one confusion matrix over all questions of the 3 splits",
+    "unmatched": "published row not classified by this script; not compared"
+  },
+  "status_legend": {
+    "ok": "compared on complete analyze_rq1 output",
+    "partial": "compared, but the analyze_rq1 output is partial or was made with --limit (not reportable)",
+    "pending": "no analyze_rq1 output yet",
+    "incomplete": "analyze_rq1 output lacks the split or value this definition needs",
+    "unmatched": "no matched definition for the published row"
+  },
+  "counts": {
+    "rows": 12,
+    "compared": 12,
+    "compared_ok": 12,
+    "compared_partial": 0,
+    "abs_gap_le_3": 12,
+    "abs_gap_gt_3": 0,
+    "pending": 0,
+    "incomplete": 0,
+    "unmatched": 0
+  },
+  "outputs": {
+    "csv": "results/baselines_phase4/pope_vs_published.csv",
+    "md": "results/baselines_phase4/pope_vs_published.md",
+    "meta": "results/baselines_phase4/pope_vs_published.meta.json"
+  },
+  "table_logic": "scripts/baseline_table.py (baseline_from_rows, build_rows, render_markdown)",
+  "question_limit": null,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_rq4_full.py --model qwen --model llava --data-cache checks/data_cache",
+  "argv": [
+    "scripts/analyze_rq4_full.py",
+    "--model",
+    "qwen",
+    "--model",
+    "llava",
+    "--data-cache",
+    "checks/data_cache"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "dfb9e324dd726117214859efdf4fe5d300f007c8",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-18T15:44:05+00:00",
+  "written_at_utc": "2026-11-18T15:45:17+00:00"
+}

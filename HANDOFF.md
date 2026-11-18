@@ -360,3 +360,122 @@ Benchmark baselines (`results/bench_baselines/bench_baselines.md`):
    - the H9 recheck.
    VCD/PAI on qwen run on the laptop GPU; anything more on llava needs Kaggle.
 3. Freeze Nov 21, then Phase 5 (report, figures, demo) toward Dec 10.
+
+## 2026-11-18: Phase 4 complete (full VCD/PAI evaluation, final detector, H9 recheck; lead, /lead session)
+
+**Phase completed:** Phase 4 at reduced scope (R4.4 dropped at the Phase 3 scope check). All tasks are done:
+- P4-1: KV-cached generation for VCD and PAI.
+- P4-2: one-pass RQ3 features (per-layer image-attention mass and logit lens).
+- P4-3: Kaggle bundle for llava.
+- P4-4: full evaluation table (`scripts/analyze_rq4_full.py`) and H9 recheck.
+- P4-5: final detector.
+- P4-6: detector clipping variant and feature-shift diagnostics.
+
+All runs are DONE:
+- R18: qwen POPE with VCD and PAI.
+- R19: qwen benchmarks with VCD and PAI, on the laptop.
+- R20: llava on Kaggle (greedy POPE 9000, features, VCD/PAI benchmarks).
+- R21: qwen and internvl one-pass features.
+
+One planned piece was not run: llava VCD/PAI on AMBER (R20's quota fallback).
+
+Verification on 2026-11-18: `pytest -q` gives 1074 passed and 1 skipped; `ruff check vlmhall scripts tests` is clean. Committed and pushed to origin/main.
+
+**Requirements:**
+
+| ID | Status |
+|---|---|
+| R4.5 | mostly met. greedy, VCD, PAI and rebalancing are evaluated on qwen and llava across POPE (the 8,500 non-tuning questions), MME perception, HallusionBench, AMBER, CHAIR-500 and VQAv2-1000, with added latency (`results/rq4_full/rq4_full.md`). Open: llava VCD/PAI on AMBER (Kaggle quota) and internvl (stretch, not run). |
+| R4.6 | met. Paired diffs vs greedy (paired bootstrap, plus McNemar on yes/no items) and vs the matched rebalancing control on yes/no benchmarks (N/A on generative ones, stated in the table). Regression flags for MME (within 20 points) and VQAv2 (within 1 point), with raw deltas. |
+| R3.1-R3.4 final | met. 48-feature (full_v2) and one-pass detectors for all three models, tested on POPE H3a and on AMBER discriminative (POPE-trained). P4-6 adds a clipping sensitivity variant. |
+| H9 recheck | met. POPE greedy vs published: 12 of 12 comparisons within 3 points, with the published value inside our 95% CI. qwen pooled F1 85.99 vs 85.9 (line 3428); llava per-split F1 87.52 / 86.23 / 84.20 vs 87.3 / 86.1 / 84.2 (lines 3430-3432), now on pope_full_9000. |
+| R4.4 | dropped (R4.7, Phase 3). |
+| A1 | open, deferred. |
+
+**Key results** (`docs/pipeline/RESULTS.md` lines 3222-3439; display values from `results/rq4_full/rq4_full.md`, in points; paired 95% CIs):
+
+POPE, pooled over the 8,500 questions:
+- **VCD lowers accuracy on both models.**
+  - qwen: 86.26 vs greedy 87.11, diff -0.85 [-1.32, -0.30], McNemar b/c 113/185 (line 3310).
+  - llava: 85.55 vs 86.98, diff -1.42 [-2.13, -0.73], b/c 183/304 (line 3344).
+- **Against the matched yes-ratio control, VCD's loss is larger:** qwen -1.14 [-1.65, -0.61] (line 3369), llava -1.81 [-2.53, -1.14] (line 3383).
+- **PAI leaves POPE unchanged.**
+  - qwen: diff 0.00 [-0.15, +0.14], b/c 9/9 (line 3318).
+  - llava: +0.04 [-0.11, +0.19], b/c 10/7 (line 3352).
+  - It agrees with greedy on 99.8% of answers for both models (lead check, RUNS.md R19).
+  - Against its control, qwen gains +0.12 [+0.01, +0.25] (line 3373).
+
+Generative hallucination:
+- **Both methods raise hallucination on qwen.**
+  - CHAIR-500 CHAIR_s: greedy 11.60, VCD 16.00 (+4.40 [+1.19, +7.80]), PAI 17.60 (+6.00 [+2.60, +9.40]) (lines 3334-3335).
+  - AMBER Hal: greedy 42.93, VCD 56.47 (+13.55 [+10.36, +16.73]), PAI 47.31 (+4.38 [+1.20, +7.77]) (lines 3332-3333).
+- **On llava CHAIR-500, CHAIR_s does not change:** VCD +1.00 [-3.60, +5.20], PAI -0.60 [-4.21, +3.20]. Recall drops by about 2 points under both (lines 3362-3363).
+
+Other benchmarks:
+- **HallusionBench:** the only significant gain is llava VCD on pair accuracy, 16.26 vs 12.31, +3.96 [+1.68, +6.36] (line 3358). It holds against the matched control: +3.74 [+1.32, +6.39] (line 3390). qwen pair accuracy does not move (lines 3324, 3326).
+- **AMBER discriminative (qwen):** VCD -1.35 [-1.68, -1.01] (line 3328); PAI +0.07 [-0.05, +0.19] (line 3330).
+
+Regression checks (R4.6):
+- **VCD fails VQAv2 on both models:**
+  - qwen -3.63 [-5.48, -2.04] (line 3396);
+  - llava -6.09 [-8.13, -4.28] (line 3402).
+- **VCD fails MME on qwen:** -29.7 [-64.6, +7.4] points (line 3392). The flag uses the point estimate; the CI includes 0. It passes on llava: -17.0 (line 3398).
+- **PAI passes every check:** MME qwen -1.1, llava -12.9; VQAv2 qwen -0.07, llava -0.50 (lines 3394, 3400, 3397, 3403).
+
+Added latency per item, same machine:
+- POPE:
+  - qwen (laptop): VCD +0.141 s, PAI +0.041 s, over greedy's 0.133 s (lines 3404-3405).
+  - llava (T4): VCD +0.451 s, PAI +0.201 s, over 0.482 s (lines 3418-3419).
+- CHAIR-500:
+  - qwen: VCD +1.90 s, PAI +3.05 s, over 1.89 s (lines 3414-3415).
+  - llava: VCD +4.29 s, PAI +4.93 s, over 4.38 s (lines 3424-3425).
+
+**Reading.** At the official settings and against greedy decoding:
+- VCD hurts POPE, AMBER-disc and VQAv2, and it hurts qwen's captions.
+- PAI is close to a no-op on yes/no answers and raises qwen's caption hallucination.
+- The one robust gain is VCD on llava's HallusionBench pairs.
+- Neither method reduces object hallucination on POPE, CHAIR or AMBER for these two models (SPEC I5: reported as found).
+
+Final detector (P4-5), FP vs all other answers, AUROC [95% CI]:
+- **POPE H3a test (adversarial questions of test images):**
+  - qwen onepass 0.943 [0.915, 0.966] vs confidence 0.849 (lines 3082, 3078);
+  - internvl full_v2 0.913 [0.849, 0.967] vs 0.771 (lines 3056, 3051);
+  - llava full_v2 0.948 [0.908, 0.979] vs 0.810 (lines 3170, 3165).
+- **AMBER discriminative, POPE-trained, onepass vs confidence:**
+  - qwen 0.884 vs 0.778 (lines 3086, 3084);
+  - llava 0.842 vs 0.724 (lines 3173, 3171);
+  - internvl 0.532 vs 0.792 (lines 3059, 3057). Clipping to the training range lifts it to 0.849 (line 3143). The cause is out-of-range yes_no_mass (lines 3162-3164).
+- **For any error vs correct, the features do not beat confidence:**
+  - POPE: qwen onepass diff -0.014 [-0.036, 0.008] (line 3091).
+  - AMBER: below confidence for every model, e.g. qwen 0.708 vs 0.828 (lines 3095, 3093).
+  - The gain is specific to FP hallucinations.
+
+**Incidents** (TASKS.md incident log):
+- **P4-5:** the AMBER fp label was defined on existence questions only, where every gt is "no". That made fp equal pred_yes and gave a degenerate AUROC of 0.998. One reassignment applied the POPE rule to all items; the degenerate output was overwritten with the user's approval.
+- **P4-3:** five old test assertions pinned the pre-Phase-4 job sets. One reassignment added them to Files.
+- **P4-1:** PAI's cache speedup is 2.3x, against a 5x target (VCD reaches 5.2x). This is a ceiling of the method: the text-only stream is short. Accepted.
+- **Operations (R19/R21):**
+  - The first snapshot export had CRLF line endings, so the CHAIR scorer refused the synonym file; re-exported and verified.
+  - A paused chain's bash subshell survived "Stop" and later started PAI next to VCD, which ended in an OOM with no rows lost. The pause procedure now kills the bash first.
+  - OSError 1455 (Windows commit limit) hit the per-item float32 reload for chair_500 q477671 twice. Fixed by a reboot and a single-item float32 process.
+  - The Claude Code session ended once mid-run (2026-11-18 13:39Z) with no rows lost.
+
+**Deviations from the plan:**
+- **Schedule:** Phase 4 ran Nov 15-18 (PLAN: Nov 4-10). The submitted midterm moved the freeze to Nov 21, which leaves 3 days of slack. The final report is due Dec 10.
+- **Scope:**
+  - llava VCD/PAI on AMBER was dropped by the R20 quota fallback.
+  - internvl VCD/PAI (stretch) was not run.
+  - POPE uses the 8,500 non-tuning questions, per SPEC. The I4 item_key rule would leave 7,975; the table states the gap.
+- **Compute:** R19 ran over 3 days of wall time because of the user's pauses (gaming, overnight) and two OSError 1455 crashes. qwen chair_500 q477671 is float32 under greedy, VCD and PAI (the designed per-item fallback; rows carry a dtype column).
+
+**Known limitations:**
+1. **llava has no VCD/PAI on AMBER**, so the generative comparison on llava rests on CHAIR-500 alone.
+2. **The settings are the official scripts'**, not the papers' stated ones (VCD beta 0.2, T 500; PAI alpha 0.2), and the baseline is greedy, not the papers' sampled decoding. Our negative results do not contradict the papers' gains over sampling.
+3. **CHAIR-500 captions are capped at 64 tokens.** For qwen, 1 of 1,500 captions across greedy, VCD and PAI ends on EOS. AMBER generative is length-confounded (Phase 3, limitation 1).
+4. **llava rows come from Kaggle T4s**, and qwen's from the laptop RTX 5070 Ti. Latency is compared on the same machine only.
+5. **The detector's AMBER transfer depends on feature ranges.** internvl needs clipping, and the error detector stays below confidence on AMBER.
+
+**Recommended next step:**
+1. Freeze on Nov 21.
+2. Phase 5: report, figures and demo toward Dec 10, every number from RESULTS.md.
+3. Optional, on the user's call: llava AMBER VCD/PAI on Kaggle after the quota resets (about 14 GPU-h).

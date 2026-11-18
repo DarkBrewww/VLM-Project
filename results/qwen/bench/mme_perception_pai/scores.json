@@ -1,0 +1,176 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "mme_perception",
+  "model": "qwen",
+  "model_id": "Qwen/Qwen2.5-VL-3B-Instruct",
+  "method": "pai",
+  "method_settings": {
+    "method": "pai",
+    "alpha": 0.2,
+    "gamma": 1.1,
+    "start_layer": 2,
+    "end_layer": null,
+    "first_token": "official",
+    "cfg_cutoff": 0.1,
+    "use_cfg": true,
+    "max_new_tokens": 512,
+    "decoding": "greedy",
+    "decode_cache": null
+  },
+  "limit": null,
+  "rows": {
+    "path": "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_pai/rows.csv",
+    "sha256": "35529e25f51bdb859519b0a3ea00d05696dd801ef8de1b90513bed1576669aef",
+    "n_rows_scored": 2114,
+    "n_selected": 2114,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 2114,
+    "mean_s_per_sample": 0.16479029328287606,
+    "median_s_per_sample": 0.16378500000000001,
+    "max_s_per_sample": 0.24603,
+    "mean_forwards": 2.0,
+    "s_per_forward": 0.08239514664143803
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "mme",
+  "scorer_source": "github.com/BradyFU/Awesome-Multimodal-Large-Language-Models@dd2950902889cd614d4edf606827240166d29381 tools/eval_tool.zip:eval_tool/calculation.py",
+  "n_rows": 2114,
+  "n_rows_scored": 2114,
+  "n_rows_left_out_incomplete_image": 0,
+  "note": "acc+ needs both questions of an image; images with a question missing from the rows (e.g. a --limit run) are left out",
+  "scores": {
+    "subtasks": {
+      "existence": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.9666666666666667,
+        "acc_plus": 0.9333333333333333,
+        "score": 190.0
+      },
+      "count": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.8333333333333334,
+        "acc_plus": 0.6666666666666666,
+        "score": 150.0
+      },
+      "position": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.85,
+        "acc_plus": 0.7333333333333333,
+        "score": 158.33333333333331
+      },
+      "color": {
+        "n_questions": 60,
+        "n_images": 30,
+        "n_other": 0,
+        "acc": 0.9166666666666666,
+        "acc_plus": 0.8333333333333334,
+        "score": 175.0
+      },
+      "posters": {
+        "n_questions": 294,
+        "n_images": 147,
+        "n_other": 0,
+        "acc": 0.891156462585034,
+        "acc_plus": 0.7891156462585034,
+        "score": 168.02721088435374
+      },
+      "celebrity": {
+        "n_questions": 340,
+        "n_images": 170,
+        "n_other": 0,
+        "acc": 0.7794117647058824,
+        "acc_plus": 0.6176470588235294,
+        "score": 139.70588235294116
+      },
+      "scene": {
+        "n_questions": 400,
+        "n_images": 200,
+        "n_other": 0,
+        "acc": 0.8625,
+        "acc_plus": 0.725,
+        "score": 158.75
+      },
+      "landmark": {
+        "n_questions": 400,
+        "n_images": 200,
+        "n_other": 0,
+        "acc": 0.9425,
+        "acc_plus": 0.89,
+        "score": 183.25
+      },
+      "artwork": {
+        "n_questions": 400,
+        "n_images": 200,
+        "n_other": 0,
+        "acc": 0.795,
+        "acc_plus": 0.625,
+        "score": 142.0
+      },
+      "OCR": {
+        "n_questions": 40,
+        "n_images": 20,
+        "n_other": 0,
+        "acc": 0.7,
+        "acc_plus": 0.4,
+        "score": 110.0
+      }
+    },
+    "perception_total": 1575.0664265706282,
+    "n_subtasks": 10,
+    "missing_subtasks": []
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": true,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vram_total_gib": 11.94000244140625,
+    "vram_free_gib": 3.73046875,
+    "max_memory_allocated_gib": 7.215380668640137,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark all --method pai",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "qwen",
+    "--out",
+    "C:/Users/Manush/Desktop/VLM Project/results/qwen/bench",
+    "--benchmark",
+    "all",
+    "--method",
+    "pai"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": {
+    "name": "mme_perception",
+    "path": "C:/Users/Manush/Desktop/VLM Project/checks/r19r21_src_a265d89/manifests/mme_perception.csv",
+    "sha256": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4"
+  },
+  "git_commit": null,
+  "git_dirty": null,
+  "git_dirty_paths": null,
+  "started_at_utc": "2026-11-18T13:42:14+00:00",
+  "written_at_utc": "2026-11-18T15:43:13+00:00"
+}

@@ -1,0 +1,173 @@
+2026-11-18 10:44:05 INFO vlmhall.analyze_rq4_full: command: scripts/analyze_rq4_full.py --model qwen --model llava --data-cache checks/data_cache
+2026-11-18 10:44:06 INFO vlmhall.analyze_rq4_full: POPE selection: pope_full_9000 minus pope_tune_500: 8500 questions {'random': 2834, 'popular': 2833, 'adversarial': 2833}
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     pope            greedy complete 8500/8500 500 row(s) outside the manifest selection ignored
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     pope            vcd    complete 8500/8500 500 row(s) outside the manifest selection ignored
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     pope            pai    complete 8500/8500 500 row(s) outside the manifest selection ignored
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     mme_perception  greedy complete 2114/2114 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     mme_perception  vcd    complete 2114/2114 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     mme_perception  pai    complete 2114/2114 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     hallusionbench  greedy complete 1129/1129 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     hallusionbench  vcd    complete 1129/1129 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     hallusionbench  pai    complete 1129/1129 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     amber_disc      greedy complete 14216/14216 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     amber_disc      vcd    complete 14216/14216 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     amber_disc      pai    complete 14216/14216 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     amber_gen       greedy complete 1004/1004 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     amber_gen       vcd    complete 1004/1004 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     amber_gen       pai    complete 1004/1004 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     chair_500       greedy complete 500/500 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     chair_500       vcd    complete 500/500 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     chair_500       pai    complete 500/500 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     vqav2_1000      greedy complete 1000/1000 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     vqav2_1000      vcd    complete 1000/1000 
+2026-11-18 10:44:50 INFO vlmhall.analyze_rq4_full: qwen     vqav2_1000      pai    complete 1000/1000 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    pope            greedy complete 8500/8500 500 row(s) outside the manifest selection ignored
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    pope            vcd    complete 8500/8500 500 row(s) outside the manifest selection ignored
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    pope            pai    complete 8500/8500 500 row(s) outside the manifest selection ignored
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    mme_perception  greedy complete 2114/2114 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    mme_perception  vcd    complete 2114/2114 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    mme_perception  pai    complete 2114/2114 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    hallusionbench  greedy complete 1129/1129 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    hallusionbench  vcd    complete 1129/1129 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    hallusionbench  pai    complete 1129/1129 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    amber_disc      greedy complete 14216/14216 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    amber_disc      vcd    missing  0/14216 results/llava/bench/amber_disc_vcd/rows.csv not found
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    amber_disc      pai    missing  0/14216 results/llava/bench/amber_disc_pai/rows.csv not found
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    amber_gen       greedy complete 1004/1004 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    amber_gen       vcd    missing  0/1004 results/llava/bench/amber_gen_vcd/rows.csv not found
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    amber_gen       pai    missing  0/1004 results/llava/bench/amber_gen_pai/rows.csv not found
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    chair_500       greedy complete 500/500 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    chair_500       vcd    complete 500/500 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    chair_500       pai    complete 500/500 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    vqav2_1000      greedy complete 1000/1000 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    vqav2_1000      vcd    complete 1000/1000 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava    vqav2_1000      pai    complete 1000/1000 
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random accuracy vcd - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): -0.0081 [-0.0141, -0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): +0.0004 [-0.0007, +0.0014]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random f1 vcd - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): -0.0089 [-0.0165, -0.0012]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): +0.0005 [-0.0007, +0.0019]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular accuracy vcd - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): -0.0074 [-0.0145, -0.0007]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0067 [+0.0028, +0.0113]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular f1 vcd - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): -0.0059 [-0.0140, +0.0017]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0093 [+0.0047, +0.0144]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial accuracy vcd - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): -0.0099 [-0.0173, -0.0025]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0028 [-0.0007, +0.0064]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial f1 vcd - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): -0.0090 [-0.0171, -0.0010]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0046 [+0.0004, +0.0086]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled accuracy vcd - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): -0.0085 [-0.0132, -0.0030]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): +0.0029 [+0.0001, +0.0058]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled f1 vcd - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): -0.0080 [-0.0137, -0.0017]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): +0.0044 [+0.0010, +0.0078]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random accuracy pai - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): +0.0000 [-0.0018, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): -0.0007 [-0.0021, +0.0007]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random f1 pai - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): -0.0002 [-0.0023, +0.0017]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): -0.0010 [-0.0028, +0.0006]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular accuracy pai - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): -0.0004 [-0.0018, +0.0011]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): -0.0011 [-0.0025, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular f1 pai - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): -0.0005 [-0.0024, +0.0012]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): -0.0013 [-0.0030, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial accuracy pai - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): +0.0004 [-0.0014, +0.0021]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): -0.0011 [-0.0028, +0.0004]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial f1 pai - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): +0.0001 [-0.0020, +0.0021]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): -0.0014 [-0.0036, +0.0002]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled accuracy pai - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): +0.0000 [-0.0015, +0.0014]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): -0.0012 [-0.0028, +0.0001]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled f1 pai - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): -0.0002 [-0.0020, +0.0015]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): -0.0015 [-0.0036, -0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all accuracy vcd - greedy (paired on the same n=14216 items (iid:question units resampled, the same draws for both)): -0.0135 [-0.0168, -0.0101]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all f1 vcd - greedy (paired on the same n=14216 items (iid:question units resampled, the same draws for both)): -0.0107 [-0.0131, -0.0081]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant, matched to vcd's yes ratio on the same n=14216 items): +0.0001 [-0.0013, +0.0015]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant, matched to vcd's yes ratio on the same n=14216 items): -0.0004 [-0.0014, +0.0006]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all accuracy pai - greedy (paired on the same n=14216 items (iid:question units resampled, the same draws for both)): +0.0007 [-0.0005, +0.0019]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all f1 pai - greedy (paired on the same n=14216 items (iid:question units resampled, the same draws for both)): +0.0005 [-0.0004, +0.0014]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant, matched to pai's yes ratio on the same n=14216 items): +0.0003 [+0.0000, +0.0006]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant, matched to pai's yes ratio on the same n=14216 items): +0.0002 [-0.0000, +0.0004]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen vqav2_1000 all accuracy vcd - greedy (paired on the same n=1000 items (iid:question units resampled, the same draws for both)): -0.0363 [-0.0548, -0.0204]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen vqav2_1000 all accuracy pai - greedy (paired on the same n=1000 items (iid:question units resampled, the same draws for both)): -0.0007 [-0.0070, +0.0061]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random accuracy vcd - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): -0.0127 [-0.0208, -0.0046]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): +0.0071 [+0.0021, +0.0124]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random f1 vcd - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): -0.0111 [-0.0205, -0.0016]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): +0.0101 [+0.0047, +0.0165]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular accuracy vcd - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): -0.0116 [-0.0212, -0.0035]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0067 [+0.0011, +0.0124]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular f1 vcd - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): -0.0086 [-0.0186, +0.0004]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0105 [+0.0042, +0.0169]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial accuracy vcd - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): -0.0184 [-0.0272, -0.0095]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0028 [-0.0088, +0.0035]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial f1 vcd - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): -0.0142 [-0.0239, -0.0048]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): +0.0017 [-0.0045, +0.0084]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled accuracy vcd - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): -0.0142 [-0.0213, -0.0073]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled accuracy rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): +0.0039 [-0.0006, +0.0090]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled f1 vcd - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): -0.0114 [-0.0193, -0.0034]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled f1 rebalance_vcd - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): +0.0076 [+0.0024, +0.0136]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random accuracy pai - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): +0.0007 [-0.0011, +0.0025]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random f1 pai - greedy (paired on n=2834 random questions of pope_full_9000 minus pope_tune_500): +0.0008 [-0.0013, +0.0028]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular accuracy pai - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): +0.0004 [-0.0011, +0.0021]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular f1 pai - greedy (paired on n=2833 popular questions of pope_full_9000 minus pope_tune_500): +0.0004 [-0.0013, +0.0025]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial accuracy pai - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): +0.0000 [-0.0014, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial f1 pai - greedy (paired on n=2833 adversarial questions of pope_full_9000 minus pope_tune_500): +0.0000 [-0.0018, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled accuracy pai - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): +0.0004 [-0.0011, +0.0019]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled accuracy rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled f1 pai - greedy (paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500): +0.0004 [-0.0013, +0.0022]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled f1 rebalance_pai - greedy (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): +0.0000 [+0.0000, +0.0000]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava vqav2_1000 all accuracy vcd - greedy (paired on the same n=1000 items (iid:question units resampled, the same draws for both)): -0.0609 [-0.0813, -0.0428]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava vqav2_1000 all accuracy pai - greedy (paired on the same n=1000 items (iid:question units resampled, the same draws for both)): -0.0050 [-0.0134, +0.0027]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): -0.0085 [-0.0145, -0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): -0.0094 [-0.0167, -0.0015]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0141 [-0.0219, -0.0078]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0152 [-0.0236, -0.0078]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0127 [-0.0205, -0.0053]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0136 [-0.0218, -0.0050]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): -0.0114 [-0.0165, -0.0061]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): -0.0124 [-0.0183, -0.0061]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): +0.0007 [+0.0000, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope random f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): +0.0008 [+0.0000, +0.0020]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): +0.0007 [+0.0000, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope popular f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): +0.0008 [+0.0000, +0.0020]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): +0.0014 [+0.0004, +0.0032]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope adversarial f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): +0.0015 [+0.0003, +0.0033]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): +0.0012 [+0.0001, +0.0025]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen pope pooled f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): +0.0013 [+0.0001, +0.0029]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant, matched to vcd's yes ratio on the same n=14216 items): -0.0136 [-0.0171, -0.0101]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant, matched to vcd's yes ratio on the same n=14216 items): -0.0103 [-0.0129, -0.0076]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant, matched to pai's yes ratio on the same n=14216 items): +0.0004 [-0.0008, +0.0016]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: qwen amber_disc all f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant, matched to pai's yes ratio on the same n=14216 items): +0.0003 [-0.0006, +0.0012]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): -0.0198 [-0.0275, -0.0113]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the random scope, matched to vcd's yes ratio on the same n=2834 questions): -0.0212 [-0.0298, -0.0117]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0184 [-0.0268, -0.0106]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the popular scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0192 [-0.0288, -0.0106]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0155 [-0.0247, -0.0060]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the adversarial scope, matched to vcd's yes ratio on the same n=2833 questions): -0.0159 [-0.0253, -0.0061]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled accuracy vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): -0.0181 [-0.0253, -0.0114]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled f1 vcd - rebalance_vcd (greedy's yes-no logit gap + one constant for the pooled scope, matched to vcd's yes ratio on the same n=8500 questions): -0.0190 [-0.0271, -0.0113]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): +0.0007 [-0.0011, +0.0025]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope random f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the random scope, matched to pai's yes ratio on the same n=2834 questions): +0.0008 [-0.0013, +0.0028]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): +0.0004 [-0.0011, +0.0021]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope popular f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the popular scope, matched to pai's yes ratio on the same n=2833 questions): +0.0004 [-0.0013, +0.0025]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): +0.0000 [-0.0014, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope adversarial f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the adversarial scope, matched to pai's yes ratio on the same n=2833 questions): +0.0000 [-0.0018, +0.0018]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled accuracy pai - rebalance_pai (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): +0.0004 [-0.0011, +0.0019]
+2026-11-18 10:45:16 INFO vlmhall.analyze_rq4_full: llava pope pooled f1 pai - rebalance_pai (greedy's yes-no logit gap + one constant for the pooled scope, matched to pai's yes ratio on the same n=8500 questions): +0.0004 [-0.0013, +0.0022]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: qwen pope_full_9000: ok (values computed by this script from the greedy rows results/qwen/rq1/rows.csv (condition original) on pope_full_9000 with analyze_rq1's functions (vlmhall.rq1.prepare, pope_baseline, pope_mean_of_splits; n_boot=1000, seed=0); 'analyze_rq1' in the CI labels names those functions; manifest manifests/pope_full_9000.csv (results/qwen/rq1/rows.meta.json (manifest pope_full_9000, sha256 checked)))
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000: ok (values computed by this script from the greedy rows results/llava/rq4/greedy/rows.csv (condition original) on pope_full_9000 with analyze_rq1's functions (vlmhall.rq1.prepare, pope_baseline, pope_mean_of_splits; n_boot=1000, seed=0); 'analyze_rq1' in the CI labels names those functions; manifest manifests/pope_full_9000.csv (results/llava/rq4/greedy/rows.meta.json (manifest pope_full_9000, sha256 checked)))
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: qwen pope_full_9000 f1 average pooled: ours=85.98517077914185 published=85.9 gap=0.08517077914185 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: qwen pope_full_9000 accuracy average pooled: ours=87.18888888888889 published=87.2 gap=-0.01111111111111 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 random per_split: ours=87.51824817518248 published=87.3 gap=0.21824817518248 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 popular per_split: ours=86.2279755483639 published=86.1 gap=0.1279755483639 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 adversarial per_split: ours=84.19943820224719 published=84.2 gap=-0.00056179775281 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 average mean_of_splits: ours=85.98188730859785 published=85.9 gap=0.08188730859785 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 average mean_of_splits: ours=85.98188730859785 published=85.9 gap=0.08188730859785 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 average pooled: ours=85.9600908113275 published=85.9 gap=0.0600908113275 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 average mean_of_splits: ours=85.98188730859785 published=85.90 gap=0.08188730859785 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 average pooled: ours=85.9600908113275 published=85.87 gap=0.0900908113275 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 f1 average pooled: ours=85.9600908113275 published=86.1 gap=-0.1399091886725 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: llava pope_full_9000 accuracy average pooled: ours=86.94444444444445 published=87.0 gap=-0.05555555555555 |gap|<=3=True in_ci=True [ok]
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: counts: {'rows': 12, 'compared': 12, 'compared_ok': 12, 'compared_partial': 0, 'abs_gap_le_3': 12, 'abs_gap_gt_3': 0, 'pending': 0, 'incomplete': 0, 'unmatched': 0}
+2026-11-18 10:45:17 INFO vlmhall.baseline_table: wrote results/baselines_phase4/pope_vs_published.csv, results/baselines_phase4/pope_vs_published.md, results/baselines_phase4/pope_vs_published.meta.json
+2026-11-18 10:45:17 INFO vlmhall.analyze_rq4_full: wrote results/rq4_full/rq4_full.csv (644 rows), results/rq4_full/rq4_full.md, the .meta.json and the H9 recheck in results/baselines_phase4

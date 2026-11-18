@@ -167,6 +167,9 @@ Phase 3 files: docs/pipeline/archive/phase3_{CONTEXT,TASKS,RUNS,SCOPE_CHECK}.md.
 - Status: DONE (2026-11-15).
   - Builder: scripts/analyze_rq4_full.py; baseline_table.py gains --greedy-rows/--greedy-manifest (default CSV byte-identical); 20 tests + fixtures; pytest 918 passed, 1 skipped; ruff clean.
   - Quick check (checks/p4_4/): 644 rows, POPE n 8,500 per model; llava pooled vcd acc 0.8555 / F1 0.8486, pai 0.8701 / 0.8604; qwen vcd partial (R18 was writing).
+  - Final table (lead, 2026-11-18, after R18-R20 DONE): `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/analyze_rq4_full.py --model qwen --model llava --data-cache checks/data_cache` (log docs/pipeline/logs/P4_rq4_full.log), exit 0 in 72 s; results/rq4_full (644 rows) and results/baselines_phase4. Status counts: value 212 complete, 16 missing (only llava amber_disc/amber_gen vcd/pai, the R20 quota fallback), 32 n/a (rebalancing on generative benchmarks). H9: 12/12 compared, all within 3 points, published value inside our CI.
+  - Lead spot-checks: qwen pai POPE pooled recomputed from results/qwen/rq4/pai/rows.csv on pope_full_9000 minus pope_tune_500: n 8500, acc 0.871059, F1 0.858581 = the table; qwen chair_500 pai CHAIR_s 0.176 = run_bench's scores.json. qwen CHAIR-500 captions under greedy/vcd/pai have the same length (64 tokens) and repetition share (0.26/0.23/0.25), so the higher CHAIR under vcd/pai is not degenerate output (SPEC I5: a negative result).
+  - Registered: RESULTS.md lines 3222-3439 (218 rows, complete cells only), written by checks/results_rows_rq4_full.py from rq4_full.csv and pope_vs_published.csv; the block equals the generator output.
   - Lead spot-check: llava vcd pooled on the 8,500, recomputed independently with pandas: n 8500, acc 0.855529, F1 0.848619 = the table.
 
 ## P4-5: Final detector (R3 final)

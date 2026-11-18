@@ -85,3 +85,4 @@ Answer the question using a single word.
 2026-11-17 18:38:09 INFO vlmhall.run_bench: [mme_perception 2075/2114] 0.20 s per item, ETA 0.1 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
 2026-11-17 18:38:13 INFO vlmhall.run_bench: [mme_perception 2100/2114] 0.20 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
 2026-11-17 18:38:16 INFO vlmhall.run_bench: [mme_perception 2114/2114] 0.20 s per item, ETA 0.0 min; alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
+2026-11-18 10:43:12 INFO vlmhall.run_bench: mme_perception: 2114 of 2114 rows done (0 written this run); s per sample 0.16479029328287606, s per forward 0.08239514664143803; greedy check 10/10 (PASS); meta C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_pai/rows.meta.json
