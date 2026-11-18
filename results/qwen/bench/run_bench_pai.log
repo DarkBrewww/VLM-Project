@@ -822,3 +822,31 @@ Answer the question using a single word.
 2026-11-17 20:33:03 INFO vlmhall.run_bench: [amber_gen 300/1004] 12.67 s per item, ETA 148.7 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
 2026-11-17 20:38:28 INFO vlmhall.run_bench: [amber_gen 325/1004] 12.70 s per item, ETA 143.7 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
 2026-11-17 20:43:42 INFO vlmhall.run_bench: [amber_gen 350/1004] 12.69 s per item, ETA 138.3 min; alloc 7.02 GiB, reserved 7.37 GiB, peak 7.22 GiB, free 3.35 of 11.94 GiB
+2026-11-17 22:24:55 INFO vlmhall.run_bench: command: scripts/run_bench.py --model qwen --out 'C:/Users/Manush/Desktop/VLM Project/results/qwen/bench' --benchmark all --method pai
+2026-11-17 22:24:55 INFO vlmhall.run_bench: git at start: {'git_commit': None, 'git_dirty': None, 'git_dirty_paths': None}
+2026-11-17 22:24:55 INFO vlmhall.io: resuming: 2114 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\mme_perception_pai\rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: mme_perception: 0 of 2114 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/mme_perception_pai/rows.csv
+2026-11-17 22:24:55 INFO vlmhall.io: resuming: 1129 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\hallusionbench_pai\rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: hallusionbench: 0 of 1129 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/hallusionbench_pai/rows.csv
+2026-11-17 22:24:55 INFO vlmhall.io: resuming: 14216 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_disc_pai\rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: amber_disc: 0 of 14216 selected item(s) to score (limit None) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_disc_pai/rows.csv
+2026-11-17 22:24:55 INFO vlmhall.io: resuming: 368 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_gen_pai\rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: amber_gen: 636 of 1004 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/amber_gen_pai/rows.csv
+2026-11-17 22:24:55 INFO vlmhall.io: resuming: 74 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\chair_500_pai\rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: chair_500: 426 of 500 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/chair_500_pai/rows.csv
+2026-11-17 22:24:55 INFO vlmhall.io: resuming: 0 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\vqav2_1000_pai\rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: vqav2_1000: 1000 of 1000 selected item(s) to score (limit None, decode cache on) -> C:/Users/Manush/Desktop/VLM Project/results/qwen/bench/vqav2_1000_pai/rows.csv
+2026-11-17 22:24:55 INFO vlmhall.run_bench: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB at start
+2026-11-17 22:24:55 INFO vlmhall.run_bench: env: {'python': '3.12.10', 'platform': 'Windows-11-10.0.26200-SP0', 'torch': '2.14.1+cu130', 'cuda': '13.0', 'cuda_available': True, 'transformers': '5.17.0', 'datasets': '5.0.1', 'device': 'cuda', 'gpu_name': 'NVIDIA GeForce RTX 5070 Ti Laptop GPU', 'vram_total_gib': 11.94000244140625, 'vram_free_gib': 10.767578125, 'max_memory_allocated_gib': 0.0, 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
+2026-11-17 22:24:55 INFO vlmhall.device: GPU NVIDIA GeForce RTX 5070 Ti Laptop GPU: 10.77 GiB free of 11.94 GiB
+2026-11-17 22:25:10 INFO vlmhall.models: loaded Qwen/Qwen2.5-VL-3B-Instruct: 3.75B params, float16 on cuda (device_map None, placement {}), attention=sdpa, image processor=Qwen2VLImageProcessor, 36 LLM layers, image mode letterbox
+2026-11-17 22:25:10 INFO vlmhall.run_bench: loaded qwen in float16 in 15.0 s (device_map None)
+2026-11-17 22:25:11 INFO vlmhall.device: dtype float16 gives finite logits on the probe
+2026-11-17 22:25:11 INFO vlmhall.run_bench: token ids: {'yes': {'Yes': [9454], 'yes': [9693], ' Yes': [7414]}, 'no': {'No': [2753], 'no': [2152], ' No': [2308]}, 'yes_ids_used': [7414, 9454, 9693], 'no_ids_used': [2152, 2308, 2753]}; 36 LLM layers
+2026-11-17 22:25:11 INFO vlmhall.device: GPU 0 memory after warm-up (guard baseline): alloc 7.02 GiB, reserved 7.09 GiB, peak 7.07 GiB, free 3.64 of 11.94 GiB
+2026-11-17 22:25:11 INFO vlmhall.io: resuming: 368 rows already in C:\Users\Manush\Desktop\VLM Project\results\qwen\bench\amber_gen_pai\rows.csv
+2026-11-17 22:25:11 INFO vlmhall.run_bench: == amber_gen: 636 item(s), method pai (decode cache on), prompt <question>
+2026-11-17 22:30:35 INFO vlmhall.run_bench: [amber_gen 25/636] 12.96 s per item, ETA 131.9 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-17 22:35:08 INFO vlmhall.run_bench: [amber_gen 50/636] 11.94 s per item, ETA 116.6 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-17 22:40:29 INFO vlmhall.run_bench: [amber_gen 75/636] 12.24 s per item, ETA 114.4 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
+2026-11-17 22:47:17 INFO vlmhall.run_bench: [amber_gen 100/636] 13.26 s per item, ETA 118.5 min; alloc 7.02 GiB, reserved 7.16 GiB, peak 7.09 GiB, free 3.57 of 11.94 GiB
