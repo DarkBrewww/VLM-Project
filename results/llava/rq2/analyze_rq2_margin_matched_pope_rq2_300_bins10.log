@@ -1,0 +1,6 @@
+2026-11-21 16:06:38 INFO vlmhall.analyze_rq2_margin_matched: command: scripts/analyze_rq2_margin_matched.py --model llava --n-bins 10
+2026-11-21 16:06:38 INFO vlmhall.analyze_rq2_margin_matched: llava on pope_rq2_300: 300 questions (44 FP, 115 TP), 32 layers, 10 bins
+2026-11-21 16:06:38 INFO vlmhall.analyze_rq2_margin_matched: raw drop contrast vs /home/claude/vlm-project/results/llava/rq2/rq2_contrasts_by_layer.csv: {'against': '/home/claude/vlm-project/results/llava/rq2/rq2_contrasts_by_layer.csv', 'layers_compared': 32, 'layers_expected': 32, 'max_abs_deviation': 9.8879238130678e-17, 'group_counts_match': True, 'passed': True}
+2026-11-21 16:06:38 INFO vlmhall.analyze_rq2_margin_matched: gap_shift: CI excludes 0 at 16 of 32 layers raw, 1 matched (1.60 expected by chance); largest matched +0.0483 at layer 15 [-0.0055, +0.0787]; mean |diff| raw 0.0123, matched 0.0056
+2026-11-21 16:06:38 INFO vlmhall.analyze_rq2_margin_matched: drop: CI excludes 0 at 21 of 32 layers raw, 20 matched (1.60 expected by chance); largest matched -0.3624 at layer 14 [-0.4125, -0.3084]; mean |diff| raw 0.0166, matched 0.0232
+2026-11-21 16:06:38 INFO vlmhall.analyze_rq2_margin_matched: wrote /home/claude/vlm-project/results/llava/rq2/rq2_margin_matched_pope_rq2_300_bins10.csv (64 rows) and its .meta.json

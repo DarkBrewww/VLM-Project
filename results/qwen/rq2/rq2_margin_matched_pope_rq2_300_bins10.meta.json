@@ -1,0 +1,282 @@
+{
+  "script": "scripts/analyze_rq2_margin_matched.py",
+  "model": "qwen",
+  "manifest_name": "pope_rq2_300",
+  "limit": null,
+  "n_questions": 300,
+  "n_layers": 36,
+  "n_bins": 10,
+  "n_boot": 1000,
+  "seed": 0,
+  "inputs": {
+    "/home/claude/vlm-project/results/qwen/rq2/rows.csv": "b2db2d6ed7080b71099de12e65237a5d069e3895f50ac86f4a14d41e9739da22",
+    "/home/claude/vlm-project/manifests/pope_rq2_300.csv": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab",
+    "/home/claude/vlm-project/results/qwen/rq2/rq2_contrasts_by_layer.csv": "486a0a05e0100967619dae5267c9a42fb3c3ea0ba9fe219f77ebe0fe76d7f4d3"
+  },
+  "outcome_counts": {
+    "TN": 161,
+    "TP": 115,
+    "FP": 24
+  },
+  "fp_gap_bin_edges": [
+    0.008747100830078125,
+    0.1264972686767578,
+    0.18805198669433598,
+    0.24410095214843466,
+    0.7052833557128885,
+    0.751902580261234,
+    1.4100002288818352,
+    1.6472335815429688,
+    1.9536525726318377,
+    2.175933265686034,
+    5.1857147216796875
+  ],
+  "bin_balance": [
+    {
+      "bin": 1,
+      "lo": 0.008747100830078125,
+      "hi": 0.1264972686767578,
+      "n_fp": 2,
+      "n_tp": 0,
+      "fp_mean_gap": 0.039184570312498224,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 2,
+      "lo": 0.1264972686767578,
+      "hi": 0.18805198669433598,
+      "n_fp": 3,
+      "n_tp": 0,
+      "fp_mean_gap": 0.1347344716389974,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 3,
+      "lo": 0.18805198669433598,
+      "hi": 0.24410095214843466,
+      "n_fp": 2,
+      "n_tp": 0,
+      "fp_mean_gap": 0.22208499908447443,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 4,
+      "lo": 0.24410095214843466,
+      "hi": 0.7052833557128885,
+      "n_fp": 3,
+      "n_tp": 0,
+      "fp_mean_gap": 0.4619083404540992,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 5,
+      "lo": 0.7052833557128885,
+      "hi": 0.751902580261234,
+      "n_fp": 2,
+      "n_tp": 0,
+      "fp_mean_gap": 0.7285804748535192,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 6,
+      "lo": 0.751902580261234,
+      "hi": 1.4100002288818352,
+      "n_fp": 2,
+      "n_tp": 11,
+      "fp_mean_gap": 0.9812202453613335,
+      "tp_mean_gap": 1.1061989177357072
+    },
+    {
+      "bin": 7,
+      "lo": 1.4100002288818352,
+      "hi": 1.6472335815429688,
+      "n_fp": 3,
+      "n_tp": 2,
+      "fp_mean_gap": 1.5649293263753243,
+      "tp_mean_gap": 1.4330520629882848
+    },
+    {
+      "bin": 8,
+      "lo": 1.6472335815429688,
+      "hi": 1.9536525726318377,
+      "n_fp": 2,
+      "n_tp": 9,
+      "fp_mean_gap": 1.780777931213379,
+      "tp_mean_gap": 1.7977127499050556
+    },
+    {
+      "bin": 9,
+      "lo": 1.9536525726318377,
+      "hi": 2.175933265686034,
+      "n_fp": 2,
+      "n_tp": 2,
+      "fp_mean_gap": 2.072779655456543,
+      "tp_mean_gap": 2.1214466094970703
+    },
+    {
+      "bin": 10,
+      "lo": 2.175933265686034,
+      "hi": 5.1857147216796875,
+      "n_fp": 3,
+      "n_tp": 45,
+      "fp_mean_gap": 3.280580520629883,
+      "tp_mean_gap": 3.940843921237522
+    }
+  ],
+  "tp_outside_fp_range": 46,
+  "summary": {
+    "gap_shift": {
+      "n_layers": 36,
+      "expected_by_chance": 1.8,
+      "raw_ci_excludes_0": 16,
+      "matched_ci_excludes_0": 2,
+      "raw_layers_excluding_0": [
+        2,
+        3,
+        8,
+        9,
+        10,
+        14,
+        17,
+        19,
+        20,
+        21,
+        22,
+        27,
+        29,
+        30,
+        33,
+        34
+      ],
+      "matched_layers_excluding_0": [
+        19,
+        25
+      ],
+      "largest_raw": {
+        "layer": 8,
+        "diff": 0.07993510564168133
+      },
+      "largest_matched": {
+        "layer": 19,
+        "diff": -0.04909461917299276,
+        "ci": [
+          -0.08245963751634247,
+          -0.013086480862133383
+        ]
+      },
+      "mean_abs_raw": 0.01765880321726894,
+      "mean_abs_matched": 0.009992093483339423
+    },
+    "drop": {
+      "n_layers": 36,
+      "expected_by_chance": 1.8,
+      "raw_ci_excludes_0": 23,
+      "matched_ci_excludes_0": 16,
+      "raw_layers_excluding_0": [
+        0,
+        1,
+        2,
+        4,
+        5,
+        7,
+        8,
+        10,
+        12,
+        13,
+        14,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        24,
+        25,
+        26,
+        27,
+        30,
+        32
+      ],
+      "matched_layers_excluding_0": [
+        1,
+        2,
+        4,
+        5,
+        8,
+        12,
+        13,
+        14,
+        17,
+        18,
+        19,
+        22,
+        24,
+        25,
+        26,
+        27
+      ],
+      "largest_raw": {
+        "layer": 8,
+        "diff": 0.09102092108799043
+      },
+      "largest_matched": {
+        "layer": 25,
+        "diff": -0.12145640334605061,
+        "ci": [
+          -0.16170563395450227,
+          -0.10085149351291174
+        ]
+      },
+      "mean_abs_raw": 0.01934557323067681,
+      "mean_abs_matched": 0.023022374019278438
+    }
+  },
+  "method": [
+    "The registered RQ2 contrast (scripts/analyze_rq2.py, rq2_contrasts_by_layer.csv, report Table 14) compares the\nknockout drop -delta log p(gt) of FP and TP answers at each layer. Two things make that contrast hard to read:",
+    "1. Margin. FP answers start near p(yes) = 0.5, TP answers near 1, where log p(gt) saturates. RQ1 removed this by\n   matching each FP with TP answers that started at a similar yes-no logit gap (scripts/analyze_confidence_matched.py).\n   This script applies the same matching (vlmhall.matching, same bins, weights and bootstrap) per layer.\n2. Sign. log p(gt) is signed by the ground truth: gt is \"no\" for FP and \"yes\" for TP. If knockout moves both answers'\n   yes-no gap g by the same amount dg, then drop_FP ~ sigma(g) dg and drop_TP ~ -sigma(-g) dg, so\n   drop_FP - drop_TP ~ dg: the drop contrast is non-zero even when the layer treats FP and TP identically. The\n   matched drop contrast is reported for continuity with Table 14, but it is not a test of a hallucination-specific\n   effect.",
+    "So the primary metric here is the signed gap shift: gap_shift = g(knockout at layer l) - g(unmasked), in yes-no\nlogits (negative = toward \"no\"). Both groups answered \"yes\", so a gap shift means the same for both, and the matched\nFP minus TP gap shift asks: at the same starting margin, does knocking out the image at this layer move a\nhallucinated \"yes\" differently from a correct \"yes\"?"
+  ],
+  "raw_drop_check": {
+    "against": "/home/claude/vlm-project/results/qwen/rq2/rq2_contrasts_by_layer.csv",
+    "layers_compared": 36,
+    "layers_expected": 36,
+    "max_abs_deviation": 9.8879238130678e-17,
+    "group_counts_match": true,
+    "passed": true
+  },
+  "output": "/home/claude/vlm-project/results/qwen/rq2/rq2_margin_matched_pope_rq2_300_bins10.csv",
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v726-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_rq2_margin_matched.py --model qwen --n-bins 10",
+  "argv": [
+    "scripts/analyze_rq2_margin_matched.py",
+    "--model",
+    "qwen",
+    "--n-bins",
+    "10"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "/home/claude/vlm-project/manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "git_commit": "acf275d9eac36703da7d019849daee126cd19d22",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-21T21:06:28+00:00",
+  "written_at_utc": "2026-11-21T21:06:28+00:00"
+}

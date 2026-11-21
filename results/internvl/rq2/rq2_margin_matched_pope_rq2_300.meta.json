@@ -1,0 +1,229 @@
+{
+  "script": "scripts/analyze_rq2_margin_matched.py",
+  "model": "internvl",
+  "manifest_name": "pope_rq2_300",
+  "limit": null,
+  "n_questions": 300,
+  "n_layers": 28,
+  "n_bins": 5,
+  "n_boot": 1000,
+  "seed": 0,
+  "inputs": {
+    "/home/claude/vlm-project/results/internvl/rq2/rows.csv": "b04805dae47a914b672d981cc7d53f5ce6d971e88045c528b4a2351592d24502",
+    "/home/claude/vlm-project/manifests/pope_rq2_300.csv": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab",
+    "/home/claude/vlm-project/results/internvl/rq2/rq2_contrasts_by_layer.csv": "6033cbbc59697d79e434eb1384eeda5da47cc412b0ca398ff2f6041e18bd48f9"
+  },
+  "outcome_counts": {
+    "TN": 138,
+    "TP": 115,
+    "FP": 47
+  },
+  "fp_gap_bin_edges": [
+    0.29259490966796875,
+    0.7144355773925783,
+    1.341732406616211,
+    2.210652542114258,
+    2.860418319702149,
+    6.341367721557617
+  ],
+  "bin_balance": [
+    {
+      "bin": 1,
+      "lo": 0.29259490966796875,
+      "hi": 0.7144355773925783,
+      "n_fp": 10,
+      "n_tp": 0,
+      "fp_mean_gap": 0.5346506118774407,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 2,
+      "lo": 0.7144355773925783,
+      "hi": 1.341732406616211,
+      "n_fp": 9,
+      "n_tp": 0,
+      "fp_mean_gap": 1.1342754364013672,
+      "tp_mean_gap": null
+    },
+    {
+      "bin": 3,
+      "lo": 1.341732406616211,
+      "hi": 2.210652542114258,
+      "n_fp": 9,
+      "n_tp": 4,
+      "fp_mean_gap": 1.7922882503933388,
+      "tp_mean_gap": 1.9034981727600098
+    },
+    {
+      "bin": 4,
+      "lo": 2.210652542114258,
+      "hi": 2.860418319702149,
+      "n_fp": 9,
+      "n_tp": 5,
+      "fp_mean_gap": 2.574809816148546,
+      "tp_mean_gap": 2.5354618072509765
+    },
+    {
+      "bin": 5,
+      "lo": 2.860418319702149,
+      "hi": 6.341367721557617,
+      "n_fp": 10,
+      "n_tp": 34,
+      "fp_mean_gap": 4.497085762023926,
+      "tp_mean_gap": 5.2191632775699395
+    }
+  ],
+  "tp_outside_fp_range": 72,
+  "summary": {
+    "gap_shift": {
+      "n_layers": 28,
+      "expected_by_chance": 1.4,
+      "raw_ci_excludes_0": 17,
+      "matched_ci_excludes_0": 4,
+      "raw_layers_excluding_0": [
+        0,
+        1,
+        2,
+        3,
+        7,
+        8,
+        10,
+        11,
+        12,
+        13,
+        14,
+        17,
+        20,
+        24,
+        25,
+        26,
+        27
+      ],
+      "matched_layers_excluding_0": [
+        2,
+        20,
+        21,
+        24
+      ],
+      "largest_raw": {
+        "layer": 16,
+        "diff": 0.11463819216182103
+      },
+      "largest_matched": {
+        "layer": 16,
+        "diff": -0.1374831347906297,
+        "ci": [
+          -0.2744013681609055,
+          0.018246383950521326
+        ]
+      },
+      "mean_abs_raw": 0.022633866720601692,
+      "mean_abs_matched": 0.0159669829159083
+    },
+    "drop": {
+      "n_layers": 28,
+      "expected_by_chance": 1.4,
+      "raw_ci_excludes_0": 19,
+      "matched_ci_excludes_0": 16,
+      "raw_layers_excluding_0": [
+        1,
+        2,
+        3,
+        4,
+        8,
+        9,
+        11,
+        12,
+        14,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27
+      ],
+      "matched_layers_excluding_0": [
+        0,
+        4,
+        8,
+        9,
+        11,
+        12,
+        14,
+        16,
+        18,
+        19,
+        20,
+        21,
+        24,
+        25,
+        26,
+        27
+      ],
+      "largest_raw": {
+        "layer": 16,
+        "diff": -0.41891523546237686
+      },
+      "largest_matched": {
+        "layer": 16,
+        "diff": -0.5013106550867776,
+        "ci": [
+          -0.6430418689395174,
+          -0.4033273009006921
+        ]
+      },
+      "mean_abs_raw": 0.034477250865563344,
+      "mean_abs_matched": 0.039596187324915835
+    }
+  },
+  "method": [
+    "The registered RQ2 contrast (scripts/analyze_rq2.py, rq2_contrasts_by_layer.csv, report Table 14) compares the\nknockout drop -delta log p(gt) of FP and TP answers at each layer. Two things make that contrast hard to read:",
+    "1. Margin. FP answers start near p(yes) = 0.5, TP answers near 1, where log p(gt) saturates. RQ1 removed this by\n   matching each FP with TP answers that started at a similar yes-no logit gap (scripts/analyze_confidence_matched.py).\n   This script applies the same matching (vlmhall.matching, same bins, weights and bootstrap) per layer.\n2. Sign. log p(gt) is signed by the ground truth: gt is \"no\" for FP and \"yes\" for TP. If knockout moves both answers'\n   yes-no gap g by the same amount dg, then drop_FP ~ sigma(g) dg and drop_TP ~ -sigma(-g) dg, so\n   drop_FP - drop_TP ~ dg: the drop contrast is non-zero even when the layer treats FP and TP identically. The\n   matched drop contrast is reported for continuity with Table 14, but it is not a test of a hallucination-specific\n   effect.",
+    "So the primary metric here is the signed gap shift: gap_shift = g(knockout at layer l) - g(unmasked), in yes-no\nlogits (negative = toward \"no\"). Both groups answered \"yes\", so a gap shift means the same for both, and the matched\nFP minus TP gap shift asks: at the same starting margin, does knocking out the image at this layer move a\nhallucinated \"yes\" differently from a correct \"yes\"?"
+  ],
+  "raw_drop_check": {
+    "against": "/home/claude/vlm-project/results/internvl/rq2/rq2_contrasts_by_layer.csv",
+    "layers_compared": 28,
+    "layers_expected": 28,
+    "max_abs_deviation": 9.71445146547012e-17,
+    "group_counts_match": true,
+    "passed": true
+  },
+  "output": "/home/claude/vlm-project/results/internvl/rq2/rq2_margin_matched_pope_rq2_300.csv",
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v726-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/analyze_rq2_margin_matched.py --model internvl",
+  "argv": [
+    "scripts/analyze_rq2_margin_matched.py",
+    "--model",
+    "internvl"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "pope_rq2_300",
+    "path": "/home/claude/vlm-project/manifests/pope_rq2_300.csv",
+    "sha256": "b5648aaaf9552c1d30206220ca634b8795967862b0d2a8d41733c71956ef2cab"
+  },
+  "git_commit": "acf275d9eac36703da7d019849daee126cd19d22",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-21T21:06:30+00:00",
+  "written_at_utc": "2026-11-21T21:06:31+00:00"
+}
