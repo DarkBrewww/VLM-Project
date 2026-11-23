@@ -56,7 +56,9 @@ Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full 
 - Quick check: export, look, fix, re-export; check_report_numbers on slides.md -> 0 unmatched.
 - Acceptance: 1. no overflowing text or unreadable figure in the final export (list what was fixed); 2. 0 unmatched; 3. timings sum to about 15 minutes.
 - Dependencies: B3 (slides.md edits must not overlap)
-- Status: IN PROGRESS (dispatched 2026-11-23, round 3)
+- Status: DONE (2026-11-23).
+  - Builder: exported with PowerPoint COM (checks/b4/before, after); nothing overflowed; removed two unreadable figures (RQ1 12-panel grid on slide 5, RQ4 14-panel forest plot on slide 13; notes point to report Figures 4 and 13); fixed CIs split across lines (slides 6, 9, 13), moved CIs to notes (9, 14), model-name wrap (2), canvas bullet (3); every slide's notes start with a Time line, total 900 s. slides.pptx 16 slides, 6 figures; check_report_numbers 355 tokens, 0 unmatched; pytest 1148/1; ruff clean; PowerPoint closed.
+  - Lead look (contact sheet of the 16 exports): clean, but text-heavy; both RQ4 slides now have no figure and the remaining figures are small. -> B7 (slide-sized figures).
 
 ## B6: Figure fixes from the review (REVIEW items 21, 31, 32)
 - Type: ANALYZE
@@ -71,12 +73,30 @@ Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full 
   - Builder: Figure 13 (rq4_vs_greedy) in points with bounds +/-1 / +/-20; Figure 11 (bench_baselines) in percent, MME in points, units on the axes; Figure 10 shorter left label (full wording in the footnote); Figure 8 adds an 'all 3 families overlap' row from rq2_cross_model.json overlap_regions; units in manifest.json; tests for x100 scaling, bounds, labels fitting, the 3-family bars. Quick check 16/16; only the 4 target PNGs differ; Fig 8 range [0.40625, 0.416667] = the source row. pytest 1148 passed, 1 skipped; ruff clean.
   - Lead: looked at Figures 8 and 13 (qwen VCD POPE -0.85, llava -1.42 points, as in the text). Regenerated figures/ (16/16; only the 4 target figures changed in git), rebuilt report.pdf (57 pages, 13 figures, 0 thin grey bars) and slides.pptx (16 slides); check_report_numbers on report.md + slides.md: 4709 tokens, 0 unmatched, 0 placeholders.
 
+## B7: Slide-sized figures (from B4)
+- Type: ANALYZE
+- Goal: two slide versions in `scripts/make_figures.py`, readable at slide size (16:9, fonts >= 14 pt at the size build_slides places them, few panels): (1) `slide_rq4`: VCD and PAI minus greedy, in points with paired CIs, for qwen and llava on four headline metrics (POPE pooled accuracy, CHAIR-500 CHAIR_s, HallusionBench pair accuracy, VQAv2 accuracy), from results/rq4_full/rq4_full.csv (section vs_greedy); (2) `slide_rq1`: FP minus TP no_image KL, raw vs margin-matched, three models, one panel, from the rq1_confidence_matched CSVs. Place them on the RQ4 POPE slide (13) and the RQ1 matched slide (6) of reports/final/slides.md, rebuild slides.pptx, export with PowerPoint as in B4 and look at both slides. The 16 report figures stay byte-identical.
+- Files: scripts/make_figures.py, tests/test_make_figures.py, tests/fixtures/figures/*, reports/final/slides.md, reports/final/slides.pptx, reports/final/slides.meta.json
+- Refs: SPEC D2, D4, I1; B4 notes
+- Approved deps: none
+- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/make_figures.py --out checks/b7_figs` (18/18); export slides 6 and 13 to PNG and look; check_report_numbers on slides.md -> 0 unmatched.
+- Acceptance: 1. both figures plot values equal to the source (tests); 2. readable at slide size (looked at in the export); 3. the 16 report figures byte-identical; 4. pytest and ruff clean; 0 unmatched.
+- Dependencies: B4
+- Status: DONE (2026-11-23).
+  - Builder: slide_rq4 and slide_rq1 registry entries (SLIDE_STYLE, 14-16 pt at the placed size); 7 tests; slide 6 uses figures/slide_rq1.png, slide 13 figures/slide_rq4.png (its CIs moved to the notes); 18/18 rendered; the 32 report figure files byte-identical; PowerPoint export of slides 6 and 13 checked; pytest 1155/1; ruff clean; check_report_numbers slides 358 tokens, 0 unmatched. Note: bench_baselines.pdf differs in a last float digit in about 1 run in 6 depending on PYTHONHASHSEED (HEAD too); the PNG never changes.
+  - Lead look at both exported slides: readable, nothing overflows. Regenerated figures/ (18/18; the 16 report figures unchanged in git), rebuilt slides.pptx with image_root '.' (16 slides, 7 images, d4 ok).
+
 ## B5: Condense to the course page limit
 - Type: WRITE
 - Status: WAITING (needs the user's page limit). Plan: a main text within the limit plus an appendix, built from the same section files.
 
 ## Order
 - Round 1: B1 + B2 (no shared files). Lead marks REVIEW.md. Round 2: B3 + B6 (no shared files). Round 3: B4. The lead regenerates figures/ after B6 and rebuilds the report after B3 and B6. Then the lead: verification, HANDOFF, commit and push.
+
+## Integration (lead, 2026-11-23)
+- check_report_numbers on reports/final/report.md + slides.md: 4732 tokens, 0 unmatched, 0 placeholders. report.pdf 57 pages, 13 figures, 0 renderer bars; slides.pptx 16 slides, 7 figures, 15:00 timing.
+- Verification: pytest 1155 passed, 1 skipped; `ruff check vlmhall scripts tests demo` clean.
+- Open: B5 (page-limit cut; REVIEW items 44-50) waits for the user's page limit; author order, presenters, A1, and the Geva / logit-lens citations wait for the user; teammates' section revisions not yet on GitHub.
 
 ## Incident log
 (task | cause | action)

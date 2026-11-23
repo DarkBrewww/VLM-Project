@@ -575,3 +575,56 @@ Verification on 2026-11-18:
    - `scripts/check_report_numbers.py --src reports/final/report.md reports/final/slides.md` (it must report 0 unmatched);
    - `scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx`.
 4. Dec 2-10: review, polish, a rerun only if a reviewer asks for one, rehearsal, and submission.
+
+## 2026-11-23: Buffer phase, round 1 complete (review, PDF fix, figures, slides; lead, /lead session)
+
+**Done** on the user's "go":
+- B1: PDF renderer fix.
+- B2: independent review.
+- B3: review applied.
+- B4: slide render check.
+- B6: figure fixes.
+- B7: slide-sized figures.
+
+B5 (cut to the course page limit) waits for the limit. No runs. R22 (llava AMBER VCD/PAI) was not decided before the Nov 21 freeze, so the gap stays as the report states it. Pipeline files: `docs/pipeline/{CONTEXT,TASKS,RUNS,REVIEW}.md`; Phase 5's are in `archive/phase5_*.md`.
+
+Verification on 2026-11-23: `pytest -q` gives 1155 passed and 1 skipped; `ruff check vlmhall scripts tests demo` is clean. `check_report_numbers.py` on `report.md` + `slides.md`: 4732 numeric tokens, 0 unmatched.
+
+**State of the deliverables:**
+- `reports/final/report.pdf`: 57 pages, 13 figures.
+- `slides.pptx`: 16 slides, 7 figures; the speaker notes total 15:00 with no time for questions.
+- `figures/`: 16 report figures plus `slide_rq1` and `slide_rq4`.
+
+**What changed and why:**
+- **B1, the renderer artifact.** A MuPDF Story bug redraws earlier table-header and code-block backgrounds as thin empty bars on later pages. `build_report.py` now removes them: 5,160 to 0 bars, with page text and images unchanged. The submitted midterm PDF was not rebuilt.
+- **B2, the review.** An independent review (`docs/pipeline/REVIEW.md`) found 50 issues: 4 must-fix, 19 should-fix and 27 nits. The lead's decisions are recorded there, and B3 applied every accepted item. The ones that change claims:
+  - **PAI reproduction.** The llava PAI result matches the published numbers because greedy alone already does (PAI 86.99 vs greedy 86.94 accuracy; 0 of 1,500 answers changed in Phase 3). The report now says this check tests the harness, not PAI's attention boost.
+  - **qwen VCD captions.** The AMBER Hal increase under VCD is confounded by length: 245.1 vs 151.1 new tokens (RESULTS.md 3440, 3036). RQ4's caption claim now leads with CHAIR-500, where every method writes about 64 tokens (3442-3445).
+  - **Benchmark rankings.** They are stated only where the CIs separate. The "no ranking on HallusionBench" sentence was false.
+  - **RQ3 headline.** The detector's gain over confidence on FP vs all comes from knowing the answer direction. Among "yes" answers it equals confidence.
+  - **RQ1 and RQ2 mechanisms.**
+    - The margin confound is explained as distance to the counterfactual output, not "room to move".
+    - The matched contrast may partly condition on a mediator.
+    - The RQ2 FP size difference is partly built into the log p(gt) metric.
+  - **Statistics.** Pooled McNemar p-values ignore item_key clustering; the cluster CIs govern.
+  - **Units.** The abstract and figures now use the same units as the tables: points, with MME in perception points.
+- **B4 and B7, the slides.** PowerPoint exports of all 16 slides were checked: nothing overflows. Two 12- and 14-panel figures were replaced by slide-sized `slide_rq1` and `slide_rq4` figures, and per-slide timings were added.
+- **New RESULTS.md rows 3440-3446**, from existing script outputs: caption lengths per method (`scores.json`) and the internvl feature-shift summary (`detector_final_shift` csv). No new runs.
+
+**Incidents:** none in code. The review findings were document corrections.
+
+**Known limitations:**
+1. **The report is still lead-written.** No teammate revision is on GitHub yet; the owners in the team doc should revise their section files.
+2. **Waiting on the user:**
+   - the course page limit (the cut candidates are REVIEW items 44-49);
+   - the author order and presenters;
+   - A1;
+   - the Geva et al. 2023 and logit-lens citations.
+3. **`bench_baselines.pdf` is not byte-reproducible:** its last float digit varies with PYTHONHASHSEED in about 1 run in 6. The PNG is stable.
+4. **Two review suggestions were not taken,** because they need sources that are not fetched in this phase: a VLMEvalKit citation and the VCD paper's greedy-ablation number. The report says the greedy ablation exists and was not compared.
+
+**Recommended next step:**
+1. The user gives the page limit; then run B5, cutting from REVIEW items 44-49, with the full version kept as an appendix.
+2. The team revises their sections by Dec 1, one pull request each, following the team doc.
+3. Remove the draft status note (REVIEW item 50) before submission.
+4. Rebuild, run the number check, rehearse with `slides.pptx`, and submit by Dec 10.

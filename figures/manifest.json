@@ -27,9 +27,11 @@
     "bench_baselines",
     "rq1_confidence_matched",
     "rq3_detector_final",
-    "rq4_vs_greedy"
+    "rq4_vs_greedy",
+    "slide_rq4",
+    "slide_rq1"
   ],
-  "n_rendered": 16,
+  "n_rendered": 18,
   "n_skipped": 0,
   "figures": [
     {
@@ -112,9 +114,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -165,9 +167,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -253,9 +255,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "small_n": {
         "min_group_n": 10,
@@ -319,9 +321,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "small_n": {
         "min_group_n": 10,
@@ -412,9 +414,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "small_n": {
         "min_group_n": 10,
@@ -478,9 +480,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "small_n": {
         "min_group_n": 10,
@@ -568,9 +570,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -621,9 +623,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -706,9 +708,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -833,9 +835,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -939,9 +941,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       }
     },
     {
@@ -1031,9 +1033,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "all_family_overlap": {
         "n_families_analysed": 3,
@@ -1098,9 +1100,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "input_manifests_sha256": {
         "mme_perception": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
@@ -1222,9 +1224,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "small_n": {
         "min_group_n": 10,
@@ -1316,9 +1318,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "small_n": {
         "threshold": "20",
@@ -1388,9 +1390,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
         "git_dirty": true,
-        "git_dirty_paths": 21
+        "git_dirty_paths": 5
       },
       "input_manifests_sha256": {
         "pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
@@ -1431,6 +1433,204 @@
           "scale": "fraction",
           "factor": 100
         }
+      }
+    },
+    {
+      "id": "slide_rq4",
+      "kind": "slide_rq4",
+      "description": "slide version of rq4_vs_greedy: VCD and PAI minus greedy (paired CIs, points) per model on POPE pooled accuracy, CHAIR-500 CHAIR_s, HallusionBench pair accuracy and VQAv2 accuracy",
+      "manifest": "pope_full_9000 minus pope_tune_500, chair_500, hallusionbench, vqav2_1000",
+      "models_expected": [
+        "qwen",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "llava"
+      ],
+      "manifests_found": [
+        "pope_full_9000 minus pope_tune_500, chair_500, hallusionbench, vqav2_1000"
+      ],
+      "files": {
+        "png": {
+          "name": "slide_rq4.png",
+          "sha256": "c1e0fd859ebd653ab208534fc697c876d2c693c9b2e21460a9cc32404c894fb0"
+        },
+        "pdf": {
+          "name": "slide_rq4.pdf",
+          "sha256": "4949e439192b40eb8b6da7a2d0def180ebd47855aecb166d07bae81c6c31fa86"
+        }
+      },
+      "inputs": [
+        {
+          "model": "cross-model",
+          "manifest": "pope_full_9000 minus pope_tune_500, chair_500, hallusionbench, vqav2_1000",
+          "kind": "rq4_full",
+          "path": "results/rq4_full/rq4_full.csv",
+          "sha256": "9c894ee71f9d3c43f0dcdc082b7628c83408767b2e6051dff7f3c011f04648a5"
+        },
+        {
+          "model": "cross-model",
+          "manifest": "pope_full_9000 minus pope_tune_500, chair_500, hallusionbench, vqav2_1000",
+          "kind": "meta",
+          "path": "results/rq4_full/rq4_full.meta.json",
+          "sha256": "c9f84704214e642e951df1f1d7298a7edd609a9722c2d0369bb03ae0632214e6"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "Slide version of rq4_vs_greedy (analyze_rq4_full, results/rq4_full/rq4_full.csv, section vs_greedy, status complete): per model, VCD and PAI minus greedy on the items both have, with paired bootstrap 95% CIs (n_boot=1000), for POPE accuracy (pooled) (pope pooled accuracy); CHAIR-500 CHAIR_s (chair_500 all chair_s); HallusionBench pair acc. (hallusionbench all pair_accuracy); VQAv2-1000 accuracy (vqav2_1000 all accuracy). Units: points (fraction \u00d7 100): POPE accuracy (pooled), CHAIR-500 CHAIR_s, HallusionBench pair acc., VQAv2-1000 accuracy. Lower is better for CHAIR-500 CHAIR_s; higher for the others. Solid grey line: no change. The R4.6 regression bounds and the other headline metrics are in rq4_vs_greedy. n per cell: qwen VCD pope: 8500; llava VCD pope: 8500; qwen PAI pope: 8500; llava PAI pope: 8500; qwen VCD chair_500: 500; llava VCD chair_500: 500; qwen PAI chair_500: 500; llava PAI chair_500: 500; qwen VCD hallusionbench: 1129; llava VCD hallusionbench: 1129; qwen PAI hallusionbench: 1129; llava PAI hallusionbench: 1129; qwen VCD vqav2_1000: 1000; llava VCD vqav2_1000: 1000; qwen PAI vqav2_1000: 1000; llava PAI vqav2_1000: 1000. rq4_full.csv names models by key; the checkpoints are the project's. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
+        "git_dirty": true,
+        "git_dirty_paths": 5
+      },
+      "input_manifests_sha256": {
+        "pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
+        "pope_tune_500": "0a7f5790982be7a93abbfb44cce3577b1ac7560c96f9e22e818029b19897c2f7",
+        "mme_perception": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
+        "hallusionbench": "0ea6680c3f349102a27b8ca6cedca792c70975d3167c35bf05a9c97b2cd1f7cf",
+        "amber_disc": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d",
+        "amber_gen": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7",
+        "chair_500": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13",
+        "vqav2_1000": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+      },
+      "display_units": {
+        "pope accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "chair_500 chair_s": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "hallusionbench pair_accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "vqav2_1000 accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        }
+      },
+      "slide": {
+        "figsize_in": [
+          7.1,
+          5.5
+        ],
+        "slide_box_in": [
+          7.15,
+          5.55
+        ],
+        "min_font_pt": 14,
+        "placed_scale": 1.0070422535211268
+      }
+    },
+    {
+      "id": "slide_rq1",
+      "kind": "slide_rq1",
+      "description": "slide version of rq1_confidence_matched: FP - TP no_image KL per model, raw vs margin-matched, with CIs, one panel",
+      "manifest": "pope_full_9000 (qwen), pope_analysis_1500 (internvl, llava)",
+      "models_expected": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "models_not_selected": [],
+      "models_skipped": {},
+      "status": "rendered",
+      "models": [
+        "qwen",
+        "internvl",
+        "llava"
+      ],
+      "manifests_found": [
+        "pope_analysis_1500",
+        "pope_full_9000"
+      ],
+      "files": {
+        "png": {
+          "name": "slide_rq1.png",
+          "sha256": "ad5aca3eadaceee870b0d8fbb81ea884f47c3bfd06772513b1780e04ed471472"
+        },
+        "pdf": {
+          "name": "slide_rq1.pdf",
+          "sha256": "7501a2aca516f17c43f5792498b1732f72d0f0303166243bb65bc137595a28df"
+        }
+      },
+      "inputs": [
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "confidence_matched",
+          "path": "results/qwen/rq1/rq1_confidence_matched_pope_full_9000.csv",
+          "sha256": "0dc3209fe1efc8cd819be2deb9139a4b90bdb9e1e62620d2aaf65193848b5171"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_full_9000",
+          "kind": "meta",
+          "path": "results/qwen/rq1/rq1_confidence_matched_pope_full_9000.meta.json",
+          "sha256": "b089a41d28e5e81c68e6341be64239fa1a8926cd1b075ecedae5708821950604"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "confidence_matched",
+          "path": "results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.csv",
+          "sha256": "86e691ed0dfe4576d3a31dd9b2d0859a69bc8487924aea90ce84091a7fa43b2c"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_analysis_1500",
+          "kind": "meta",
+          "path": "results/internvl/rq1/rq1_confidence_matched_pope_analysis_1500.meta.json",
+          "sha256": "6629a7074eeedf8372bedc2eeafd929fd543748d15037ced58a9b5f57be1ce95"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "confidence_matched",
+          "path": "results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.csv",
+          "sha256": "f0198fe306464258e063c5ee129549a3e3f6a34754fa37a86e7fe0fce010bd49"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_analysis_1500",
+          "kind": "meta",
+          "path": "results/llava/rq1/rq1_confidence_matched_pope_analysis_1500.meta.json",
+          "sha256": "6ffdba83c1defe138850a401d095dd804b68c9710160ce83c31ea9f360d8da9b"
+        }
+      ],
+      "not_reportable": false,
+      "caption": "Slide version of rq1_confidence_matched (analyze_confidence_matched; its no_image kl panel): per model, mean(FP) \u2212 mean(TP) of the per-question KL (nats) under no_image, outcomes from the original image; raw: all FP vs all TP; margin-matched: each FP compared only with TP whose original yes\u2212no logit gap falls in the same of 5 quantile bins of the FP gaps, bins weighted by their FP share. Error bars: unpaired bootstrap 95% CIs written by analyze_confidence_matched (cluster:item_key; n_boot=1000). Thin lines join a model's two points. n_FP/n_TP per model (S3): qwen 190/3537 (TP used 2632; pope_full_9000); internvl 47/615 (TP used 267; pope_analysis_1500); llava 44/558 (TP used 438; pope_analysis_1500). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out figures/",
+      "git": {
+        "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
+        "git_dirty": true,
+        "git_dirty_paths": 5
+      },
+      "small_n": {
+        "min_group_n": 10,
+        "style": "hollow marker, CI bar dotted without caps",
+        "hollow_points": {}
+      },
+      "slide": {
+        "figsize_in": [
+          6.2,
+          5.5
+        ],
+        "slide_box_in": [
+          7.15,
+          5.55
+        ],
+        "min_font_pt": 14,
+        "placed_scale": 1.009090909090909
       }
     }
   ],
@@ -1511,9 +1711,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+  "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
   "git_dirty": true,
-  "git_dirty_paths": 21,
-  "started_at_utc": "2026-11-23T18:20:22+00:00",
-  "written_at_utc": "2026-11-23T18:20:36+00:00"
+  "git_dirty_paths": 5,
+  "started_at_utc": "2026-11-23T18:55:49+00:00",
+  "written_at_utc": "2026-11-23T18:56:03+00:00"
 }
