@@ -11,10 +11,12 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
+import matplotlib
 import numpy as np
 import pandas as pd
 import pytest
 from matplotlib.axes import Axes
+from matplotlib.backends.backend_agg import FigureCanvasAgg
 from matplotlib.collections import LineCollection
 from matplotlib.colors import to_rgba
 from matplotlib.figure import Figure
@@ -564,6 +566,72 @@ def test_rq2_cross_model_json_from_another_run_or_missing(mf: ModuleType, rq2_re
     assert any("verdict n/a" in t for t in _texts(rendered.fig))
 
 
+def _bar_spans(fig: Figure, gid: str) -> list[tuple[float, float]]:
+    """(x start, x end) of each bar of the broken_barh collection(s) with this gid, sorted."""
+    return sorted((float(p.vertices[:, 0].min()), float(p.vertices[:, 0].max()))
+                  for c in _gid_artists(fig, gid) for p in c.get_paths())
+
+
+def test_rq2_cross_family_marks_the_all_family_overlap(mf: ModuleType, rq2_results: dict[str, Path]) -> None:
+    """REVIEW 32 (B6): with 3 families analysed, figure 8 marks the rq2_cross_model.json overlap regions that list
+    all 3 families in their own strip row (black) and as darker top-panel columns, apart from the >= 2 row."""
+    spec = _spec(mf, "rq2_cross_family")
+    inputs = spec.load(rq2_results["full"], list(mf.MODELS), spec)
+    bands = {m: {"family": t.family, "n_layers": t.n_layers, "runs": t.summary["band"]["runs"]}
+             for m, t in inputs.tables.items()}  # qwen layers 2-3 of 8, internvl layer 2 of 6
+    bands["llava"] = {"family": "LLaVA-1.5", "n_layers": 32, "runs": [[0, 0], [13, 13]]}
+    source = rq2.cross_family_consistency(bands)  # the overlap_regions as analyze_rq2 writes them
+    inputs.cross = {**inputs.cross, "cross_family": source}
+    want = [tuple(r["relative_depth"]) for r in source["overlap_regions"] if len(r["families"]) == 3]
+    assert want == [(13 / 32, 14 / 32)] and len(source["overlap_regions"]) == 3  # 2-family regions on either side
+    assert mf.all_family_regions(inputs.cross) == (3, want)
+    rendered = spec.render(inputs, spec)
+    fig = rendered.fig
+    np.testing.assert_allclose(_bar_spans(fig, "rq2_cross_family|strip|all_families"), want, rtol=1e-12)
+    np.testing.assert_allclose(_bar_spans(fig, "rq2_cross_family|strip|overlap"),
+                               [r["relative_depth"] for r in source["overlap_regions"]], rtol=1e-12)
+    (column,) = _gid_artists(fig, "rq2_cross_family|top|all_families")
+    np.testing.assert_allclose([column.get_x(), column.get_x() + column.get_width()], want[0], rtol=1e-12)
+    strip = fig.axes[1]
+    assert [t.get_text() for t in strip.get_yticklabels()][:2] == ["all 3 families overlap", "≥ 2 families overlap"]
+    assert rendered.record == {"all_family_overlap": {"n_families_analysed": 3, "marked": True,
+                                                      "relative_depth": [list(w) for w in want]}}
+    assert "the regions where the bands of all 3 families overlap" in rendered.caption
+    two = spec.render(spec.load(rq2_results["full"], list(mf.MODELS), spec), spec)  # 2 families: no extra row
+    assert _gid_artists(two.fig, "rq2_cross_family|strip|all_families") == []
+    assert _gid_artists(two.fig, "rq2_cross_family|top|all_families") == []
+    assert "≥ 2 families overlap" in [t.get_text() for t in two.fig.axes[1].get_yticklabels()]
+    assert not any("all 2 families" in t for t in _texts(two.fig))
+    assert two.record["all_family_overlap"]["marked"] is False
+
+
+def _drawn(mf: ModuleType, rendered: Any) -> Any:
+    """The renderer after a full draw of the rendered figure (constrained layout applied) in the figure style."""
+    with matplotlib.rc_context(mf.STYLE):
+        canvas = FigureCanvasAgg(rendered.fig)
+        canvas.draw()
+        return canvas.get_renderer()
+
+
+def test_rq2_attention_left_ylabels_fit_their_panels(mf: ModuleType, rq2_results: dict[str, Path]) -> None:
+    """REVIEW 31 (B6): the left-column y label of figure 10 fits its panel's height, so labels of stacked panels do
+    not overlap; the full wording moved to the footnote. Figure 6 (same renderer, knockout) keeps its label."""
+    spec = _spec(mf, "rq2_attention_fp_vs_tp")
+    with matplotlib.rc_context(mf.STYLE):
+        rendered = spec.render(spec.load(rq2_results["full"], list(mf.MODELS), spec), spec)
+    renderer = _drawn(mf, rendered)
+    left = rendered.fig.axes[0::2]  # rows of (left, right) panels, one row per model
+    assert len(left) == 2 and all(ax.get_ylabel() == mf.RQ2_METRICS[rq2.ATTN_IMAGE][4] for ax in left)
+    boxes = [ax.yaxis.label.get_window_extent(renderer) for ax in left]
+    for ax, box in zip(left, boxes, strict=True):
+        assert box.height <= ax.get_window_extent(renderer).height
+    for upper, lower in zip(boxes, boxes[1:], strict=False):
+        assert upper.y0 > lower.y1  # no vertical overlap between stacked left-column labels
+    assert any("attention mass from the answer position to the image tokens (mean over heads) per layer" in
+               t.replace("\n", " ") for t in _texts(rendered.fig))  # the footnote keeps the full wording
+    assert mf.RQ2_METRICS[rq2.DROP][4] == mf.DROP_LABEL == "knockout drop (nats)\n−mean Δ log p(gt)"
+
+
 @pytest.mark.parametrize(("change", "message"), [
     ("drop_column", "lacks column(s) ['in_band']"),
     ("band_flags", "differ from the band layers"),
@@ -697,6 +765,45 @@ def test_p34_pure_helpers(mf: ModuleType) -> None:
     np.testing.assert_array_equal(seg, [[0.1, 0.0], [0.9, 0.0]])  # horizontal bar at y = 0 from CI low to high
 
 
+def test_display_unit_helpers(mf: ModuleType) -> None:
+    """REVIEW 21 (B6): fraction values x 100 (percent; differences and bounds in points), score points x 1."""
+    assert mf.DISPLAY_FACTORS == {"fraction": 100, "points": 1}
+    assert mf.LEVEL_UNITS == {"fraction": "percent", "points": "points"}
+    assert mf.DIFF_UNITS == {"fraction": "points", "points": "points"}
+    values = [0.0085, -0.014235294117647124, np.nan]
+    np.testing.assert_array_equal(mf.to_display(values, "fraction"), np.array(values) * 100.0)
+    np.testing.assert_array_equal(mf.to_display(["-29.693577430972482"], "points"), [-29.693577430972482])
+    assert mf.panel_scale(["fraction", "", "fraction"], "w", "x", needed=True) == "fraction"
+    assert mf.panel_scale(["", ""], "w", "x", needed=False) is None
+    for scales, needed, match in ((["fraction", "points"], False, "scales"), (["percent"], False, "has scale"),
+                                  ([""], True, "no scale")):
+        with pytest.raises(mf.FigureInputError, match=match):
+            mf.panel_scale(scales, "w", "x", needed=needed)
+    assert [mf.display_threshold(t, s) for t, s in (("0.01", "fraction"), ("20", "points"), ("0.005", "fraction"),
+                                                    ("0.25", "points"))] == ["1", "20", "0.5", "0.25"]
+    assert mf.bound_label("vqav2_1000", "accuracy", "0.01", "fraction") == "vqav2_1000 accuracy ±1 points (0.01 × 100)"
+    assert mf.bound_label("mme_perception", "perception_total", "20", "points") == (
+        "mme_perception perception_total ±20 points")
+    assert mf.units_text([("A", "fraction"), ("M", "points"), ("B", "fraction"), ("C", None)], mf.LEVEL_UNITS) == (
+        "percent (fraction × 100): A, B; points (score points as written): M")
+    assert mf.display_record({("b", "m"): "fraction", ("c", "n"): None}) == {
+        "b m": {"scale": "fraction", "factor": 100}, "c n": {"scale": None, "factor": None}}
+
+
+def test_mixed_scales_in_a_panel_exit_1(mf: ModuleType, tmp_path: Path) -> None:
+    root = tmp_path / "results"
+    shutil.copytree(P34_ROOT, root)
+    p = root / "rq4_full" / "rq4_full.csv"
+    df = pd.read_csv(p, dtype=str, keep_default_na=False)
+    hit = (df["section"] == "regression") & (df["benchmark"] == "vqav2_1000")
+    df.loc[hit, "scale"] = "points"  # the bound's scale differs from the vs_greedy rows' (fraction)
+    df.to_csv(p, index=False)
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(root), "--out", str(out)]) == 1
+    assert "vqav2_1000 all accuracy (vs_greedy and regression) rows have scales ['fraction', 'points']" in (
+        out / "make_figures.log").read_text(encoding="utf-8")
+
+
 @pytest.mark.parametrize(("change", "message"), [
     ("drop_ci_hi", "lacks column(s) ['ci_hi']"),
     ("text_estimate", "column 'estimate' is not numeric"),
@@ -765,13 +872,26 @@ def test_p34_figures_render_and_record_inputs(p34_run: dict[str, Any]) -> None:
                                                  "llava/pope_analysis_1500"}  # no benchmark entries
 
 
+# REVIEW 21 (B6): figures 11 and 13 draw fractions x 100 (percent; differences in points), score points as written
+SCALE_FACTOR = {"fraction": 100.0, "points": 1.0}
+
+
+def _scaled(values: Any, scale: str) -> np.ndarray:
+    return _floats(values) * SCALE_FACTOR[scale]
+
+
 def test_bench_baselines_plots_the_csv_values(mf: ModuleType) -> None:
     _, rendered = _render_p34(mf, "bench_baselines")
     fig, df = rendered.fig, _p34_csv("bench_baselines/bench_baselines.csv")
     drawn = 0
+    panel_axes = dict(zip([(b, mt) for b, mt, _ in mf.BENCH_PANELS], fig.axes, strict=False))
     for bench, metric, _ in mf.BENCH_PANELS:
+        rows = df[(df["benchmark"] == bench) & (df["metric"] == metric)]
+        (scale,) = set(rows["scale"])
+        assert scale == ("points" if bench == "mme_perception" else "fraction")
+        assert panel_axes[(bench, metric)].get_ylabel() == ("points" if scale == "points" else "percent")
         for i, m in enumerate(mf.MODELS):
-            row = df[(df["model"] == m) & (df["benchmark"] == bench) & (df["metric"] == metric)].iloc[0]
+            row = rows[rows["model"] == m].iloc[0]
             key = f"bench_baselines|{bench}/{metric}|{m}"
             if row["status"] != "complete":  # llava chair_500: status missing
                 assert (m, bench) == ("llava", "chair_500") and _cell_texts(fig, key) == ["not run"]
@@ -779,12 +899,16 @@ def test_bench_baselines_plots_the_csv_values(mf: ModuleType) -> None:
                 continue
             pos, est, lo, hi = plotted(fig, key)
             assert pos.tolist() == [float(i)]
-            _close(est, [row["estimate"]])
-            _close(lo, [row["ci_lo"]])
-            _close(hi, [row["ci_hi"]])
+            _close(est, _scaled([row["estimate"]], scale))  # the CSV value x 100 (fraction) or as written (points)
+            _close(lo, _scaled([row["ci_lo"]], scale))
+            _close(hi, _scaled([row["ci_hi"]], scale))
             drawn += 1
     assert drawn == 20 and sum(g.endswith("|marker") for g in _all_gids(fig)) == drawn  # amber_disc f1 not drawn
     assert "llava chair_500 chair_s: not run (status missing)" in rendered.caption
+    assert ("Units: points (score points as written): MME perception total; percent (fraction × 100): "
+            "HallusionBench all-question accuracy, ") in rendered.caption
+    assert rendered.record["display_units"]["mme_perception perception_total"] == {"scale": "points", "factor": 1}
+    assert rendered.record["display_units"]["chair_500 chair_s"] == {"scale": "fraction", "factor": 100}
 
 
 def test_confidence_matched_plots_the_csv_values(mf: ModuleType) -> None:
@@ -863,20 +987,32 @@ def test_rq4_vs_greedy_plots_the_csv_values(mf: ModuleType) -> None:
                     continue
                 pos, est, lo, hi = plotted(fig, key, horizontal=True)
                 assert pos.tolist() == [y]
-                _close(est, [row["diff"]])
-                _close(lo, [row["diff_ci_lo"]])
-                _close(hi, [row["diff_ci_hi"]])
+                _close(est, _scaled([row["diff"]], row["scale"]))  # fraction diffs x 100 (points); MME as written
+                _close(lo, _scaled([row["diff_ci_lo"]], row["scale"]))
+                _close(hi, _scaled([row["diff_ci_hi"]], row["scale"]))
                 drawn += 1
             bounds = _gid_artists(fig, f"rq4_vs_greedy|{panel}|bound")
             reg = df[(df["section"] == "regression") & (df["benchmark"] == bench) & (df["metric"] == metric)]
             if bench in ("mme_perception", "vqav2_1000"):
                 (thr,) = set(reg["threshold"])
-                assert sorted(b.get_xdata()[0] for b in bounds) == [-float(thr), float(thr)]
+                (scale,) = set(df.loc[(df["section"] == "vs_greedy") & (df["benchmark"] == bench), "scale"])
+                bound = float(thr) * SCALE_FACTOR[scale]
+                assert bound == (20.0 if bench == "mme_perception" else 1.0)  # ±20 points; ±1 point (0.01 x 100)
+                assert sorted(b.get_xdata()[0] for b in bounds) == [-bound, bound]
             else:
                 assert bounds == [] and reg.empty
     assert drawn == 2 * 7 * 2 - 4 and sum(g.endswith("|marker") for g in _all_gids(fig)) == drawn
     assert not any("rebalance" in g or "random" in g for g in _all_gids(fig))  # other methods and scopes not drawn
-    assert "mme_perception perception_total ±20; vqav2_1000 accuracy ±0.01" in rendered.caption
+    assert ("mme_perception perception_total ±20 points; vqav2_1000 accuracy ±1 points (0.01 × 100)"
+            in rendered.caption)
+    assert "Units: points (fraction × 100): POPE pooled accuracy, " in rendered.caption
+    assert "; points (score points as written): MME perception total." in rendered.caption
+    assert {ax.get_xlabel() for ax in fig.axes if ax.get_xlabel()} == {"method − greedy (points)"}
+    titles = [ax.get_title(loc="left") for ax in fig.axes]
+    assert "VCD − greedy: MME perception total (points)" in titles
+    assert "PAI − greedy: CHAIR-500 CHAIR_s (points; lower is better)" in titles
+    assert not any("fraction" in t for t in titles)
+    assert rendered.record["display_units"]["vqav2_1000 accuracy"] == {"scale": "fraction", "factor": 100}
     assert "llava VCD amber_disc accuracy: not run (status missing: vcd input missing" in rendered.caption
     assert "qwen VCD mme_perception perception_total: fail" in rendered.caption
 

@@ -35,11 +35,11 @@ The usual explanation for object hallucination is that the language prior overri
 - Six further benchmarks: MME, HallusionBench, AMBER (yes/no and captions), CHAIR-500, VQAv2-1000
 
 Notes:
-The "yes" logit is a logsumexp over Yes, yes and space-Yes, and the "no" logit the same over the No variants. Logit answers agree with greedy decoding on 69/70 checked questions for qwen, 70/70 for internvl and 70/70 for llava. The text-only prompt keeps the words "in the image", so no_image measures the language prior for the same question text. POPE asks the same "yes" questions in every split: the 750 "yes" rows of the 1500-question manifest contain only 258 distinct item_keys, so pooled CIs resample whole item_keys. Weights are unquantized and run in `fp16`; qwen and internvl ran on an RTX 5070 Ti Laptop GPU, llava on two Kaggle `T4` GPUs.
+The "yes" logit is a logsumexp over Yes, yes and space-Yes, and the "no" logit the same over the No variants. Logit answers agree with greedy decoding on 69/70 checked questions for qwen, 70/70 for internvl and 70/70 for llava. The text-only prompt keeps the words "in the image", so no_image measures the language prior for the same question text. POPE asks the same "yes" questions in every split: the 750 "yes" rows of the 1500-question manifest contain only 258 distinct item_keys, so pooled CIs resample whole item_keys. Weights are unquantized and run in `fp16` (internvl's RQ2 knockout runs in `fp32`); qwen and internvl ran on an RTX 5070 Ti Laptop GPU, llava on two Kaggle `T4` GPUs.
 
 ---
 
-# POPE baselines match published numbers on the full set
+# POPE baselines match published numbers (qwen and llava on all 9000 questions)
 
 ![](figures/pope_baseline_pope_full_9000.png)
 
@@ -49,11 +49,11 @@ The "yes" logit is a logsumexp over Yes, yes and space-Yes, and the "no" logit t
 - The midterm's llava gap (-2.80 to -3.89 F1 points) came from the 1500-question subset, not from the protocol
 
 Notes:
-llava's answers on all 9000 questions come from the greedy run of RQ4 (same model, prompt, canvas and logit rule); on the 1500 subset questions its pooled accuracy equals the RQ1 run's (0.843). qwen shows the same subset effect: recall 0.728 on the subset and 0.786 on all 9000 questions. internvl was run on the subset only; the two pooled OpenCompass values (F1 90.1, accuracy 90.3) lie above our CIs. The published protocols differ from ours (native resolution or tiling, text parsing, prompt suffix).
+llava's answers on all 9000 questions come from the greedy run of RQ4 (same model, prompt, canvas and logit rule); on the 1500 subset questions its pooled accuracy equals the RQ1 run's (0.843). qwen shows the same subset effect: recall 0.728 on the subset and 0.786 on all 9000 questions. internvl was run on the subset only; the two pooled OpenCompass values (F1 90.1, accuracy 90.3) lie above our CIs. The published protocols differ from ours (native resolution or tiling, text parsing, prompt suffix). The figure shows qwen on all 9000 questions; internvl has no full-set run.
 
 ---
 
-# RQ1 raw: hallucinated "yes" answers barely depend on the image
+# RQ1 raw: hallucinated "yes" answers move less when the image is removed
 
 ![](figures/rq1_fp_vs_tp_pope_full_9000.png)
 
@@ -62,21 +62,21 @@ llava's answers on all 9000 questions come from the greedy run of RQ4 (same mode
 - This was the midterm reading; but FP answers also start nearer p(yes) = `0.5`
 
 Notes:
-n_TP is 3537 for qwen, 615 for internvl and 558 for llava; qwen ran on all 9000 POPE questions to get enough false positives. qwen's yes-no gap without the image moves by -0.41 logits for FP vs -3.85 for TP. The same direction holds for gray and random_image. Both raw patterns would also follow from a smaller starting margin: an answer near `0.5` flips after a smaller push, but its yes/no distribution has less room to move.
+n_TP is 3537 for qwen, 615 for internvl and 558 for llava; qwen ran on all 9000 POPE questions to get enough false positives. qwen's yes-no gap without the image moves by -0.41 logits for FP vs -3.85 for TP. The same direction holds for gray and random_image. Both raw patterns could also come from a smaller starting margin: an answer near `0.5` flips after a smaller push, and removing the image pulls every answer toward the text-only prior, so confident TP answers, which start far from it, move further.
 
 ---
 
-# RQ1 matched: most of the reliance gap is a confidence effect
+# RQ1 matched: most of the reliance gap is a margin effect
 
 ![](figures/rq1_confidence_matched.png)
 
 - Compare each FP only with TP answers that started at a similar yes-no logit gap
 - The no_image KL difference keeps 0.168 (qwen), 0.203 (internvl) and 0.156 (llava) of its raw size
 - It still excludes zero for qwen, -0.056 [-0.079, -0.035], and llava, -0.066 [-0.124, -0.022]; internvl -0.034 [-0.071, 0.0005]
-- Hallucinated answers are mainly low-confidence answers, with a small reliance deficit in two of the three models
+- Hallucinated answers are mainly low-confidence answers; a small reliance deficit remains in qwen (most removal and replacement cells) and in llava (no_image KL only)
 
 Notes:
-The bins are the `5` quantile bins of the FP original gaps, with edges fixed once; TP answers outside the edges are not used (qwen uses 2632 of its 3537 TP, internvl 267 of 615, llava 438 of 558). Where a matched difference excludes zero, the direction never reverses: FP answers still move less than TP answers of the same starting confidence. With `10` bins, the no_image KL difference shrinks further but keeps its sign: -0.039 [-0.058, -0.021] for qwen, -0.045 [-0.105, -0.008] for llava and -0.036 [-0.082, 0.004] for internvl (null). Part of the residual may still be margin. The matched CIs keep the bin edges fixed and are slightly narrow.
+The bins are the `5` quantile bins of the FP original gaps, with edges fixed once; TP answers outside the edges are not used (qwen uses 2632 of its 3537 TP, internvl 267 of 615, llava 438 of 558). Under gray, blur_high, random_image and no_image, where a matched difference excludes zero, the direction never reverses: FP answers still move less than TP answers of the same starting confidence. With `10` bins, the qwen and llava no_image KL differences shrink but keep their sign (-0.039 [-0.058, -0.021] and -0.045 [-0.105, -0.008]); internvl's do not shrink (KL -0.036 [-0.082, 0.004], null; gap shift 0.22 [0.0013, 0.46]). Part of the qwen and llava residual may still be margin. Weak visual evidence can itself lower the margin, so matching compares answers at equal confidence; it does not separate confidence from image neglect. No primary cell was fixed in advance: no_image KL is highlighted because it tests the language prior directly and was the midterm's headline contrast; the report's Tables 8 to 10 give every cell. The matched CIs keep the bin edges fixed and are slightly narrow.
 
 ---
 
@@ -115,7 +115,7 @@ pope_rq2_300 has 300 questions shared by all models: 70 FP of any model plus 230
 - Masking hurts FP (image access supports the correct "no"): qwen layer 8, 0.088 [0.041, 0.133]; internvl layer 11, 0.025 [0.017, 0.033]; llava layer 13, 0.030 [0.020, 0.042]
 - Masking helps FP (image access pushes toward "yes"): internvl layer 16, -0.414 [-0.504, -0.330]; llava layer 14, -0.209 [-0.251, -0.168]; qwen layer 25, -0.076 [-0.097, -0.059]
 - The same layers move correct answers the same yes/no way, far less
-- Not margin-matched: TP sit near p(gt) = `1`, where log p saturates
+- The size gap is partly built into the metric: log p(gt) moves with slope `1 − p(gt)`, large for every wrong answer; the sign pattern is the robust part
 - The expectation stated before the runs (smaller FP drops inside the band) is not borne out in any model
 
 Notes:
@@ -130,15 +130,15 @@ n_FP = 24 for qwen, 47 for internvl and 44 for llava; n_TP = 115 for all three. 
 - AMBER yes/no separates the models: accuracy qwen 88.4, internvl 85.9, llava 80.9 (n = 14216)
 - Relation queries are the weakest category: llava 57.7 vs 89.7 on existence
 - AMBER Hal tracks length: internvl writes 618.2 new tokens on average vs 151.1 for qwen; Hal 73.7 vs 42.9
-- At equal length (CHAIR-500) the ranking changes: CHAIR_s qwen 11.6, internvl 15.8, llava 25.2
-- MME, HallusionBench and VQAv2 CIs overlap: no ranking
+- At equal length (CHAIR-500), llava vs internvl flips: CHAIR_s 25.2 vs 15.8 (AMBER Hal 37.5 vs 73.7)
+- HallusionBench: llava below both others on all three metrics; MME: only llava vs internvl separated, barely; VQAv2: CIs overlap
 
 Notes:
-These greedy baselines are the reference for RQ4 and the AMBER test set for the RQ3 detector. The CIs are per model; we ran no paired test between models. MME perception total: internvl 1628.7, qwen 1576.2, llava 1514.1. CHAIR-500 captions are cut at `64` new tokens, so it compares the opening of a description. We read AMBER generative only within a model. No benchmark other than POPE was compared with published values.
+These greedy baselines are the reference for RQ4 and the AMBER test set for the RQ3 detector. The CIs are per model; we ran no paired test between models. The figure plots percent, and the MME perception total in points, as in the report's Table 18. MME perception total: internvl 1628.7, qwen 1576.2, llava 1514.1. On CHAIR-500 and on HallusionBench, the qwen and internvl CIs overlap. CHAIR-500 captions are cut at `64` new tokens, so it compares the opening of a description. We read AMBER generative only within a model. No benchmark other than POPE was compared with published values.
 
 ---
 
-# RQ3: a one-pass detector beats confidence, and nothing beats it
+# RQ3: a one-pass detector finds FP by finding unsure "yes" answers
 
 ![](figures/rq3_detector_final.png)
 
@@ -146,17 +146,17 @@ These greedy baselines are the reference for RQ4 and the AMBER test set for the 
 - Held-out POPE images, FP vs all: qwen 0.948 vs 0.849 for confidence (+0.099 [+0.073, +0.128], n = 1500, 55 FP)
 - internvl 0.889 vs 0.771, llava 0.934 vs 0.810 (n = 248 each; 8 and 10 FP, small n)
 - Reliance features (up to 6 extra forward passes) and attention or logit-lens features add no AUROC over cheap
-- Among "yes" answers it equals confidence: qwen -0.0002 [-0.0028, +0.0027] (n = 647)
+- The gain comes from knowing the answer direction: among "yes" answers it equals confidence, qwen -0.0002 [-0.0028, +0.0027] (n = 647)
 
 Notes:
-The detector trains on the random and popular questions of the train images and is tested on the adversarial questions of the held-out test images. Its gain over confidence on FP vs all, and its absence among "yes" answers, both fit a detector that flags low-confidence "yes" answers; this matches the margin-matched reading of RQ1. For any error, cheap minus confidence is +0.001 [-0.016, +0.017] for qwen (n = 1500). Precision at `90%` recall is low (qwen cheap 0.265 [0.120, 0.356]), so most flagged answers are not hallucinations.
+The detector trains on the random and popular questions of the train images and is tested on the adversarial questions of the held-out test images. Its gain over confidence on FP vs all, and its absence among "yes" answers, both fit a detector that flags low-confidence "yes" answers; this matches the margin-matched reading of RQ1. Top-1 confidence does not know whether the answer was "yes"; a confidence baseline that knows the answer direction was not run. For any error, cheap minus confidence is +0.001 [-0.016, +0.017] for qwen (n = 1500). Precision at `90%` recall is low (qwen cheap 0.265 [0.120, 0.356]), so most flagged answers are not hallucinations.
 
 ---
 
 # RQ3 on AMBER: FP detection transfers, except for internvl
 
 - POPE-trained cheap detector on all 14216 AMBER yes/no queries: qwen 0.914 vs 0.778 for confidence; llava 0.901 vs 0.724
-- internvl falls to chance (0.529; confidence 0.792): for 0.286 of AMBER queries, the yes/no probability mass lies below its POPE training range
+- internvl falls to chance (0.529; confidence 0.792): for 0.286 of AMBER queries, the yes/no probability mass lies below its POPE training range (cheap set; the onepass set also has shifted logit-lens features)
 - Clipping the test features to the training range restores 0.872 (a post-hoc sensitivity variant, not the detector)
 - For any error, confidence beats every trained detector in all three models (cheap minus confidence from -0.081 to -0.335)
 
@@ -169,22 +169,22 @@ Paired differences over confidence: qwen +0.136 [+0.126, +0.146], llava +0.178 [
 
 ![](figures/rq4_vs_greedy.png)
 
-- Both implementations reproduce published llava POPE numbers within about 1 point in most cells
+- VCD lands within about 1 point of published llava POPE accuracy and F1 in most cells (precision and recall miss); PAI's match tests only our harness, since greedy alone matches it too
 - VCD minus greedy, pooled (n = 8500): qwen -0.85 [-1.32, -0.30], llava -1.42 [-2.13, -0.73] points
 - A control that shifts greedy to VCD's yes rate (no image information) beats VCD: -1.14 [-1.65, -0.61] and -1.81 [-2.53, -1.14]
 - PAI is close to a no-op: +0.00 [-0.15, +0.14] (qwen), +0.04 [-0.11, +0.19] (llava); discordant answers 9/9 and 10/7
 - Under the official code its attention boost starts at the second generated token, after the yes/no answer
 
 Notes:
-VCD's published gains are measured against sampled decoding. Our greedy baseline is much stronger: llava greedy accuracy on the 8500 questions is 88.57, 87.29 and 85.07 per split, above the published VCD accuracy (87.73, 85.38, 80.88), though on a different question selection. A constant shift of greedy to a yes ratio of `0.5` alone raises qwen's pooled accuracy by 1.04 points [0.11, 1.94] (n = 9000). VCD's question-specific changes on top of its yes shift are therefore net wrong. PAI beats its control for qwen (+0.12 [+0.01, +0.25]) only because the control's small shift costs accuracy. The official PAI POPE script sends no answer-format instruction, so there the boost can reach the answer word; we did not test this.
+The figure plots the same paired differences in points (MME in points of the perception total). VCD's main published POPE gains are measured against sampled decoding; the VCD paper also reports a greedy variant in an ablation, which we did not compare. Under our protocol greedy scores higher: llava greedy accuracy on the 8500 questions is 88.57, 87.29 and 85.07 per split, above the published VCD accuracy (87.73, 85.38, 80.88), though with a different prompt, scoring and question selection. A constant shift of greedy to a yes ratio of `0.5` alone raises qwen's pooled accuracy by 1.04 points [0.11, 1.94] (n = 9000); it uses POPE's known yes share, and in the adversarial split it gains nothing. VCD's question-specific changes on top of its yes shift are therefore net wrong. PAI beats its control for qwen (+0.12 [+0.01, +0.25]), but PAI itself equals greedy, and the control's own small change is null. The official PAI POPE script sends no answer-format instruction, so there the boost can reach the answer word; we did not test this.
 
 ---
 
 # RQ4 beyond POPE: worse qwen captions, VQAv2 losses for VCD
 
-- qwen CHAIR-500 CHAIR_s (greedy 11.60): VCD +4.40 [+1.19, +7.80], PAI +6.00 [+2.60, +9.40] (n = 500)
-- qwen AMBER Hal: VCD +13.55 [+10.36, +16.73], PAI +4.38 [+1.20, +7.77] (n = 1004)
-- llava CHAIR_s unchanged: VCD +1.00 [-3.60, +5.20], PAI -0.60 [-4.21, +3.20]
+- qwen CHAIR-500 CHAIR_s at equal length (greedy 11.60): VCD +4.40 [+1.19, +7.80], PAI +6.00 [+2.60, +9.40] (n = 500)
+- qwen AMBER Hal: PAI +4.38 [+1.20, +7.77] at the greedy length; VCD +13.55 [+10.36, +16.73] with much longer descriptions (245.1 vs 151.1 new tokens), so confounded by length (n = 1004)
+- llava CHAIR_s unchanged: VCD +1.00 [-3.60, +5.21], PAI -0.60 [-4.21, +3.20]
 - VCD fails the VQAv2 regression check in both models (-3.63 and -6.09 points, n = 1000); PAI passes all four checks
 - The one gain: VCD on llava's HallusionBench pair accuracy, +3.96 [+1.68, +6.36] over greedy and +3.74 [+1.32, +6.39] over the control (n = 1129)
 
@@ -195,14 +195,14 @@ VCD's captions and VQAv2 answers are sampled from its scores, as published, so t
 
 # Together: a hallucinated "yes" is mainly an unsure answer
 
-- RQ1: after margin matching, only a small reliance deficit remains, in qwen and llava
+- RQ1: after margin matching, only a small reliance deficit remains: qwen in most removal and replacement cells, llava in one cell
 - RQ2: single-layer image access matters little on average; the larger FP effects are not margin-matched
-- RQ3: a detector finds FP by finding low-confidence "yes" answers; reliance features add nothing
+- RQ3: a detector finds FP by knowing the answer direction and finding low-confidence "yes" answers; reliance features add nothing
 - RQ4: VCD loses to a yes-rate shift that uses no image; PAI does not reach the answer token
 - Compare mitigations with greedy and a matched yes-rate control; report caption length next to caption hallucination
 
 Notes:
-This reading is consistent with all four results, but none of them proves it: the RQ1 residual is small but not zero in qwen and llava, matching is coarse, and finer matching shrinks it further. Greedy's yes ratio on the 8500 RQ4 questions (qwen 41.32, llava 43.02 percent) is below the share of "yes" questions in POPE, so any method that raises the yes rate can gain accuracy without reading the image better. We support the conclusion of Yin et al. (2025) for VCD under greedy decoding. Evaluation details changed conclusions three times: the sample (llava's midterm gap), the caption length (AMBER Hal) and the prompt format (the internvl detector, PAI).
+This reading is consistent with all four results, but none of them proves it: the RQ1 residual is small but not zero in qwen and llava, matching is coarse, finer matching shrinks the qwen and llava residuals but not internvl's, and weak visual evidence can itself make an answer unsure, so matching does not separate confidence from image neglect. Greedy's yes ratio on the 8500 RQ4 questions (qwen 41.32, llava 43.02 percent) is below the share of "yes" questions in POPE, so any method that raises the yes rate can gain pooled accuracy without reading the image better (not in the adversarial split). Our VCD result under greedy decoding is consistent with Yin et al. (2025). Evaluation details changed conclusions three times: the sample (llava's midterm gap), the caption length (AMBER Hal) and the prompt format (the internvl detector, PAI).
 
 ---
 

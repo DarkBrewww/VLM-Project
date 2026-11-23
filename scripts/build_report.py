@@ -16,13 +16,21 @@ not_in_manifest, sha256_mismatch, not_reportable, ...) is logged as a warning an
 Every page gets a footer: the git commit the build ran on (with "+ uncommitted changes" when tracked files outside
 results/ and docs/pipeline/ differ from HEAD) on the left, "page i of n" on the right.
 
+MuPDF artifact (task B1): when a pymupdf Story flows over several pages, every later page repaints the background of
+every earlier block box that has one (th, pre) as an empty box: a bar as tall as the box's vertical padding (4 pt
+for th, 8 pt for pre) at the box's old position (th) or the page top (pre), under the text of that page. The bars pile
+up page by page. The build removes exactly those fills from the page content (a `re` + `f` in a th / pre background
+colour whose height equals that element's vertical padding; real header cells and code blocks are taller, inline code
+backgrounds inside headers are font-size tall). Text, layout and every other drawing are untouched; the meta records
+the number removed. A really empty ``` block (padding only) loses its background too.
+
 Outputs: --out PDF (written atomically), the --assembled Markdown (atomically, UTF-8, "\n" line ends) and
 <out stem>.meta.json next to the PDF (vlmhall.io.write_meta: command, environment, git state at start; "source" =
 the Markdown rendered (the --src file; for several files path null and the sha256 of the joined UTF-8 text),
 "sources" = every --src path and sha256 in order, "assembled" = path, sha256 and number of repointed images (or null),
 image sha256 + D4 status with the line in the file it was written in ("source" names that file when there are several
---src), page count, output sha256). The command is logged to stdout. --limit K keeps the first K sections of the
-joined text (a section starts at a level-1 or level-2 heading).
+--src), page count, output sha256, "empty_box_fills_removed"). The command is logged to stdout. --limit K keeps the
+first K sections of the joined text (a section starts at a level-1 or level-2 heading).
 This script does not check numbers; run scripts/check_report_numbers.py on the source (SPEC I1).
 
 Exit codes: 0 built; 1 missing / remote image or the PDF / assembled Markdown could not be written; 2 missing source
@@ -73,19 +81,23 @@ BORDERS = (54, 54, -54, -64)  # left, top, right, bottom offsets in pt (0.75 in 
 FOOTER_FONT_SIZE = 8
 FOOTER_COLOR = (0.35, 0.35, 0.35)
 FOOTER_BASELINE_FROM_BOTTOM = 32  # pt
-CSS = """
-body { font-family: sans-serif; font-size: 10.5pt; line-height: 1.35; color: #1a1a1a; }
-h1 { font-size: 19pt; margin-bottom: 6pt; }
-h2 { font-size: 14.5pt; margin-top: 14pt; margin-bottom: 4pt; }
-h3 { font-size: 12pt; margin-top: 10pt; margin-bottom: 3pt; }
-p, li { text-align: left; }
-table { border-collapse: collapse; margin-top: 4pt; margin-bottom: 8pt; }
-th, td { border: 1px solid #888888; padding: 2pt 5pt; font-size: 9pt; }
-th { background-color: #eeeeee; }
-pre { background-color: #f4f4f4; padding: 4pt; font-size: 8.5pt; }
-code { font-size: 9pt; }
-img { max-width: 100%; }
-blockquote { color: #444444; margin-left: 12pt; }
+TH_BACKGROUND = "#eeeeee"
+PRE_BACKGROUND = "#f4f4f4"
+CELL_PADDING_PT = (2, 5)  # th and td: vertical, horizontal
+PRE_PADDING_PT = 4
+CSS = f"""
+body {{ font-family: sans-serif; font-size: 10.5pt; line-height: 1.35; color: #1a1a1a; }}
+h1 {{ font-size: 19pt; margin-bottom: 6pt; }}
+h2 {{ font-size: 14.5pt; margin-top: 14pt; margin-bottom: 4pt; }}
+h3 {{ font-size: 12pt; margin-top: 10pt; margin-bottom: 3pt; }}
+p, li {{ text-align: left; }}
+table {{ border-collapse: collapse; margin-top: 4pt; margin-bottom: 8pt; }}
+th, td {{ border: 1px solid #888888; padding: {CELL_PADDING_PT[0]}pt {CELL_PADDING_PT[1]}pt; font-size: 9pt; }}
+th {{ background-color: {TH_BACKGROUND}; }}
+pre {{ background-color: {PRE_BACKGROUND}; padding: {PRE_PADDING_PT}pt; font-size: 8.5pt; }}
+code {{ font-size: 9pt; }}
+img {{ max-width: 100%; }}
+blockquote {{ color: #444444; margin-left: 12pt; }}
 """
 
 _MD_IMAGE_RE = re.compile(r"!\[[^\]\n]*\]\(\s*(?P<src><[^>\n]*>|[^)\s]+)(?:\s+\"[^\"\n]*\")?\s*\)")
@@ -306,6 +318,78 @@ def image_records(paths: Sequence[Path], refs: Sequence[ImageRef], where: Sequen
 
 # ------------------------------------------------------------------------------------------------- rendering
 
+def hex_rgb(color: str) -> tuple[float, float, float]:
+    """'#rrggbb' -> (r, g, b) in 0..1."""
+    h = color.lstrip("#")
+    if len(h) != 6:
+        raise ValueError(f"expected #rrggbb, got {color!r}")
+    return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))  # type: ignore[return-value]
+
+
+# Fill colour of each block background in CSS -> height (pt) of that box when MuPDF repaints it empty on a later page
+# (top + bottom padding; see the module docstring).
+EMPTY_BOX_FILLS: dict[tuple[float, float, float], float] = {
+    hex_rgb(TH_BACKGROUND): 2.0 * CELL_PADDING_PT[0],
+    hex_rgb(PRE_BACKGROUND): 2.0 * PRE_PADDING_PT,
+}
+_NUM = rb"[-+]?(?:\d+\.?\d*|\.\d+)"
+_RG_OP_RE = re.compile(rb"(%s)\s+(%s)\s+(%s)\s+rg" % (_NUM, _NUM, _NUM))
+_RE_OP_RE = re.compile(rb"(%s)\s+(%s)\s+(%s)\s+(%s)\s+re" % (_NUM, _NUM, _NUM, _NUM))
+_CM_OP_RE = re.compile(rb"(%s)\s+(%s)\s+(%s)\s+(%s)\s+(%s)\s+(%s)\s+cm" % ((_NUM,) * 6))
+_COLOR_OPS = (b"g", b"k", b"sc", b"scn", b"cs")  # other ways to set the fill colour: colour becomes unknown
+
+
+def strip_empty_box_fills(content: bytes, fills: Mapping[tuple[float, float, float], float] = EMPTY_BOX_FILLS,
+                          color_tol: float = 0.5 / 255, height_tol: float = 1e-3) -> tuple[bytes, int]:
+    """Page content stream (MuPDF pdf-device output: one operator per line) without the empty-box background fills,
+    and how many were removed. A fill is removed when it is a single `x y w h re` painted by the next line `f` / `f*`,
+    the current `rg` fill colour is a key of `fills` (within color_tol) and |h| equals its value (within height_tol),
+    under a CTM with unit scale (q / Q restore the colour and the CTM state). Anything else is kept as written."""
+    lines = content.split(b"\n")
+    out: list[bytes] = []
+    color: tuple[float, float, float] | None = None
+    unit = True
+    stack: list[tuple[tuple[float, float, float] | None, bool]] = []
+    removed = 0
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
+        if s == b"q":
+            stack.append((color, unit))
+        elif s == b"Q":
+            color, unit = stack.pop() if stack else (None, True)
+        elif m := _RG_OP_RE.fullmatch(s):
+            color = (float(m[1]), float(m[2]), float(m[3]))
+        elif m := _CM_OP_RE.fullmatch(s):
+            a, b, c, d = (float(m[k]) for k in range(1, 5))
+            unit = unit and b == 0 and c == 0 and abs(abs(a) - 1) < 1e-9 and abs(abs(d) - 1) < 1e-9
+        elif s.split(b" ")[-1] in _COLOR_OPS:
+            color = None
+        elif (m := _RE_OP_RE.fullmatch(s)) and i + 1 < len(lines) and lines[i + 1].strip() in (b"f", b"f*"):
+            h = abs(float(m[4]))
+            if unit and color is not None and any(
+                    all(abs(x - y) <= color_tol for x, y in zip(color, rgb, strict=True)) and abs(h - pad) <= height_tol
+                    for rgb, pad in fills.items()):
+                removed += 1
+                i += 2
+                continue
+        out.append(lines[i])
+        i += 1
+    return b"\n".join(out), removed
+
+
+def remove_empty_box_fills(doc: pymupdf.Document) -> int:
+    """Apply strip_empty_box_fills to every content stream of every page of `doc`; total fills removed."""
+    total = 0
+    for page in doc:
+        for xref in page.get_contents():
+            data, n = strip_empty_box_fills(doc.xref_stream(xref))
+            if n:
+                doc.update_stream(xref, data)
+                total += n
+    return total
+
+
 def add_footer(doc: pymupdf.Document, left: str) -> None:
     n = doc.page_count
     for i, page in enumerate(doc):
@@ -318,8 +402,9 @@ def add_footer(doc: pymupdf.Document, left: str) -> None:
                          color=FOOTER_COLOR)
 
 
-def render_pdf(md_text: str, base: Path, title: str, footer: str) -> tuple[bytes, int]:
-    """PDF bytes and page count of `md_text`, images resolved in `base`, footer on every page."""
+def render_pdf(md_text: str, base: Path, title: str, footer: str) -> tuple[bytes, int, int]:
+    """PDF bytes, page count and number of empty-box background fills removed (module docstring) for `md_text`,
+    images resolved in `base`, footer on every page."""
     pdf = MarkdownPdf(toc_level=3, optimize=False)
     pdf.meta = {**MarkdownPdf.meta, "title": title, "subject": footer, "producer": f"{SCRIPT} (markdown-pdf)"}
     pdf.add_section(Section(md_text, toc=True, root=str(base), paper_size=PAPER, borders=BORDERS), user_css=CSS)
@@ -328,8 +413,9 @@ def render_pdf(md_text: str, base: Path, title: str, footer: str) -> tuple[bytes
     pdf.save_bytes(buf)
     doc = pymupdf.open(stream=buf.getvalue(), filetype="pdf")
     try:
+        n_removed = remove_empty_box_fills(doc)
         add_footer(doc, footer)
-        return doc.tobytes(garbage=3, deflate=True), doc.page_count
+        return doc.tobytes(garbage=3, deflate=True), doc.page_count, n_removed
     finally:
         doc.close()
 
@@ -429,7 +515,8 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
         base = common_base(paths, srcs[0].parent)
         footer = footer_text(git)
         title = first_title(text, srcs[0].stem)
-        data, n_pages = render_pdf(rewrite_images(text, refs, paths, base), base, title, footer)
+        data, n_pages, n_removed = render_pdf(rewrite_images(text, refs, paths, base), base, title, footer)
+        log.info("removed %d empty-box background fill(s) (MuPDF Story repaint artifact)", n_removed)
         try:
             write_atomic(out, data)
         except OSError as e:  # e.g. the PDF is open in a viewer on Windows
@@ -466,6 +553,7 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "d4_all_ok": all(im["d4"]["status"] == "ok" for im in images),
             "paper": PAPER,
             "borders_pt": list(BORDERS),
+            "empty_box_fills_removed": n_removed,
         }
         write_meta(meta_path(out), meta, env=doc_env("markdown-pdf", "pymupdf"), argv=cmd, started_at=started, git=git)
         log.info("wrote %s (%d page(s), %d image(s), %d source(s)) and %s", display(out), n_pages, len(images),

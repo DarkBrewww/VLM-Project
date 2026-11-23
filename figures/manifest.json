@@ -112,9 +112,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -165,9 +165,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -253,9 +253,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "small_n": {
         "min_group_n": 10,
@@ -319,9 +319,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "small_n": {
         "min_group_n": 10,
@@ -412,9 +412,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "small_n": {
         "min_group_n": 10,
@@ -478,9 +478,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "small_n": {
         "min_group_n": 10,
@@ -568,9 +568,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -621,9 +621,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -706,9 +706,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -833,9 +833,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -862,11 +862,11 @@
       "files": {
         "png": {
           "name": "rq2_attention_fp_vs_tp.png",
-          "sha256": "a70014efeefc8e4c202770eb20e37a59ea47d16955cc70c018ffd08ae8cbb576"
+          "sha256": "0387bc0eb08947953d21a6dc27467f8a169fe4d12a69b66990e3f61d26e3b3c9"
         },
         "pdf": {
           "name": "rq2_attention_fp_vs_tp.pdf",
-          "sha256": "576eed5ee95971dee6061830d0a91f7d95bbfc25d35cde5e00e7ceef404d8584"
+          "sha256": "cb911965d264bfafb8506d81f7e6bf2c1244430d19d0c24e1dbd4bf13f6c8742"
         }
       },
       "inputs": [
@@ -939,9 +939,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       }
     },
     {
@@ -968,11 +968,11 @@
       "files": {
         "png": {
           "name": "rq2_cross_family.png",
-          "sha256": "c4361383ab184e48bee27858d381c2f418cd7aa019dad88d873f46963db8bac1"
+          "sha256": "0beea71c27764ca288068181e550ffa84f5931cb06404e112f43c3ca0cf2c244"
         },
         "pdf": {
           "name": "rq2_cross_family.pdf",
-          "sha256": "8b0feeec801c7a8df46f75b09d20d4415777405cb89118884239ef3e308bd017"
+          "sha256": "1a6cbc4cded8853127d7ea38263949ba49c143d07b70419ac59cca245bfa9801"
         }
       },
       "inputs": [
@@ -1027,13 +1027,23 @@
         }
       ],
       "not_reportable": false,
-      "caption": "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at the centre of the layer's interval [l/L, (l+1)/L); manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Bottom strip: each model's band (relative_runs in its summary.json) and the overlap regions of \u2265 2 families (rq2_cross_model.json); grey columns in the top panel mark the same regions. Verdict: consistent. analyze_rq2 summary: Image-access band across families: consistent; InternVL3, LLaVA-1.5 overlap at relative depth 0.062-0.094; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.406; Qwen2.5-VL, InternVL3, LLaVA-1.5 overlap at relative depth 0.406-0.417; InternVL3, LLaVA-1.5 overlap at relative depth 0.417-0.429; Qwen2.5-VL, LLaVA-1.5 overlap at relative depth 0.472-0.500; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115; llava: L = 32, n = 300, FP = 44, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "caption": "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at the centre of the layer's interval [l/L, (l+1)/L); manifest(s) pope_rq2_300. Shaded: 95% percentile bootstrap CIs written by analyze_rq2 (cluster:item_key; n_boot=1000). Bottom strip: each model's band (relative_runs in its summary.json) and the overlap regions of \u2265 2 families (rq2_cross_model.json); grey columns in the top panel mark the same regions. The black row and the darker grey columns mark the regions where the bands of all 3 families overlap (the rq2_cross_model.json overlap regions that list all 3 families): 1 region(s). Verdict: consistent. analyze_rq2 summary: Image-access band across families: consistent; InternVL3, LLaVA-1.5 overlap at relative depth 0.062-0.094; Qwen2.5-VL, InternVL3 overlap at relative depth 0.393-0.406; Qwen2.5-VL, InternVL3, LLaVA-1.5 overlap at relative depth 0.406-0.417; InternVL3, LLaVA-1.5 overlap at relative depth 0.417-0.429; Qwen2.5-VL, LLaVA-1.5 overlap at relative depth 0.472-0.500; Qwen2.5-VL, InternVL3 overlap at relative depth 0.607-0.611. Rule: consistent = the image-access bands of at least 2 model families overlap in relative depth: some pair of families whose band intervals (0-based layer l of an L-layer LLM decoder covers relative depth [l/L, (l+1)/L); a run of layers l_a..l_b covers [l_a/L, (l_b+1)/L); a family's band is the union of its models' bands) intersect with positive length (touching endpoints do not count). null when fewer than 2 families were analysed. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. n per model (S3): qwen: L = 36, n = 300, FP = 24, TP = 115; internvl: L = 28, n = 300, FP = 47, TP = 115; llava: L = 32, n = 300, FP = 44, TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
+      },
+      "all_family_overlap": {
+        "n_families_analysed": 3,
+        "marked": true,
+        "relative_depth": [
+          [
+            0.40625,
+            0.4166666666666667
+          ]
+        ]
       }
     },
     {
@@ -1060,11 +1070,11 @@
       "files": {
         "png": {
           "name": "bench_baselines.png",
-          "sha256": "d9feb686dfb206bd9c7d4d1dad802b87e3ec429b645b1d44e2d5254356ccea52"
+          "sha256": "22783c81fe62fb8c3cb5d5f7e1a842b9e8d612e6231844e3b8a55e1c33ec1a01"
         },
         "pdf": {
           "name": "bench_baselines.pdf",
-          "sha256": "c7b9562d0a7d92dd7fa7a345942454388f9ee270af159962ae727eefb41b255f"
+          "sha256": "1fe3797d9e45dd12b4c4c25a5f317bb40b1b6894abac753932658e15ebb47115"
         }
       },
       "inputs": [
@@ -1084,13 +1094,13 @@
         }
       ],
       "not_reportable": false,
-      "caption": "Benchmark baselines (greedy decoding): the headline metric per benchmark and model from results/bench_baselines/bench_baselines.csv (analyze_bench). Panels: MME perception total (mme_perception perception_total); HallusionBench all-question accuracy (hallusionbench all_accuracy); HallusionBench pair accuracy (hallusionbench pair_accuracy); AMBER disc. accuracy (amber_disc accuracy); AMBER generative Hal (amber_gen hal); CHAIR-500 CHAIR_s (chair_500 chair_s); VQAv2-1000 accuracy (vqav2_1000 accuracy). Error bars: 95% percentile bootstrap CIs written by analyze_bench (n_boot=1000; resampled units: mme_perception: cluster:image, within subtask; hallusionbench: cluster:set (category, subcategory, set_id); amber_disc: iid:question; amber_gen: iid:response; chair_500: iid:caption; vqav2_1000: iid:question). Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. n scored per panel and model: mme_perception perception_total: qwen 2114, internvl 2114, llava 2114; hallusionbench all_accuracy: qwen 1129, internvl 1129, llava 1129; hallusionbench pair_accuracy: qwen 1129, internvl 1129, llava 1129; amber_disc accuracy: qwen 14216, internvl 14216, llava 14216; amber_gen hal: qwen 1004, internvl 1004, llava 1004; chair_500 chair_s: qwen 500, internvl 500, llava 500; vqav2_1000 accuracy: qwen 1000, internvl 1000, llava 1000. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "caption": "Benchmark baselines (greedy decoding): the headline metric per benchmark and model from results/bench_baselines/bench_baselines.csv (analyze_bench). Panels: MME perception total (mme_perception perception_total); HallusionBench all-question accuracy (hallusionbench all_accuracy); HallusionBench pair accuracy (hallusionbench pair_accuracy); AMBER disc. accuracy (amber_disc accuracy); AMBER generative Hal (amber_gen hal); CHAIR-500 CHAIR_s (chair_500 chair_s); VQAv2-1000 accuracy (vqav2_1000 accuracy). Units: points (score points as written): MME perception total; percent (fraction \u00d7 100): HallusionBench all-question accuracy, HallusionBench pair accuracy, AMBER disc. accuracy, AMBER generative Hal, CHAIR-500 CHAIR_s, VQAv2-1000 accuracy. Error bars: 95% percentile bootstrap CIs written by analyze_bench (n_boot=1000; resampled units: mme_perception: cluster:image, within subtask; hallusionbench: cluster:set (category, subcategory, set_id); amber_disc: iid:question; amber_gen: iid:response; chair_500: iid:caption; vqav2_1000: iid:question). Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. n scored per panel and model: mme_perception perception_total: qwen 2114, internvl 2114, llava 2114; hallusionbench all_accuracy: qwen 1129, internvl 1129, llava 1129; hallusionbench pair_accuracy: qwen 1129, internvl 1129, llava 1129; amber_disc accuracy: qwen 14216, internvl 14216, llava 14216; amber_gen hal: qwen 1004, internvl 1004, llava 1004; chair_500 chair_s: qwen 500, internvl 500, llava 500; vqav2_1000 accuracy: qwen 1000, internvl 1000, llava 1000. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "input_manifests_sha256": {
         "mme_perception": "d1a9f69aadadd249f3f09e0db0dffadd4ccb61d2643715d1bfff3bd679ba21f4",
@@ -1099,6 +1109,36 @@
         "amber_gen": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7",
         "chair_500": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13",
         "vqav2_1000": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+      },
+      "display_units": {
+        "mme_perception perception_total": {
+          "scale": "points",
+          "factor": 1
+        },
+        "hallusionbench all_accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "hallusionbench pair_accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "amber_disc accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "amber_gen hal": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "chair_500 chair_s": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "vqav2_1000 accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        }
       }
     },
     {
@@ -1182,9 +1222,9 @@
       "notes": [],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "small_n": {
         "min_group_n": 10,
@@ -1276,9 +1316,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "small_n": {
         "threshold": "20",
@@ -1315,11 +1355,11 @@
       "files": {
         "png": {
           "name": "rq4_vs_greedy.png",
-          "sha256": "8b42df96ba98d8b5b9a6d9d00b1b6c4357b260e67799e9a5aa5efaa65553b4c8"
+          "sha256": "59ddf9665a30e8b7ac6e3e8914b8d5b95c32a191403b2a8370042ff87cc6619f"
         },
         "pdf": {
           "name": "rq4_vs_greedy.pdf",
-          "sha256": "73b59497bc02bd582ebb546e3e268c5799b7d1ca27f0abf413b3a2453afa70d8"
+          "sha256": "ad832d37dc388767df521d25a3be83463873a1c7c34f4f5029dff459639b0429"
         }
       },
       "inputs": [
@@ -1339,7 +1379,7 @@
         }
       ],
       "not_reportable": false,
-      "caption": "RQ4 full evaluation (analyze_rq4_full, results/rq4_full/rq4_full.csv, section vs_greedy, status complete): per model and headline metric, VCD and PAI minus greedy on the items both have, with paired bootstrap 95% CIs (n_boot=1000). Rows: POPE pooled accuracy (pope pooled accuracy); MME perception total (mme_perception all perception_total); HallusionBench pair accuracy (hallusionbench all pair_accuracy); AMBER discriminative accuracy (amber_disc all accuracy); AMBER generative Hal (amber_gen all hal); CHAIR-500 CHAIR_s (chair_500 all chair_s); VQAv2-1000 accuracy (vqav2_1000 all accuracy). Dashed lines: the R4.6 regression bounds (mme_perception perception_total \u00b120; vqav2_1000 accuracy \u00b10.01; rq4_full.csv section regression). R4.6 regression flags (on the point estimate): qwen VCD mme_perception perception_total: fail; qwen PAI mme_perception perception_total: pass; qwen VCD vqav2_1000 accuracy: fail; qwen PAI vqav2_1000 accuracy: pass; llava VCD mme_perception perception_total: pass; llava PAI mme_perception perception_total: pass; llava VCD vqav2_1000 accuracy: fail; llava PAI vqav2_1000 accuracy: pass. Paired bases: pope pooled: paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500; item_key clusters resampled; mme_perception all: paired on the same n=2114 items (cluster:image, within subtask units resampled, the same draws for both); hallusionbench all: paired on the same n=1129 items (cluster:set (category, subcategory, set_id) units resampled, the same draws for both); amber_disc all: paired on the same n=14216 items (iid:question units resampled, the same draws for both); amber_gen all: paired on the same n=1004 items (iid:response units resampled, the same draws for both); chair_500 all: paired on the same n=500 items (iid:caption units resampled, the same draws for both); vqav2_1000 all: paired on the same n=1000 items (iid:question units resampled, the same draws for both). n per cell: qwen VCD pope: 8500; llava VCD pope: 8500; qwen PAI pope: 8500; llava PAI pope: 8500; qwen VCD mme_perception: 2114; llava VCD mme_perception: 2114; qwen PAI mme_perception: 2114; llava PAI mme_perception: 2114; qwen VCD hallusionbench: 1129; llava VCD hallusionbench: 1129; qwen PAI hallusionbench: 1129; llava PAI hallusionbench: 1129; qwen VCD amber_disc: 14216; qwen PAI amber_disc: 14216; qwen VCD amber_gen: 1004; qwen PAI amber_gen: 1004; qwen VCD chair_500: 500; llava VCD chair_500: 500; qwen PAI chair_500: 500; llava PAI chair_500: 500; qwen VCD vqav2_1000: 1000; llava VCD vqav2_1000: 1000; qwen PAI vqav2_1000: 1000; llava PAI vqav2_1000: 1000. Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. rq4_full.csv names models by key; the checkpoints are the project's. Not drawn: llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items); llava VCD amber_gen hal: not run (status missing: vcd input missing: results/llava/bench/amber_gen_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_gen hal: not run (status missing: pai input missing: results/llava/bench/amber_gen_pai/rows.csv not found; needs greedy and method rows on shared items). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, llava = llava-hf/llava-1.5-7b-hf.",
+      "caption": "RQ4 full evaluation (analyze_rq4_full, results/rq4_full/rq4_full.csv, section vs_greedy, status complete): per model and headline metric, VCD and PAI minus greedy on the items both have, with paired bootstrap 95% CIs (n_boot=1000). Rows: POPE pooled accuracy (pope pooled accuracy); MME perception total (mme_perception all perception_total); HallusionBench pair accuracy (hallusionbench all pair_accuracy); AMBER discriminative accuracy (amber_disc all accuracy); AMBER generative Hal (amber_gen all hal); CHAIR-500 CHAIR_s (chair_500 all chair_s); VQAv2-1000 accuracy (vqav2_1000 all accuracy). Units: points (fraction \u00d7 100): POPE pooled accuracy, HallusionBench pair accuracy, AMBER discriminative accuracy, AMBER generative Hal, CHAIR-500 CHAIR_s, VQAv2-1000 accuracy; points (score points as written): MME perception total. Dashed lines: the R4.6 regression bounds (mme_perception perception_total \u00b120 points; vqav2_1000 accuracy \u00b11 points (0.01 \u00d7 100); rq4_full.csv section regression). R4.6 regression flags (on the point estimate): qwen VCD mme_perception perception_total: fail; qwen PAI mme_perception perception_total: pass; qwen VCD vqav2_1000 accuracy: fail; qwen PAI vqav2_1000 accuracy: pass; llava VCD mme_perception perception_total: pass; llava PAI mme_perception perception_total: pass; llava VCD vqav2_1000 accuracy: fail; llava PAI vqav2_1000 accuracy: pass. Paired bases: pope pooled: paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500; item_key clusters resampled; mme_perception all: paired on the same n=2114 items (cluster:image, within subtask units resampled, the same draws for both); hallusionbench all: paired on the same n=1129 items (cluster:set (category, subcategory, set_id) units resampled, the same draws for both); amber_disc all: paired on the same n=14216 items (iid:question units resampled, the same draws for both); amber_gen all: paired on the same n=1004 items (iid:response units resampled, the same draws for both); chair_500 all: paired on the same n=500 items (iid:caption units resampled, the same draws for both); vqav2_1000 all: paired on the same n=1000 items (iid:question units resampled, the same draws for both). n per cell: qwen VCD pope: 8500; llava VCD pope: 8500; qwen PAI pope: 8500; llava PAI pope: 8500; qwen VCD mme_perception: 2114; llava VCD mme_perception: 2114; qwen PAI mme_perception: 2114; llava PAI mme_perception: 2114; qwen VCD hallusionbench: 1129; llava VCD hallusionbench: 1129; qwen PAI hallusionbench: 1129; llava PAI hallusionbench: 1129; qwen VCD amber_disc: 14216; qwen PAI amber_disc: 14216; qwen VCD amber_gen: 1004; qwen PAI amber_gen: 1004; qwen VCD chair_500: 500; llava VCD chair_500: 500; qwen PAI chair_500: 500; llava PAI chair_500: 500; qwen VCD vqav2_1000: 1000; llava VCD vqav2_1000: 1000; qwen PAI vqav2_1000: 1000; llava PAI vqav2_1000: 1000. Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. rq4_full.csv names models by key; the checkpoints are the project's. Not drawn: llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items); llava VCD amber_gen hal: not run (status missing: vcd input missing: results/llava/bench/amber_gen_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_gen hal: not run (status missing: pai input missing: results/llava/bench/amber_gen_pai/rows.csv not found; needs greedy and method rows on shared items). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [
         "llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items)",
         "llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items)",
@@ -1348,9 +1388,9 @@
       ],
       "command": "scripts/make_figures.py --out figures/",
       "git": {
-        "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+        "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
         "git_dirty": true,
-        "git_dirty_paths": 2
+        "git_dirty_paths": 21
       },
       "input_manifests_sha256": {
         "pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",
@@ -1361,6 +1401,36 @@
         "amber_gen": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7",
         "chair_500": "da578682df495e999543aafae225f2a696547a22f9a97cb97adff94fbee27a13",
         "vqav2_1000": "a667013ffec14a7665e287f556bf5db8b6b90c231dff5d4a4819fe707a682090"
+      },
+      "display_units": {
+        "pope accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "mme_perception perception_total": {
+          "scale": "points",
+          "factor": 1
+        },
+        "hallusionbench pair_accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "amber_disc accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "amber_gen hal": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "chair_500 chair_s": {
+          "scale": "fraction",
+          "factor": 100
+        },
+        "vqav2_1000 accuracy": {
+          "scale": "fraction",
+          "factor": 100
+        }
       }
     }
   ],
@@ -1441,9 +1511,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "a5f361bef8b413e0704373d66a4b064686617a53",
+  "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
   "git_dirty": true,
-  "git_dirty_paths": 2,
-  "started_at_utc": "2026-11-18T18:21:12+00:00",
-  "written_at_utc": "2026-11-18T18:21:24+00:00"
+  "git_dirty_paths": 21,
+  "started_at_utc": "2026-11-23T18:20:22+00:00",
+  "written_at_utc": "2026-11-23T18:20:36+00:00"
 }

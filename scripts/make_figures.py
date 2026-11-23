@@ -25,11 +25,12 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
                              (S3), and the FP - TP difference with its unpaired CI
   7. rq2_attention_fp_vs_tp  per model: attention mass answer position -> image tokens per layer, FP vs TP, and
                              FP - TP; descriptive (R2.5: attention is descriptive, the knockout is causal)
-  8. rq2_cross_family        drop curves of all models on relative depth l/L, each model's band and the cross-family
-                             consistency verdict of rq2_cross_model.json (R2.3)
+  8. rq2_cross_family        drop curves of all models on relative depth l/L, each model's band, the regions where
+                             >= 2 families' bands overlap and, marked apart, where all (>= 3) families' bands overlap,
+                             and the cross-family consistency verdict of rq2_cross_model.json (R2.3)
   9. bench_baselines         greedy headline metric per benchmark x model with its 95% CI (MME perception total,
                              HallusionBench all / pair accuracy, AMBER disc accuracy, AMBER gen Hal, CHAIR-500 CHAIR_s,
-                             VQAv2 accuracy)
+                             VQAv2 accuracy); fractions drawn as percent, MME perception in points
  10. rq1_confidence_matched  FP - TP difference per model, raw vs margin-matched (quantile bins of the FP logit gap),
                              with CIs, for no_image (KL, flip) and shuffle4 (flip)
  11. rq3_detector_final      test AUROC with CI by feature set (confidence, cheap, onepass, full_v2) per model; columns
@@ -37,9 +38,11 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
                              error vs correct
  12. rq4_vs_greedy           forest plot of paired VCD / PAI minus greedy diffs with CIs per model x headline metric,
                              the R4.6 regression bounds of rq4_full.csv (section regression) drawn, cells without a
-                             complete row labelled "not run"
-Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written); a cell without a complete
-row is labelled, never drawn. Every drawn marker and CI bar carries a gid "<figure>|<panel>|<model>|<role>" so that
+                             complete row labelled "not run"; differences of fractions in points (x 100), MME
+                             perception in points
+Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written; figures 9 and 12 times the
+DISPLAY_FACTORS of the row's scale column: fraction x 100, points x 1); a cell without a complete row is labelled,
+never drawn. Every drawn marker and CI bar carries a gid "<figure>|<panel>|<model>|<role>" so that
 the tests read the plotted values back.
 RQ1 figures have one column per split plus pooled (R1.3 per split) and counterfactuals in R1.1 order. Every point
 is a value analyze_rq1 wrote, with its 95% bootstrap CI as error bar (per split: questions iid; pooled: item_key
@@ -78,6 +81,7 @@ import sys
 import textwrap
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
@@ -932,13 +936,15 @@ RQ2_GROUP_STYLES: dict[str, dict[str, Any]] = {
 DROP_LABEL = "knockout drop (nats)\n−mean Δ log p(gt)"
 LAYER_LABEL = "LLM layer ℓ with image-token keys masked (0-based)"
 DEPTH_LABEL = "relative depth l/L (layer l covers [l/L, (l+1)/L))"
-# metric -> (table, value, ci_lo, ci_hi, y label, FP - TP y label, name)
+# metric -> (table, value, ci_lo, ci_hi, y label, FP - TP y label, name). The attention y label is short enough to fit
+# one panel's height (REVIEW 31: the longer two-line label ran into the stacked panels' labels); the footnote names
+# the answer position and the mean over heads.
 RQ2_METRICS: dict[str, tuple[str, str, str, str, str, str, str]] = {
     rq2.DROP: ("rq2_knockout", rq2.DROP, "drop_ci_lo", "drop_ci_hi", DROP_LABEL,
                f"{RQ2_FP} − {RQ2_TP} drop (nats)", "knockout drop"),
-    rq2.ATTN_IMAGE: ("rq2_attention", "estimate", "ci_lo", "ci_hi",
-                     "attention mass on image tokens\n(answer position, mean over heads)",
-                     f"{RQ2_FP} − {RQ2_TP} attention mass", "attention mass to image tokens"),
+    rq2.ATTN_IMAGE: ("rq2_attention", "estimate", "ci_lo", "ci_hi", "attention mass\nto image tokens",
+                     f"{RQ2_FP} − {RQ2_TP} attention mass",
+                     "attention mass from the answer position to the image tokens (mean over heads)"),
 }
 
 
@@ -961,6 +967,18 @@ def verdict_text(cross: Mapping[str, Any] | None) -> str:
     c = cross["cross_family"]
     word = "undetermined" if c["consistent"] is None else "consistent" if c["consistent"] else "not consistent"
     return word + (f" ({c['reason']})" if c["reason"] else "")
+
+
+def all_family_regions(cross: Mapping[str, Any] | None) -> tuple[int, list[tuple[float, float]]]:
+    """(number of families analysed, the relative-depth intervals of the rq2_cross_model.json overlap_regions that
+    every analysed family covers), both as analyze_rq2 wrote them; (0, []) without the file. Figure 8 marks these apart
+    from the >= 2 families regions when at least 3 families were analysed (REVIEW 32)."""
+    if cross is None:
+        return 0, []
+    c = cross["cross_family"]
+    n = int(c["n_families_analysed"])
+    return n, [(float(r["relative_depth"][0]), float(r["relative_depth"][1])) for r in c["overlap_regions"]
+               if len(set(r["families"])) == n]
 
 
 def flag_text(model: str, n_questions: Any, flags: Sequence[str]) -> str:
@@ -1251,19 +1269,25 @@ def render_rq2_groups(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
 
 def render_rq2_cross(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     """Figure 8: every model's all-question drop curve on relative depth l/L, its R2.3 band, the regions where >= 2
-    families' bands overlap and the consistency verdict, all from analyze_rq2 (R2.3)."""
+    families' bands overlap, apart from them (>= 3 families analysed) the regions where all families' bands overlap,
+    and the consistency verdict, all from analyze_rq2 (R2.3)."""
     tables = _rq2_tables(inputs)
     cross = inputs.cross
     resampling, n_boot = _rq2_boot_text(tables)
     width = 7.5
     verdict = verdict_text(cross)
+    n_fam, all_regions = all_family_regions(cross)
+    mark_all = n_fam >= 3  # with 2 families the >= 2 row already is the all-families row
+    all_label = f"all {n_fam} families overlap"
+    all_words = (f", and (black row; darker grey columns at the top) where the bands of all {n_fam} families overlap"
+                 if mark_all else "")
     footnote = rq2_footnote([
         "Top: drop = −mean Δ log p(gt) over all analysed questions per knocked-out layer, plotted at the centre of "
         f"the layer's relative-depth interval; shaded: 95% percentile bootstrap CIs ({resampling}; n_boot={n_boot}). "
-        "Bottom: each model's R2.3 image-access band and the regions where the bands of ≥ 2 families overlap, "
-        f"with the verdict, as written by analyze_rq2 ({RQ2_CROSS}).",
+        f"Bottom: each model's R2.3 image-access band and the regions where the bands of ≥ 2 families overlap"
+        f"{all_words}, with the verdict, as written by analyze_rq2 ({RQ2_CROSS}).",
         *_rq2_skipped(inputs)], width)
-    rows = [*tables, "overlap"]
+    rows = [*tables, "overlap", *(["all"] if mark_all else [])]
     strip_h = 0.3 + 0.24 * len(rows)
     verdict_line = "\n".join(textwrap.wrap(f"cross-family verdict ({RQ2_CROSS}): {verdict}", 95))
     title = _rq2_title(f"RQ2 image-access band across model families on relative depth (R2.3)\n{verdict_line}",
@@ -1274,6 +1298,9 @@ def render_rq2_cross(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     for r in regions:
         a, b = r["relative_depth"]
         ax.axvspan(a, b, color="0.9", linewidth=0, zorder=0)
+    if mark_all:
+        for a, b in all_regions:
+            ax.axvspan(a, b, color="0.72", linewidth=0, zorder=0).set_gid(f"{spec.fig_id}|top|all_families")
     ax.axhline(0.0, color="0.6", linewidth=0.6, zorder=1)
     notes: list[str] = []
     flagged = []
@@ -1298,18 +1325,32 @@ def render_rq2_cross(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
         else:
             strip.text(0.005, y, band_label(t.summary["band"]), va="center", ha="left",
                        fontsize=FOOTNOTE_FONTSIZE, color="0.35")
+    y_overlap = 1 if mark_all else 0
     if regions:
         strip.broken_barh([(r["relative_depth"][0], r["relative_depth"][1] - r["relative_depth"][0])
-                           for r in regions], (-0.32, 0.64), facecolors="0.35", edgecolor="none")
+                           for r in regions], (y_overlap - 0.32, 0.64), facecolors="0.35",
+                          edgecolor="none").set_gid(f"{spec.fig_id}|strip|overlap")
     else:
-        strip.text(0.005, 0, "none" if cross is not None else f"n/a (no {RQ2_CROSS})", va="center", ha="left",
-                   fontsize=FOOTNOTE_FONTSIZE, color="0.35")
-    strip.set_yticks(range(len(rows)), ["≥ 2 families overlap", *(f"{m} band" for m in reversed(list(tables)))])
+        strip.text(0.005, y_overlap, "none" if cross is not None else f"n/a (no {RQ2_CROSS})", va="center",
+                   ha="left", fontsize=FOOTNOTE_FONTSIZE, color="0.35")
+    if mark_all and all_regions:
+        strip.broken_barh([(a, b - a) for a, b in all_regions], (-0.32, 0.64), facecolors="black",
+                          edgecolor="none").set_gid(f"{spec.fig_id}|strip|all_families")
+    elif mark_all:
+        strip.text(0.005, 0, "none", va="center", ha="left", fontsize=FOOTNOTE_FONTSIZE, color="0.35")
+    strip.set_yticks(range(len(rows)), [*([all_label] if mark_all else []), "≥ 2 families overlap",
+                                        *(f"{m} band" for m in reversed(list(tables)))])
     strip.set_ylim(-0.6, len(rows) - 0.4)
     strip.tick_params(axis="y", length=0)
     strip.spines["left"].set_visible(False)
     strip.set_xlim(0.0, 1.0)
     strip.set_xlabel(DEPTH_LABEL)
+    if mark_all:
+        all_text = (f" The black row and the darker grey columns mark the regions where the bands of all {n_fam} "
+                    f"families overlap (the {RQ2_CROSS} overlap regions that list all {n_fam} families): "
+                    + (f"{len(all_regions)} region(s)." if all_regions else "none."))
+    else:
+        all_text = ""
     caption = (
         "RQ2 image-access band across model families (SPEC R2.3): each model's all-question knockout drop "
         "(−mean Δ log p(gt) when the image-token keys are masked at one LLM layer) on relative depth l/L, points at "
@@ -1317,10 +1358,12 @@ def render_rq2_cross(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
         f"{', '.join(sorted({t.manifest for t in tables.values()}))}. Shaded: 95% percentile bootstrap CIs written by "
         f"analyze_rq2 ({resampling}; n_boot={n_boot}). Bottom strip: each model's band (relative_runs in its "
         f"summary.json) and the overlap regions of ≥ 2 families ({RQ2_CROSS}); grey columns in the top panel mark the "
-        f"same regions. Verdict: {verdict}. "
+        f"same regions.{all_text} Verdict: {verdict}. "
         + (f"analyze_rq2 summary: {cross['summary_text']} " if cross is not None else f"No {RQ2_CROSS}: no verdict. ")
         + f"n per model (S3): {_rq2_counts(tables)}.")
-    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes)
+    record = {"all_family_overlap": {"n_families_analysed": n_fam, "marked": mark_all,
+                                     "relative_depth": [[a, b] for a, b in all_regions]}} if cross is not None else {}
+    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes, record)
 
 
 # --------------------------------------------------------------------------- Phase 3-4 inputs (P5-1)
@@ -1657,6 +1700,61 @@ RQ4_METHODS: tuple[str, ...] = ("vcd", "pai")
 RQ4_REFERENCE = "greedy"
 METHOD_LABELS: dict[str, str] = {"vcd": "VCD", "pai": "PAI"}
 BOUND_STYLE: dict[str, Any] = {"color": "0.25", "linewidth": 0.8, "linestyle": (0, (4, 2)), "zorder": 1}
+# Display units of figures 11 (bench_baselines) and 13 (rq4_vs_greedy), the units of Tables 15 and 25-27 (REVIEW 21):
+# a row's `scale` (as analyze_bench / analyze_rq4_full wrote it) -> factor applied to the values and CI bounds as
+# written; fractions are drawn as percent (differences and R4.6 bounds in points), score points (MME perception) as
+# written.
+DISPLAY_FACTORS: dict[str, int] = {"fraction": 100, "points": 1}
+LEVEL_UNITS: dict[str, str] = {"fraction": "percent", "points": "points"}
+DIFF_UNITS: dict[str, str] = {"fraction": "points", "points": "points"}
+SCALE_NOTES: dict[str, str] = {"fraction": "fraction × 100", "points": "score points as written"}
+
+
+def panel_scale(scales: Iterable[str], where: str, what: str, *, needed: bool) -> str | None:
+    """The one non-empty `scale` of a panel's rows (None if none). FigureInputError if the rows name several scales, a
+    scale without a display factor, or none although the panel draws a value (needed)."""
+    found = sorted({str(s) for s in scales} - {""})
+    if len(found) > 1:
+        raise FigureInputError(f"{where}: {what} rows have scales {found}, expected one")
+    if found and found[0] not in DISPLAY_FACTORS:
+        raise FigureInputError(f"{where}: {what} has scale {found[0]!r}, expected one of {sorted(DISPLAY_FACTORS)}")
+    if needed and not found:
+        raise FigureInputError(f"{where}: {what} rows name no scale (needed to draw them in display units)")
+    return found[0] if found else None
+
+
+def to_display(values: Iterable[Any], scale: str) -> np.ndarray:
+    """Values as written (in `scale`) in display units: x DISPLAY_FACTORS[scale] (fraction -> percent or points)."""
+    return np.asarray(list(values), dtype=float) * DISPLAY_FACTORS[scale]
+
+
+def display_threshold(threshold: str, scale: str) -> str:
+    """A regression threshold as written, in display units, exact (decimal; no float noise): ('0.01', 'fraction') ->
+    '1', ('20', 'points') -> '20'."""
+    return f"{(Decimal(threshold) * DISPLAY_FACTORS[scale]).normalize():f}"
+
+
+def bound_label(bench: str, metric: str, threshold: str, scale: str | None) -> str:
+    """'vqav2_1000 accuracy ±1 points (0.01 × 100)': a regression bound in display units with the value as written."""
+    if scale is None:
+        return f"{bench} {metric} ±{threshold}"
+    shown = f"{bench} {metric} ±{display_threshold(threshold, scale)} {DIFF_UNITS[scale]}"
+    return shown + (f" ({threshold} × {DISPLAY_FACTORS[scale]})" if DISPLAY_FACTORS[scale] != 1 else "")
+
+
+def display_record(scale_of: Mapping[tuple[str, str], str | None]) -> dict[str, dict[str, Any]]:
+    """manifest.json 'display_units': per '<benchmark> <metric>' panel its scale as written and the factor drawn."""
+    return {f"{b} {mt}": {"scale": s, "factor": DISPLAY_FACTORS[s] if s else None} for (b, mt), s in scale_of.items()}
+
+
+def units_text(panel_scales: Iterable[tuple[str, str | None]], units: Mapping[str, str]) -> str:
+    """'percent (fraction × 100): A, B; points (score points as written): C' for (panel label, scale) pairs, scales
+    in first-seen order; panels without a scale are left out."""
+    by_scale: dict[str, list[str]] = {}
+    for label, scale in panel_scales:
+        if scale:
+            by_scale.setdefault(scale, []).append(label)
+    return "; ".join(f"{units[s]} ({SCALE_NOTES[s]}): {', '.join(labels)}" for s, labels in by_scale.items())
 
 
 def regression_bounds(table: pd.DataFrame, where: str) -> dict[tuple[str, str], str]:
@@ -1688,7 +1786,8 @@ def _lower_sentence(panels: Iterable[tuple[str, str, str]]) -> str:
 
 
 def render_bench_baselines(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
-    """Figure 9: the greedy headline metric per benchmark (panel) and model (x) with its 95% CI (analyze_bench)."""
+    """Figure 9: the greedy headline metric per benchmark (panel) and model (x) with its 95% CI (analyze_bench), in
+    display units (fractions as percent, MME perception in points; DISPLAY_FACTORS)."""
     tables = {m: t.table for m, t in inputs.tables.items()}
     where = _p34_where(inputs, spec)
     models = list(tables)
@@ -1704,9 +1803,18 @@ def render_bench_baselines(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     units = "; ".join(f"{b}: {_distinct(complete.loc[complete['benchmark'] == b, 'resampling'])}"
                       for b in dict.fromkeys(p[0] for p in BENCH_PANELS) if (complete["benchmark"] == b).any())
     n_boot = n_range(complete["n_boot"])
-    footnote = [f"Points: greedy-decoding estimate; bars: 95% percentile bootstrap CIs written by analyze_bench "
-                f"(n_boot={n_boot}; resampled units: {units}). Panel titles: n scored per model. A cell without a "
-                f"complete row is labelled '{NOT_RUN}' (or its status), not drawn.", *_p34_skipped(inputs, spec)]
+    cells_of = {(bench, metric): {m: one_row(t, where, benchmark=bench, metric=metric) for m, t in tables.items()}
+                for bench, metric, _ in BENCH_PANELS}
+    scale_of: dict[tuple[str, str], str | None] = {}
+    for (bench, metric), cells_rows in cells_of.items():
+        done_rows = [r for r in cells_rows.values() if r is not None and r["status"] == "complete"]
+        scale_of[(bench, metric)] = panel_scale([r["scale"] for r in done_rows], where, f"{bench} {metric}",
+                                                needed=bool(done_rows))
+    unit_line = units_text([(label, scale_of[(b, mt)]) for b, mt, label in BENCH_PANELS], LEVEL_UNITS)
+    footnote = [f"Markers: greedy-decoding estimate; bars: 95% percentile bootstrap CIs written by analyze_bench "
+                f"(n_boot={n_boot}; resampled units: {units}). Units (y axes): {unit_line}. Panel titles: n scored "
+                f"per model. A cell without a complete row is labelled '{NOT_RUN}' (or its status), not drawn.",
+                *_p34_skipped(inputs, spec)]
     fig = new_figure(width, 0.3 + 2.0 * nrows,
                      _p34_title("Benchmark baselines: greedy headline metric per benchmark and model", inputs), inputs,
                      p34_footnote(footnote, width))
@@ -1717,26 +1825,26 @@ def render_bench_baselines(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     for ax, (bench, metric, label) in zip(axes, BENCH_PANELS, strict=False):
         ns: list[float] = []
         cells: list[str] = []
-        scales: list[str] = []
-        for i, (m, t) in enumerate(tables.items()):
+        scale = scale_of[(bench, metric)]
+        for i, (m, r) in enumerate(cells_of[(bench, metric)].items()):
             key = f"{spec.fig_id}|{bench}/{metric}|{m}"
-            r = one_row(t, where, benchmark=bench, metric=metric)
             if r is None or r["status"] != "complete":
                 status = None if r is None else str(r["status"])
                 cell_text(ax, x[i], status_label(status), key)
                 undrawn.append(f"{m} {bench} {metric}: {status_label(status)} "
                                f"({'no row' if r is None else f'status {status}'})")
                 continue
-            a, b = draw_tagged(ax, [x[i]], [r["estimate"]], [r["ci_lo"]], [r["ci_hi"]], m, key)
+            assert scale is not None  # panel_scale(needed=True) raised otherwise
+            est, lo, hi = (to_display([r[c]], scale) for c in ("estimate", "ci_lo", "ci_hi"))
+            a, b = draw_tagged(ax, [x[i]], est, lo, hi, m, key)
             notes += _missing_notes(m, a, b, where)
             ns.append(float(r["n_scored"]))
             cells.append(f"{m} {n_range([r['n_scored']])}")
-            scales.append(str(r["scale"]))
         sub = "; ".join(s for s in (f"n = {n_range(ns)}", _better_text(bench, metric)) if s)
         ax.set_title(f"{label}\n{sub}", loc="center")
         ax.set_xticks(x, models)
         ax.set_xlim(-0.6, len(models) - 0.4)
-        ax.set_ylabel(_distinct(scales))
+        ax.set_ylabel(LEVEL_UNITS[scale] if scale else "")
         listing.append(f"{bench} {metric}: " + (", ".join(cells) if cells else "none"))
     for ax in axes[len(BENCH_PANELS):]:
         ax.set_axis_off()
@@ -1744,11 +1852,13 @@ def render_bench_baselines(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     caption = (
         f"Benchmark baselines (greedy decoding): the headline metric per benchmark and model from {where} "
         "(analyze_bench). Panels: " + "; ".join(f"{label} ({b} {mt})" for b, mt, label in BENCH_PANELS) + ". "
-        f"Error bars: 95% percentile bootstrap CIs written by analyze_bench (n_boot={n_boot}; resampled units: "
-        f"{units}). {_lower_sentence(BENCH_PANELS)} n scored per panel and model: " + "; ".join(listing) + ".")
+        f"Units: {unit_line}. Error bars: 95% percentile bootstrap CIs written by analyze_bench (n_boot={n_boot}; "
+        f"resampled units: {units}). {_lower_sentence(BENCH_PANELS)} n scored per panel and model: "
+        + "; ".join(listing) + ".")
     if undrawn:
         caption += " Cells not drawn: " + "; ".join(undrawn) + "."
-    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, dict(inputs.record))
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes,
+                    {**inputs.record, "display_units": display_record(scale_of)})
 
 
 def render_confidence_matched(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
@@ -1904,7 +2014,8 @@ def render_detector_final(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
 
 def render_rq4_vs_greedy(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     """Figure 12: forest plot of method - greedy (paired CIs) per model and headline metric for VCD and PAI, the R4.6
-    regression bounds drawn, cells without a complete row labelled (analyze_rq4_full, section vs_greedy)."""
+    regression bounds drawn, cells without a complete row labelled (analyze_rq4_full, section vs_greedy); in display
+    units (differences of fractions in points, x 100; MME perception in points; DISPLAY_FACTORS)."""
     tables = {m: t.table for m, t in inputs.tables.items()}
     where = _p34_where(inputs, spec)
     rows_all = pd.concat(tables.values())
@@ -1916,13 +2027,22 @@ def render_rq4_vs_greedy(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
                   & rows_all["method"].isin(RQ4_METHODS)]
     done = vs[vs["status"] == "complete"]
     n_boot = n_range(done["n_boot"])
+    reg_rows = rows_all[rows_all["section"] == "regression"]
+    scale_of: dict[tuple[str, str], str | None] = {}
+    for bench, scope, metric, _ in RQ4_PANELS:
+        cell = vs[(vs["benchmark"] == bench) & (vs["scope"] == scope) & (vs["metric"] == metric)]
+        reg = reg_rows[(reg_rows["benchmark"] == bench) & (reg_rows["metric"] == metric)]
+        scale_of[(bench, metric)] = panel_scale(
+            [*cell["scale"], *reg["scale"]], where, f"{bench} {scope} {metric} (vs_greedy and regression)",
+            needed=bool((cell["status"] == "complete").any() or (bench, metric) in bounds))
     drawn_bounds = {k: v for k, v in bounds.items() if k in {(p[0], p[2]) for p in RQ4_PANELS}}
-    bound_text = "; ".join(f"{b} {mt} ±{v}" for (b, mt), v in drawn_bounds.items()) or "none"
+    bound_text = "; ".join(bound_label(b, mt, v, scale_of[(b, mt)]) for (b, mt), v in drawn_bounds.items()) or "none"
+    unit_line = units_text([(label, scale_of[(b, mt)]) for b, _, mt, label in RQ4_PANELS], DIFF_UNITS)
     lower = _lower_sentence([(b, mt, label) for b, _, mt, label in RQ4_PANELS])
-    footnote = [f"Points: method − {RQ4_REFERENCE} on the items both have; bars: paired bootstrap 95% CIs written by "
-                f"analyze_rq4_full (n_boot={n_boot}). Solid grey line: no change. Dashed lines: R4.6 regression bounds "
-                f"from rq4_full.csv section regression ({bound_text}). {lower} '{NOT_RUN}': no complete vs_greedy "
-                "row.", *_p34_skipped(inputs, spec)]
+    footnote = [f"Markers: method − {RQ4_REFERENCE} on the items both have; bars: paired bootstrap 95% CIs written by "
+                f"analyze_rq4_full (n_boot={n_boot}). Units (x axes): {unit_line}. Solid grey line: no change. Dashed "
+                f"lines: R4.6 regression bounds from rq4_full.csv section regression ({bound_text}). {lower} "
+                f"'{NOT_RUN}': no complete vs_greedy row.", *_p34_skipped(inputs, spec)]
     fig = new_figure(width, 0.3 + 0.95 * len(RQ4_PANELS),
                      _p34_title(f"RQ4: VCD and PAI minus {RQ4_REFERENCE} per headline metric (paired; R4.5, R4.6)",
                                 inputs), inputs, p34_footnote(footnote, width))
@@ -1930,16 +2050,19 @@ def render_rq4_vs_greedy(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     notes: list[str] = []
     undrawn: list[str] = []
     listing: list[str] = []
+    x_units = "/".join(dict.fromkeys(DIFF_UNITS[s] for s in scale_of.values() if s)) or "metric units"
     for r, (bench, scope, metric, label) in enumerate(RQ4_PANELS):
         bound = bounds.get((bench, metric))
+        scale = scale_of[(bench, metric)]
         for c, method in enumerate(RQ4_METHODS):
             ax = axes[r][c]
             panel = f"{bench}/{scope}/{metric}/{method}"
             ax.axvline(0.0, color="0.6", linewidth=0.6, zorder=1)
             if bound is not None:
+                assert scale is not None  # panel_scale(needed=True) raised otherwise
                 for sign in (-1.0, 1.0):
-                    ax.axvline(sign * float(bound), **BOUND_STYLE).set_gid(f"{spec.fig_id}|{panel}|bound")
-            scales: list[str] = []
+                    ax.axvline(sign * float(to_display([float(bound)], scale)[0]), **BOUND_STYLE).set_gid(
+                        f"{spec.fig_id}|{panel}|bound")
             for m in models:
                 key = f"{spec.fig_id}|{panel}|{m}"
                 row = one_row(tables[m], where, section="vs_greedy", compared_to=RQ4_REFERENCE, benchmark=bench,
@@ -1950,19 +2073,19 @@ def render_rq4_vs_greedy(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
                     why = "no row" if row is None else f"status {status}" + (f": {row['note']}" if row["note"] else "")
                     undrawn.append(f"{m} {METHOD_LABELS[method]} {bench} {metric}: {status_label(status)} ({why})")
                     continue
-                a, b = draw_tagged(ax, [ys[m]], [row["diff"]], [row["diff_ci_lo"]], [row["diff_ci_hi"]], m, key,
-                                   horizontal=True)
+                assert scale is not None  # panel_scale(needed=True) raised otherwise
+                diff, lo, hi = (to_display([row[col]], scale) for col in ("diff", "diff_ci_lo", "diff_ci_hi"))
+                a, b = draw_tagged(ax, [ys[m]], diff, lo, hi, m, key, horizontal=True)
                 notes += _missing_notes(m, a, b, where)
-                scales.append(str(row["scale"]))
                 listing.append(f"{m} {METHOD_LABELS[method]} {bench}: {n_range([row['n']])}")
-            extra = "; ".join(s for s in (_distinct(scales), _better_text(bench, metric)) if s)
+            extra = "; ".join(s for s in (DIFF_UNITS[scale] if scale else "", _better_text(bench, metric)) if s)
             ax.set_title(f"{METHOD_LABELS[method]} − {RQ4_REFERENCE}: {label}" + (f" ({extra})" if extra else ""),
                          loc="left")
             ax.set_yticks(list(ys.values()), list(ys))
             ax.set_ylim(-0.6, len(models) - 0.4)
             ax.xaxis.set_major_locator(MaxNLocator(nbins=6))
             if r == len(RQ4_PANELS) - 1:
-                ax.set_xlabel(f"method − {RQ4_REFERENCE} (metric units)")
+                ax.set_xlabel(f"method − {RQ4_REFERENCE} ({x_units})")
     notes += undrawn
     reg = rows_all[(rows_all["section"] == "regression") & rows_all["method"].isin(RQ4_METHODS)
                    & (rows_all["compared_to"] == RQ4_REFERENCE)]
@@ -1974,12 +2097,14 @@ def render_rq4_vs_greedy(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
         f"RQ4 full evaluation (analyze_rq4_full, {where}, section vs_greedy, status complete): per model and headline "
         f"metric, VCD and PAI minus {RQ4_REFERENCE} on the items both have, with paired bootstrap 95% CIs "
         f"(n_boot={n_boot}). Rows: " + "; ".join(f"{label} ({b} {sc} {mt})" for b, sc, mt, label in RQ4_PANELS)
-        + f". Dashed lines: the R4.6 regression bounds ({bound_text}; rq4_full.csv section regression). R4.6 "
+        + f". Units: {unit_line}. Dashed lines: the R4.6 regression bounds ({bound_text}; rq4_full.csv section "
+        "regression). R4.6 "
         f"regression flags (on the point estimate): {flags}. Paired bases: {bases}. n per cell: "
         + "; ".join(listing) + f". {lower} rq4_full.csv names models by key; the checkpoints are the project's.")
     if undrawn:
         caption += " Not drawn: " + "; ".join(undrawn) + "."
-    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, dict(inputs.record))
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes,
+                    {**inputs.record, "display_units": display_record(scale_of)})
 
 
 # --------------------------------------------------------------------------- registry

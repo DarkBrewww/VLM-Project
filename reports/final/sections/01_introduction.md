@@ -9,11 +9,11 @@ We test this explanation by measuring *visual reliance*, that is, how much a mod
 - **RQ3 (hallucination detector).** Can a detector built from the answer logits, reliance, attention and logit-lens features flag hallucinated answers better than the model's own confidence, on held-out images and on a different benchmark?
 - **RQ4 (inference-time mitigation).** Do visual contrastive decoding (VCD) and PAI reduce hallucination relative to greedy decoding, without hurting general ability, and do they do better than a control that only rebalances the yes/no answers? Our proposal planned a layer-targeted variant of PAI; it was dropped during Phase 3, and RQ4 evaluates the published methods instead.
 
-We study three small open models from different families: `Qwen2.5-VL-3B-Instruct`, `InternVL3-2B` and `LLaVA-1.5-7B`. Everything runs through one harness with frozen question manifests, seeded image conditions and bootstrap confidence intervals, and every reported number is traced to a script output (Section 3).
+We study three small open models from different families: `Qwen2.5-VL-3B-Instruct`, `InternVL3-2B` and `LLaVA-1.5-7B`. Everything runs through one harness with frozen question manifests, seeded image conditions and bootstrap confidence intervals, and every reported number is traced to a script output through the results registry (`docs/pipeline/RESULTS.md`; see the note at the top of this report).
 
 **Contributions.**
 
-- A per-question reliance analysis of POPE answers under six image counterfactuals for three model families, with the FP vs TP contrast reported both raw and matched on the starting yes-no margin (Section 4). The matching changes the conclusion: most of the raw reliance gap is a confidence effect.
+- A per-question reliance analysis of POPE answers under six image counterfactuals for three model families, with the FP vs TP contrast reported both raw and matched on the starting yes-no margin (Section 4). The matching changes the conclusion: most of the raw reliance gap is a margin effect.
 - A single-layer attention-knockout map of where the answer position reads the image, with a rule, fixed before the runs, for an image-access band and its cross-family consistency (Section 5).
 - Baselines of the three models on six further benchmarks under the same harness (Section 6), a hallucination detector tested on held-out images and on AMBER (Section 7), and a paired evaluation of VCD and PAI against greedy decoding and a rebalancing control (Section 8).
 - Code, frozen manifests, every result file and a command-line demo in the project repository (see `README.md`).

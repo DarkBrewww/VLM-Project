@@ -4,13 +4,15 @@ This section describes the shared harness: models, frozen manifests, benchmarks,
 
 ### 3.1 Models
 
+**Table 1.** Models, canvases, precision and hardware.
+
 | short name | checkpoint | canvas | precision | hardware |
 |---|---|---|---|---|
 | qwen | `Qwen/Qwen2.5-VL-3B-Instruct` | `448×448` letterbox (`256` visual tokens) | `fp16`, unquantized | RTX 5070 Ti Laptop GPU |
 | internvl | `OpenGVLab/InternVL3-2B-hf` | `448×448` letterbox | `fp16`, unquantized (RQ2: `fp32`) | RTX 5070 Ti Laptop GPU |
 | llava | `llava-hf/llava-1.5-7b-hf` | `336×336` letterbox | `fp16`, unquantized | two Kaggle `T4` GPUs (model split across both) |
 
-The checkpoints come from the Qwen2.5-VL (Bai et al., 2025), InternVL3 (Zhu et al., 2025) and LLaVA-1.5 (Liu et al., 2024) releases. All models run through one harness on Hugging Face Transformers. No weights are quantized or modified, including in the attention-knockout and PAI code. Each run records its environment, command, git commit and manifest hash in a `meta.json` file. The Kaggle llava runs have no git checkout; their import record names the git commit the code bundle was archived from and stores the SHA-256 of every returned file.
+The checkpoints come from the Qwen2.5-VL (Bai et al., 2025), InternVL3 (Zhu et al., 2025) and LLaVA-1.5 (Liu et al., 2024 [L15]) releases. All models run through one harness on Hugging Face Transformers. No weights are quantized or modified, including in the attention-knockout and PAI code. Each run records its environment, command, git commit and manifest hash in a `meta.json` file. The Kaggle llava runs have no git checkout; their import record names the git commit the code bundle was archived from and stores the SHA-256 of every returned file.
 
 ### 3.2 POPE manifests
 
@@ -27,6 +29,8 @@ POPE asks the same three "yes" questions about each image in every split; only t
 ### 3.3 Other benchmarks
 
 Six further benchmarks, also from frozen manifests, test whether the POPE findings and the RQ4 methods carry over to other formats. The yes/no benchmarks are scored like POPE (Section 3.4); the generative ones are decoded greedily.
+
+**Table 2.** Benchmarks beyond POPE: manifests, format and scoring, headline metrics and bootstrap units.
 
 | benchmark | manifest | format and scoring | headline metrics | bootstrap unit |
 |---|---|---|---|---|
@@ -52,6 +56,8 @@ The full benchmarks are used whole: 2114 MME questions, 1129 HallusionBench ques
 
 Every image is first letterboxed onto a square canvas (aspect ratio kept, padding in the model's normalisation-mean colour). "side" below is the canvas side: `448` for qwen and internvl, `336` for llava. The benchmarks of Section 3.3 use the same canvas.
 
+**Table 3.** Image conditions and their parameters.
+
 | condition | what the model sees | parameters |
 |---|---|---|
 | `original` | the letterboxed image | none |
@@ -74,7 +80,7 @@ For each counterfactual against `original`, on the same question:
 
 Outcome labels (TP, FP, TN, FN; "yes" = positive) come from the `original` condition. The **primary contrast is FP vs TP**: both groups predicted "yes", so a difference reflects hallucination rather than the predicted answer (S2). Secondary contrasts are FP vs TN (with the S2 caveat, Section 4.5) and correct vs incorrect.
 
-**Margin matching.** FP answers start closer to p(yes) = `0.5` than TP answers, and how far an answer moves under an image change depends on where it starts: near `0.5` it flips after a smaller push, but its yes/no distribution also has less room to move. The margin-matched contrast therefore compares each FP only with TP answers that started at a similar yes-no logit gap. The bins are the `5` quantile bins of the FP original gaps, with edges fixed once from the full FP sample; TP answers outside the edges are not used. The matched difference is the sum over bins of (FP share of the bin) × (mean FP − mean TP in the bin). A sensitivity check repeats the `no_image` contrasts with `10` bins. Our midterm report named this margin confound but did not control it; the RQ2 contrasts (Section 5) are still not matched.
+**Margin matching.** FP answers start closer to p(yes) = `0.5` than TP answers, and how far an answer moves under an image change depends on where it starts. Near `0.5`, an answer flips after a smaller push. Under removal or replacement, the counterfactual also pulls every answer toward a common output (for `no_image`, the text-only prior), so answers that start far from that output move further: for qwen under `no_image`, the yes-no gap moves by -3.85 logits for TP against -0.41 for FP (Section 4.4). Less room to move cannot explain the smaller KL of FP answers, because for a given logit shift the two-way KL is largest near `0.5`. The margin-matched contrast therefore compares each FP only with TP answers that started at a similar yes-no logit gap. The registry, the result file names and the title of Figure 3 call the same analysis *confidence-matched* (a confidence-confound check); this report uses *margin-matched* throughout. The bins are the `5` quantile bins of the FP original gaps, with edges fixed once from the full FP sample; TP answers outside the edges are not used. The matched difference is the sum over bins of (FP share of the bin) × (mean FP − mean TP in the bin). A sensitivity check repeats the `no_image` contrasts with `10` bins. Our midterm report named this margin confound but did not control it; the RQ2 contrasts (Section 5) are still not matched.
 
 ### 3.7 Decoding methods for RQ4: VCD, PAI and the rebalancing control
 
@@ -86,8 +92,8 @@ Both methods follow their official code at a pinned commit, with every setting c
 
 ### 3.8 Statistics
 
-All intervals are `95%` percentile bootstrap CIs with `n_boot = 1000` and seed `0`. Per-split statistics resample questions independently. Statistics pooled over POPE splits use a *cluster bootstrap by item_key*: they resample whole item_keys, because a "yes" question appears in every split and pooled questions are not independent. Contrasts are differences of group means (for example FP minus TP), with an unpaired bootstrap that resamples the two groups independently (by item_key clusters when pooled). In the margin-matched contrast the bin edges stay fixed across replicates and only the per-bin means are recomputed, so its CI ignores the uncertainty of the edges and is slightly narrow. Comparisons of two methods on the same items (RQ4) use a paired bootstrap over the benchmark's unit (Section 3.3) and an exact McNemar test on the paired answers; the resolution check (Section 4.6) uses the same McNemar test. Every FP statistic is reported with its count (S3). In the figures, contrast points with fewer than `10` questions in a group are drawn hollow with dotted CI bars, because their bootstrap CI is not meaningful.
+All intervals are `95%` percentile bootstrap CIs with `n_boot = 1000` and seed `0`. Per-split statistics resample questions independently. Statistics pooled over POPE splits use a *cluster bootstrap by item_key*: they resample whole item_keys, because a "yes" question appears in every split and pooled questions are not independent. Contrasts are differences of group means (for example FP minus TP), with an unpaired bootstrap that resamples the two groups independently (by item_key clusters when pooled). In the margin-matched contrast the bin edges stay fixed across replicates and only the per-bin means are recomputed, so its CI ignores the uncertainty of the edges and is slightly narrow. Comparisons of two methods on the same items (RQ4) use a paired bootstrap over the benchmark's unit (Section 3.3) and an exact McNemar test on the paired answers; the resolution check (Section 4.6) uses the same McNemar test. On pooled POPE scopes the McNemar test treats every question as independent and ignores the item_key clustering, so its p-values are anti-conservative there. The cluster-bootstrap CI governs, and we do not cite a pooled McNemar p-value as evidence where that CI includes zero. Every FP statistic is reported with its count (S3). In the figures, contrast points with fewer than `10` questions in a group are drawn hollow with dotted CI bars, because their bootstrap CI is not meaningful.
 
 ### 3.9 Hardware and harness checks
 
-qwen and internvl ran on an RTX 5070 Ti Laptop GPU (`12 GB`) in `fp16`, for POPE and for the other benchmarks; llava ran on two Kaggle `T4` GPUs in `fp16`, with the model split across both. qwen takes 0.119 s per image forward and 0.026 s per text-only forward, with a peak allocation of 7.07 GiB. internvl takes 0.053 s per image forward and 0.023 s per text-only forward. llava, the largest model, takes 0.575 s per image forward and 0.080 s per text-only forward on the `T4` GPUs; these times come from different hardware and are not comparable with the laptop times. On the same machine, the harness reproduces the frozen smoke-test script exactly (maximum absolute p(yes) difference 0.0; answers agree on 40/40, 20 questions × 2 conditions). Against the smoke-test CSV produced on a different GPU, the maximum p(yes) difference is 0.0036 (35/40 within 1e-3), and the answers still agree on 40/40.
+qwen and internvl ran on an RTX 5070 Ti Laptop GPU (`12 GB`) in `fp16`, for POPE and for the other benchmarks; llava ran on two Kaggle `T4` GPUs in `fp16`, with the model split across both. qwen takes 0.119 s per image forward and 0.026 s per text-only forward, with a peak allocation of 7.07 GiB. internvl takes 0.053 s per image forward and 0.023 s per text-only forward. llava, the largest model, takes 0.575 s per image forward and 0.080 s per text-only forward on the `T4` GPUs; these times come from different hardware and are not comparable with the laptop times. On the same machine, the harness reproduces the frozen smoke-test script exactly (maximum absolute p(yes) difference 0.0; answers agree on 40/40, 20 questions × 2 conditions). Against the smoke-test CSV produced on a different GPU, the maximum p(yes) difference is 0.0036 (35/40 within 1e-3), and the answers still agree on 40/40. This cross-GPU comparison fails the check's 1e-3 tolerance (recorded pass=False); the same-machine check above passes.

@@ -1,155 +1,82 @@
-# TASKS: Phase 5 (report, figures, demo, README). Planned 2026-11-18
-Status: STARTED 2026-11-18 on the user's "Do as much as possible start" (after the lead asked for "go" on Phase 5). This approves P5-1..P5-6, no package installs, and commits plus a push of main (standing approval 2026-11-15, "push if you want and i approve evrything"). No GPU runs except P5-2's quick check. Open user decisions (not acted on): R22 llava AMBER VCD/PAI on Kaggle; A1 API reference; report page limit, author order, presenters.
+# TASKS: Buffer phase (review, polish, presentation; PLAN "Buffer (Nov 15 - Dec 10)"). Planned 2026-11-23
+Status: STARTED 2026-11-23 on the user's "go" (the lead's proposal: fix the PDF grey bars, condense to the course page limit once known, merge and check teammates' revisions, final number check and rebuild, rehearsal-ready slide pass). This approves B1-B4, no package installs, and commits plus a push of main (standing approval 2026-11-15). No runs.
+Open user decisions: course page limit (B5 waits on it); author order and presenters; A1 (API reference): drop or run; confirm the Geva et al. 2023 and logit-lens citations. R22 (llava AMBER VCD/PAI) was not decided before the Nov 21 freeze, so the gap stays as the report states it.
 
-Phase 4 files: docs/pipeline/archive/phase4_{CONTEXT,TASKS,RUNS}.md.
+Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full draft, HANDOFF 2026-11-18).
 
-## Document notes (conflicts and readings)
-- PLAN dates Phase 5 Nov 11-14; it starts Nov 18. Freeze Nov 21, full draft Dec 1, final Dec 10 (HANDOFF 2026-11-15/18; user 2026-11-13 "don't worry about the dates").
-- PLAN's demo lists a layer-PAI toggle; R4.4 was dropped (R4.7, Phase 3), so the demo toggles greedy / VCD / PAI instead.
-- HANDOFF (Phase 3 limitation 4, Phase 4 limitation list) says the RQ1/RQ2 margin confound is uncontrolled. That is wrong for RQ1: Adwait's scripts/analyze_confidence_matched.py (commits 9f3823d, b4295b1, Oct 27-28) is registered at RESULTS.md lines 2790-2873 for all three models. Matching on the starting yes-no gap keeps about 10-20% of the raw no-image KL gap and leaves the shuffle4 flip gap significant only for qwen. RQ2 knockout contrasts are not matched. The final report uses the matched results; the Phase 5 HANDOFF section records the correction; the team doc was corrected on 2026-11-18.
-- Teammates own their report sections (team doc, "Who does what"). P5-5a/b write a complete first draft as separate section files so each owner can revise their file in a pull request.
-- D2 includes the presentation; PLAN puts slides in the buffer. P5-6 drafts them now ("do as much as possible").
-- Author order stays as in the midterm (Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa) until the team decides.
+## Document notes
+- PLAN's buffer: "Team review, rerunning anything a reviewer questions, slides, rehearsal." No teammate revisions are on GitHub yet (git fetch 2026-11-23: origin/main = fde01ba). B2 is an independent review in their place, not a replacement: owners still revise their sections.
+- Results are frozen (Nov 21). A review finding that needs a new number is answered from existing results/ files through a script (I1), or listed as a limitation; no new GPU runs unless the user asks.
 
-## P5-1: Phase 3-4 figures in make_figures.py (D4)
-- Type: ANALYZE
-- Goal: add FigureSpecs to `scripts/make_figures.py`'s registry (existing 12 unchanged):
-  1. `bench_baselines`: greedy headline metric per benchmark x model with 95% CI (MME perception total, HallusionBench all/pair accuracy, AMBER disc accuracy, AMBER gen Hal, CHAIR-500 CHAIR_s, VQAv2 accuracy), from results/bench_baselines/bench_baselines.csv.
-  2. `rq1_confidence_matched`: FP - TP difference per model, raw vs margin-matched (quintile bins), with CIs, for no_image (kl, flip) and shuffle4 (flip) at least, from results/<m>/rq1/rq1_confidence_matched_<manifest>.csv.
-  3. `rq3_detector_final`: test AUROC with CI by feature set (confidence, cheap, onepass, full_v2) per model, panels for test POPE H3a and test AMBER discriminative, task FP vs all other answers (a second panel row for any error vs correct), from results/<m>/rq3/detector_final_<manifest>.csv.
-  4. `rq4_vs_greedy`: forest plot of paired diffs vs greedy with CI for VCD and PAI, per model x headline metric (POPE pooled accuracy, MME total, HallusionBench pair accuracy, AMBER disc accuracy, AMBER Hal, CHAIR_s, VQAv2 accuracy), the regression bounds (MME 20 points, VQAv2 1 point) marked, missing cells (llava AMBER) shown as "not run", from results/rq4_full/rq4_full.csv (section vs_greedy, status complete).
-- Files: scripts/make_figures.py, tests/test_make_figures.py, tests/fixtures/figures/* (new fixtures as needed)
-- Refs: SPEC D4, I1; CONTEXT; existing FigureSpec pattern in make_figures.py
-- Approved deps: none
-- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/make_figures.py --out checks/p5_1_figs` (all 16 figures, 0 skipped)
-- Acceptance:
-  1. The four specs exist, read results/ only, and record every input path + sha256 in the manifest.
-  2. The 12 existing specs and their inputs are unchanged.
-  3. A fixture test per new figure checks that the plotted values equal the source CSV values.
-  4. The quick check renders 16/16 with 0 skipped; pytest and ruff clean.
-- Dependencies: none
-- Status: DONE (2026-11-18).
-  - Builder: 4 FigureSpecs (bench_baselines, rq1_confidence_matched, rq3_detector_final, rq4_vs_greedy); 13 new tests with a synthetic results fixture (tests/fixtures/figures/, regenerated by its make_fixtures.py); pytest 1099 passed, 1 skipped; ruff clean on its files (the one E501 was in P5-2's tests/test_demo.py, in progress). Quick check 16/16, 0 skipped; the 12 old figures' png/pdf sha256 equal a pre-change run.
-  - Lead spot-check (rendered PNGs vs RESULTS.md): qwen VCD POPE pooled acc diff -0.0085 [-0.0132, -0.0030] (line 3310), llava VCD HallusionBench pair +0.0396 (3358), qwen PAI CHAIR_s +0.06 (3335), llava VCD VQAv2 -0.061 (3402); RQ1 no_image KL raw vs matched qwen -0.333 / -0.056 (2806), llava -0.423 / -0.066 (2842). llava AMBER cells show 'not run'.
-  - Lead regenerated figures/: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/make_figures.py --out figures/`, 16/16, 0 skipped, reportable_inputs true; the 12 existing figure files are byte-identical in git (only the 8 new files, manifest.json and the log changed).
-
-## P5-2: Demo (D2)
+## B1: PDF grey-bar artifact
 - Type: BUILD
-- Goal: `demo/demo.py` (a CLI; no new packages), logic in `vlmhall/demo.py`: an image + a yes/no question (or `--pope <split>:<question_id>` from pope_full_9000, image from the data cache) on qwen, internvl or llava -> the answer and p_yes; reliance under the RQ1 counterfactual conditions (p_yes, flip, KL vs original per condition); the final detector's FP score (feature set chosen by the builder from those needing no extra pass, coefficients and scaling from results/<m>/rq3/detector_final_*; if scaling is not saved, refit deterministically from the training rows on CPU); `--method greedy|vcd|pai` for the method's answer. `demo/README.md`: usage, what each output means, the caveats (reliance is descriptive; detector trained on POPE H3a).
-- Files: demo/demo.py, demo/README.md, vlmhall/demo.py, tests/test_demo.py
-- Refs: SPEC D2, H5; PLAN Phase 5 demo; vlmhall.rq1/conditions/decoding/detector; CONTEXT
-- Approved deps: none
-- Quick check (GPU, laptop idle only, about 2-3 min): `.venv/Scripts/python demo/demo.py --model qwen --pope adversarial:<qid> --method all --out checks/p5_2_demo` on one adversarial question that has rows in results/qwen/rq1, results/qwen/rq4/vcd, results/qwen/rq4/pai and detector_final_predictions.
-- Acceptance:
-  1. Output: answer, p_yes, per-condition p_yes/flip/KL, detector score, and greedy/VCD/PAI answers.
-  2. On the quick-check item: original and no_image p_yes within 1e-3 of results/qwen/rq1/rows.csv; VCD and PAI p_yes within 1e-3 of results/qwen/rq4/{vcd,pai}/rows.csv; detector score within 1e-4 of detector_final_predictions for that item.
-  3. Tests use tiny random-weight models or fixtures (no downloads); pytest and ruff clean.
-- Dependencies: none
-- Status: DONE (2026-11-18), after reassignment 1.
-  - Reassignment 1 report DONE: the header and meta device/dtype come from the run that wrote the rows (rows_provenance), this run's in *_this_run; 2 new tests; pytest 1106 passed, 1 skipped; ruff clean incl. demo/. CPU resume of adversarial:556: header 'device cuda, dtype float16 (the run that wrote these rows; this run loaded no model and ran on cpu)'; all 10 |diff| still 0. Confirmed: no PAI layer option (its first report was wrong; PAI uses the fixed official settings).
-  - First report DONE: vlmhall/demo.py, demo/demo.py (resumable CLI: rows.csv, demo.json, demo.txt, demo.meta.json), demo/README.md, tests/test_demo.py (12 tests, tiny random-weight LLaVA); pytest 1099 passed, 1 skipped; ruff clean incl. demo/. Quick check adversarial:556 (an FP), 0.116 s per image forward: original/7 conditions/vcd/pai p_yes and the detector FP score (cheap set, refit on CPU because the scaler is not saved; checked against the saved inputs, C and coefficients) all |diff| 0 vs the stored values.
-  - Lead spot-check: results/qwen/rq1/rows.csv adversarial/556 original p_yes 0.591814, no_image 0.707957 (float16); rq4/vcd 0.131173 = the demo's values.
-  - Reassigned (1): a resumed run that loads no model prints and records 'device cpu' although the rows came from CUDA float16. Also asked to confirm the reported 'PAI layer option' (none found in the files).
-
-## P5-3: README (D5)
-- Type: WRITE
-- Goal: `README.md` at the root: what the project is (one paragraph, no result numbers), repo map, setup for Windows CUDA (HANDOFF "Setup commands"), macOS MPS and Kaggle (kaggle/README.md), one command per experiment (the commands in docs/pipeline/archive/phase*_RUNS.md and RUNS.md, grouped by RQ1-RQ4 and benchmarks), how to regenerate tables, figures, the report and slides, how to run the demo (link demo/README.md), the integrity rules (SPEC §1), and the GitHub workflow (branch, pull request into main; from the team doc).
-- Files: README.md
-- Refs: SPEC D5, I1-I6; HANDOFF "Setup commands" and "Machines"; kaggle/README.md; docs/pipeline/archive/*RUNS.md
-- Approved deps: none
-- Quick check: run every script named in the README with `--help` (CPU) and report each exit code.
-- Acceptance:
-  1. All D5 parts present; every listed script exits 0 with --help.
-  2. Commands match the ones that produced results (RUNS files), with paths relative to the repo root.
-  3. No result numbers in the README.
-- Dependencies: none
-- Status: DONE (2026-11-18).
-  - Builder: README.md (455 lines): project paragraph, repo map, setup (Windows CUDA via requirements.txt's PyTorch index, macOS MPS by stripping +cu130, Kaggle, nltk data), one command per experiment (RQ1-RQ4, benchmarks; from RUNS and rows.meta.json `command` fields), rebuilding tables/figures/report/slides, demo, I1-I6, GitHub workflow. All 28 scripts named exit 0 with --help; all 76 commands use only flags in their --help; run_llava_phase4.sh DRY_RUN=1 exit 0. No result numbers. pytest 1106 passed, 1 skipped; ruff clean.
-  - Lead check: setup lines match requirements.txt (extra index cu130, torch 2.14.1+cu130); the Mac file is generated under checks/ by the README's own command. Builder finding -> P5-7.
-
-## P5-4: Multi-file report build
-- Type: BUILD
-- Goal: `scripts/build_report.py --src` accepts several Markdown files, joined in the given order (a blank line between), with `--assembled <path>` writing the joined Markdown (for reports/final/report.md); `scripts/build_slides.py` unchanged. A single --src keeps today's output (same text and images as the midterm build).
+- Goal: `scripts/build_report.py` output shows thin light-grey filled bars (fill about 0.93, under 6 pt tall) at the top of some text lines: 5,160 in reports/final/report.pdf, 1,396 in the midterm PDF. Find the cause (CSS or markdown-pdf rendering) and remove them without changing the text, tables, figures or page structure otherwise.
 - Files: scripts/build_report.py, tests/test_build_report.py
 - Refs: SPEC D2; CONTEXT
 - Approved deps: none
-- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_report.py --src reports/midterm/report.md --out checks/p5_4/midterm.pdf` (same page count as reports/midterm/report.meta.json: 27) and a two-file join of fixture sections.
-- Acceptance:
-  1. Single-src build unchanged (27 pages, the same images list).
-  2. Multi-src join and --assembled tested on fixtures.
-  3. pytest and ruff clean.
+- Quick check: rebuild reports/final into checks/b1/report.pdf and the midterm into checks/b1/midterm.pdf (`scripts/build_report.py --src ... --out checks/b1/...`); count the thin grey bars per PDF with pymupdf (`page.get_drawings()`); render pages 8 and 48 of the final draft to PNG and look at them.
+- Acceptance: 1. 0 thin grey bars outside intended backgrounds (code spans, table headers) in both PDFs; 2. the extracted text of every page is unchanged, or any change is listed and explained; 3. same images list; page counts reported; 4. a test pins the fix; pytest and ruff clean.
 - Dependencies: none
-- Status: DONE (2026-11-18).
-  - Builder: --src takes several files (joined in order, one blank line between; images resolve against their own file's folder); --assembled writes the joined Markdown with image paths re-pointed; meta gains sources/assembled; 5 new tests; pytest 1104 passed, 1 skipped; ruff clean. Quick check: midterm rebuild 27 pages, 9 images, images list/source/title equal reports/midterm/report.meta.json; a two-file fixture join builds.
+- Status: DONE (2026-11-23).
+  - Builder: cause = a MuPDF Story bug (each later page redraws earlier th/pre backgrounds as empty, padding-tall boxes), not the CSS. build_report.py deletes those empty-box fills after rendering (fills in the th/pre colour whose height equals that element's padding, 4 or 8 pt); CSS unchanged (now from constants); meta gains empty_box_fills_removed; 3 tests; pytest 1144 passed, 1 skipped; ruff clean. Versus a fresh build with the old code: page text, word positions, other drawings, images, TOC and links identical.
+  - Lead recount (pymupdf): thin grey bars 0 in checks/b1/report.pdf (was 5,160 in reports/final/report.pdf) and 0 in checks/b1/midterm.pdf; taller grey fills (table headers, code blocks) 645 and 281, the same as before. reports/*.pdf are rebuilt in B3 (final) only; the submitted midterm PDF stays as submitted.
 
-## P5-5a: Final report draft, part 1 (front matter, setup, RQ1, RQ2)
-- Type: WRITE
-- Goal: section files `reports/final/sections/00_front.md` (title, authors, abstract covering RQ1-RQ4), `01_introduction.md`, `02_related_work.md` (citations checked against the proposal PDF's references; add HallusionBench, MME and the logit lens), `03_setup.md` (models, manifests, scoring, conditions, statistics, hardware; benchmarks and VCD/PAI settings), `04_rq1.md` (baselines + H9 incl. llava on pope_full_9000; reliance; FP vs TP raw AND margin-matched as the primary reading; secondary contrasts; resolution), `05_rq2.md` (bands, cross-family, FP vs TP with the margin caveat, attention descriptive only: R2.5), `12_references.md`. Start from reports/midterm/report.md; every number from RESULTS.md (lines for RQ1/RQ2, 2790-2873 matched, 3428-3439 H9); figures from figures/ (P5-1's `rq1_confidence_matched` included).
-- Files: reports/final/sections/00_front.md, 01_introduction.md, 02_related_work.md, 03_setup.md, 04_rq1.md, 05_rq2.md, 12_references.md
-- Refs: SPEC R1.1-R1.5, R2.1-R2.5, H9, I1, I5, D2, D3; reports/midterm/report.md; HANDOFF; RESULTS.md
+## B2: Independent review of the full draft
+- Type: WRITE (review document)
+- Goal: an adversarial reviewer's pass over reports/final/report.md and reports/final/slides.md, written to docs/pipeline/REVIEW.md as a numbered list (severity: must-fix / should-fix / nit; location; the problem; the fix; the RESULTS.md line or results/ file that settles it). Check: every claim against its RESULTS.md line in context (the number checker only finds a value somewhere in the registry); the same number quoted identically everywhere (abstract, sections, slides); CIs and n on every comparison; overclaims and causal language (R2.5; RQ1 margin-matched reading; RQ4 vs sampled-decoding papers); null results kept (I5); table/figure/section numbering and cross-references; figure captions vs figures/; citations used vs listed; repetition worth cutting (for the page-limit cut later).
+- Files: docs/pipeline/REVIEW.md (new)
+- Refs: SPEC I1, I5, R2.5, D2, D3; docs/pipeline/RESULTS.md; results/; figures/
 - Approved deps: none
-- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/sections/0*.md reports/final/sections/12_references.md` -> 0 unmatched, 0 placeholders
-- Acceptance:
-  1. 0 unmatched numbers; every figure path exists in figures/.
-  2. RQ1 leads with the margin-matched reading; R2.5 sentence present; null results kept.
-  3. Each section stands alone as a file its owner can revise.
-- Dependencies: P5-1
-- Status: DONE (2026-11-18); the builder reported PARTIAL only because it may not read the proposal PDF, so the lead did the citation check.
-  - Builder: 00_front, 01_introduction, 02_related_work, 03_setup, 04_rq1 (opens with the margin-matched answer; H9 incl. llava on pope_full_9000; matched tables), 05_rq2 (margin caveat; R2.5 sentence), 12_references. check_report_numbers on the 7 files: 2237 tokens, 0 unmatched, 0 placeholders; 10 figure paths exist; pytest 1106 passed, 1 skipped; ruff clean. Numbering ends at Table 14 / Figure 10 (passed to P5-5b).
-  - Lead citation check (proposal pp. 3, extracted with pymupdf): all 15 proposal references are in 12_references.md with the same authors, titles, venues and years. Added beyond the proposal: Geva et al. 2023 (knockout; midterm open decision) and nostalgebraist 2020 (logit lens), plus the published-number source tags [L15], [OC], [LMMS], [IVL3]. Team to confirm Geva and the logit lens.
-  - Lead spot-check of the abstract: cheap-set detector AMBER FP AUROC qwen 0.913807 (RESULTS line 3085) and llava 0.901292 (line 3172) = the abstract's 0.914 and 0.901; RQ1 matched no_image KL shares 0.168/0.203/0.156 = lines 2806, 2824, 2842.
-
-## P5-5b: Final report draft, part 2 (benchmarks, RQ3, RQ4, discussion)
-- Type: WRITE
-- Goal: section files `reports/final/sections/06_benchmarks.md` (Phase 3 baselines for 3 models x 6 benchmarks, length confound), `07_rq3.md` (detector v1 -> final: feature sets, POPE H3a and AMBER tests, any error vs FP, the clipping variant and the shift diagnosis), `08_rq4.md` (llava reproduction vs published; full evaluation of greedy/VCD/PAI/rebalancing on qwen and llava; paired tests; regression checks; latency; PAI ~ no-op on yes/no; the llava AMBER gap), `09_discussion_limitations.md`, `10_conclusion.md`. Numbers from RESULTS.md (2874-3439) and the results/*.md tables; figures from P5-1. Cite only works in 12_references.md; list any missing reference in the report back to the lead.
-- Files: reports/final/sections/06_benchmarks.md, 07_rq3.md, 08_rq4.md, 09_discussion_limitations.md, 10_conclusion.md
-- Refs: SPEC H2, R3.1-R3.4, R4.1-R4.3, R4.5-R4.7, I1, I5, D2, D3; HANDOFF Phase 3-4 sections; RESULTS.md; results/rq4_full/rq4_full.md
-- Approved deps: none
-- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/sections/06_benchmarks.md reports/final/sections/07_rq3.md reports/final/sections/08_rq4.md reports/final/sections/09_discussion_limitations.md reports/final/sections/10_conclusion.md` -> 0 unmatched, 0 placeholders
-- Acceptance: as P5-5a (1, 3); negative results stated as found (I5); every paired claim gives n and CI.
-- Dependencies: P5-1
-- Status: DONE (2026-11-18).
-  - Builder: 06_benchmarks (Tables 15-17, Fig 11), 07_rq3 (Tables 18-22, Fig 12), 08_rq4 (Tables 23-28, Fig 13; R4.7 decision; 8,500 vs 7,975; PAI no-op; llava AMBER gap), 09_discussion_limitations (incl. an I5 list), 10_conclusion. check_report_numbers on the 5 files: 1931 tokens, 0 unmatched, 0 placeholders; every citation is in 12_references.md; pytest 1141 passed, 1 skipped; ruff clean.
-  - Lead in-context check: the RQ4 answer paragraph (VCD -0.85 [0.30, 1.32] / -1.42 points; control -1.14 / -1.81; PAI +0.00 (9/9) and +0.04 (10/7); qwen CHAIR_s +4.40 / +6.00; AMBER Hal +13.55 / +4.38; llava CHAIR_s +1.00 / -0.60; VQAv2 -3.63 / -6.09; llava HallusionBench pair +3.96 / +3.74) = RESULTS lines 3310-3403. RQ3 answer (cheap 0.948 vs 0.849 qwen; AMBER 0.914, 0.901) = lines 3078-3085, 3172. The PAI mechanism (boost starts at the second generated token under the official code, so the first answer token gets CFG only) matches vlmhall/decoding/pai.py's documented reading of the official repo; the prompt-format explanation is marked untested.
-
-## P5-6: Final slides draft (D2)
-- Type: WRITE
-- Goal: `reports/final/slides.md` (about 15 slides, the midterm slide format for build_slides.py) from the final report sections, and build `reports/final/slides.pptx`.
-- Files: reports/final/slides.md, reports/final/slides.pptx (built), reports/final/slides.meta.json (built)
-- Refs: SPEC D2, D3; reports/midterm/slides.md; reports/final/sections/
-- Approved deps: none
-- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/slides.md` -> 0 unmatched; `scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx`
-- Acceptance: 0 unmatched; builds; one slide per RQ result at least.
-- Dependencies: P5-5a, P5-5b
-- Status: DONE (2026-11-18).
-  - Builder: reports/final/slides.md (16 slides with speaker notes: title, RQs, method, POPE/H9, RQ1 raw, RQ1 matched, RQ1 fragility/nulls, RQ2 band, RQ2 FP vs TP, benchmarks, RQ3 POPE, RQ3 AMBER, RQ4 POPE, RQ4 other benchmarks, synthesis, limitations; R2.5 on slide 8); slides.pptx built (16 slides, 8 figures; d4_all_ok); check_report_numbers 327 tokens, 0 unmatched; every slide number also appears verbatim in the sections. pytest 1141 passed, 1 skipped; ruff clean.
-
-## P5-7: Line endings for sha-pinned text files (fix task, from P5-3)
-- Type: BUILD
-- Goal: `.gitattributes` does not cover `external/chair_synonyms.txt`; a clone with core.autocrlf=true gets CRLF endings and the CHAIR scorer refuses the file on its sha256 (the root cause of the R19/R21 snapshot incident, Phase 4 TASKS). Add `-text` entries for every text file whose sha256 the code checks (scan vlmhall/ and scripts/ for pinned hashes; `*.csv`, `*.json`, manifests/** and results/** are already covered), and a test that fails if a sha-pinned file is not covered.
-- Files: .gitattributes, tests/test_gitattributes.py (new)
-- Refs: SPEC I3, D5; CONTEXT; Phase 4 incident log (archive/phase4_TASKS.md)
-- Approved deps: none
-- Quick check: `git -c core.autocrlf=true clone <repo root> checks/p5_7_clone` after the change is committed by the lead is the lead's check; the builder runs the new test and `git check-attr -a external/chair_synonyms.txt`.
-- Acceptance: 1. every sha-pinned text file is `-text` (git check-attr shows text: unset); 2. the test passes and fails on a fixture without the entry; 3. pytest and ruff clean.
+- Quick check: none beyond the review itself (read-only on everything except REVIEW.md).
+- Acceptance: 1. every finding names its location and its evidence; 2. a summary count by severity; 3. no file other than REVIEW.md changed.
 - Dependencies: none
-- Status: DONE (2026-11-18).
-  - Builder: .gitattributes adds `external/chair_synonyms.txt -text`; tests/test_gitattributes.py (35 tests) scans 825 tracked files for text files whose sha256 equals a 64-hex literal in vlmhall/ or scripts/ (18 pinned hashes; 1 tracked pinned text file; the rest pin downloaded files in the git-ignored data cache) and fails when the entry is removed; `git check-attr` shows text: unset. pytest 1141 passed, 1 skipped; ruff clean. The working copy was already LF, so it is unchanged.
+- Status: DONE (2026-11-23).
+  - Builder: docs/pipeline/REVIEW.md, 50 findings (4 must-fix, 19 should-fix, 27 nits incl. 7 cut candidates), each with location, fix and evidence. Must-fix: abstract RQ4 in fractions vs points elsewhere; 6.3 'no ranking' false for HallusionBench (and MME llava vs internvl); the PAI reproduction only reflects greedy (86.99 vs 86.94); qwen VCD AMBER Hal is length-confounded (245.1 vs 151.1 tokens).
+  - Lead: decisions recorded in REVIEW.md ('Lead decisions'); 4 must-fix and 19 should-fix accepted (14 softened: no external fetch), 21/31/32 moved to B6, cuts 44-49 deferred to B5, 50 to the final version. Registered 7 rows the fixes need from existing script outputs: RESULTS.md 3440-3445 (caption lengths, scores.json latency) and 3446 (internvl feature-shift summary, detector_final_shift csv).
+
+## B3: Apply the review
+- Type: WRITE
+- Goal: fix every must-fix and should-fix finding of REVIEW.md that the lead accepts (the lead marks each in REVIEW.md: accept / reject with a reason), in reports/final/sections/*.md and reports/final/slides.md; nits at the builder's judgement. Rebuild report.md/report.pdf and slides.pptx; keep sections as separate files.
+- Files: reports/final/sections/*.md, reports/final/slides.md, reports/final/report.md, report.pdf, report.meta.json, slides.pptx, slides.meta.json (built)
+- Refs: SPEC D2, D3, I1, I5, R2.5; docs/pipeline/REVIEW.md
+- Approved deps: none
+- Quick check: `check_report_numbers.py --src reports/final/report.md reports/final/slides.md` -> 0 unmatched, 0 placeholders; builds succeed.
+- Acceptance: 1. every accepted finding resolved (REVIEW.md gets a "resolved in <file>" note per item); 2. 0 unmatched; 3. builds succeed with d4_all_ok.
+- Dependencies: B1 (builds with the fixed renderer), B2 (+ the lead's accept/reject marks)
+- Status: DONE (2026-11-23).
+  - Builder: applied items 1-30, 32-40, 41 (partly: external/ records no VLMEvalKit citation or [LMMS] initials, so unchanged), 42 (all section files LF), 43; Section 3 tables numbered 1-3 (later tables +3); new Table 30 (caption length per method); slide fixes; REVIEW.md has 43 'Resolved (B3) in <file>' notes. report.pdf rebuilt (57 pages), slides.pptx rebuilt, d4_all_ok both; check_report_numbers on report.md + slides.md 4709 tokens, 0 unmatched, 0 placeholders; pytest 1148 passed, 1 skipped; ruff clean.
+  - Lead in-context check: abstract RQ4 now in points with CIs and n, incl. the llava HallusionBench gain; 8.1 says PAI's published match 'tests our harness, not PAI's attention boost'; 8.4 marks the qwen VCD AMBER Hal/Cover increase as length-confounded (245.1 vs 151.1 tokens, RESULTS 3440, 3036) and leads with CHAIR-500.
+
+## B4: Slide render check
+- Type: WRITE
+- Goal: export reports/final/slides.pptx to one PNG per slide with the installed PowerPoint (COM automation from powershell; read-only on the .pptx; images to checks/b4/), look at every slide, and fix text that overflows its frame, figures too small to read, or crowded slides in reports/final/slides.md; rebuild slides.pptx. Add a per-slide timing column to the speaker notes for a 15-minute talk (presenters not yet assigned).
+- Files: reports/final/slides.md, reports/final/slides.pptx, reports/final/slides.meta.json
+- Refs: SPEC D2, D3
+- Approved deps: none (PowerPoint 2019 is installed)
+- Quick check: export, look, fix, re-export; check_report_numbers on slides.md -> 0 unmatched.
+- Acceptance: 1. no overflowing text or unreadable figure in the final export (list what was fixed); 2. 0 unmatched; 3. timings sum to about 15 minutes.
+- Dependencies: B3 (slides.md edits must not overlap)
+- Status: IN PROGRESS (dispatched 2026-11-23, round 3)
+
+## B6: Figure fixes from the review (REVIEW items 21, 31, 32)
+- Type: ANALYZE
+- Goal: in `scripts/make_figures.py`: (1) `rq4_vs_greedy` (report Figure 13) plots paired diffs in points (fraction x 100; MME perception in points as now) with the regression bounds in the same units (VQAv2 +/-1 point, MME +/-20 points); (2) `bench_baselines` (Figure 11) plots fractions as percent (x 100), MME in points, matching Table 15; axis labels name the unit; (3) `rq2_attention_fp_vs_tp` (Figure 10): the left-column y-axis labels no longer overlap the neighbouring panel; (4) `rq2_cross_family` (Figure 8): mark the relative-depth range where all three families overlap (0.406-0.417 per RESULTS.md line 2787, computed from the same inputs, not typed) distinctly from the >= 2 families band. Other figures unchanged. Values still come from results/ only.
+- Files: scripts/make_figures.py, tests/test_make_figures.py, tests/fixtures/figures/*
+- Refs: SPEC D4, I1; docs/pipeline/REVIEW.md items 21, 31, 32
+- Approved deps: none
+- Quick check: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/make_figures.py --out checks/b6_figs` (16/16, 0 skipped); look at the four changed PNGs.
+- Acceptance: 1. the four figures changed as stated; tests check plotted values = source x 100 where scaled and the three-family range against the source rows; 2. the other 12 PNGs byte-identical to figures/; 3. pytest and ruff clean.
+- Dependencies: B2
+- Status: DONE (2026-11-23).
+  - Builder: Figure 13 (rq4_vs_greedy) in points with bounds +/-1 / +/-20; Figure 11 (bench_baselines) in percent, MME in points, units on the axes; Figure 10 shorter left label (full wording in the footnote); Figure 8 adds an 'all 3 families overlap' row from rq2_cross_model.json overlap_regions; units in manifest.json; tests for x100 scaling, bounds, labels fitting, the 3-family bars. Quick check 16/16; only the 4 target PNGs differ; Fig 8 range [0.40625, 0.416667] = the source row. pytest 1148 passed, 1 skipped; ruff clean.
+  - Lead: looked at Figures 8 and 13 (qwen VCD POPE -0.85, llava -1.42 points, as in the text). Regenerated figures/ (16/16; only the 4 target figures changed in git), rebuilt report.pdf (57 pages, 13 figures, 0 thin grey bars) and slides.pptx (16 slides); check_report_numbers on report.md + slides.md: 4709 tokens, 0 unmatched, 0 placeholders.
+
+## B5: Condense to the course page limit
+- Type: WRITE
+- Status: WAITING (needs the user's page limit). Plan: a main text within the limit plus an appendix, built from the same section files.
 
 ## Order
-- Round 1: P5-1 (CPU) + P5-2 (GPU quick check). Round 2: P5-3 + P5-4 (CPU). Round 3: P5-5a + P5-5b. Round 4: P5-6. Then the lead: regenerate figures/, assemble and build reports/final/report.{md,pdf}, fresh-clone check, verification, HANDOFF, commit and push.
-
-## Integration checks (lead)
-- Fresh-clone check, 2026-11-18 (PLAN Phase 5 acceptance), on commit f3da99a: `git clone -c core.autocrlf=true <repo> checks/fresh_clone` (the worst case on Windows).
-  - external/chair_synonyms.txt checks out LF, sha256 b685537b... = vlmhall.bench_metrics.CHAIR_SYNONYMS_SHA256; read_chair_synonyms passes (P5-7 fix confirmed). The clone imports its own vlmhall.
-  - `scripts/make_figures.py --out checks/fresh_clone_figs` from the clone: 16/16 rendered, all 16 PNGs byte-identical to figures/.
-  - Environment: not reinstalled (no package installs in this phase); the .venv matches all 21 pins of requirements.txt (pip freeze); pymupdf comes with markdown-pdf.
-  - pytest in the clone: 1140 passed, 2 skipped; the extra skip is tests/test_layout.py:46 ('checks/ is git-ignored scratch and absent (fresh clone)'), by design.
-- Report build: `CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_report.py --src reports/final/sections/00_front.md ... 12_references.md (all 12, in name order) --out reports/final/report.pdf --assembled reports/final/report.md`: 53 pages, 13 figures, d4_all_ok true. `check_report_numbers.py --src reports/final/report.md reports/final/slides.md`: 4495 numeric tokens, 0 unmatched, 0 placeholders.
-- Layout look (pages 8 and 48 rendered): tables fit, figures and footer (commit) fine. Thin light-grey bars appear at the top of a few lines; the midterm PDF has the same renderer artifact (1,396 such bars), so it is not new: a polish item for the buffer.
-- Full verification (main repo, 2026-11-18): pytest 1141 passed, 1 skipped; `ruff check vlmhall scripts tests demo` clean.
+- Round 1: B1 + B2 (no shared files). Lead marks REVIEW.md. Round 2: B3 + B6 (no shared files). Round 3: B4. The lead regenerates figures/ after B6 and rebuilds the report after B3 and B6. Then the lead: verification, HANDOFF, commit and push.
 
 ## Incident log
 (task | cause | action)
-- P5-3 (builder finding) | .gitattributes lacks external/chair_synonyms.txt, so Windows clones with core.autocrlf=true get CRLF and the CHAIR scorer refuses it (same root cause as the Phase 4 R19/R21 snapshot incident) | fix task P5-7; README tells Windows users to clone with core.autocrlf=false meanwhile
-- P5-2 | demo.txt/meta report the device of the current (resumed, model-free) process, 'cpu', instead of the run that wrote the rows (cuda float16); results unaffected | reassignment 1 to the same builder, with a resumed-run test

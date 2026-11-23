@@ -4,14 +4,14 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "f271c729fc6e8c71a8afcdb857aae94bbd8f3c3bc150cecd0ff1f72c65c8c9a8"
+    "sha256": "623e52c67e5ada75eb1c25934905c37c29d21d507f8552771ff8ce65b05bc1e8"
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "1b03078cb088f2b1c3f5f508840e39d89860943ee61dd2e8bf553e52b6c415c2",
+    "sha256": "6017e12d089a9a78b4cec547a86857ea1d24e223131d25dd52192ffafd3cd856",
     "n_slides": 16
   },
-  "commit_note": "commit f3da99a83756",
+  "commit_note": "commit fde01ba672b1 + uncommitted changes",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
@@ -49,7 +49,7 @@
     {
       "index": 4,
       "line": 41,
-      "title": "POPE baselines match published numbers on the full set",
+      "title": "POPE baselines match published numbers (qwen and llava on all 9000 questions)",
       "n_blocks": 4,
       "n_images": 1,
       "has_notes": true,
@@ -58,7 +58,7 @@
     {
       "index": 5,
       "line": 55,
-      "title": "RQ1 raw: hallucinated \"yes\" answers barely depend on the image",
+      "title": "RQ1 raw: hallucinated \"yes\" answers move less when the image is removed",
       "n_blocks": 3,
       "n_images": 1,
       "has_notes": true,
@@ -67,7 +67,7 @@
     {
       "index": 6,
       "line": 68,
-      "title": "RQ1 matched: most of the reliance gap is a confidence effect",
+      "title": "RQ1 matched: most of the reliance gap is a margin effect",
       "n_blocks": 4,
       "n_images": 1,
       "has_notes": true,
@@ -112,7 +112,7 @@
     {
       "index": 11,
       "line": 140,
-      "title": "RQ3: a one-pass detector beats confidence, and nothing beats it",
+      "title": "RQ3: a one-pass detector finds FP by finding unsure \"yes\" answers",
       "n_blocks": 5,
       "n_images": 1,
       "has_notes": true,
@@ -206,7 +206,7 @@
       "src": "figures/rq2_cross_family.png",
       "line": 98,
       "path": "figures/rq2_cross_family.png",
-      "sha256": "c4361383ab184e48bee27858d381c2f418cd7aa019dad88d873f46963db8bac1",
+      "sha256": "0beea71c27764ca288068181e550ffa84f5931cb06404e112f43c3ca0cf2c244",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "rq2_cross_family",
@@ -230,7 +230,7 @@
       "src": "figures/bench_baselines.png",
       "line": 128,
       "path": "figures/bench_baselines.png",
-      "sha256": "d9feb686dfb206bd9c7d4d1dad802b87e3ec429b645b1d44e2d5254356ccea52",
+      "sha256": "22783c81fe62fb8c3cb5d5f7e1a842b9e8d612e6231844e3b8a55e1c33ec1a01",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "bench_baselines",
@@ -254,7 +254,7 @@
       "src": "figures/rq4_vs_greedy.png",
       "line": 170,
       "path": "figures/rq4_vs_greedy.png",
-      "sha256": "8b42df96ba98d8b5b9a6d9d00b1b6c4357b260e67799e9a5aa5efaa65553b4c8",
+      "sha256": "59ddf9665a30e8b7ac6e3e8914b8d5b95c32a191403b2a8370042ff87cc6619f",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "rq4_vs_greedy",
@@ -279,9 +279,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "f3da99a83756ab535e284cf7593159bdd7a6928b",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-18T19:10:47+00:00",
-  "written_at_utc": "2026-11-18T19:10:48+00:00"
+  "git_commit": "fde01ba672b16c66df2fbd67eed6fa75dd17e657",
+  "git_dirty": true,
+  "git_dirty_paths": 31,
+  "started_at_utc": "2026-11-23T18:20:45+00:00",
+  "written_at_utc": "2026-11-23T18:20:45+00:00"
 }

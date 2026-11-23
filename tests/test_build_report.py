@@ -4,13 +4,17 @@ PNGs in a tmp dir (no GPU, no network)."""
 from __future__ import annotations
 
 import importlib.util
+import io
 import json
+import re
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pymupdf
 import pytest
+from markdown_pdf import MarkdownPdf, Section
 from PIL import Image
 from pptx import Presentation
 from pptx.util import Emu
@@ -235,6 +239,140 @@ def test_build_report_missing_image_fails(project: Path) -> None:
     assert br.main(["--src", str(src), "--out", str(out), "--root", str(project)]) == 1
     assert not out.exists()
     assert br.main(["--src", str(project / "nope.md"), "--out", str(out)]) == 2
+
+
+# ------------------------------------------------------------------------------------------------- B1: grey bars
+
+STREAM = b"""1 0 0 -1 -0 842 cm
+q
+54 54 487 724 re
+W n
+.93333336 .93333336 .93333336 rg
+65.5 99.380008 36.504999 4 re
+f
+103.005 99.380008 40.915 4 re
+f
+65.5 120 36.5 16.150002 re
+f
+70.5 102.95501 26.504998 9 re
+f
+.95686275 .95686275 .95686275 rg
+65.5 50 400 8 re
+f
+65.5 60 400 4 re
+f
+.53333339 .53333339 .53333339 rg
+64.5 98.380008 38.504999 4 re
+f
+Q
+65.5 99.38 36.5 4 re
+f
+q
+.93333336 .93333336 .93333336 rg
+2 0 0 2 0 0 cm
+65.5 99.38 36.5 4 re
+f
+Q
+.93333336 .93333336 .93333336 rg
+10 10 20 4 re
+W n
+"""
+
+
+def test_empty_box_fills_follow_the_css() -> None:
+    assert "th { background-color: #eeeeee; }" in br.CSS and "padding: 2pt 5pt;" in br.CSS
+    assert "pre { background-color: #f4f4f4; padding: 4pt;" in br.CSS
+    assert br.EMPTY_BOX_FILLS == {br.hex_rgb("#eeeeee"): 4.0, br.hex_rgb("#f4f4f4"): 8.0}
+    assert br.hex_rgb("#ff0080") == (1.0, 0.0, 128 / 255)
+    with pytest.raises(ValueError):
+        br.hex_rgb("#fff")
+
+
+def test_strip_empty_box_fills_removes_only_padding_tall_background_rects() -> None:
+    out, n = br.strip_empty_box_fills(STREAM)
+    # removed: the two 4 pt th-colour rects and the 8 pt pre-colour rect, each with its `f`
+    assert n == 3
+    expected = (STREAM.replace(b"65.5 99.380008 36.504999 4 re\nf\n", b"", 1)
+                .replace(b"103.005 99.380008 40.915 4 re\nf\n", b"", 1)
+                .replace(b"65.5 50 400 8 re\nf\n", b"", 1))
+    assert out == expected
+    # kept: real header cell (16.15) and inline code (9) backgrounds, a 4 pt pre-colour rect, a 4 pt border-colour
+    # rect, a 4 pt rect after Q restored an unknown colour, one under a scaling cm, and a 4 pt clip rect (W n)
+    for kept in (b"65.5 120 36.5 16.150002 re", b"70.5 102.95501 26.504998 9 re", b"65.5 60 400 4 re",
+                 b"64.5 98.380008 38.504999 4 re", b"65.5 99.38 36.5 4 re", b"10 10 20 4 re"):
+        assert kept in out
+    assert out.count(b"65.5 99.38 36.5 4 re") == 2
+    assert br.strip_empty_box_fills(out) == (out, 0)  # idempotent
+    assert br.strip_empty_box_fills(b"") == (b"", 0)
+
+
+def _paragraph(i: int) -> str:
+    return f"Paragraph {i}. " + "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod. " * 9
+
+
+MULTIPAGE_MD = ("# Multi-page fixture\n\n| model | `value` |\n|---|---|\n| a | 1 |\n\n```\ncode block\n```\n\n"
+                + "\n\n".join(_paragraph(i) for i in range(30)) + "\n\n| second | table |\n|---|---|\n| b | 2 |\n\n"
+                + "\n\n".join(_paragraph(i) for i in range(30, 45)) + "\n")
+_FOOTER_LINE = re.compile(r"^(commit .*|page \d+ of \d+)$")
+
+
+def _bar_color(d: dict[str, Any]) -> tuple[float, float, float] | None:
+    """The th / pre background colour of drawing `d` if it is a fill in that colour no taller than that element's
+    vertical padding (an empty box), else None."""
+    f = d.get("fill")
+    for rgb, pad in br.EMPTY_BOX_FILLS.items():
+        if f and all(abs(a - b) < 0.01 for a, b in zip(f, rgb, strict=True)) and d["rect"].height <= pad + 1e-3:
+            return rgb
+    return None
+
+
+def _background_bars(doc: pymupdf.Document) -> list[tuple[int, tuple[float, float, float], float]]:
+    """(page index, fill colour, height) of every empty-box background bar in `doc`."""
+    return [(i, rgb, round(d["rect"].height, 2)) for i, page in enumerate(doc) for d in page.get_drawings()
+            if (rgb := _bar_color(d)) is not None]
+
+
+def _drawings(page: pymupdf.Page, drop_bars: bool = False) -> list[tuple[Any, ...]]:
+    return [(tuple(round(c, 2) for c in d["rect"]), d.get("fill"), d["type"]) for d in page.get_drawings()
+            if not (drop_bars and _bar_color(d) is not None)]
+
+
+def _body_text(page: pymupdf.Page) -> str:
+    return "\n".join(line for line in page.get_text().splitlines() if not _FOOTER_LINE.match(line))
+
+
+def test_build_report_removes_empty_box_background_bars(tmp_path: Path) -> None:
+    """MuPDF repaints the th / pre backgrounds of earlier pages as padding-tall bars on every later page (B1);
+    the build removes exactly those and nothing else."""
+    src = tmp_path / "multi.md"
+    src.write_text(MULTIPAGE_MD, encoding="utf-8")
+    pdf = MarkdownPdf(toc_level=3, optimize=False)
+    pdf.add_section(Section(MULTIPAGE_MD, toc=True, root=str(tmp_path), paper_size=br.PAPER, borders=br.BORDERS),
+                    user_css=br.CSS)
+    buf = io.BytesIO()
+    pdf.save_bytes(buf)
+    out = tmp_path / "multi.pdf"
+    assert br.main(["--src", str(src), "--out", str(out), "--root", str(tmp_path)]) == 0
+    raw, built = pymupdf.open(stream=buf.getvalue(), filetype="pdf"), pymupdf.open(out)
+    try:
+        assert raw.page_count == built.page_count >= 3
+        raw_bars = _background_bars(raw)
+        # the fixture reproduces the artifact (th 4 pt and pre 8 pt bars, on later pages only)
+        assert {(rgb, h) for _, rgb, h in raw_bars} == {(br.hex_rgb("#eeeeee"), 4.0), (br.hex_rgb("#f4f4f4"), 8.0)}
+        assert min(i for i, _, _ in raw_bars) >= 1
+        assert _background_bars(built) == []
+        meta = json.loads((tmp_path / "multi.meta.json").read_text(encoding="utf-8"))
+        assert meta["empty_box_fills_removed"] == len(raw_bars)
+        for rp, bp in zip(raw, built, strict=True):
+            assert _body_text(rp) == _body_text(bp)
+            assert _drawings(bp) == _drawings(rp, drop_bars=True)  # every other drawing, in order
+        # the real header and code backgrounds stay
+        assert any(d[1] and abs(d[1][0] - br.hex_rgb("#eeeeee")[0]) < 0.01 and d[0][3] - d[0][1] > 10
+                   for d in _drawings(built[0]))
+        assert any(d[1] and abs(d[1][0] - br.hex_rgb("#f4f4f4")[0]) < 0.01 for d in _drawings(built[0]))
+    finally:
+        raw.close()
+        built.close()
 
 
 # ------------------------------------------------------------------------------------------------- multi-file report

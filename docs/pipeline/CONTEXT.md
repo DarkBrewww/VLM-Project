@@ -1,6 +1,6 @@
-# CONTEXT: Phase 5 (report, figures, demo, README). Planned 2026-11-18.
-Goal: a complete final draft (D2) from frozen results: Phase 3-4 figures (D4), demo, README (D5), final report and slides drafts, every number from RESULTS.md (D3, I1).
-Dates: results freeze Nov 21 (no new runs after it except a reviewer-requested rerun); full draft Dec 1; final due Dec 10. PLAN's Nov 11-14 is superseded (midterm moved the freeze; user 2026-11-13 "don't worry about the dates").
+# CONTEXT: Buffer phase (review, polish, presentation). Planned 2026-11-23; Phase 5 context below still applies.
+Goal: turn the Phase 5 first draft (reports/final/, HANDOFF 2026-11-18) into the final deliverables: fix the PDF renderer artifact, independent review and fixes, slide render check, page-limit cut when the limit is known, teammates' revisions merged.
+Dates: results frozen since Nov 21 (no new runs; a reviewer-requested rerun only with the user's go); full draft Dec 1; final due Dec 10.
 Team: Adwait Mali, Manush Patel (user), Vignesh Mulbagal Venkataravanappa. Team roadmap doc: memory "team-update-doc". Teammates own their report sections; the lead's draft is a first draft for them to revise.
 ## Documents
 HANDOFF.md (Phase 4 section, 2026-11-18) · docs/PLAN.md (Phase 5) · docs/SPEC.md (§1, R2.5, D2-D5) · proposal PDF (references only)
