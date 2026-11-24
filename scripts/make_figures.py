@@ -1,5 +1,5 @@
 """Figures from results/ only (SPEC D4): the RQ1 figures (P2-5a), the RQ2 figures (P2-5b), the Phase 3-4
-figures (P5-1) and two slide versions (B7).
+figures (P5-1) and slide versions (B7, B9).
 
 RQ1 inputs (read only): scripts/analyze_rq1.py outputs in <results>/<model>/rq1/, i.e. summary_<m>.json plus the
 table a figure needs (rq1_condition_metrics_<m>.csv, rq1_contrasts_<m>.csv or pope_baseline_<m>.csv), for
@@ -44,10 +44,17 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
                              model on POPE pooled accuracy, CHAIR-500 CHAIR_s, HallusionBench pair accuracy and VQAv2
                              accuracy, in points; 2 x 2 panels
  14. slide_rq1               slide version of 10: FP - TP no_image KL per model, raw vs margin-matched, one panel
-Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written; figures 9, 12 and 13 times
-the DISPLAY_FACTORS of the row's scale column: fraction x 100, points x 1); a cell without a complete row is labelled,
-never drawn. The slide figures (13, 14) are rendered under SLIDE_STYLE at a size that build_slides places at a scale
->= 1 next to a text column, so every text is >= SLIDE_MIN_FONT_PT (14 pt) on the slide; no footnote (caption only).
+ 15. slide_rq2_depth         slide version of 8 (B9): drop curves on relative depth, each model's band and the regions
+                             where all families' bands overlap, labelled with their range; no >= 2 row, no verdict text
+ 16. slide_rq2_fp            slide version of 6 (B9): knockout drop per layer for FP vs TP, one panel per model
+ 17. slide_bench             slide version of 9 (B9): AMBER discriminative accuracy, AMBER generative Hal and CHAIR-500
+                             CHAIR_s per model, in percent
+ 18. slide_rq3_pope          slide version of 11 (B9): test POPE H3a AUROC, FP vs all, four feature sets
+Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written; figures 9, 12, 13 and 17
+times the DISPLAY_FACTORS of the row's scale column: fraction x 100, points x 1); a cell without a complete row is
+labelled, never drawn. The slide figures (13-18) are rendered under SLIDE_STYLE at a size that build_slides places at
+a scale >= 1 next to a text column, so every text is >= SLIDE_MIN_FONT_PT (14 pt) on the slide; no footnote (caption
+only).
 Every drawn marker and CI bar carries a gid "<figure>|<panel>|<model>|<role>" so that the tests read the plotted values
 back.
 RQ1 figures have one column per split plus pooled (R1.3 per split) and counterfactuals in R1.1 order. Every point
@@ -101,6 +108,7 @@ matplotlib.use("Agg")  # no display; set before anything imports pyplot
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from matplotlib.artist import Artist  # noqa: E402
 from matplotlib.axes import Axes  # noqa: E402
 from matplotlib.figure import Figure  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
@@ -2191,14 +2199,16 @@ def slide_header(inputs: FigureInputs, spec: FigureSpec) -> str:
         [f"Not shown: {', '.join(inputs.skipped)} (no {spec.source} output)"] if inputs.skipped else []))
 
 
-def slide_legend(fig: Figure, models: Iterable[str], extra: Sequence[Line2D] = (), header: str = "") -> None:
-    """The model legend (model keys; checkpoints in the caption) and `extra` entries, in one row above the panels;
-    `header` (slide_header) as the legend title in FLAG_COLOR, so the constrained layout stacks it above the row."""
+def slide_legend(fig: Figure, models: Iterable[str], extra: Sequence[Artist] = (), header: str = "",
+                 ncols: int | None = None) -> None:
+    """The model legend (model keys; checkpoints in the caption) and `extra` entries above the panels, in one row
+    (ncols None) or `ncols` columns; `header` (slide_header) as the legend title in FLAG_COLOR, so the constrained
+    layout stacks it above the entries."""
     handles = [Line2D([], [], linestyle="none", marker=MODEL_MARKERS[m], color=MODEL_COLORS[m],
                       markersize=SLIDE_POINTS.markersize, markeredgecolor="white",
                       markeredgewidth=SLIDE_POINTS.edge_width, label=m) for m in models]
     handles += list(extra)
-    legend = fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), frameon=False,
+    legend = fig.legend(handles=handles, loc="outside upper center", ncols=ncols or len(handles), frameon=False,
                         handletextpad=0.3, columnspacing=1.2, title=header or None,
                         title_fontsize=SLIDE_MIN_FONT_PT)
     if header:
@@ -2335,6 +2345,305 @@ def render_slide_rq1(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
     return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, record)
 
 
+# --------------------------------------------------------------------------- slide figures (B9)
+
+# Slide versions of rq2_cross_family, rq2_knockout_fp_vs_tp, bench_baselines and rq3_detector_final for the B9 deck:
+# each shows only what its slide claims, under SLIDE_STYLE, no larger than SLIDE_BOX_IN (placed at a scale >= 1).
+SLIDE_RQ2_DEPTH_SIZE_IN: tuple[float, float] = (7.1, 5.5)
+SLIDE_RQ2_FP_SIZE_IN: tuple[float, float] = (7.1, 5.5)
+SLIDE_BENCH_SIZE_IN: tuple[float, float] = (7.1, 5.5)
+SLIDE_RQ3_SIZE_IN: tuple[float, float] = (7.1, 5.2)
+SLIDE_LINE_WIDTH = 2.4
+SLIDE_CURVE_MARKER = 6.0
+SLIDE_ALL_FAMILIES_COLOR = "0.78"  # top-panel columns where all families' bands overlap (the strip row is black)
+SLIDE_DROP_LABEL = "drop in log p(correct)\n(nats)"
+SLIDE_DEPTH_LABEL = "relative depth (layer / number of layers)"
+SLIDE_FP_LAYER_LABEL = "LLM layer with the image keys masked (0-based)"
+# (benchmark, metric, label): three of BENCH_PANELS, one row each
+SLIDE_BENCH_PANELS: tuple[tuple[str, str, str], ...] = (
+    ("amber_disc", "accuracy", "AMBER yes/no accuracy"),
+    ("amber_gen", "hal", "AMBER caption Hal"),
+    ("chair_500", "chair_s", "CHAIR-500 CHAIR_s"),
+)
+SLIDE_BENCH_MANIFEST_TEXT = ", ".join(dict.fromkeys(b for b, _, _ in SLIDE_BENCH_PANELS))
+# test set -> (feature sets drawn, panel title); task FP vs all other answers (DET_TASKS[0])
+SLIDE_RQ3_TEST_SETS: dict[str, tuple[tuple[str, ...], str]] = {
+    "pope_h3a_test": (DET_FEATURE_SETS, "Held-out POPE images: FP vs all other answers"),
+}
+
+
+def depth_range_text(a: float, b: float) -> str:
+    """'0.406–0.417': a relative-depth interval as written, to 3 decimals (the slide label of an overlap region)."""
+    return f"{a:.3f}–{b:.3f}"
+
+
+def slide_curve(ax: Axes, x: np.ndarray, est: np.ndarray, lo: np.ndarray, hi: np.ndarray, color: str, gid: str, *,
+                linestyle: str = "-", marker: str = "o", open_marker: bool = False,
+                alpha: float = 0.22) -> tuple[int, int]:
+    """draw_curve with slide line and marker sizes: line + markers at the finite estimates (gid '<gid>|line') and the
+    shaded 95% CI where both bounds are finite (gid '<gid>|ci'); returns (points not drawn, points without a CI)."""
+    xs = np.asarray(x, dtype=float)
+    e, a, b = (np.asarray(v, dtype=float) for v in (est, lo, hi))
+    point, bar = ci_masks(e, a, b)
+    if bar.any():
+        ax.fill_between(xs, np.where(bar, a, 0.0), np.where(bar, b, 0.0), where=bar, color=color, alpha=alpha,
+                        linewidth=0, zorder=1).set_gid(f"{gid}|ci")
+    if point.any():
+        (line,) = ax.plot(xs, np.where(point, e, np.nan), color=color, linestyle=linestyle,
+                          linewidth=SLIDE_LINE_WIDTH, marker=marker, markersize=SLIDE_CURVE_MARKER,
+                          markerfacecolor="white" if open_marker else color, markeredgecolor=color,
+                          markeredgewidth=1.4, zorder=3)
+        line.set_gid(f"{gid}|line")
+    return int((~point).sum()), int((point & ~bar).sum())
+
+
+def slide_title_header(fig: Figure, header: str) -> None:
+    """slide_header text (not reportable, models not shown) above a slide figure without a legend, in FLAG_COLOR."""
+    if header:
+        fig.suptitle(header, color=FLAG_COLOR, fontsize=SLIDE_MIN_FONT_PT)
+
+
+def render_slide_rq2_depth(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Slide version of rq2_cross_family (the RQ2 knockout slide): each model's all-question knockout drop on relative
+    depth with its CI band (top), and below it each model's R2.3 band and the regions where all analysed families'
+    bands overlap (rq2_cross_model.json overlap_regions listing every family), labelled with their range. The >= 2
+    families row and the verdict text stay in rq2_cross_family."""
+    tables = _rq2_tables(inputs)
+    cross = inputs.cross
+    resampling, n_boot = _rq2_boot_text(tables)
+    n_fam, all_regions = all_family_regions(cross)
+    fig = Figure(figsize=SLIDE_RQ2_DEPTH_SIZE_IN, layout="constrained")
+    ax, strip = fig.subplots(2, 1, sharex=True, gridspec_kw={"height_ratios": (2.5, 1.5)})
+    for a, b in all_regions:
+        ax.axvspan(a, b, color=SLIDE_ALL_FAMILIES_COLOR, linewidth=0, zorder=0).set_gid(
+            f"{spec.fig_id}|top|all_families")
+    ax.axhline(0.0, color="0.55", linewidth=1.2, zorder=1)
+    notes: list[str] = []
+    for m, t in tables.items():
+        v = layer_values(t.frames["rq2_band"], t.n_layers,
+                         ("rel_depth_start", "rel_depth_end", rq2.DROP, "drop_ci_lo", "drop_ci_hi"))
+        x = (v["rel_depth_start"] + v["rel_depth_end"]) / 2
+        a, b = slide_curve(ax, x, v[rq2.DROP], v["drop_ci_lo"], v["drop_ci_hi"], MODEL_COLORS[m],
+                           f"{spec.fig_id}|top|{m}", marker=MODEL_MARKERS[m])
+        notes += _rq2_curve_notes(m, a, b, _rq2_input(t, "rq2_band"))
+    ax.set_ylabel(SLIDE_DROP_LABEL)
+    ax.yaxis.set_major_locator(MaxNLocator(nbins=4))
+    models = list(tables)
+    n_rows = len(models) + 1
+    for i, m in enumerate(models):
+        y = n_rows - 1 - i
+        rr = tables[m].summary["band"]["relative_runs"]
+        if rr:
+            strip.broken_barh([(a, b - a) for a, b in rr], (y - 0.32, 0.64), facecolors=MODEL_COLORS[m],
+                              edgecolor="none").set_gid(f"{spec.fig_id}|strip|{m}")
+        else:
+            strip.text(0.005, y, "no band", va="center", ha="left", fontsize=SLIDE_MIN_FONT_PT, color="0.35")
+    if all_regions:
+        strip.broken_barh([(a, b - a) for a, b in all_regions], (-0.32, 0.64), facecolors="black",
+                          edgecolor="none").set_gid(f"{spec.fig_id}|strip|all_families")
+        last = max(b for _, b in all_regions)
+        strip.text(last + 0.015, 0, ", ".join(depth_range_text(a, b) for a, b in all_regions), va="center",
+                   ha="left", fontsize=SLIDE_TICK_PT).set_gid(f"{spec.fig_id}|strip|all_families_label")
+    else:
+        strip.text(0.005, 0, "none" if cross is not None else f"n/a (no {RQ2_CROSS})", va="center", ha="left",
+                   fontsize=SLIDE_MIN_FONT_PT, color="0.35")
+    all_label = f"all {n_fam} overlap" if cross is not None else "all overlap"
+    strip.set_yticks(range(n_rows), [all_label, *(f"{m} band" for m in reversed(models))])
+    strip.set_ylim(-0.6, n_rows - 0.4)
+    strip.tick_params(axis="y", length=0)
+    strip.spines["left"].set_visible(False)
+    strip.set_xlim(0.0, 1.0)
+    strip.set_xlabel(SLIDE_DEPTH_LABEL)
+    extra = [Patch(facecolor=SLIDE_ALL_FAMILIES_COLOR, linewidth=0, label="all bands overlap")] if all_regions else []
+    slide_legend(fig, tables, extra, slide_header(inputs, spec))
+    caption = (
+        "Slide version of rq2_cross_family (analyze_rq2): each model's all-question knockout drop (−mean Δ log p(gt) "
+        "when the image-token keys are masked at one LLM layer) on relative depth, points at the centre of the "
+        f"layer's interval [l/L, (l+1)/L); shaded: 95% percentile bootstrap CIs ({resampling}; n_boot={n_boot}). "
+        "Bottom: each model's R2.3 image-access band (relative_runs in its summary.json) and, in black, the "
+        f"{RQ2_CROSS} overlap regions that list all {n_fam} analysed families (grey columns in the top panel), "
+        "labelled with their relative-depth range (3 decimals): "
+        + (", ".join(depth_range_text(a, b) for a, b in all_regions) or "none") + f". Verdict: {verdict_text(cross)}."
+        f" n per model (S3): {_rq2_counts(tables)}.")
+    record = {"all_family_overlap": {"n_families_analysed": n_fam, "relative_depth": [[a, b] for a, b in all_regions]},
+              "slide": slide_record(SLIDE_RQ2_DEPTH_SIZE_IN)}
+    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes, record)
+
+
+def render_slide_rq2_fp(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Slide version of rq2_knockout_fp_vs_tp (the RQ2 FP slide): per model one panel with the knockout drop per layer
+    for FP (model colour, solid) and TP (grey, dashed) with CI bands, as analyze_rq2 wrote them. The FP - TP panels
+    and the band columns stay in rq2_knockout_fp_vs_tp."""
+    tables = _rq2_tables(inputs)
+    resampling, n_boot = _rq2_boot_text(tables)
+    fig = Figure(figsize=SLIDE_RQ2_FP_SIZE_IN, layout="constrained")
+    axes = fig.subplots(len(tables), 1, squeeze=False)[:, 0]
+    notes: list[str] = []
+    listing: list[str] = []
+    for ax, (m, t) in zip(axes, tables.items(), strict=True):
+        layers = np.arange(t.n_layers)
+        d = t.frames["rq2_knockout"]
+        ax.axhline(0.0, color="0.55", linewidth=1.2, zorder=1)
+        ns: dict[str, str] = {}
+        for g in (RQ2_FP, RQ2_TP):
+            st = RQ2_GROUP_STYLES[g]
+            v = layer_values(d[d["group"] == g], t.n_layers, (rq2.DROP, "drop_ci_lo", "drop_ci_hi"))
+            a, b = slide_curve(ax, layers, v[rq2.DROP], v["drop_ci_lo"], v["drop_ci_hi"],
+                               MODEL_COLORS[m] if g == RQ2_FP else TP_COLOR, f"{spec.fig_id}|{m}|{g}",
+                               linestyle=st["linestyle"], marker=st["marker"], open_marker=st["open_marker"],
+                               alpha=st["alpha"])
+            ns[g] = group_n(d, g)
+            if np.isfinite(v[rq2.DROP]).any():
+                notes += _rq2_curve_notes(f"{m} {g}", a, b, _rq2_input(t, "rq2_knockout"))
+            else:
+                notes.append(f"{m}: no {g} questions with a value ({g} n = {ns[g]}): {g} curve not drawn")
+        listing.append(f"{m}: n_{RQ2_FP} = {ns[RQ2_FP]}, n_{RQ2_TP} = {ns[RQ2_TP]}")
+        ax.set_title(f"{m}: {RQ2_FP} n = {ns[RQ2_FP]}, {RQ2_TP} n = {ns[RQ2_TP]}", loc="left")
+        layer_axis(ax, t.n_layers)
+        ax.yaxis.set_major_locator(MaxNLocator(nbins=3))
+    fig.supxlabel(SLIDE_FP_LAYER_LABEL)
+    fig.supylabel("drop in log p(correct) (nats)")
+    handles = [Line2D([], [], color="0.15", linewidth=SLIDE_LINE_WIDTH, marker="o",
+                      markersize=SLIDE_CURVE_MARKER, label=f"{RQ2_FP} (model colour)"),
+               Line2D([], [], color=TP_COLOR, linewidth=SLIDE_LINE_WIDTH, linestyle="--", marker="s",
+                      markersize=SLIDE_CURVE_MARKER, markerfacecolor="white", label=RQ2_TP),
+               Patch(facecolor="0.6", alpha=0.35, linewidth=0, label="95% CI")]
+    legend = fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), frameon=False,
+                        handletextpad=0.4, columnspacing=1.2, title=slide_header(inputs, spec) or None,
+                        title_fontsize=SLIDE_MIN_FONT_PT)
+    if slide_header(inputs, spec):
+        legend.get_title().set_color(FLAG_COLOR)
+    caption = (
+        f"Slide version of rq2_knockout_fp_vs_tp (analyze_rq2): per model and LLM layer, the knockout drop (−mean Δ "
+        f"log p(gt) when the image-token keys are masked at one layer; positive = masking hurts the correct answer) "
+        f"for {RQ2_FP} (hallucinated 'yes', model colour) and {RQ2_TP} (grey, dashed) questions, groups from the "
+        f"model's own unmasked prediction; shaded: 95% percentile bootstrap CIs ({resampling}; n_boot={n_boot}). Not "
+        "margin-matched. The FP − TP differences are in rq2_knockout_fp_vs_tp. n per group and model (S3): "
+        + "; ".join(listing) + ".")
+    return Rendered(fig, _rq2_caption_tail(caption, inputs), notes, {"slide": slide_record(SLIDE_RQ2_FP_SIZE_IN)})
+
+
+def render_slide_bench(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Slide version of bench_baselines (the benchmark slide): the greedy estimate with its 95% CI per model on the
+    three SLIDE_BENCH_PANELS (one row each, models on the y axis), in display units (fraction x 100 = percent), from
+    bench_baselines.csv as written; a cell without a complete row is labelled, not drawn."""
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    where = _p34_where(inputs, spec)
+    models = list(spec.models)
+    ys = {m: float(len(models) - 1 - i) for i, m in enumerate(models)}
+    rows_all = pd.concat(tables.values())
+    fig = Figure(figsize=SLIDE_BENCH_SIZE_IN, layout="constrained")
+    axes = fig.subplots(len(SLIDE_BENCH_PANELS), 1, squeeze=False)[:, 0]
+    notes: list[str] = []
+    undrawn: list[str] = []
+    listing: list[str] = []
+    scale_of: dict[tuple[str, str], str | None] = {}
+    for ax, (bench, metric, label) in zip(axes, SLIDE_BENCH_PANELS, strict=True):
+        cells = {m: one_row(t, where, benchmark=bench, metric=metric) for m, t in tables.items()}
+        done = [r for r in cells.values() if r is not None and r["status"] == "complete"]
+        scale = panel_scale([r["scale"] for r in done], where, f"{bench} {metric}", needed=bool(done))
+        scale_of[(bench, metric)] = scale
+        for m, r in cells.items():
+            key = f"{spec.fig_id}|{bench}/{metric}|{m}"
+            if r is None or r["status"] != "complete":
+                status = None if r is None else str(r["status"])
+                cell_text(ax, ys[m], f"{m}: {status_label(status)}", key, horizontal=True,
+                          fontsize=SLIDE_MIN_FONT_PT)
+                undrawn.append(f"{m} {bench} {metric}: {status_label(status)}")
+                continue
+            assert scale is not None  # panel_scale(needed=True) raised otherwise
+            est, lo, hi = (to_display([r[c]], scale) for c in ("estimate", "ci_lo", "ci_hi"))
+            a, b = draw_tagged(ax, [ys[m]], est, lo, hi, m, key, horizontal=True, style=SLIDE_POINTS)
+            notes += _missing_notes(m, a, b, where)
+            listing.append(f"{m} {bench} {metric}: {n_range([r['n_scored']])}")
+        better = "lower is better" if (bench, metric) in LOWER_IS_BETTER else "higher is better"
+        unit = LEVEL_UNITS[scale] if scale else ""
+        ax.set_title(f"{label}" + (f", {unit}" if unit else "") + f" ({better})", loc="left")
+        ax.set_yticks(list(ys.values()), list(ys))
+        for tick, m in zip(ax.get_yticklabels(), ys, strict=True):
+            tick.set_color(MODEL_COLORS[m])
+        ax.set_ylim(-0.6, len(models) - 0.4)
+        ax.xaxis.set_major_locator(MaxNLocator(nbins=5))
+    slide_title_header(fig, slide_header(inputs, spec))
+    notes += undrawn
+    complete = rows_all[rows_all["status"] == "complete"]
+    n_boot = n_range(complete["n_boot"])
+    unit_line = units_text([(label, scale_of[(b, mt)]) for b, mt, label in SLIDE_BENCH_PANELS], LEVEL_UNITS)
+    caption = (
+        f"Slide version of bench_baselines (analyze_bench, {where}): the greedy estimate per model with the 95% "
+        f"percentile bootstrap CI written by analyze_bench (n_boot={n_boot}) for "
+        + "; ".join(f"{label} ({b} {mt})" for b, mt, label in SLIDE_BENCH_PANELS)
+        + f". Units: {unit_line}. {_lower_sentence(SLIDE_BENCH_PANELS)} n scored per panel and model: "
+        + "; ".join(listing) + ". The other headline metrics are in bench_baselines.")
+    if undrawn:
+        caption += " Not drawn: " + "; ".join(undrawn) + "."
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes,
+                    {**inputs.record, "display_units": display_record(scale_of),
+                     "slide": slide_record(SLIDE_BENCH_SIZE_IN)})
+
+
+def render_slide_rq3(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """Slide version of one rq3_detector_final panel (the RQ3 slide): test AUROC with its CI by feature set and model
+    for the task FP vs all other answers on the test set spec.select['test_set'] (SLIDE_RQ3_TEST_SETS: POPE H3a with
+    four sets), as train_detector wrote it; small_n hollow."""
+    test_set = spec.select["test_set"]
+    sets, title = SLIDE_RQ3_TEST_SETS[test_set]
+    label, population, _ = DET_TASKS[0]
+    tables = {m: t.table for m, t in inputs.tables.items()}
+    metas = _metas(inputs)
+    rows_all = pd.concat(tables.values())
+    x = np.arange(len(sets), dtype=float)
+    n_boot, resampling = n_range(rows_all["n_boot"]), _distinct(rows_all["resampling"])
+    threshold = n_range([mt.get("small_n_threshold") for mt in metas])
+    fig = Figure(figsize=SLIDE_RQ3_SIZE_IN, layout="constrained")
+    ax = fig.subplots()
+    ax.axhline(CHANCE_AUROC, color="0.45", linewidth=1.4, linestyle=":", zorder=1)
+    notes: list[str] = []
+    listing: list[str] = []
+    hollow_models: list[str] = []
+    for m, t in tables.items():
+        key = f"{spec.fig_id}|{label}/{population}/{test_set}|{m}"
+        where = _p34_where(inputs, spec, m)
+        d = t[(t["label"] == label) & (t["population"] == population) & (t["test_set"] == test_set)
+              & t["feature_set"].isin(sets)]
+        v = aligned(d, "feature_set", sets, ("auroc", "auroc_ci_lo", "auroc_ci_hi"))
+        flags = dict(zip(d["feature_set"], d["small_n"], strict=True))
+        hollow = np.array([bool(flags.get(f, False)) for f in sets])
+        missing = [f for f in sets if f not in flags]
+        a, b = draw_tagged(ax, x, v["auroc"], v["auroc_ci_lo"], v["auroc_ci_hi"], m, key, offset=MODEL_OFFSETS[m],
+                           hollow=hollow, style=SLIDE_POINTS)
+        notes += _missing_notes(m, a - len(missing), b, where)
+        for k, f in enumerate(sets):
+            if f in missing:
+                cell_text(ax, x[k] + MODEL_OFFSETS[m], f"{m}: {NOT_TESTED}", f"{key}|{f}",
+                          fontsize=SLIDE_MIN_FONT_PT)
+                notes.append(f"{m}: no {label}/{population}/{test_set} row for feature set {f} ({NOT_TESTED})")
+        if hollow[np.isfinite(v["auroc"])].any():
+            hollow_models.append(m)
+        if not d.empty:
+            listing.append(f"{m} {n_range(d['n_test_pos'])}/{n_range(d['n_test'])}")
+    ax.set_title(title, loc="center")
+    ax.set_xticks(x, list(sets))
+    ax.set_xlim(-0.6, len(x) - 0.4)
+    ax.set_ylabel("test AUROC")
+    ax.set_xlabel("feature set")
+    extra = [ci_handle("95% CI"), Line2D([], [], color="0.45", linewidth=1.4, linestyle=":", label="chance")]
+    if hollow_models:
+        extra.append(Line2D([], [], linestyle="none", marker="o", markersize=SLIDE_POINTS.markersize,
+                            markerfacecolor="white", markeredgecolor="0.3",
+                            markeredgewidth=SLIDE_POINTS.open_edge_width, label=f"< {threshold} FP"))
+    slide_legend(fig, tables, extra, slide_header(inputs, spec), ncols=3)
+    caption = (
+        f"Slide version of rq3_detector_final (train_detector; its panel test set {test_set}, task FP vs all other "
+        f"answers): test AUROC of the final detector by feature set ({', '.join(sets)}) and model with 95% cluster "
+        f"bootstrap CIs ({resampling}; n_boot={n_boot}). Hollow markers: flagged small_n by train_detector (fewer than "
+        f"{threshold} test positives). Dotted line: chance (AUROC {CHANCE_AUROC}). Positives/n test per model (S3): "
+        + "; ".join(listing) + ".")
+    record = {"small_n": {"threshold": threshold, "style": SMALL_N_STYLE, "hollow_models": hollow_models},
+              "slide": slide_record(SLIDE_RQ3_SIZE_IN)}
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), notes, record)
+
+
 # --------------------------------------------------------------------------- registry
 
 
@@ -2414,6 +2723,28 @@ def slide_specs() -> tuple[FigureSpec, ...]:
                                "margin-matched, with CIs, one panel",
                    manifest=POPE_MANIFEST_TEXT, models=MODELS, table="confidence_matched", load=load_per_model_inputs,
                    render=render_slide_rq1, source=P34_SOURCES["confidence_matched"], style=SLIDE_STYLE),
+        FigureSpec(fig_id="slide_rq2_depth", kind="slide_rq2_depth",
+                   description="slide version of rq2_cross_family: knockout drop per model on relative depth with CIs, "
+                               "each model's band and the regions where all families' bands overlap",
+                   manifest=RQ2_NAME, models=MODELS, table="rq2_band", load=load_rq2_cross_inputs,
+                   render=render_slide_rq2_depth, source="analyze_rq2", style=SLIDE_STYLE),
+        FigureSpec(fig_id="slide_rq2_fp", kind="slide_rq2_fp",
+                   description="slide version of rq2_knockout_fp_vs_tp: knockout drop per layer for FP vs TP with CIs, "
+                               "one panel per model",
+                   manifest=RQ2_NAME, models=MODELS, table="rq2_knockout", load=load_rq2_inputs,
+                   render=render_slide_rq2_fp, source="analyze_rq2", select={"metric": rq2.DROP}, style=SLIDE_STYLE),
+        FigureSpec(fig_id="slide_bench", kind="slide_bench",
+                   description="slide version of bench_baselines: greedy AMBER discriminative accuracy, AMBER "
+                               "generative Hal and CHAIR-500 CHAIR_s per model with 95% CIs, in percent",
+                   manifest=SLIDE_BENCH_MANIFEST_TEXT, models=MODELS, table="bench_baselines",
+                   load=load_shared_inputs, render=render_slide_bench, source=P34_SOURCES["bench_baselines"],
+                   style=SLIDE_STYLE),
+        FigureSpec(fig_id="slide_rq3_pope", kind="slide_rq3_pope",
+                   description="slide version of rq3_detector_final: test POPE H3a AUROC, FP vs all, by feature set "
+                               "(confidence, cheap, onepass, full_v2) per model with CIs",
+                   manifest=POPE_MANIFEST_TEXT, models=MODELS, table="detector_final", load=load_per_model_inputs,
+                   render=render_slide_rq3, select={"test_set": "pope_h3a_test"},
+                   source=P34_SOURCES["detector_final"], style=SLIDE_STYLE),
     )
 
 

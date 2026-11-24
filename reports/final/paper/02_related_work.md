@@ -1,0 +1,7 @@
+## 2 Related work
+
+**Measuring hallucination.** CHAIR (Rohrbach et al., 2018) counts hallucinated objects in captions. POPE (Li et al., 2023) polls balanced yes/no questions whose absent objects are sampled at random, by frequency (popular) or by co-occurrence (adversarial). AMBER (Wang et al., 2023) scores captions and yes/no questions without an LLM judge, and HallusionBench (Guan et al., 2024) also scores question pairs. MME (Fu et al., 2023) and VQAv2 (Goyal et al., 2017) measure general ability.
+
+**Language priors and counterfactual inputs.** VCD (Leng et al., 2024) contrasts the outputs for the real and a distorted image to suppress prior-driven answers, although its gains may come from other factors (Yin et al., 2025); VES-RFT (Hou et al., 2026) rewards sensitivity to visual evidence during fine-tuning. Our counterfactual images instead *measure* reliance per question.
+
+**Attention and mechanism.** PAI (Liu, Zheng and Chen, 2024) strengthens attention to image tokens at inference time. Attention knockout blocks attention edges at one layer to find where information flows (Geva et al., 2023); Zhang et al. (2025) trace how image information reaches the answer in multimodal models. The logit lens (nostalgebraist, 2020) reads hidden states through the unembedding, and Jiang et al. (2025) use it to edit vision-language representations against hallucination. Our RQ2 knocks out the image keys at the answer position; our RQ3 detector uses logit-lens features.

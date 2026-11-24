@@ -628,3 +628,46 @@ Verification on 2026-11-23: `pytest -q` gives 1155 passed and 1 skipped; `ruff c
 2. The team revises their sections by Dec 1, one pull request each, following the team doc.
 3. Remove the draft status note (REVIEW item 50) before submission.
 4. Rebuild, run the number check, rehearse with `slides.pptx`, and submit by Dec 10.
+
+## 2026-11-24: Buffer phase, round 2 (paper, video deck, script)
+
+**Completed:** B5, B9, B10, B8 (docs/pipeline/TASKS.md). User input: the course page limit is 6-8 pages; the presentation is a 10-minute recorded video made by the three team members from the slide deck.
+
+**Deliverables now on main:**
+- `reports/final/paper.pdf`: the 6-8 page submission, 8 pages including references. Built from `reports/final/paper/00_front.md` to `09_references.md`, one file per section for its owner. It has 3 figures and 2 tables, and points to the full report for details.
+- `reports/final/report.pdf`: the full technical report, 58 pages. Figure captions are now printed under every figure (before this they were alt text only and invisible). Table 5 fits the page.
+- `reports/final/slides.pptx`: 12 slides for the video, timed to 9:30 with 0:30 of slack; 3:10 per speaker. It has a new theme in `scripts/build_slides.py` and 4 slide-sized figures (slide_rq2_depth, slide_rq2_fp, slide_bench, slide_rq3_pope). Each slide's notes hold the spoken text first.
+- `reports/final/script.md` / `script.pdf`: the narration per slide with hand-offs, a timing table and a recording plan. Two ways to record: one recorded call, or PowerPoint Record and then Export to MP4. At 140 wpm it runs 8:42, or 9:34 with every number read out in full.
+- Speakers (proposed from the section owners): Manush slides 1-4, Adwait 5-8, Vignesh 9-12.
+
+**Requirements:**
+- D3: met. check_report_numbers on report.md, paper.md, slides.md and script.md gives 5142 tokens, 0 unmatched.
+- D4: met. Every figure comes from make_figures.py, and the report figure files are unchanged.
+- R2.5: met. It is stated in the paper (Sections 5 and 8) and on slide 5.
+- D2: still partial. Open items: the team's revisions, recording the video, and submission.
+
+**Verification:** pytest 1196 passed, 1 skipped; ruff clean.
+
+**Incidents:**
+- The full report had no visible figure captions and Table 5 ran off page 10. B2 and the lead's integration missed both; B5 found them. Fixed by B10.
+- MuPDF drops a page's text when a bare `<img>` HTML block starts that page. The paper wraps each image in a paragraph.
+
+**Deviations from the plan:**
+- The submission is a separate short paper. The long report is kept as the full technical report rather than turned into an appendix.
+- There are no Questions or backup slides, since the presentation is a recorded video.
+
+**Schedule:** 7 days to the Dec 1 full draft; 16 to the Dec 10 deadline.
+
+**Known limitations:**
+- Every text is still lead-written.
+- The talk timing is an estimate; one timed rehearsal is the real check.
+- The closing slide names "the project repository" without a URL.
+- Table 7 of the full report sits 1.9 pt past the right margin.
+- llava has no VCD/PAI results on AMBER.
+- Two citations are still to be confirmed (Geva et al. 2023, the logit lens).
+
+**Recommended next step:**
+1. The team agrees the speaker split and author order, then each speaker rehearses once with a timer.
+2. The team records the video (script.pdf, "Recording plan").
+3. Owners revise their paper sections (reports/final/paper/) by Dec 1, one pull request each. After any change: rebuild, run the number check, and keep the paper at 8 pages or fewer.
+4. Submit paper.pdf, the video and the code by Dec 10.

@@ -4,183 +4,357 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "a845c445fa418bbe538a1fcef28d4e088d3e8fab28bca7c2ce46972699a2be12"
+    "sha256": "3543e56ad339b78ff4b646001e430d6ff951f0ad15c7face9fbccd16a19ad0f4"
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "e5ceb7023d75381129548491ff18fb184a364c4c83b6192d7a82f17113af84eb",
-    "n_slides": 16
+    "sha256": "207325d40a4e4161fd8e6285dd1797b5e7fdf9c7780248070059a6f290bf26dd",
+    "n_slides": 12
   },
-  "commit_note": "commit b6626d7b4b32 + uncommitted changes",
+  "commit_note": "commit df2f7e2a20c4 + uncommitted changes",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
     13.33299978127734,
     7.5
   ],
+  "footer": "Looking Without Seeing \u00b7 CSE 590 final project",
   "slides": [
     {
       "index": 1,
       "line": 1,
       "title": "Looking Without Seeing",
+      "kind": "title",
+      "section": "",
       "n_blocks": 3,
       "n_images": 0,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": true
+      "title_slide": true,
+      "time_s": 15,
+      "clock_end_s": 15,
+      "speaker": "Manush (proposed)",
+      "text_pt": 26,
+      "text_fits": true,
+      "title_pt": 44,
+      "title_one_line": true,
+      "words": 26,
+      "bullets": 0,
+      "n_pictures": 0
     },
     {
       "index": 2,
-      "line": 15,
-      "title": "Do hallucinated answers look at the image?",
-      "n_blocks": 6,
+      "line": 20,
+      "title": "Small VLMs say \"yes\" to objects that are not in the image",
+      "kind": "content",
+      "section": "Introduction",
+      "n_blocks": 2,
       "n_images": 0,
+      "n_callouts": 4,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 45,
+      "clock_end_s": 60,
+      "speaker": "Manush (proposed)",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 28,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "words": 57,
+      "bullets": 2,
+      "n_pictures": 0
     },
     {
       "index": 3,
-      "line": 30,
-      "title": "Method: one harness, counterfactual images, logit scoring",
-      "n_blocks": 7,
+      "line": 42,
+      "title": "We score yes/no from the logits, then change the image",
+      "kind": "content",
+      "section": "Method",
+      "n_blocks": 3,
       "n_images": 0,
+      "n_callouts": 0,
+      "flow_steps": 4,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 55,
+      "clock_end_s": 115,
+      "speaker": "Manush (proposed)",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 29,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "words": 63,
+      "bullets": 3,
+      "n_pictures": 0
     },
     {
       "index": 4,
-      "line": 46,
-      "title": "POPE baselines match published numbers (qwen and llava on all 9000 questions)",
-      "n_blocks": 4,
+      "line": 63,
+      "title": "Most of the hallucination reliance gap is a margin effect",
+      "kind": "content",
+      "section": "RQ1 \u00b7 Visual reliance",
+      "n_blocks": 3,
       "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 75,
+      "clock_end_s": 190,
+      "speaker": "Manush (proposed)",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 28,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          6.13,
+          1.4,
+          6.256,
+          5.55
+        ]
+      ],
+      "words": 40,
+      "bullets": 3,
+      "n_pictures": 1
     },
     {
       "index": 5,
-      "line": 61,
-      "title": "RQ1 raw: hallucinated \"yes\" answers move less when the image is removed",
+      "line": 88,
+      "title": "Blocking image access at one layer barely moves the average answer",
+      "kind": "content",
+      "section": "RQ2 \u00b7 Layers",
       "n_blocks": 3,
-      "n_images": 0,
+      "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 55,
+      "clock_end_s": 245,
+      "speaker": "Adwait (proposed)",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 24,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.406,
+          7.15,
+          5.539
+        ]
+      ],
+      "words": 34,
+      "bullets": 3,
+      "n_pictures": 1
     },
     {
       "index": 6,
-      "line": 73,
-      "title": "RQ1 matched: most of the reliance gap is a margin effect",
-      "n_blocks": 7,
+      "line": 108,
+      "title": "For hallucinations, the knockout effect changes sign with depth",
+      "kind": "content",
+      "section": "RQ2 \u00b7 Layers",
+      "n_blocks": 3,
       "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 50,
+      "clock_end_s": 295,
+      "speaker": "Adwait (proposed)",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 25,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.406,
+          7.15,
+          5.539
+        ]
+      ],
+      "words": 40,
+      "bullets": 3,
+      "n_pictures": 1
     },
     {
       "index": 7,
-      "line": 91,
-      "title": "RQ1 matched: the fragility of FP answers is mostly margin too",
-      "n_blocks": 5,
-      "n_images": 0,
+      "line": 128,
+      "title": "Beyond POPE, caption length decides which model looks worst",
+      "kind": "content",
+      "section": "Benchmarks beyond POPE",
+      "n_blocks": 3,
+      "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 35,
+      "clock_end_s": 330,
+      "speaker": "Adwait (proposed)",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 27,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.406,
+          7.15,
+          5.539
+        ]
+      ],
+      "words": 39,
+      "bullets": 3,
+      "n_pictures": 1
     },
     {
       "index": 8,
-      "line": 105,
-      "title": "RQ2: single-layer knockout barely moves the average answer",
-      "n_blocks": 5,
+      "line": 147,
+      "title": "A one-pass detector flags hallucinations as unsure \"yes\" answers",
+      "kind": "content",
+      "section": "RQ3 \u00b7 Detection",
+      "n_blocks": 3,
       "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 50,
+      "clock_end_s": 380,
+      "speaker": "Adwait (proposed)",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 25,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.557,
+          7.15,
+          5.236
+        ]
+      ],
+      "words": 38,
+      "bullets": 3,
+      "n_pictures": 1
     },
     {
       "index": 9,
-      "line": 121,
-      "title": "RQ2: hallucinated answers swing with depth",
-      "n_blocks": 5,
-      "n_images": 1,
+      "line": 169,
+      "title": "We test two published decoding fixes against a yes-rate control",
+      "kind": "content",
+      "section": "RQ4 \u00b7 Mitigation",
+      "n_blocks": 2,
+      "n_images": 0,
+      "n_callouts": 3,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 40,
+      "clock_end_s": 420,
+      "speaker": "Vignesh (proposed)",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 25,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "words": 59,
+      "bullets": 2,
+      "n_pictures": 0
     },
     {
       "index": 10,
-      "line": 137,
-      "title": "Beyond POPE: six benchmarks under the same harness",
-      "n_blocks": 5,
+      "line": 189,
+      "title": "VCD lowers POPE accuracy and loses to a yes-rate shift",
+      "kind": "content",
+      "section": "RQ4 \u00b7 Mitigation",
+      "n_blocks": 3,
       "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 80,
+      "clock_end_s": 500,
+      "speaker": "Vignesh (proposed)",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 29,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.406,
+          7.15,
+          5.539
+        ]
+      ],
+      "words": 40,
+      "bullets": 3,
+      "n_pictures": 1
     },
     {
       "index": 11,
-      "line": 153,
-      "title": "RQ3: a one-pass detector finds FP by finding unsure \"yes\" answers",
-      "n_blocks": 5,
-      "n_images": 1,
+      "line": 212,
+      "title": "Together: a hallucinated \"yes\" is mainly an unsure answer",
+      "kind": "content",
+      "section": "Conclusion",
+      "n_blocks": 4,
+      "n_images": 0,
+      "n_callouts": 0,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 50,
+      "clock_end_s": 550,
+      "speaker": "Vignesh (proposed)",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 28,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "words": 67,
+      "bullets": 3,
+      "n_pictures": 0
     },
     {
       "index": 12,
-      "line": 169,
-      "title": "RQ3 on AMBER: FP detection transfers, except for internvl",
-      "n_blocks": 4,
+      "line": 233,
+      "title": "Test mitigations against greedy decoding and a yes-rate control",
+      "kind": "content",
+      "section": "Takeaway",
+      "n_blocks": 2,
       "n_images": 0,
+      "n_callouts": 3,
+      "flow_steps": 0,
       "has_notes": true,
-      "title_slide": false
-    },
-    {
-      "index": 13,
-      "line": 182,
-      "title": "RQ4: VCD lowers POPE accuracy and loses to a yes-rate shift",
-      "n_blocks": 6,
-      "n_images": 1,
-      "has_notes": true,
-      "title_slide": false
-    },
-    {
-      "index": 14,
-      "line": 199,
-      "title": "RQ4 beyond POPE: worse qwen captions, VQAv2 losses for VCD",
-      "n_blocks": 5,
-      "n_images": 0,
-      "has_notes": true,
-      "title_slide": false
-    },
-    {
-      "index": 15,
-      "line": 213,
-      "title": "Together: a hallucinated \"yes\" is mainly an unsure answer",
-      "n_blocks": 5,
-      "n_images": 0,
-      "has_notes": true,
-      "title_slide": false
-    },
-    {
-      "index": 16,
-      "line": 227,
-      "title": "Limitations and null results",
-      "n_blocks": 5,
-      "n_images": 0,
-      "has_notes": true,
-      "title_slide": false
+      "title_slide": false,
+      "time_s": 20,
+      "clock_end_s": 570,
+      "speaker": "Vignesh (proposed)",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 25,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "words": 29,
+      "bullets": 2,
+      "n_pictures": 0
     }
   ],
   "images": [
     {
       "slide": 4,
-      "src": "figures/pope_baseline_pope_full_9000.png",
-      "line": 49,
-      "path": "figures/pope_baseline_pope_full_9000.png",
-      "sha256": "74dcf6903a173bfd87ce26e8ba05636e5c3cb4ef19f7e3dfe18391b83ff33858",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "pope_baseline_pope_full_9000",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 6,
       "src": "figures/slide_rq1.png",
-      "line": 76,
+      "line": 68,
       "path": "figures/slide_rq1.png",
       "sha256": "ad5aca3eadaceee870b0d8fbb81ea884f47c3bfd06772513b1780e04ed471472",
       "d4": {
@@ -190,57 +364,57 @@
       }
     },
     {
-      "slide": 8,
-      "src": "figures/rq2_cross_family.png",
-      "line": 108,
-      "path": "figures/rq2_cross_family.png",
-      "sha256": "0beea71c27764ca288068181e550ffa84f5931cb06404e112f43c3ca0cf2c244",
+      "slide": 5,
+      "src": "figures/slide_rq2_depth.png",
+      "line": 93,
+      "path": "figures/slide_rq2_depth.png",
+      "sha256": "c6a819ff8fc4c0c57e33fb20f90ff408b67476f12d1e6d6b08ae1cfa78e221e3",
       "d4": {
         "manifest": "figures/manifest.json",
-        "figure_id": "rq2_cross_family",
+        "figure_id": "slide_rq2_depth",
         "status": "ok"
       }
     },
     {
-      "slide": 9,
-      "src": "figures/rq2_knockout_fp_vs_tp.png",
-      "line": 124,
-      "path": "figures/rq2_knockout_fp_vs_tp.png",
-      "sha256": "d36520b681623aeac3f6c0e98aa1c49855c12fe5b39d2f03293cc734eb1cf63c",
+      "slide": 6,
+      "src": "figures/slide_rq2_fp.png",
+      "line": 113,
+      "path": "figures/slide_rq2_fp.png",
+      "sha256": "f4e1d5d96de6d90627e002ef30cc85df2e43392092115bc1e4cecda8ee14a4b7",
       "d4": {
         "manifest": "figures/manifest.json",
-        "figure_id": "rq2_knockout_fp_vs_tp",
+        "figure_id": "slide_rq2_fp",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 7,
+      "src": "figures/slide_bench.png",
+      "line": 133,
+      "path": "figures/slide_bench.png",
+      "sha256": "eda239386048ee7bd7c56a0f31e55be060f49408e40a7f4d180acd213748b0cf",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "slide_bench",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 8,
+      "src": "figures/slide_rq3_pope.png",
+      "line": 152,
+      "path": "figures/slide_rq3_pope.png",
+      "sha256": "4fd8057c196918c6da4023b8310f6a0c55af0d0f22d1fd7e70b9700109d236f5",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "slide_rq3_pope",
         "status": "ok"
       }
     },
     {
       "slide": 10,
-      "src": "figures/bench_baselines.png",
-      "line": 140,
-      "path": "figures/bench_baselines.png",
-      "sha256": "22783c81fe62fb8c3cb5d5f7e1a842b9e8d612e6231844e3b8a55e1c33ec1a01",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "bench_baselines",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 11,
-      "src": "figures/rq3_detector_final.png",
-      "line": 156,
-      "path": "figures/rq3_detector_final.png",
-      "sha256": "13ee1bbd23a617a23af63d3e0143ebed2d1f1bb79939cbd19188cec21d581772",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "rq3_detector_final",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 13,
       "src": "figures/slide_rq4.png",
-      "line": 185,
+      "line": 194,
       "path": "figures/slide_rq4.png",
       "sha256": "c1e0fd859ebd653ab208534fc697c876d2c693c9b2e21460a9cc32404c894fb0",
       "d4": {
@@ -251,6 +425,101 @@
     }
   ],
   "d4_all_ok": true,
+  "timing": {
+    "total_s": 570,
+    "total": "9:30",
+    "n_timed": 12,
+    "speakers": {
+      "Manush (proposed)": {
+        "seconds": 190,
+        "time": "3:10"
+      },
+      "Adwait (proposed)": {
+        "seconds": 190,
+        "time": "3:10"
+      },
+      "Vignesh (proposed)": {
+        "seconds": 190,
+        "time": "3:10"
+      }
+    },
+    "slides": [
+      {
+        "index": 1,
+        "time_s": 15,
+        "clock_end_s": 15,
+        "speaker": "Manush (proposed)"
+      },
+      {
+        "index": 2,
+        "time_s": 45,
+        "clock_end_s": 60,
+        "speaker": "Manush (proposed)"
+      },
+      {
+        "index": 3,
+        "time_s": 55,
+        "clock_end_s": 115,
+        "speaker": "Manush (proposed)"
+      },
+      {
+        "index": 4,
+        "time_s": 75,
+        "clock_end_s": 190,
+        "speaker": "Manush (proposed)"
+      },
+      {
+        "index": 5,
+        "time_s": 55,
+        "clock_end_s": 245,
+        "speaker": "Adwait (proposed)"
+      },
+      {
+        "index": 6,
+        "time_s": 50,
+        "clock_end_s": 295,
+        "speaker": "Adwait (proposed)"
+      },
+      {
+        "index": 7,
+        "time_s": 35,
+        "clock_end_s": 330,
+        "speaker": "Adwait (proposed)"
+      },
+      {
+        "index": 8,
+        "time_s": 50,
+        "clock_end_s": 380,
+        "speaker": "Adwait (proposed)"
+      },
+      {
+        "index": 9,
+        "time_s": 40,
+        "clock_end_s": 420,
+        "speaker": "Vignesh (proposed)"
+      },
+      {
+        "index": 10,
+        "time_s": 80,
+        "clock_end_s": 500,
+        "speaker": "Vignesh (proposed)"
+      },
+      {
+        "index": 11,
+        "time_s": 50,
+        "clock_end_s": 550,
+        "speaker": "Vignesh (proposed)"
+      },
+      {
+        "index": 12,
+        "time_s": 20,
+        "clock_end_s": 570,
+        "speaker": "Vignesh (proposed)"
+      }
+    ],
+    "problems": []
+  },
+  "lint": [],
   "env": {
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26200-SP0",
@@ -267,9 +536,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "b6626d7b4b3211622e070ba02232aa12c3ef9772",
+  "git_commit": "df2f7e2a20c44bde7dce3f44f7c62d4eb8bf00a1",
   "git_dirty": true,
-  "git_dirty_paths": 7,
-  "started_at_utc": "2026-11-23T18:56:06+00:00",
-  "written_at_utc": "2026-11-23T18:56:06+00:00"
+  "git_dirty_paths": 16,
+  "started_at_utc": "2026-11-24T16:55:27+00:00",
+  "written_at_utc": "2026-11-24T16:55:27+00:00"
 }

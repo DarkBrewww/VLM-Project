@@ -1,0 +1,56 @@
+{
+  "script": "scripts/build_report.py",
+  "device": "cpu (document build; no model)",
+  "dtype": null,
+  "source": {
+    "path": "reports/final/script.md",
+    "sha256": "1c86e651b618c18d3aaa08d4378e3d665b07e39ec51280354e8f149ccb54a4e9"
+  },
+  "sources": [
+    {
+      "path": "reports/final/script.md",
+      "sha256": "1c86e651b618c18d3aaa08d4378e3d665b07e39ec51280354e8f149ccb54a4e9"
+    }
+  ],
+  "assembled": null,
+  "out": {
+    "path": "reports/final/script.pdf",
+    "sha256": "6e60807d57ea0746999d9422c1dfa67cc2769b369f12fd9b8f07349d7ecad863",
+    "pages": 6
+  },
+  "title": "Looking Without Seeing: speaker script for the recorded video",
+  "footer": "commit df2f7e2a20c4 + uncommitted changes",
+  "limit": null,
+  "image_root": ".",
+  "images": [],
+  "d4_all_ok": true,
+  "paper": "A4",
+  "borders_pt": [
+    54,
+    54,
+    -54,
+    -64
+  ],
+  "empty_box_fills_removed": 50,
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "markdown-pdf": "1.13.3",
+    "pymupdf": "2.0"
+  },
+  "command": "scripts/build_report.py --src reports/final/script.md --out reports/final/script.pdf",
+  "argv": [
+    "scripts/build_report.py",
+    "--src",
+    "reports/final/script.md",
+    "--out",
+    "reports/final/script.pdf"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "df2f7e2a20c44bde7dce3f44f7c62d4eb8bf00a1",
+  "git_dirty": true,
+  "git_dirty_paths": 16,
+  "started_at_utc": "2026-11-24T16:55:24+00:00",
+  "written_at_utc": "2026-11-24T16:55:24+00:00"
+}

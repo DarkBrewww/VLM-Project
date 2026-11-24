@@ -23,7 +23,9 @@ Before testing the RQ4 methods (Section 8), we measured greedy baselines for all
 | CHAIR-500 (500) | object recall | 46.1 [43.3, 49.2] | 57.6 [55.1, 60.1] | 66.6 [64.5, 68.9] |
 | VQAv2-1000 (1000) | VQA accuracy | 77.9 [75.7, 80.2] | 74.2 [71.8, 76.7] | 75.5 [73.1, 78.0] |
 
-![Figure 11. Greedy headline metric per benchmark and model with 95% bootstrap CIs, on the scale of Table 18: percent, and the MME perception total in points (max `2000`). Panels: MME perception total (n = 2114), HallusionBench all-question and pair accuracy (n = 1129), AMBER discriminative accuracy (n = 14216), AMBER generative Hal (n = 1004), CHAIR-500 CHAIR_s (n = 500) and VQAv2-1000 accuracy (n = 1000).](figures/bench_baselines.png)
+![Figure 11](figures/bench_baselines.png)
+
+**Figure 11.** Greedy headline metric per benchmark and model with 95% bootstrap CIs, on the scale of Table 18: percent, and the MME perception total in points (max `2000`). Panels: MME perception total (n = 2114), HallusionBench all-question and pair accuracy (n = 1129), AMBER discriminative accuracy (n = 14216), AMBER generative Hal (n = 1004), CHAIR-500 CHAIR_s (n = 500) and VQAv2-1000 accuracy (n = 1000).
 
 The CIs in Table 18 are per model; we ran no paired test between models, so we name a ranking only where the CIs do not overlap.
 

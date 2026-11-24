@@ -179,11 +179,13 @@ The rest of this section gives the POPE baselines and the comparison with publis
 
 Recall is identical across splits for each model (0.786 for qwen on 9000 questions, 0.728 on 1500, 0.820 for internvl, 0.744 for llava) because the "yes" questions are the same in every split. Precision falls from random to popular to adversarial as the FP count grows (qwen on the full set: 16, 62 and 112 FP; internvl: 9, 16 and 22; llava: 10, 13 and 21). This is the pattern POPE was designed to expose: co-occurring absent objects are hallucinated most. llava's reliance analysis (RQ1 conditions) ran on `pope_analysis_1500` only; its `original`-condition answers on all 9000 questions come from the greedy run of RQ4 (same model, prompt, canvas and logit rule) and enter the H9 comparison below.
 
-![Figure 1. POPE baseline (accuracy and F1) per split and pooled, qwen on all 9000 questions. Error bars: bootstrap CIs (Section 3.8).](figures/pope_baseline_pope_full_9000.png)
+![Figure 1](figures/pope_baseline_pope_full_9000.png)
+
+**Figure 1.** POPE baseline (accuracy and F1) per split and pooled, qwen on all 9000 questions. Error bars: bootstrap CIs (Section 3.8).
 
 **Table 5.** H9: our POPE numbers on each model's largest sample vs published numbers (percent). "Pooled" = one confusion matrix over all questions; "mean of splits" = mean of the three per-split F1 scores. Bracketed tags name the sources (References).
 
-| model | metric | our manifest | ours [CI] | published | source | gap (pts) | within 3 pts | published inside our CI |
+| model | metric | our manifest | ours [CI] | pub-<br>lished | source | gap (pts) | within 3 pts | pub-<br>lished inside our CI |
 |---|---|---|---|---|---|---|---|---|
 | qwen | F1, pooled | `pope_full_9000` | 85.99 [84.76, 87.31] | 85.9 | OpenCompass [OC] | 0.09 | yes | yes |
 | qwen | accuracy, pooled | `pope_full_9000` | 87.19 [86.21, 88.27] | 87.2 | OpenCompass [OC] | -0.01 | yes | yes |
@@ -222,7 +224,9 @@ The published numbers do not use our protocol (details in `external/README.md`):
 
 ### 4.2 Reliance by condition, all questions
 
-![Figure 2. Flip rate, KL(original ‖ counterfactual) and yes-no gap shift by counterfactual, all questions, qwen, internvl and llava on pope_analysis_1500, per split and pooled. Error bars: bootstrap CIs (pooled: cluster by item_key).](figures/rq1_reliance_pope_analysis_1500.png)
+![Figure 2](figures/rq1_reliance_pope_analysis_1500.png)
+
+**Figure 2.** Flip rate, KL(original ‖ counterfactual) and yes-no gap shift by counterfactual, all questions, qwen, internvl and llava on pope_analysis_1500, per split and pooled. Error bars: bootstrap CIs (pooled: cluster by item_key).
 
 **Table 7.** Reliance by condition, all questions, pooled over splits: mean flip rate, KL(original ‖ counterfactual) in nats and gap shift in logits. The cluster-bootstrap CIs are in the registry; Figure 2 shows them for `pope_analysis_1500` only, so the qwen `pope_full_9000` CIs are in the registry only.
 
@@ -316,7 +320,9 @@ Tables 8 to 10 give, for every condition and metric, the raw FP minus TP differe
 | `no_image` | KL (nats) | -0.423 [-0.482, -0.362] | **-0.066 [-0.124, -0.022]** | 0.156 |
 | `no_image` | gap shift (logits) | 2.08 [1.76, 2.35] | 0.18 [-0.04, 0.42] | 0.085 |
 
-![Figure 3. FP minus TP difference, raw (all FP vs all TP) and margin-matched (FP vs TP within 5 quantile bins of the FP original yes-no gap), for no_image KL, no_image flip rate and shuffle4 flip rate; qwen on pope_full_9000 (n_FP = 190, n_TP = 3537), internvl (47 / 615) and llava (44 / 558) on pope_analysis_1500. Error bars: unpaired cluster-bootstrap 95% CIs.](figures/rq1_confidence_matched.png)
+![Figure 3](figures/rq1_confidence_matched.png)
+
+**Figure 3.** FP minus TP difference, raw (all FP vs all TP) and margin-matched (FP vs TP within 5 quantile bins of the FP original yes-no gap), for no_image KL, no_image flip rate and shuffle4 flip rate; qwen on pope_full_9000 (n_FP = 190, n_TP = 3537), internvl (47 / 615) and llava (44 / 558) on pope_analysis_1500. Error bars: unpaired cluster-bootstrap 95% CIs.
 
 **What the matched contrast does and does not show.** Matching holds the starting margin fixed, but the margin is not clearly a cause that precedes reliance: weak visual evidence can itself produce a low margin, so the margin may partly mediate low reliance. The matched contrast therefore answers a conditional question, whether FP answers rely less on the image than TP answers of equal starting confidence. It does not split the raw effect into a confidence part and an image-neglect part, and a small matched difference does not show that hallucinations are not image neglect.
 
@@ -338,7 +344,9 @@ Tables 8 to 10 give, for every condition and metric, the raw FP minus TP differe
 
 The raw contrasts compare all FP with all TP answers. They are the raw column of Tables 8 to 10 and are shown per split in Figures 4 and 5. Read them with Section 4.3: their size is mostly the margin.
 
-![Figure 4. Raw FP vs TP difference by counterfactual, qwen on all 9000 questions (n_FP / n_TP in the column headers). Error bars: unpaired bootstrap CIs.](figures/rq1_fp_vs_tp_pope_full_9000.png)
+![Figure 4](figures/rq1_fp_vs_tp_pope_full_9000.png)
+
+**Figure 4.** Raw FP vs TP difference by counterfactual, qwen on all 9000 questions (n_FP / n_TP in the column headers). Error bars: unpaired bootstrap CIs.
 
 **Raw pattern 1: under removal or replacement, FP answers move less.** For qwen on all 9000 questions, removing the image (`no_image`) gives a KL of 0.077 nats for FP vs 0.410 for TP, and a gap shift of -0.41 logits for FP vs -3.85 for TP. The same holds for `gray` (KL 0.258 vs 1.159) and `random_image` (KL 1.989 vs 3.877). internvl, with its 47 FP, shows the same directions: `no_image` KL 0.087 vs 0.253 and gap shift -0.76 vs -4.87 logits. llava, with 44 FP, does too: `no_image` KL 0.095 vs 0.518 and gap shift -0.80 vs -2.87 logits; `gray` KL 2.187 vs 3.647; `random_image` KL 1.538 vs 2.720.
 
@@ -375,7 +383,9 @@ The raw contrasts compare all FP with all TP answers. They are the raw column of
 - **Contradiction across splits.** llava's `random_image` flip difference changes sign between splits: 0.043 [0.016, 0.075] in the adversarial and the random split, where every FP answer flips, but -0.254 [-0.512, -0.018] in the popular split; pooled, it is null. internvl's `no_image` flip difference is null pooled but negative in the popular split (-0.054 [-0.088, -0.024]). We do not interpret these single-split effects.
 - Splits with fewer than 10 FP (qwen popular, 6, and random, 1, on 1500 questions; internvl random, 9) are drawn hollow in Figure 5 and not interpreted.
 
-![Figure 5. Raw FP vs TP difference by counterfactual, qwen, internvl and llava on pope_analysis_1500 (n_FP / n_TP in the column headers). Hollow markers: fewer than 10 questions in a group.](figures/rq1_fp_vs_tp_pope_analysis_1500.png)
+![Figure 5](figures/rq1_fp_vs_tp_pope_analysis_1500.png)
+
+**Figure 5.** Raw FP vs TP difference by counterfactual, qwen, internvl and llava on pope_analysis_1500 (n_FP / n_TP in the column headers). Hollow markers: fewer than 10 questions in a group.
 
 ### 4.5 Secondary contrasts: FP vs TN (with the S2 caveat) and correct vs incorrect
 
@@ -383,7 +393,9 @@ These contrasts are raw; they were not margin-matched, and the margin confound o
 
 **S2 caveat.** FP vs TN is confounded by construction. The text-only prior says "yes" on most questions, so the KL against `no_image` is low for any "yes" answer; FP answers said "yes" and TN answers said "no", so the two groups differ in the predicted answer itself. A difference between FP and TN can therefore arise from the answer rather than from hallucination. FP vs TP (same predicted answer) is the primary contrast; FP vs TN is reported only as a secondary result and should not be read as evidence about hallucination on its own.
 
-![Figure 6. Secondary contrast FP vs TN by counterfactual, qwen on all 9000 questions. Confounded by the predicted answer (S2).](figures/rq1_fp_vs_tn_pope_full_9000.png)
+![Figure 6](figures/rq1_fp_vs_tn_pope_full_9000.png)
+
+**Figure 6.** Secondary contrast FP vs TN by counterfactual, qwen on all 9000 questions. Confounded by the predicted answer (S2).
 
 Group sizes: qwen n_FP = 190, n_TN = 4310 (9000 questions) and n_FP = 23, n_TN = 727 (1500); internvl n_FP = 47, n_TN = 703; llava n_FP = 44, n_TN = 706. Correct vs incorrect: qwen 7847 vs 1153 (9000 questions) and 1273 vs 227 (1500); internvl 1318 vs 182; llava 1264 vs 236.
 
@@ -491,7 +503,9 @@ qwen produced 11,100 rows, internvl 8,700 rows and llava 9,900 rows: for each of
 
 **The drops are tiny.** Blocking the image keys at any single layer lowers the mean log p(gt) by at most 0.0113 nats in qwen (layer 8), 0.0040 nats in internvl (layer 11) and 0.0043 nats in llava (layer 13); on average, blocking one layer barely changes the answer. More layers have a CI excluding zero with a *negative* drop (masking raises log p(gt)) than with a positive one in all three models, and in internvl and llava the most negative drop (-0.0672 at internvl layer 16, -0.0272 at llava layer 14) is larger in magnitude than the largest positive one. The R2.3 rule counts only positive drops, so these negative layers, including the largest effect in internvl and in llava, are outside the band by construction. In llava the two sit side by side: layer 13 holds its largest positive drop and layer 14, directly after it, its most negative one.
 
-![Figure 7. Knockout drop per layer, all questions, qwen (n = 300; n_FP = 24, n_TP = 115), internvl (n = 300; n_FP = 47, n_TP = 115) and llava (n = 300; n_FP = 44, n_TP = 115) on pope_rq2_300. Shaded: 95% cluster-bootstrap CIs. Tinted columns: the R2.3 image-access band; dashed line: the 10%-of-max threshold.](figures/rq2_knockout.png)
+![Figure 7](figures/rq2_knockout.png)
+
+**Figure 7.** Knockout drop per layer, all questions, qwen (n = 300; n_FP = 24, n_TP = 115), internvl (n = 300; n_FP = 47, n_TP = 115) and llava (n = 300; n_FP = 44, n_TP = 115) on pope_rq2_300. Shaded: 95% cluster-bootstrap CIs. Tinted columns: the R2.3 image-access band; dashed line: the 10%-of-max threshold.
 
 ### 5.4 Cross-family consistency (R2.3)
 
@@ -499,7 +513,9 @@ By the R2.3 rule, the bands of the three families are **consistent** (registry r
 
 **This is a weak, rule-based statement.** The overlaps are thin: each spans a few hundredths of relative depth or less, and the qwen-internvl region at 0.607-0.611 is the sliver where qwen layer 21 (0.583-0.611) meets internvl layer 17 (0.607-0.643). They rest on all-question drops of a few thousandths of a nat: at the three-way overlap, 0.0061 (qwen), 0.0040 (internvl) and 0.0043 (llava); at the pairwise ones, as little as 0.0005 (llava layer 2), 0.0017 (llava layer 15) and 0.0018 (qwen layer 17). Large parts of each band have no counterpart in the other models: qwen's largest drop (layer 8, 0.222-0.250) and llava's late band layers (25, 27 and 29-30, between 0.781 and 0.969). We read "consistent" as a formal pass of the rule, not as evidence of a shared image-access stage across families.
 
-![Figure 8. Knockout drop on relative depth l/L for qwen, internvl and llava, with each model's band and the regions where the bands of at least two families overlap and, marked separately, the slice where all three families overlap (0.406-0.417; verdict: consistent, three families).](figures/rq2_cross_family.png)
+![Figure 8](figures/rq2_cross_family.png)
+
+**Figure 8.** Knockout drop on relative depth l/L for qwen, internvl and llava, with each model's band and the regions where the bands of at least two families overlap and, marked separately, the slice where all three families overlap (0.406-0.417; verdict: consistent, three families).
 
 ### 5.5 FP vs TP (primary contrast, R2.4), with the margin caveat
 
@@ -535,13 +551,17 @@ By the R2.3 rule, the bands of the three families are **consistent** (registry r
 
 **Margin caveat: the size difference is partly built into the metric.** Δ log p(gt) on the two-way softmax responds to a shift of the yes-no gap with slope `1 − p(gt)`. That slope is at least `0.5` for every incorrect answer (an FP has p(gt) below `0.5`) and close to zero for confident correct answers, so for the same logit movement FP drops are larger than TP and TN drops, whatever the starting margin. TP answers on this set are confident, with p(gt) close to `1`, where log p(gt) saturates and barely moves. Matching on the starting margin, as in RQ1 (Section 4.3), would therefore not remove this part of the FP vs TP size difference, and the RQ2 contrasts were not matched in any case. The robust part of Finding 3 is the sign pattern, which the metric does not produce: the sign of the FP effect depends on the layer, and at those layers correct answers move in the same yes/no direction. Because no model has an FN here, incorrect = FP, and the secondary correct vs incorrect contrast mirrors FP vs TP with the opposite sign (for example internvl layer 16: 0.411 [0.329, 0.494], n_correct = 253, n_incorrect = 47; llava layer 14: 0.213 [0.171, 0.256], n_correct = 256, n_incorrect = 44).
 
-![Figure 9. Knockout drop per layer for FP (model colour) and TP (grey), left, and FP minus TP with unpaired bootstrap 95% CIs, right; qwen (n_FP = 24, n_TP = 115), internvl (n_FP = 47, n_TP = 115) and llava (n_FP = 44, n_TP = 115). Tinted columns: the all-question band. Raw groups, not margin-matched (Section 5.5).](figures/rq2_knockout_fp_vs_tp.png)
+![Figure 9](figures/rq2_knockout_fp_vs_tp.png)
+
+**Figure 9.** Knockout drop per layer for FP (model colour) and TP (grey), left, and FP minus TP with unpaired bootstrap 95% CIs, right; qwen (n_FP = 24, n_TP = 115), internvl (n_FP = 47, n_TP = 115) and llava (n_FP = 44, n_TP = 115). Tinted columns: the all-question band. Raw groups, not margin-matched (Section 5.5).
 
 ### 5.6 Attention mass (descriptive only, R2.5)
 
 Attention mass is descriptive: it shows where the answer position looks, not what the answer uses; only the knockout supports causal statements (R2.5). The share of the answer position's attention on the image tokens peaks at qwen layer 27 (0.257, all questions) and internvl layer 16 (0.328). FP vs TP differences are small: the largest are 0.029 [0.016, 0.042] at qwen layer 27 and -0.029 [-0.037, -0.020] at qwen layer 35, and 0.044 [0.027, 0.061] at internvl layer 20. At internvl layer 16, where both the attention mass and the FP knockout effect are largest, FP and TP attention do not differ (0.011 [-0.011, 0.032]). In llava, the share is highest at the first two layers (0.682 at layer 0 and 0.386 at layer 1, all questions), with a later peak at layer 14 (0.195). Unlike internvl, llava's FP answers attend more to the image than its TP answers at the layer of its largest FP knockout effect: at layer 14, 0.246 vs 0.199, a difference of 0.047 [0.024, 0.069] (n_FP = 44, n_TP = 115), the largest FP vs TP attention difference in llava. As attention is descriptive, this shows only that hallucinated answers look more at the image there, not that they use it. Across the three models, attention mass differs by a few hundredths at most between hallucinated and correct answers; the knockout differs much more, in the margin-confounded way described in Section 5.5.
 
-![Figure 10. Attention mass from the answer position to the image tokens per layer (mean over heads, eager attention) for FP and TP, left, and FP minus TP, right; qwen (n_FP = 24, n_TP = 115), internvl (n_FP = 47, n_TP = 115) and llava (n_FP = 44, n_TP = 115). Descriptive only (R2.5).](figures/rq2_attention_fp_vs_tp.png)
+![Figure 10](figures/rq2_attention_fp_vs_tp.png)
+
+**Figure 10.** Attention mass from the answer position to the image tokens per layer (mean over heads, eager attention) for FP and TP, left, and FP minus TP, right; qwen (n_FP = 24, n_TP = 115), internvl (n_FP = 47, n_TP = 115) and llava (n_FP = 44, n_TP = 115). Descriptive only (R2.5).
 
 ### 5.7 Caveats
 
@@ -577,7 +597,9 @@ Before testing the RQ4 methods (Section 8), we measured greedy baselines for all
 | CHAIR-500 (500) | object recall | 46.1 [43.3, 49.2] | 57.6 [55.1, 60.1] | 66.6 [64.5, 68.9] |
 | VQAv2-1000 (1000) | VQA accuracy | 77.9 [75.7, 80.2] | 74.2 [71.8, 76.7] | 75.5 [73.1, 78.0] |
 
-![Figure 11. Greedy headline metric per benchmark and model with 95% bootstrap CIs, on the scale of Table 18: percent, and the MME perception total in points (max `2000`). Panels: MME perception total (n = 2114), HallusionBench all-question and pair accuracy (n = 1129), AMBER discriminative accuracy (n = 14216), AMBER generative Hal (n = 1004), CHAIR-500 CHAIR_s (n = 500) and VQAv2-1000 accuracy (n = 1000).](figures/bench_baselines.png)
+![Figure 11](figures/bench_baselines.png)
+
+**Figure 11.** Greedy headline metric per benchmark and model with 95% bootstrap CIs, on the scale of Table 18: percent, and the MME perception total in points (max `2000`). Panels: MME perception total (n = 2114), HallusionBench all-question and pair accuracy (n = 1129), AMBER discriminative accuracy (n = 14216), AMBER generative Hal (n = 1004), CHAIR-500 CHAIR_s (n = 500) and VQAv2-1000 accuracy (n = 1000).
 
 The CIs in Table 18 are per model; we ran no paired test between models, so we name a ranking only where the CIs do not overlap.
 
@@ -673,7 +695,9 @@ R3.1 asks for about 60 features; the largest set has 48, with per-layer attentio
 
 **Precision stays low at high recall.** At `90%` recall, the qwen `cheap` detector has a precision of 0.265 [0.120, 0.356] (n = 1500, 55 FP): most answers it flags are not hallucinations. FP are rare in the adversarial test split (55 of 1500 for qwen), so even a high AUROC leaves many false alarms. Calibration error is small (qwen `cheap` ECE 0.023 [0.015, 0.031]). Percentile-bootstrap CIs of ECE are biased upward, so we quote no other ECE values.
 
-![Figure 12. Final detector test AUROC with 95% cluster-bootstrap CIs by feature set (confidence, cheap, onepass, full_v2) per model. Columns: test POPE H3a (left) and test AMBER discriminative (right); rows: FP vs all other answers (top) and any error vs correct (bottom). Positives / n: POPE FP qwen 55/1500, internvl 8/248, llava 10/248; POPE errors 213/1500, 32/248, 44/248; AMBER FP 733, 1228 and 1155 of 14216; AMBER errors 1649, 2001 and 2715 of 14216. Hollow markers: fewer than 20 test positives. full_v2 is not tested on AMBER (it needs counterfactual passes).](figures/rq3_detector_final.png)
+![Figure 12](figures/rq3_detector_final.png)
+
+**Figure 12.** Final detector test AUROC with 95% cluster-bootstrap CIs by feature set (confidence, cheap, onepass, full_v2) per model. Columns: test POPE H3a (left) and test AMBER discriminative (right); rows: FP vs all other answers (top) and any error vs correct (bottom). Positives / n: POPE FP qwen 55/1500, internvl 8/248, llava 10/248; POPE errors 213/1500, 32/248, 44/248; AMBER FP 733, 1228 and 1155 of 14216; AMBER errors 1649, 2001 and 2715 of 14216. Hollow markers: fewer than 20 test positives. full_v2 is not tested on AMBER (it needs counterfactual passes).
 
 ### 7.3 POPE: any error, and FP vs TP among "yes" answers
 
@@ -793,7 +817,9 @@ Before the full evaluation we ran VCD and PAI on llava over all 9000 POPE questi
 - **Regression checks (R4.6).** VQAv2 accuracy may move by at most 1 point and the MME perception total by at most 20 points. SPEC says "1 point" for both; we read it for MME as 1 percentage point of the `2000`-point maximum. A cell is flagged on its point estimate.
 - **Latency (R4.5).** Mean runtime per item on the items both methods have, method minus greedy with a paired CI, only between runs on the same GPU type.
 
-![Figure 13. VCD (left) and PAI (right) minus greedy, paired on the same items, in points (fraction × `100`; MME in points of the perception total), per model and headline metric: POPE pooled accuracy (n = 8500), MME perception total (n = 2114), HallusionBench pair accuracy (n = 1129), AMBER discriminative accuracy (n = 14216), AMBER generative Hal (n = 1004), CHAIR-500 CHAIR_s (n = 500) and VQAv2-1000 accuracy (n = 1000). Bars: paired bootstrap 95% CIs. Dashed lines: the R4.6 regression bounds (MME 20 points, VQAv2 1 point). Lower is better for Hal and CHAIR_s; VCD's AMBER Hal difference is confounded by caption length (Section 8.4). "not run": llava AMBER with VCD and PAI (Section 8.8).](figures/rq4_vs_greedy.png)
+![Figure 13](figures/rq4_vs_greedy.png)
+
+**Figure 13.** VCD (left) and PAI (right) minus greedy, paired on the same items, in points (fraction × `100`; MME in points of the perception total), per model and headline metric: POPE pooled accuracy (n = 8500), MME perception total (n = 2114), HallusionBench pair accuracy (n = 1129), AMBER discriminative accuracy (n = 14216), AMBER generative Hal (n = 1004), CHAIR-500 CHAIR_s (n = 500) and VQAv2-1000 accuracy (n = 1000). Bars: paired bootstrap 95% CIs. Dashed lines: the R4.6 regression bounds (MME 20 points, VQAv2 1 point). Lower is better for Hal and CHAIR_s; VCD's AMBER Hal difference is confounded by caption length (Section 8.4). "not run": llava AMBER with VCD and PAI (Section 8.8).
 
 ### 8.3 POPE (8500 questions)
 

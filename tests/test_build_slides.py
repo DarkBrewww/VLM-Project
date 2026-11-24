@@ -1,0 +1,393 @@
+"""scripts/build_slides.py B9 theme: directives (Kind, Section, Footer, Callout, Flow), timing from the notes, layout
+of callout / flow rows and text-only slides, style checks, minus and model-colour typesetting, and the final deck
+reports/final/slides.md (10:00 recorded video). Tiny generated images; no network or GPU."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import sys
+from pathlib import Path
+from types import ModuleType
+from typing import Any
+
+import pytest
+from PIL import Image
+from pptx import Presentation
+from pptx.enum.shapes import MSO_SHAPE, MSO_SHAPE_TYPE
+from pptx.util import Pt
+
+ROOT = Path(__file__).resolve().parents[1]
+DECK = ROOT / "reports" / "final" / "slides.md"
+EMU_PER_IN = 914400
+
+
+def _load(name: str) -> ModuleType:
+    spec = importlib.util.spec_from_file_location(f"scripts_{name}", ROOT / "scripts" / f"{name}.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = mod  # dataclasses resolve their module through sys.modules
+    spec.loader.exec_module(mod)
+    return mod
+
+
+bs = _load("build_slides")
+
+DECK_MD = """Kind: title
+Footer: Short title · `CSE 590`
+
+# Deck title
+
+Subtitle line
+
+Authors
+
+Notes:
+Time: `0:20` (clock at end `0:20`)
+Speaker: Ann (proposed)
+title notes
+
+---
+
+Section: RQ1 · Reliance
+# A claim with numbers
+
+Callout: 0.168 | of the gap remains in qwen | qwen
+Callout: -1.42 | VCD minus greedy
+
+- qwen moves -0.85 points, llava -1.42 (range 0.406-0.417, CHAIR-500)
+- second **bold** bullet with `0.5`
+
+Notes:
+Time: `1:10` (clock at end `1:30`)
+Speaker: Bo (proposed)
+Plain **notes** with `0:30` and *italic*.
+
+---
+
+Section: Method
+# Flow slide
+
+Flow: Image + question -> Model -> Yes/no logits
+
+- one bullet
+
+![w](figures/wide.png)
+
+Notes:
+Time: 0:30 (clock at end 2:00)
+Speaker: Bo (proposed)
+"""
+
+
+def _png(path: Path, size: tuple[int, int]) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", size, (90, 120, 200)).save(path)
+    return path
+
+
+@pytest.fixture()
+def deck(tmp_path: Path) -> Path:
+    _png(tmp_path / "figures" / "wide.png", (800, 400))
+    src = tmp_path / "deck" / "slides.md"
+    src.parent.mkdir()
+    src.write_text(DECK_MD, encoding="utf-8")
+    return src
+
+
+# ------------------------------------------------------------------------------------------------- parsing
+
+def test_directives_set_kind_section_footer_callouts_and_flow() -> None:
+    title, claim, flow = bs.parse_slides(DECK_MD)
+    assert title.kind == "title" and title.is_title_slide and title.footer == "Short title · `CSE 590`"
+    assert [b.text for b in title.blocks] == ["Subtitle line", "Authors"]  # directives are not body text
+    assert claim.slide_kind == "content" and claim.section == "RQ1 · Reliance" and not claim.is_title_slide
+    assert claim.callouts == [bs.Callout("0.168", "of the gap remains in qwen", "qwen"),
+                              bs.Callout("-1.42", "VCD minus greedy", "")]
+    assert [b.kind for b in claim.blocks] == ["bullet", "bullet"]
+    assert flow.flow == ["Image + question", "Model", "Yes/no logits"] and flow.images == [("figures/wide.png", 40)]
+    assert bs.deck_footer([title, claim]) == "Short title · `CSE 590`"
+    assert bs.deck_footer([claim]) == "A claim with numbers"  # default: the first slide's title
+    assert bs.parse_flow("a → b->c", "x") == ["a", "b", "c"]
+
+
+def test_automatic_kind_needs_no_directive() -> None:
+    plain, bullets, cards = bs.parse_slides("# T\n\nline\n\n---\n\n# B\n\n- x\n\n---\n\n# C\n\nCallout: 1 | one\n")
+    assert plain.slide_kind == "title" and bullets.slide_kind == "content" and cards.slide_kind == "content"
+    forced = bs.parse_slides("Kind: content\n# T\n\nline\n")[0]
+    assert forced.slide_kind == "content" and not forced.is_title_slide
+
+
+@pytest.mark.parametrize(("line", "message"), [
+    ("Kind: backup", "Kind 'backup' is not one of"),
+    ("Callout: 0.5", "Callout needs 'value | label"),
+    ("Callout: | label", "Callout needs 'value | label"),
+    ("Callout: 0.5 | label | gpt", "Callout model 'gpt' is not one of"),
+    ("Flow: only one step", "Flow needs at least 2"),
+    ("Flow: a -> -> b", "Flow needs at least 2"),
+])
+def test_malformed_directives_raise_with_the_line(line: str, message: str) -> None:
+    with pytest.raises(bs.SlideSourceError, match=message) as e:
+        bs.parse_slides(f"# T\n\n{line}\n")
+    assert "line 3" in str(e.value)
+
+
+def test_a_second_flow_line_is_an_error() -> None:
+    with pytest.raises(bs.SlideSourceError, match="at most one Flow"):
+        bs.parse_slides("# T\nFlow: a -> b\nFlow: c -> d\n")
+
+
+def test_directives_inside_code_fences_and_notes_stay_text() -> None:
+    (s,) = bs.parse_slides("# T\n\n```\nSection: in code\n```\n\nNotes:\nSection: in notes\n")
+    assert s.section == "" and [b.text for b in s.blocks] == ["Section: in code"] and s.notes == "Section: in notes"
+
+
+# ------------------------------------------------------------------------------------------------- typesetting
+
+@pytest.mark.parametrize(("text", "want"), [
+    ("qwen -0.85, llava -1.42", "qwen −0.85, llava −1.42"),
+    ("[-0.079, -0.035]", "[−0.079, −0.035]"),
+    ("(-.5)", "(−.5)"),
+    ("-2.80 to -3.89", "−2.80 to −3.89"),
+    ("0.406-0.417", "0.406-0.417"),  # a range keeps its hyphen
+    ("CHAIR-500, LLaVA-1.5-7B, yes-no, a - b, p(gt)-0.5", "CHAIR-500, LLaVA-1.5-7B, yes-no, a - b, p(gt)-0.5"),
+])
+def test_typeset_minus_only_replaces_signs(text: str, want: str) -> None:
+    assert bs.typeset_minus(text) == want
+
+
+def test_model_runs_and_notes_text() -> None:
+    assert bs.model_runs("qwen and llava, not qwenX or Qwen2.5") == [
+        ("qwen", "qwen"), (" and ", ""), ("llava", "llava"), (", not qwenX or Qwen2.5", "")]
+    assert bs.notes_text("Time: `0:20` (clock at end `0:20`)\n**Bold** and *it*") == (
+        "Time: 0:20 (clock at end 0:20)\nBold and it")
+
+
+def test_model_colours_match_the_figures() -> None:
+    assert bs.MODEL_COLORS == _load("make_figures").MODEL_COLORS
+
+
+# ------------------------------------------------------------------------------------------------- timing
+
+def test_parse_timing_with_and_without_backticks() -> None:
+    t = bs.parse_timing("Time: `1:05` (clock at end `12:30`)\nSpeaker: Vignesh (proposed)\nmore")
+    assert t == bs.Timing(65, 750, "Vignesh (proposed)")
+    assert bs.parse_timing("time: 0:40 (clock at end 0:40)") == bs.Timing(40, 40, "")
+    assert bs.parse_timing("no lines here") == bs.Timing()
+    assert bs.clock_text(570) == "9:30" and bs.clock_text(5) == "0:05"
+
+
+def test_timing_report_totals_speakers_and_problems() -> None:
+    specs = bs.parse_slides(DECK_MD)
+    rep = bs.timing_report(specs)
+    assert rep is not None and rep["total_s"] == 120 and rep["total"] == "2:00" and rep["n_timed"] == 3
+    assert rep["speakers"] == {"Ann (proposed)": {"seconds": 20, "time": "0:20"},
+                               "Bo (proposed)": {"seconds": 100, "time": "1:40"}}
+    assert rep["problems"] == []
+    bad = bs.parse_slides("# A\nNotes:\nTime: `0:10` (clock at end `0:15`)\n\n---\n\n# B\nNotes:\nSpeaker: X\n")
+    problems = bs.timing_report(bad)["problems"]
+    assert problems == ["slide 1: clock at end 0:15 but the running total is 0:10",
+                        "slide 1: no 'Speaker:' line in the notes",
+                        "slide 2: no 'Time: m:ss (clock at end m:ss)' line in the notes"]
+    assert bs.timing_report(bs.parse_slides("# A\n\n- x\n")) is None  # e.g. the midterm deck
+
+
+# ------------------------------------------------------------------------------------------------- layout
+
+def test_body_text_is_never_below_18_pt() -> None:
+    assert bs.MIN_TEXT_SIZE == 18 and bs.FOOTER_SIZE >= 11
+    for kind, level in (("bullet", 3), ("mono", 0), ("text", 0)):
+        assert bs.block_size(bs.Block(kind, "x", level=level), bs.MIN_TEXT_SIZE) >= 18
+    many = [bs.Block("bullet", "word " * 60)] * 10
+    assert bs.choose_text_size(many, 300, 100) == 18
+    assert bs.choose_text_size([bs.Block("bullet", "x")], 800, 400, max_size=28) == 28
+
+
+def test_callout_and_flow_sizes() -> None:
+    assert bs.callout_value_size("RQ1", 300) == bs.CALLOUT_VALUE_MAX
+    assert bs.callout_value_size("a very long callout value text", 200) == bs.CALLOUT_VALUE_MIN
+    width = bs.SLIDE_W - 2 * bs.MARGIN
+    short = bs.callout_height([bs.Callout("1", "x")], width)
+    long = bs.callout_height([bs.Callout("1", "word " * 40)] * 3, width)
+    assert bs.CALLOUT_MIN_H <= short < long and bs.callout_height([], width) == 0
+    assert bs.callout_height([bs.Callout("1", "x", "qwen")], width) == short  # the colour does not change the size
+    assert bs.flow_height(["a", "b"], width) == bs.FLOW_MIN_H and bs.flow_height([], width) == 0
+    assert bs.flow_height(["word " * 30, "b"], width) > bs.FLOW_MIN_H
+
+
+def _inside(inner: tuple[int, ...], outer: tuple[int, ...]) -> bool:
+    return (inner[0] >= outer[0] and inner[1] >= outer[1] and inner[0] + inner[2] <= outer[0] + outer[2]
+            and inner[1] + inner[3] <= outer[1] + outer[3])
+
+
+def test_plan_layout_puts_rows_on_top_of_text_and_pictures() -> None:
+    body = (bs.MARGIN, bs.BODY_TOP, bs.SLIDE_W - 2 * bs.MARGIN, bs.BODY_BOTTOM - bs.BODY_TOP)
+    s = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "x" * 300)] * 3, [("a.png", 1)],
+                     callouts=[bs.Callout("1", "one"), bs.Callout("2", "two")], flow=["a", "b"])
+    lay = bs.plan_layout(s, [(700, 550)])
+    assert lay.flow is not None and lay.callouts is not None and lay.text is not None
+    assert lay.flow[1] == bs.BODY_TOP and lay.callouts[1] == lay.flow[1] + lay.flow[3] + bs.GAP
+    below = lay.callouts[1] + lay.callouts[3] + bs.GAP
+    assert lay.text[1] == below and lay.images[0][1] >= below and lay.text[2] == int(body[2] * bs.TEXT_COLUMN)
+    for box in (lay.flow, lay.callouts, lay.text, *lay.images):
+        assert _inside(box, body)
+
+
+def test_plan_layout_centres_a_slide_without_pictures() -> None:
+    s = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "short")], callouts=[bs.Callout("1", "one")])
+    lay = bs.plan_layout(s, [])
+    free_top = lay.callouts[1] - bs.BODY_TOP
+    assert free_top > 0 and lay.images == []
+    text_h = bs.estimate_height_pt(s.blocks, lay.text[2] / bs.EMU_PER_PT, bs.TEXT_ONLY_MAX_SIZE) * bs.EMU_PER_PT
+    free_bottom = bs.BODY_BOTTOM - (lay.text[1] + text_h)
+    assert free_top < free_bottom  # CENTER_BIAS < 0.5: a little above the centre
+    assert lay.text[1] + lay.text[3] == bs.BODY_BOTTOM
+
+
+def test_plan_layout_stacks_short_text_only_when_the_picture_gets_larger() -> None:
+    short = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "short")], [("a.png", 1)])
+    wide = bs.plan_layout(short, [(3000, 600)])  # very wide picture: larger below the text
+    assert wide.text[2] == bs.SLIDE_W - 2 * bs.MARGIN and wide.images[0][1] > wide.text[1]
+    tall = bs.plan_layout(short, [(710, 550)])  # slide-figure aspect: larger beside the text
+    assert tall.text[2] == int((bs.SLIDE_W - 2 * bs.MARGIN) * bs.TEXT_COLUMN)
+    assert round(tall.images[0][3] / EMU_PER_IN, 2) == 5.54
+
+
+# ------------------------------------------------------------------------------------------------- lint
+
+def _facts(**kw: Any) -> dict[str, Any]:
+    base = {"title_one_line": True, "title_pt": 30, "text_fits": True, "bullets": 2, "words": 10, "n_pictures": 1}
+    return {**base, **kw}
+
+
+def test_lint_slide_flags_style_problems() -> None:
+    s = bs.SlideSpec(4, 1, "A title", kind="content")
+    assert bs.lint_slide(s, _facts()) == []
+    msgs = bs.lint_slide(s, _facts(title_one_line=False, text_fits=False, bullets=4, words=46))
+    assert len(msgs) == 4 and all(m.startswith("slide 4 ('A title')") for m in msgs)
+    assert bs.lint_slide(s, _facts(words=60, n_pictures=0)) == []  # the word limit needs a picture
+    title = bs.SlideSpec(1, 1, "T", kind="title")
+    assert bs.lint_slide(title, _facts(bullets=9, words=99)) == []
+
+
+# ------------------------------------------------------------------------------------------------- build
+
+def _texts(slide: Any) -> list[str]:
+    return [sh.text_frame.text for sh in slide.shapes if sh.has_text_frame]
+
+
+def _runs(slide: Any) -> list[Any]:
+    return [r for sh in slide.shapes if sh.has_text_frame for p in sh.text_frame.paragraphs for r in p.runs]
+
+
+def test_build_renders_the_theme(deck: Path, tmp_path: Path) -> None:
+    out = tmp_path / "out" / "deck.pptx"
+    assert bs.main(["--src", str(deck), "--out", str(out), "--root", str(tmp_path)]) == 0
+    prs = Presentation(str(out))
+    title, claim, flow = prs.slides
+    assert _texts(title)[0] == "Deck title" and not any("/ 3" in t for t in _texts(title))  # no footer on the title
+    texts = _texts(claim)
+    assert texts[0] == "A claim with numbers" and "RQ1 · Reliance" in texts  # title first, then the section tag
+    assert "Short title · CSE 590" in texts and "2 / 3" in texts  # footer: short title (markup removed), i / n
+    cards = [t for t in texts if t.startswith(("0.168", "−1.42"))]
+    assert cards == ["0.168\nof the gap remains in qwen", "−1.42\nVCD minus greedy"]
+    body = next(t for t in texts if t.startswith("qwen moves"))
+    assert "−0.85" in body and "0.406-0.417" in body and "CHAIR-500" in body
+    runs = _runs(claim)
+    qwen = [r for r in runs if r.text == "qwen"]
+    assert qwen and all(r.font.bold and str(r.font.color.rgb) == "0072B2" for r in qwen)
+    value = next(r for r in runs if r.text == "0.168")
+    assert str(value.font.color.rgb) == "0072B2" and value.font.bold  # the callout's model colour
+    assert next(r for r in runs if r.text == "−1.42").font.color.rgb == bs.ACCENT_COLOR
+    assert next(r for r in runs if r.text == "0.5").font.name == bs.FONT  # `code` in the body font
+    body_runs = [r for sh in claim.shapes if sh.has_text_frame and sh.text_frame.text.startswith("qwen moves")
+                 for p in sh.text_frame.paragraphs for r in p.runs]
+    assert min(r.font.size for r in body_runs) >= Pt(18)
+    footer_runs = [r for r in runs if r.text in ("2 / 3", "Short title · CSE 590")]
+    assert len(footer_runs) == 2 and all(r.font.size >= Pt(11) for r in footer_runs)
+    assert claim.notes_slide.notes_text_frame.text.endswith("Plain notes with 0:30 and italic.")
+    shapes = [sh for sh in flow.shapes if sh.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE]
+    arrows = [sh for sh in shapes if sh.auto_shape_type == MSO_SHAPE.RIGHT_ARROW]
+    boxes = [sh.text_frame.text for sh in shapes if sh.auto_shape_type == MSO_SHAPE.ROUNDED_RECTANGLE]
+    assert len(arrows) == 2 and boxes == ["Image + question", "Model", "Yes/no logits"]
+    (pic,) = [sh for sh in flow.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+    assert pic.top > max(sh.top + sh.height for sh in shapes)  # the picture sits below the flow row
+    meta = json.loads((out.parent / "deck.meta.json").read_text(encoding="utf-8"))
+    assert meta["footer"] == "Short title · CSE 590" and meta["lint"] == []
+    assert meta["timing"]["total"] == "2:00" and meta["timing"]["problems"] == []
+    s2 = meta["slides"][1]
+    assert (s2["kind"], s2["section"], s2["n_callouts"], s2["time_s"], s2["speaker"]) == (
+        "content", "RQ1 · Reliance", 2, 70, "Bo (proposed)")
+    assert s2["text_pt"] >= 18 and s2["text_fits"] and s2["title_one_line"] and s2["bullets"] == 2
+    assert meta["slides"][2]["flow_steps"] == 3 and meta["slides"][2]["n_pictures"] == 1
+
+
+def test_build_logs_lint_and_rejects_malformed_directives(tmp_path: Path) -> None:
+    src = tmp_path / "s.md"
+    src.write_text("# T\n\n- a\n- b\n- c\n- d\n", encoding="utf-8")
+    out = tmp_path / "s.pptx"
+    assert bs.main(["--src", str(src), "--out", str(out)]) == 0
+    meta = json.loads((tmp_path / "s.meta.json").read_text(encoding="utf-8"))
+    assert meta["lint"] == ["slide 1 ('T'): 4 bullets (at most 3)"] and meta["timing"] is None
+    src.write_text("# T\n\nKind: weird\n", encoding="utf-8")
+    bad = tmp_path / "bad.pptx"
+    assert bs.main(["--src", str(src), "--out", str(bad)]) == 2 and not bad.exists()
+
+
+# ------------------------------------------------------------------------------------------------- the final deck
+
+SPEAKER_ORDER = ["Manush (proposed)", "Adwait (proposed)", "Vignesh (proposed)"]
+
+
+@pytest.fixture(scope="module")
+def final() -> list[Any]:
+    return bs.parse_slides(DECK.read_text(encoding="utf-8"))
+
+
+def test_final_deck_timing_fits_the_10_minute_video(final: list[Any]) -> None:
+    rep = bs.timing_report(final)
+    assert rep is not None and rep["problems"] == []
+    assert rep["total_s"] <= 600 and rep["total"] == "9:30"  # 9:30 of slides + 0:30 slack
+    assert rep["n_timed"] == len(final) and 10 <= len(final) <= 12  # every slide is timed; no Q&A or backup slides
+    for s in final:  # every slide's notes start with the Time and Speaker lines
+        first, second = s.notes.splitlines()[:2]
+        assert first.startswith("Time: ") and second.startswith("Speaker: ") and second.endswith("(proposed)")
+    speakers = [bs.parse_timing(s.notes).speaker for s in final]
+    order = list(dict.fromkeys(speakers))
+    assert order == SPEAKER_ORDER and speakers == sorted(speakers, key=order.index)  # one block per speaker
+    for name in SPEAKER_ORDER:  # about 3:10 each
+        assert abs(rep["speakers"][name]["seconds"] - 190) <= 20
+
+
+def test_final_deck_structure_and_style(final: list[Any]) -> None:
+    assert final[0].is_title_slide and "`CSE 590`" in DECK.read_text(encoding="utf-8")
+    assert all(s.slide_kind == "content" and s.section for s in final[1:])
+    closing = final[-1]
+    targets = " ".join(c.label for c in closing.callouts)
+    assert "reports/final/paper.pdf" in targets and "reports/final/report.pdf" in targets
+    assert "repository" in targets
+    rq2 = [s for s in final if s.section.startswith("RQ2")]
+    assert any("descriptive" in b.text and "causal claim" in b.text for s in rq2 for b in s.blocks)  # R2.5
+    for s in final[1:]:
+        assert bs.n_bullets(s) <= 3, s.title
+        assert len(s.images) <= 1 and not (s.images and s.callouts), s.title  # the figure or one card row
+        if s.images:
+            assert bs.body_words(s) <= bs.MAX_WORDS_WITH_PICTURE, s.title
+            (src, _), = s.images
+            assert src.startswith("figures/slide_"), s.title  # slide-sized figures only
+
+
+def test_final_deck_renders_without_style_warnings(final: list[Any]) -> None:
+    br = _load("build_report")
+    paths = [[ROOT / src for src, _ in s.images] for s in final]
+    for group in paths:
+        for p in group:
+            assert br.figure_provenance(p)["status"] == "ok", p  # make_figures output, listed in its manifest
+    facts: list[dict[str, Any]] = []
+    bs.build_deck(final, paths, facts=facts)
+    assert [m for s, f in zip(final, facts, strict=True) for m in bs.lint_slide(s, f)] == []
+    for s, f in zip(final, facts, strict=True):
+        if s.slide_kind == "content":
+            assert f["text_pt"] >= 18 and f["title_pt"] >= bs.TITLE_MIN_SIZE
+        for box in f.get("picture_boxes_in", []):  # every slide figure fills the picture box (scale >= 1)
+            assert box[2] >= 6.2 and box[3] >= 5.0
