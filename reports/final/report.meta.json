@@ -63,11 +63,11 @@
   },
   "out": {
     "path": "reports/final/report.pdf",
-    "sha256": "06b879de6ab65eca5172ece9af314916e5c59d55c677f77b47d74133e7644b8f",
+    "sha256": "8281fa4c4adc9629cd6e893db3a2bc62fd4356be7077cea241af511a5b33a6c6",
     "pages": 58
   },
   "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
-  "footer": "commit df2f7e2a20c4 + uncommitted changes",
+  "footer": "commit 697d92969276",
   "limit": null,
   "image_root": ".",
   "images": [
@@ -266,9 +266,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "df2f7e2a20c44bde7dce3f44f7c62d4eb8bf00a1",
-  "git_dirty": true,
-  "git_dirty_paths": 13,
-  "started_at_utc": "2026-11-24T16:43:39+00:00",
-  "written_at_utc": "2026-11-24T16:43:42+00:00"
+  "git_commit": "697d92969276fa9bd31f221c2f5f22ae8b4ba697",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-11-24T17:00:21+00:00",
+  "written_at_utc": "2026-11-24T17:00:25+00:00"
 }
