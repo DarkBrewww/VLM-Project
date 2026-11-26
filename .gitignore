@@ -9,3 +9,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# Share bundle: copies of reports/final/ deliverables (recreate from there; not tracked)
+deliverables/
