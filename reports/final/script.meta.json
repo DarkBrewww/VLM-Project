@@ -4,22 +4,22 @@
   "dtype": null,
   "source": {
     "path": "reports/final/script.md",
-    "sha256": "1c86e651b618c18d3aaa08d4378e3d665b07e39ec51280354e8f149ccb54a4e9"
+    "sha256": "4d59411ebd5910e15718813529d3fce0b6b52466ba67456d44758c440fbaaeb8"
   },
   "sources": [
     {
       "path": "reports/final/script.md",
-      "sha256": "1c86e651b618c18d3aaa08d4378e3d665b07e39ec51280354e8f149ccb54a4e9"
+      "sha256": "4d59411ebd5910e15718813529d3fce0b6b52466ba67456d44758c440fbaaeb8"
     }
   ],
   "assembled": null,
   "out": {
     "path": "reports/final/script.pdf",
-    "sha256": "874fdf00ffbc8f1042a0bce383b088c246151c7bc822ef7fc91b155a46ec8224",
+    "sha256": "4e7e98f16708172412ae4afcdfe6f6849cc943bb38c7cd4135dc31c78f1fcf3f",
     "pages": 6
   },
   "title": "Looking Without Seeing: speaker script for the recorded video",
-  "footer": "commit 697d92969276",
+  "footer": "commit 589d50458a81",
   "limit": null,
   "image_root": ".",
   "images": [],
@@ -48,9 +48,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "697d92969276fa9bd31f221c2f5f22ae8b4ba697",
+  "git_commit": "589d50458a812c8568268a227c321b62da40f936",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-24T17:00:21+00:00",
-  "written_at_utc": "2026-11-24T17:00:21+00:00"
+  "started_at_utc": "2026-11-26T18:59:24+00:00",
+  "written_at_utc": "2026-11-26T18:59:24+00:00"
 }
