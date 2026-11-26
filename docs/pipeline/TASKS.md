@@ -2,7 +2,8 @@
 Status: STARTED 2026-11-23 on the user's "go" (the lead's proposal: fix the PDF grey bars, condense to the course page limit once known, merge and check teammates' revisions, final number check and rebuild, rehearsal-ready slide pass). This approves B1-B4, no package installs, and commits plus a push of main (standing approval 2026-11-15). No runs.
 2026-11-24, user: "6-8 pages and also can you start preparing the script, slide deck". This sets the page limit (B5 unblocked) and adds B9 (presentation deck) and B8 (speaker script). Lead defaults, stated to the user: the 6-8 page paper is a new short report (reports/final/paper.pdf) built from its own section files, at most 8 pages including references so it fits however the limit is counted; the 57-page report.pdf stays as the full technical report the paper points to. Speakers are proposed from the team doc's section owners (Manush: intro to RQ1; Adwait: RQ2, benchmarks, RQ3; Vignesh: RQ4 to the end) until the team decides.
 2026-11-24, user (later): "talk length is 10 mins and we 3 have to make a video presentation from slide deck". B9 and B8 changed to a recorded 10:00 video by the three speakers: at most 10:00 of timed slides (9:30 planned), no Questions or backup slides, a closing slide, and a recording plan in the script. B9 was told by message while running.
-Open user decisions: author order and presenters (split proposed); A1 (API reference): drop or run; confirm the Geva et al. 2023 and logit-lens citations. R22 (llava AMBER VCD/PAI) was not decided before the Nov 21 freeze, so the gap stays as the report states it.
+2026-11-26, user: "you can divide the script anyway you like just keep me the first part". Speaker split agreed: Manush slides 1-4, Adwait 5-8, Vignesh 9-12 (B11).
+Open user decisions: author order; A1 (API reference): drop or run; confirm the Geva et al. 2023 and logit-lens citations. R22 (llava AMBER VCD/PAI) was not decided before the Nov 21 freeze, so the gap stays as the report states it.
 
 Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full draft, HANDOFF 2026-11-18).
 
@@ -193,6 +194,24 @@ Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full 
   - Builder: reports/final/script.md (header, timing table, 12 slides with speaker, budget and hand-offs, recording plan with 2 options and a checklist), script.pdf (6 pages); slides.md Notes now Time, Speaker, spoken text, then "Details:"; slide 6 bullet reworded ("raises it, by ..."), numbers unchanged; slides.pptx rebuilt with the B9 command; 1218 words, 8:42 estimated against 9:30 (9:34 with every number read out), each slide 0.87-1.01 of its budget; check_report_numbers 0 unmatched; pytest 1196/1; ruff clean.
   - Lead: read the header, timing table and slides 1-4 of the script (spoken, numbers as on the slides).
 
+## B11: Speaker split agreed (user, 2026-11-26)
+- Type: WRITE
+- Goal: the user agreed the speaker split ("keep me the first part"): Manush slides 1-4, Adwait 5-8, Vignesh 9-12, as proposed. Remove every "(proposed)" / "team decision pending" marking of the speakers from the deck and the script; no other change.
+- Files (exclusive): tests/test_build_slides.py (the speaker expectations only; added 2026-11-26 after the first attempt), reports/final/slides.md (Speaker lines only), reports/final/slides.pptx, slides.meta.json; reports/final/script.md (header speaker line, per-slide Speaker lines, timing-table speaker column, recording plan wording), reports/final/script.pdf, script.meta.json. Scratch in checks/b11/.
+- Refs: SPEC D2, D3; B8, B9.
+- Approved deps: none
+- Build: the commands recorded in reports/final/slides.meta.json and reports/final/script.meta.json.
+- Quick check: check_report_numbers on slides.md and script.md; `grep -n -i "proposed\|pending" reports/final/slides.md reports/final/script.md` shows no speaker marking left; tests/test_build_slides.py passes.
+- Acceptance criteria:
+  1. No "(proposed)" or "decision pending" remains for speakers in slides.md or script.md; the split is exactly Manush 1-4, Adwait 5-8, Vignesh 9-12.
+  2. check_report_numbers: 0 unmatched, 0 placeholders on both files.
+  3. slides.pptx (12 slides, timing 9:30, 0 style warnings) and script.pdf rebuild; the diff touches only speaker wording.
+  4. pytest tests/test_build_slides.py passes.
+- Dependencies: none
+- Status: DONE (2026-11-26).
+  - Builder: "(proposed)" removed from the 12 Speaker lines (slides.md) and from script.md (header "Speakers (agreed)", Speaker lines, both tables, "Manush hosts the call"); tests/test_build_slides.py speaker expectations updated (reassignment 1 after the first attempt failed one test); slides.pptx 12 slides, 9:30, 0 style warnings; script.pdf 6 pages; check_report_numbers 0 unmatched; pytest 1196/1; ruff clean; compare log shows only speaker wording and footer changes.
+  - Lead: grep finds no "proposed"/"pending" in slides.md or script.md; diff limited to the B11 files.
+
 ## Order
 - Round 1: B1 + B2 (no shared files). Lead marks REVIEW.md. Round 2: B3 + B6 (no shared files). Round 3: B4. The lead regenerates figures/ after B6 and rebuilds the report after B3 and B6. Then the lead: verification, HANDOFF, commit and push.
 - Round 4 (2026-11-24): B5 + B9 in parallel (no shared files; B5 changes no code; only B9 regenerates figures/). Then B8 after B9. Then the lead: verification, HANDOFF, commit and push.
@@ -211,4 +230,5 @@ Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full 
 ## Incident log
 (task | cause | action)
 - B5 | MuPDF drops a page's text when a bare `<img>` HTML block starts that page | paper wraps each image in a paragraph; noted in B10 for the full report.
+- B11 | tests/test_build_slides.py pins the deck's "(proposed)" speaker lines (lines 339, 354) and was not in B11's Files; 1 test failed | Files widened to that test file; same builder continues (reassignment 1).
 - B5 | full report figure captions exist only as image alt text, which is not printed (missed by B2 and the lead's integration); Table 5 runs off page 10 | fix task B10.

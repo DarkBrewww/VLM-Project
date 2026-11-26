@@ -4,14 +4,14 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "3543e56ad339b78ff4b646001e430d6ff951f0ad15c7face9fbccd16a19ad0f4"
+    "sha256": "9c120337271c2a581991988e5c5c35bb97dc27dfdd9386df998b71c5a1ef45b9"
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "207325d40a4e4161fd8e6285dd1797b5e7fdf9c7780248070059a6f290bf26dd",
+    "sha256": "9e29f5bdebfe2ccea0a2c7f0575b8edfd8684dc7b99d874973ea9d35fd4bc0ce",
     "n_slides": 12
   },
-  "commit_note": "commit df2f7e2a20c4 + uncommitted changes",
+  "commit_note": "commit 41a0259de11b + uncommitted changes",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
@@ -34,7 +34,7 @@
       "title_slide": true,
       "time_s": 15,
       "clock_end_s": 15,
-      "speaker": "Manush (proposed)",
+      "speaker": "Manush",
       "text_pt": 26,
       "text_fits": true,
       "title_pt": 44,
@@ -57,7 +57,7 @@
       "title_slide": false,
       "time_s": 45,
       "clock_end_s": 60,
-      "speaker": "Manush (proposed)",
+      "speaker": "Manush",
       "text_pt": 28,
       "text_fits": true,
       "title_pt": 28,
@@ -81,7 +81,7 @@
       "title_slide": false,
       "time_s": 55,
       "clock_end_s": 115,
-      "speaker": "Manush (proposed)",
+      "speaker": "Manush",
       "text_pt": 28,
       "text_fits": true,
       "title_pt": 29,
@@ -105,7 +105,7 @@
       "title_slide": false,
       "time_s": 75,
       "clock_end_s": 190,
-      "speaker": "Manush (proposed)",
+      "speaker": "Manush",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 28,
@@ -136,7 +136,7 @@
       "title_slide": false,
       "time_s": 55,
       "clock_end_s": 245,
-      "speaker": "Adwait (proposed)",
+      "speaker": "Adwait",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 24,
@@ -167,7 +167,7 @@
       "title_slide": false,
       "time_s": 50,
       "clock_end_s": 295,
-      "speaker": "Adwait (proposed)",
+      "speaker": "Adwait",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 25,
@@ -198,7 +198,7 @@
       "title_slide": false,
       "time_s": 35,
       "clock_end_s": 330,
-      "speaker": "Adwait (proposed)",
+      "speaker": "Adwait",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 27,
@@ -229,7 +229,7 @@
       "title_slide": false,
       "time_s": 50,
       "clock_end_s": 380,
-      "speaker": "Adwait (proposed)",
+      "speaker": "Adwait",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 25,
@@ -260,7 +260,7 @@
       "title_slide": false,
       "time_s": 40,
       "clock_end_s": 420,
-      "speaker": "Vignesh (proposed)",
+      "speaker": "Vignesh",
       "text_pt": 28,
       "text_fits": true,
       "title_pt": 25,
@@ -284,7 +284,7 @@
       "title_slide": false,
       "time_s": 80,
       "clock_end_s": 500,
-      "speaker": "Vignesh (proposed)",
+      "speaker": "Vignesh",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 29,
@@ -315,7 +315,7 @@
       "title_slide": false,
       "time_s": 50,
       "clock_end_s": 550,
-      "speaker": "Vignesh (proposed)",
+      "speaker": "Vignesh",
       "text_pt": 28,
       "text_fits": true,
       "title_pt": 28,
@@ -339,7 +339,7 @@
       "title_slide": false,
       "time_s": 20,
       "clock_end_s": 570,
-      "speaker": "Vignesh (proposed)",
+      "speaker": "Vignesh",
       "text_pt": 28,
       "text_fits": true,
       "title_pt": 25,
@@ -430,15 +430,15 @@
     "total": "9:30",
     "n_timed": 12,
     "speakers": {
-      "Manush (proposed)": {
+      "Manush": {
         "seconds": 190,
         "time": "3:10"
       },
-      "Adwait (proposed)": {
+      "Adwait": {
         "seconds": 190,
         "time": "3:10"
       },
-      "Vignesh (proposed)": {
+      "Vignesh": {
         "seconds": 190,
         "time": "3:10"
       }
@@ -448,73 +448,73 @@
         "index": 1,
         "time_s": 15,
         "clock_end_s": 15,
-        "speaker": "Manush (proposed)"
+        "speaker": "Manush"
       },
       {
         "index": 2,
         "time_s": 45,
         "clock_end_s": 60,
-        "speaker": "Manush (proposed)"
+        "speaker": "Manush"
       },
       {
         "index": 3,
         "time_s": 55,
         "clock_end_s": 115,
-        "speaker": "Manush (proposed)"
+        "speaker": "Manush"
       },
       {
         "index": 4,
         "time_s": 75,
         "clock_end_s": 190,
-        "speaker": "Manush (proposed)"
+        "speaker": "Manush"
       },
       {
         "index": 5,
         "time_s": 55,
         "clock_end_s": 245,
-        "speaker": "Adwait (proposed)"
+        "speaker": "Adwait"
       },
       {
         "index": 6,
         "time_s": 50,
         "clock_end_s": 295,
-        "speaker": "Adwait (proposed)"
+        "speaker": "Adwait"
       },
       {
         "index": 7,
         "time_s": 35,
         "clock_end_s": 330,
-        "speaker": "Adwait (proposed)"
+        "speaker": "Adwait"
       },
       {
         "index": 8,
         "time_s": 50,
         "clock_end_s": 380,
-        "speaker": "Adwait (proposed)"
+        "speaker": "Adwait"
       },
       {
         "index": 9,
         "time_s": 40,
         "clock_end_s": 420,
-        "speaker": "Vignesh (proposed)"
+        "speaker": "Vignesh"
       },
       {
         "index": 10,
         "time_s": 80,
         "clock_end_s": 500,
-        "speaker": "Vignesh (proposed)"
+        "speaker": "Vignesh"
       },
       {
         "index": 11,
         "time_s": 50,
         "clock_end_s": 550,
-        "speaker": "Vignesh (proposed)"
+        "speaker": "Vignesh"
       },
       {
         "index": 12,
         "time_s": 20,
         "clock_end_s": 570,
-        "speaker": "Vignesh (proposed)"
+        "speaker": "Vignesh"
       }
     ],
     "problems": []
@@ -536,9 +536,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "df2f7e2a20c44bde7dce3f44f7c62d4eb8bf00a1",
+  "git_commit": "41a0259de11be60305b343072266cb165844d450",
   "git_dirty": true,
-  "git_dirty_paths": 16,
-  "started_at_utc": "2026-11-24T16:55:27+00:00",
-  "written_at_utc": "2026-11-24T16:55:27+00:00"
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-26T18:49:19+00:00",
+  "written_at_utc": "2026-11-26T18:49:19+00:00"
 }

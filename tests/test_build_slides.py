@@ -336,7 +336,7 @@ def test_build_logs_lint_and_rejects_malformed_directives(tmp_path: Path) -> Non
 
 # ------------------------------------------------------------------------------------------------- the final deck
 
-SPEAKER_ORDER = ["Manush (proposed)", "Adwait (proposed)", "Vignesh (proposed)"]
+SPEAKER_ORDER = ["Manush", "Adwait", "Vignesh"]
 
 
 @pytest.fixture(scope="module")
@@ -351,7 +351,7 @@ def test_final_deck_timing_fits_the_10_minute_video(final: list[Any]) -> None:
     assert rep["n_timed"] == len(final) and 10 <= len(final) <= 12  # every slide is timed; no Q&A or backup slides
     for s in final:  # every slide's notes start with the Time and Speaker lines
         first, second = s.notes.splitlines()[:2]
-        assert first.startswith("Time: ") and second.startswith("Speaker: ") and second.endswith("(proposed)")
+        assert first.startswith("Time: ") and second.startswith("Speaker: ") and "(proposed)" not in second
     speakers = [bs.parse_timing(s.notes).speaker for s in final]
     order = list(dict.fromkeys(speakers))
     assert order == SPEAKER_ORDER and speakers == sorted(speakers, key=order.index)  # one block per speaker

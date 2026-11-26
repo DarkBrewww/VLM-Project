@@ -11,10 +11,10 @@ Adwait Mali · Manush Patel · Vignesh Mulbagal Venkataravanappa
 
 Notes:
 Time: `0:15` (clock at end `0:15`)
-Speaker: Manush (proposed)
+Speaker: Manush
 Hi, I am Manush Patel. With Adwait Mali and Vignesh Mulbagal Venkataravanappa, I will present Looking Without Seeing. We study small open vision-language models that say "yes" to objects that are not in the image.
 Details:
-Recorded video of at most `10:00`: the slides are planned for `9:30`, which leaves `0:30` of slack. Speakers are proposed from the section owners (team decision pending): Manush from the introduction to RQ1, Adwait RQ2, the benchmarks and RQ3, Vignesh from RQ4 to the end. Every number on these slides and in these notes is copied from the final report sections (reports/final/sections/) and registered in docs/pipeline/RESULTS.md (scripts/check_report_numbers.py: 0 unmatched). RQ1 to RQ3 cover all three models; RQ4 covers qwen and llava. On every slide, the lines before Details: are the spoken text of the narration script (reports/final/script.md and script.pdf, timed at `140` words per minute, with the recording plan).
+Recorded video of at most `10:00`: the slides are planned for `9:30`, which leaves `0:30` of slack. Speakers, as agreed: Manush from the introduction to RQ1, Adwait RQ2, the benchmarks and RQ3, Vignesh from RQ4 to the end. Every number on these slides and in these notes is copied from the final report sections (reports/final/sections/) and registered in docs/pipeline/RESULTS.md (scripts/check_report_numbers.py: 0 unmatched). RQ1 to RQ3 cover all three models; RQ4 covers qwen and llava. On every slide, the lines before Details: are the spoken text of the narration script (reports/final/script.md and script.pdf, timed at `140` words per minute, with the recording plan).
 
 ---
 
@@ -32,7 +32,7 @@ Callout: RQ4 | Do VCD and PAI reduce them?
 
 Notes:
 Time: `0:45` (clock at end `1:00`)
-Speaker: Manush (proposed)
+Speaker: Manush
 Ask a small vision-language model whether there is a dog in the image. Even when there is no dog, it sometimes says yes. That is object hallucination. We measure it on POPE: yes-or-no questions about objects in COCO images. A hallucination is a "yes" to an absent object: a false positive, or FP. We test three models: qwen, internvl and llava.
 RQ1: do false "yes" answers rely less on the image? RQ2: which layers pass the image to the answer? RQ3: can the answer pass flag hallucinations? RQ4: do two published fixes, VCD and PAI, reduce them?
 Details:
@@ -52,7 +52,7 @@ Flow: Image condition + question -> One forward pass of the VLM -> Yes/no logits
 
 Notes:
 Time: `0:55` (clock at end `1:55`)
-Speaker: Manush (proposed)
+Speaker: Manush
 Our method has one core idea. We do not parse generated text. We run one forward pass and read the yes and no logits at the first answer position. That gives every answer a yes probability and a yes-no margin. Then we change the image and measure how far the answer moves: the flip rate, the KL divergence, and the shift in the yes-no gap.
 There are six image conditions, from gray and blur to shuffled patches, a random other image, and no image at all. qwen runs on all 9000 POPE questions; internvl and llava on 1500. Our F1 matches published values: 85.99 versus 85.9 for qwen, and 85.98 versus 85.9 for llava.
 Details:
@@ -73,7 +73,7 @@ Section: RQ1 · Visual reliance
 
 Notes:
 Time: `1:15` (clock at end `3:10`)
-Speaker: Manush (proposed)
+Speaker: Manush
 RQ1 asks whether hallucinated answers rely less on the image. Raw, they seem to. When we remove the image, qwen's false positives move much less than its correct "yes" answers: a KL of 0.077 versus 0.410.
 But false positives start near the yes-no boundary; they are unsure. Removing the image pulls every answer toward the text-only prior, so confident correct answers have further to move. So we match on the starting margin: we compare each false positive only with correct answers that started at a similar gap.
 After matching, the gap shrinks to 0.168 of its raw size for qwen, 0.203 for internvl and 0.156 for llava. It stays below zero for qwen and llava, so a small reliance deficit remains. For internvl, the interval includes zero. Weak visual evidence can itself make an answer unsure, so matching does not separate confidence from image neglect.
@@ -98,7 +98,7 @@ Section: RQ2 · Layers
 
 Notes:
 Time: `0:55` (clock at end `4:05`)
-Speaker: Adwait (proposed)
+Speaker: Adwait
 Thanks, Manush. RQ2 asks which layers pass the image to the answer. Attention maps only show where the model looks, so we use a causal test. One layer at a time, we block the answer position from reading the image. Then we measure the drop in the log probability of the correct answer.
 The drop is small. The largest mean drop is 0.0113 nats for qwen, 0.0040 for internvl and 0.0043 for llava. The bars below mark each model's image-access band, the layers with a clear effect. All three bands meet only at relative depth 0.406 to 0.417. That is a thin overlap, not evidence of a shared stage. Attention maps are descriptive; the knockout carries the causal claim.
 Details:
@@ -118,7 +118,7 @@ Section: RQ2 · Layers
 
 Notes:
 Time: `0:50` (clock at end `4:55`)
-Speaker: Adwait (proposed)
+Speaker: Adwait
 Hallucinations tell a different story. The figure shows false positives per layer; open markers are correct "yes" answers. At some layers, masking the image lowers the probability of the correct "no". At qwen layer 8 it drops by 0.088: there, the image helped the model say no.
 At other layers, masking raises it: by 0.414 at internvl layer 16 and 0.209 at llava layer 14. Those are the dips below zero: there, the image pushed toward the hallucinated "yes". Correct answers move the same way, but far less. These contrasts are not margin-matched, and the size gap is partly built into the metric. The sign pattern is the robust part.
 Details:
@@ -138,7 +138,7 @@ Section: Benchmarks beyond POPE
 
 Notes:
 Time: `0:35` (clock at end `5:30`)
-Speaker: Adwait (proposed)
+Speaker: Adwait
 Before detection, a quick look beyond POPE. On AMBER yes-or-no questions, the models separate: qwen 88.4, internvl 85.9, llava 80.9. On captions, length decides the ranking. internvl writes 618.2 new tokens per AMBER caption on average; qwen writes 151.1. AMBER's Hal score counts captions with any hallucinated object, so it grows with length, and internvl looks worst. At equal length, on CHAIR-500, llava looks worst instead: CHAIR_s 25.2 versus 15.8 for internvl.
 Details:
 These greedy baselines are the reference for RQ4 and the AMBER test set for the RQ3 detector. The figure plots percent with bootstrap CIs (n = 14216 AMBER yes/no queries, 1004 AMBER descriptions, 500 CHAIR-500 captions). The CIs are per model; we ran no paired test between models. Relation queries are the weakest AMBER category: llava 57.7 vs 89.7 on existence. AMBER Hal counts descriptions with at least one hallucinated object, so it grows with length; llava writes the shortest descriptions (89.6 new tokens). CHAIR-500 captions are cut at `64` new tokens, so it compares the opening of a description; there llava vs internvl flips (AMBER Hal 37.5 vs 73.7). We read AMBER generative only within a model. On CHAIR-500 and on HallusionBench, the qwen and internvl CIs overlap. HallusionBench: llava below both others on all three metrics; MME: only llava vs internvl separated, barely (perception total: internvl 1628.7, qwen 1576.2, llava 1514.1); VQAv2: CIs overlap. No benchmark other than POPE was compared with published values.
@@ -157,7 +157,7 @@ Section: RQ3 · Detection
 
 Notes:
 Time: `0:50` (clock at end `6:20`)
-Speaker: Adwait (proposed)
+Speaker: Adwait
 RQ3 asks whether we can flag hallucinations cheaply. We train a logistic regression on seven features of the answer pass, such as the yes probability, the entropy and the yes-no gap. It needs no extra forward pass. On held-out POPE images, it beats plain confidence: AUROC 0.948 versus 0.849 for qwen.
 But among "yes" answers alone, it only equals confidence. So it works by finding unsure "yes" answers. Reliance and attention features add nothing. It transfers to the AMBER benchmark for qwen, at 0.914, and for llava, at 0.901, but not for internvl, at 0.529.
 Hand-off (Adwait to Vignesh): Vignesh will now test whether two published fixes reduce hallucination.
@@ -180,7 +180,7 @@ Callout: Control | shifts greedy decoding to the method's yes rate, with no imag
 
 Notes:
 Time: `0:40` (clock at end `7:00`)
-Speaker: Vignesh (proposed)
+Speaker: Vignesh
 Thanks, Adwait. RQ4 tests two published decoding fixes. VCD contrasts the answer with one from a noised image. PAI boosts attention to the image, then guides the answer against a text-only pass. We add a control. It shifts greedy decoding to the method's yes rate, with no image information. So a method that only shifts the yes rate cannot beat it. We run qwen and llava against greedy decoding, on 8500 POPE questions and six more benchmarks. We use the published LLaVA-1.5 settings, tune nothing, and compare on the same items.
 Details:
 VCD (Leng et al., 2024): a second forward pass sees a noised image (`500` steps of a `1000`-step forward diffusion); the scores are (1 + α) · l − α · l′ with α = `1`, and the plausibility cutoff is β = `0.2`. PAI (Liu, Zheng and Chen, 2024): in the LLM layers from `2` to the last, the newest query row's scores on the image keys become s + α · |s| with α = `0.2`, then classifier-free guidance against a text-only pass with γ = `1.1`. These are the published LLaVA-1.5 settings; qwen runs them unchanged, and nothing was tuned. The rebalancing control adds one constant to greedy's yes-no logit gap so that its yes rate matches the method's on the same items; it uses no image information, so a method that only shifts the yes rate cannot beat it. internvl was a stretch goal for RQ4 and was not run. POPE: the 8500 questions of pope_full_9000 outside pope_tune_500. The six other benchmarks: MME perception, HallusionBench, AMBER yes/no and captions, CHAIR-500 and VQAv2-1000. Protocol differences from the papers: our prompt and canvas, logit answers instead of text parsing, one seeded draw per question (VCD reports the mean of five runs), the Hugging Face conversion of the checkpoint, and the official-script settings.
@@ -199,7 +199,7 @@ Section: RQ4 · Mitigation
 
 Notes:
 Time: `1:20` (clock at end `8:20`)
-Speaker: Vignesh (proposed)
+Speaker: Vignesh
 The results are negative. VCD lowers POPE accuracy. Against greedy decoding, it loses 0.85 points for qwen and 1.42 for llava. Against the yes-rate control, it loses 1.14 and 1.81. So a constant shift that uses no image beats VCD's image contrast. The figure shows each method minus greedy, with paired confidence intervals.
 PAI is almost identical to greedy. The reason is simple. Under the official code, its attention boost starts after the yes or no token, so the boost never reaches the answer.
 On captions of equal length, both methods make qwen worse: CHAIR_s rises by 4.40 with VCD and 6.00 with PAI. VCD also fails our VQAv2 regression check in both models. The one gain is VCD on llava's HallusionBench pair accuracy: +3.96 points.
@@ -222,7 +222,7 @@ Section: Conclusion
 
 Notes:
 Time: `0:50` (clock at end `9:10`)
-Speaker: Vignesh (proposed)
+Speaker: Vignesh
 Putting it together. Across RQ1 and RQ3, a hallucinated "yes" looks mainly like an unsure answer. After margin matching, only a small reliance deficit remains. Detectors work by finding unsure "yes" answers. In RQ2, blocking image access at one layer moves the average answer little. In RQ4, VCD loses to a yes-rate shift that uses no image, and PAI does not reach the answer token.
 This reading fits all four results, but none of them proves it. Weak visual evidence can itself make an answer unsure. Our limits: three small models, POPE existence questions on COCO, one prompt and one canvas, and few false positives per model.
 Details:
@@ -244,7 +244,7 @@ Callout: Code | the project repository; every number traced in docs/pipeline/RES
 
 Notes:
 Time: `0:20` (clock at end `9:30`)
-Speaker: Vignesh (proposed)
+Speaker: Vignesh
 Our takeaway is for anyone who evaluates hallucination. Compare hallucinated and correct answers at equal confidence. Test mitigations against greedy decoding and a yes-rate control. Report caption length next to caption hallucination. The paper, the full report and the code are listed here. Thank you for watching.
 Details:
 Close and thank the viewers. The paper (reports/final/paper.pdf) is the short submission; the full technical report (reports/final/report.pdf) has every table, figure and per-cell result; the repository README gives the setup (Windows CUDA, macOS MPS, Kaggle) and one command per experiment, and docs/pipeline/RESULTS.md lists every reported number with the file and the command that produced it. The planned `9:30` leaves `0:30` of slack within the `10:00` limit.
