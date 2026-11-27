@@ -227,6 +227,11 @@ Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full 
 - Deliverables: paper.pdf 8 pages (submission), report.pdf 58 pages (full technical report, captions visible), slides.pptx 12 slides at 9:30, script.pdf 6 pages. The PDFs are rebuilt on the committed tree so their footers name a clean commit.
 - Open: author order and the speaker split (proposed); repository link on the closing slide (if the repo is public); A1; Geva / logit-lens citations; teammates' revisions (now of the paper sections, reports/final/paper/); recording the video; Table 7 of the full report 1.9 pt past the margin.
 
+## Teammate pull requests
+- PR #3 (Adwait, "RQ2 margin-matched FP vs TP", commits acf275d, f280783 of Nov 21; main 59ec56b merged in e1517fd on Nov 27). Lead review 2026-11-27: adds vlmhall/matching.py (the RQ1 matching functions moved unchanged), scripts/analyze_rq2_margin_matched.py, tests/test_rq2_margin_matched.py, results/<m>/rq2/rq2_margin_matched_pope_rq2_300{,_bins10}.{csv,meta.json} and 66 RESULTS.md rows; no existing file in results/ changed. In a scratch copy of the PR: all 12 analyses rerun (RQ1 matched x6, RQ2 matched x6) give byte-identical CSVs to the committed ones (the refactor leaves every RQ1 number unchanged); pytest 1197 passed, 4 skipped; ruff clean; spot-check qwen layer 3 gap_shift matched -0.00763624 [-0.0130229, -0.00175265] = its RESULTS row. Fast-forward onto main possible. MERGED 2026-11-27 (user: "merge it"): main fast-forwarded to e1517fd.
+  - Finding: on the primary signed gap-shift metric, matched layers whose CI excludes 0 drop to 3/36 (qwen), 4/28 (internvl), 2/32 (llava), near the chance counts 1.8/1.4/1.6; on the drop metric many layers remain (18/36, 16/28, 21/32).
+  - Caveat for any text that uses it: the lowest-margin FP bins have no TP in qwen and internvl (TP per bin 0/0/11/11/47 and 0/0/4/5/34), so the matched contrast drops those FP (qwen uses 14 of 24 FP, internvl 28 of 47); fewer significant layers is partly lower power.
+
 ## Incident log
 (task | cause | action)
 - B5 | MuPDF drops a page's text when a bare `<img>` HTML block starts that page | paper wraps each image in a paragraph; noted in B10 for the full report.
