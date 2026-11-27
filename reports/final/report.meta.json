@@ -4,16 +4,16 @@
   "dtype": null,
   "source": {
     "path": null,
-    "sha256": "f120ba025f44a7ad4ebcd675cb004cf3e67c45d01b76ea2eff4b5173bb3111cb"
+    "sha256": "1b7ef81b91c88cc995d6e8ed6241861e660b1dfdf45e5ad1d594d90b2c0ea415"
   },
   "sources": [
     {
       "path": "reports/final/sections/00_front.md",
-      "sha256": "518121f849823711f52260bbf9a022d4a947cd1609ff3d0f2f319868648a7e06"
+      "sha256": "d0a21743456cf7ef05a987de87239dbe6a94bb54f8d0e4c0bd468278fe787f86"
     },
     {
       "path": "reports/final/sections/01_introduction.md",
-      "sha256": "119b8d85ef548040f40f79bdf1a66019d66959c02aaa90db2aab3eba050299f9"
+      "sha256": "d0cb2a86829d248b1a3271cbb97f7674ea5bc65dece0ff862904fd511f346b7f"
     },
     {
       "path": "reports/final/sections/02_related_work.md",
@@ -21,53 +21,53 @@
     },
     {
       "path": "reports/final/sections/03_setup.md",
-      "sha256": "2c707b5670efd22a54e157ff7e133f8269aebf0d03821f600e7e50883b4ffaee"
+      "sha256": "59c77555d42b0100ef955f40d5af9ae0c404278e034160caf2297a38403ab95f"
     },
     {
       "path": "reports/final/sections/04_rq1.md",
-      "sha256": "0180217ba9f92a2ed305fb7202e6d46da2c94a9cb84f10879ffcb2697d906496"
+      "sha256": "715365942f4c922552b95f42e68ee0ddb1b0f17192eaa4e2f8cb9b3b5b1ecfa8"
     },
     {
       "path": "reports/final/sections/05_rq2.md",
-      "sha256": "d167fb696aa457874e3e8c3e029301d6d440a6fa30c22100e5ffed8094fc0b0d"
+      "sha256": "a4891eb95ca3e5e918a084aa5628de3bd14bb7103da2c43886ddc8f104299f60"
     },
     {
       "path": "reports/final/sections/06_benchmarks.md",
-      "sha256": "5480aed032c977f4d035f777dedd7e8b5b8047897b6d7e4011a56c5e71787c70"
+      "sha256": "3dea046ceafe9925c8c007098e892771fa40d858e5afc7be831b8338625fe25d"
     },
     {
       "path": "reports/final/sections/07_rq3.md",
-      "sha256": "ab636481ec667a832fd38ec8cb2772338d8ace1b764a6ae65b86faf4ba2c3bf5"
+      "sha256": "91c0a182bfc21a8a2237cf8615a90f16e69279a8f6fa1bea1fb706aec14bbf17"
     },
     {
       "path": "reports/final/sections/08_rq4.md",
-      "sha256": "1fd693498dd7780a2e4ccdfcf4f432ec34a09c308d74470309daefc4a91b9f17"
+      "sha256": "d14694858f22765dc5b18c093b81cb75600246b49863cd5c2655b7a354c7488e"
     },
     {
       "path": "reports/final/sections/09_discussion_limitations.md",
-      "sha256": "05c52408843cc53259d5f76cd09d4fb6cacf1c0ddf6b9fe95779400a447b2a25"
+      "sha256": "48d3e89794e7f2b531a0be8c909005a8e24c19e32e7bcecc9773a1dd703fd103"
     },
     {
       "path": "reports/final/sections/10_conclusion.md",
-      "sha256": "495bae7775e81dc4e6ae269dda4bf1f5e95ed1f785b8aa47059acb67a9e12422"
+      "sha256": "44517fcbbf87f94e784d202e68fad2a370dcb7ee24abaf2ddaf5b7c5eeb05555"
     },
     {
       "path": "reports/final/sections/12_references.md",
-      "sha256": "ffabd864af7864c634fb02e57b26fc80425391762004a7928ad110737607cfc6"
+      "sha256": "b34cc60bf25c00824607f6adb3448078c229bcdc35ab0591d85ddf1fe8e55e69"
     }
   ],
   "assembled": {
     "path": "reports/final/report.md",
-    "sha256": "f120ba025f44a7ad4ebcd675cb004cf3e67c45d01b76ea2eff4b5173bb3111cb",
+    "sha256": "1b7ef81b91c88cc995d6e8ed6241861e660b1dfdf45e5ad1d594d90b2c0ea415",
     "images_repointed": 0
   },
   "out": {
     "path": "reports/final/report.pdf",
-    "sha256": "12aa7db48dd1381836b9af9f04a3b96353b2a6d8ff8f84f02ecc199eeba6329e",
-    "pages": 53
+    "sha256": "8281fa4c4adc9629cd6e893db3a2bc62fd4356be7077cea241af511a5b33a6c6",
+    "pages": 58
   },
   "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
-  "footer": "commit f3da99a83756",
+  "footer": "commit 697d92969276",
   "limit": null,
   "image_root": ".",
   "images": [
@@ -85,7 +85,7 @@
     },
     {
       "src": "figures/rq1_reliance_pope_analysis_1500.png",
-      "line": 75,
+      "line": 77,
       "path": "figures/rq1_reliance_pope_analysis_1500.png",
       "sha256": "5fdf9fe7944951c23bcf9acf474dff637dbec73afb10d99af94231907ec286e7",
       "d4": {
@@ -97,7 +97,7 @@
     },
     {
       "src": "figures/rq1_confidence_matched.png",
-      "line": 169,
+      "line": 173,
       "path": "figures/rq1_confidence_matched.png",
       "sha256": "56418869b7a5d1b1e24e57fb83c3c7385262773546759d7fabb5b8d9e00a3dcd",
       "d4": {
@@ -109,7 +109,7 @@
     },
     {
       "src": "figures/rq1_fp_vs_tp_pope_full_9000.png",
-      "line": 187,
+      "line": 197,
       "path": "figures/rq1_fp_vs_tp_pope_full_9000.png",
       "sha256": "08f89cda498cce3f28fa468ef51d6d7a3332b7dfb8cfa2ad3bc154503f5422cb",
       "d4": {
@@ -121,7 +121,7 @@
     },
     {
       "src": "figures/rq1_fp_vs_tp_pope_analysis_1500.png",
-      "line": 224,
+      "line": 236,
       "path": "figures/rq1_fp_vs_tp_pope_analysis_1500.png",
       "sha256": "46125304a11ab55cb17ac03fd92b9de90c5eee7828d221ad97a70e4158101a37",
       "d4": {
@@ -133,7 +133,7 @@
     },
     {
       "src": "figures/rq1_fp_vs_tn_pope_full_9000.png",
-      "line": 232,
+      "line": 246,
       "path": "figures/rq1_fp_vs_tn_pope_full_9000.png",
       "sha256": "688465e53b885c54700a1457acc10936ca63d204a794c97e54ffbc6fb6c83e97",
       "d4": {
@@ -157,9 +157,9 @@
     },
     {
       "src": "figures/rq2_cross_family.png",
-      "line": 60,
+      "line": 62,
       "path": "figures/rq2_cross_family.png",
-      "sha256": "c4361383ab184e48bee27858d381c2f418cd7aa019dad88d873f46963db8bac1",
+      "sha256": "0beea71c27764ca288068181e550ffa84f5931cb06404e112f43c3ca0cf2c244",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "rq2_cross_family",
@@ -169,7 +169,7 @@
     },
     {
       "src": "figures/rq2_knockout_fp_vs_tp.png",
-      "line": 96,
+      "line": 100,
       "path": "figures/rq2_knockout_fp_vs_tp.png",
       "sha256": "d36520b681623aeac3f6c0e98aa1c49855c12fe5b39d2f03293cc734eb1cf63c",
       "d4": {
@@ -181,9 +181,9 @@
     },
     {
       "src": "figures/rq2_attention_fp_vs_tp.png",
-      "line": 102,
+      "line": 108,
       "path": "figures/rq2_attention_fp_vs_tp.png",
-      "sha256": "a70014efeefc8e4c202770eb20e37a59ea47d16955cc70c018ffd08ae8cbb576",
+      "sha256": "0387bc0eb08947953d21a6dc27467f8a169fe4d12a69b66990e3f61d26e3b3c9",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "rq2_attention_fp_vs_tp",
@@ -195,7 +195,7 @@
       "src": "figures/bench_baselines.png",
       "line": 26,
       "path": "figures/bench_baselines.png",
-      "sha256": "d9feb686dfb206bd9c7d4d1dad802b87e3ec429b645b1d44e2d5254356ccea52",
+      "sha256": "22783c81fe62fb8c3cb5d5f7e1a842b9e8d612e6231844e3b8a55e1c33ec1a01",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "bench_baselines",
@@ -217,9 +217,9 @@
     },
     {
       "src": "figures/rq4_vs_greedy.png",
-      "line": 49,
+      "line": 57,
       "path": "figures/rq4_vs_greedy.png",
-      "sha256": "8b42df96ba98d8b5b9a6d9d00b1b6c4357b260e67799e9a5aa5efaa65553b4c8",
+      "sha256": "59ddf9665a30e8b7ac6e3e8914b8d5b95c32a191403b2a8370042ff87cc6619f",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "rq4_vs_greedy",
@@ -236,13 +236,14 @@
     -54,
     -64
   ],
+  "empty_box_fills_removed": 5786,
   "env": {
     "python": "3.12.10",
     "platform": "Windows-11-10.0.26200-SP0",
     "markdown-pdf": "1.13.3",
     "pymupdf": "2.0"
   },
-  "command": "scripts/build_report.py --src reports/final/sections/00_front.md reports/final/sections/01_introduction.md reports/final/sections/02_related_work.md reports/final/sections/03_setup.md reports/final/sections/04_rq1.md reports/final/sections/05_rq2.md reports/final/sections/06_benchmarks.md reports/final/sections/07_rq3.md reports/final/sections/08_rq4.md reports/final/sections/09_discussion_limitations.md reports/final/sections/10_conclusion.md reports/final/sections/12_references.md --out reports/final/report.pdf --assembled reports/final/report.md",
+  "command": "scripts/build_report.py --src reports/final/sections/00_front.md reports/final/sections/01_introduction.md reports/final/sections/02_related_work.md reports/final/sections/03_setup.md reports/final/sections/04_rq1.md reports/final/sections/05_rq2.md reports/final/sections/06_benchmarks.md reports/final/sections/07_rq3.md reports/final/sections/08_rq4.md reports/final/sections/09_discussion_limitations.md reports/final/sections/10_conclusion.md reports/final/sections/12_references.md --assembled reports/final/report.md --out reports/final/report.pdf",
   "argv": [
     "scripts/build_report.py",
     "--src",
@@ -258,16 +259,16 @@
     "reports/final/sections/09_discussion_limitations.md",
     "reports/final/sections/10_conclusion.md",
     "reports/final/sections/12_references.md",
-    "--out",
-    "reports/final/report.pdf",
     "--assembled",
-    "reports/final/report.md"
+    "reports/final/report.md",
+    "--out",
+    "reports/final/report.pdf"
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "f3da99a83756ab535e284cf7593159bdd7a6928b",
+  "git_commit": "697d92969276fa9bd31f221c2f5f22ae8b4ba697",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-18T19:14:27+00:00",
-  "written_at_utc": "2026-11-18T19:14:30+00:00"
+  "started_at_utc": "2026-11-24T17:00:21+00:00",
+  "written_at_utc": "2026-11-24T17:00:25+00:00"
 }

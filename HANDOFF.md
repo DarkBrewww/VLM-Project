@@ -575,3 +575,99 @@ Verification on 2026-11-18:
    - `scripts/check_report_numbers.py --src reports/final/report.md reports/final/slides.md` (it must report 0 unmatched);
    - `scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx`.
 4. Dec 2-10: review, polish, a rerun only if a reviewer asks for one, rehearsal, and submission.
+
+## 2026-11-23: Buffer phase, round 1 complete (review, PDF fix, figures, slides; lead, /lead session)
+
+**Done** on the user's "go":
+- B1: PDF renderer fix.
+- B2: independent review.
+- B3: review applied.
+- B4: slide render check.
+- B6: figure fixes.
+- B7: slide-sized figures.
+
+B5 (cut to the course page limit) waits for the limit. No runs. R22 (llava AMBER VCD/PAI) was not decided before the Nov 21 freeze, so the gap stays as the report states it. Pipeline files: `docs/pipeline/{CONTEXT,TASKS,RUNS,REVIEW}.md`; Phase 5's are in `archive/phase5_*.md`.
+
+Verification on 2026-11-23: `pytest -q` gives 1155 passed and 1 skipped; `ruff check vlmhall scripts tests demo` is clean. `check_report_numbers.py` on `report.md` + `slides.md`: 4732 numeric tokens, 0 unmatched.
+
+**State of the deliverables:**
+- `reports/final/report.pdf`: 57 pages, 13 figures.
+- `slides.pptx`: 16 slides, 7 figures; the speaker notes total 15:00 with no time for questions.
+- `figures/`: 16 report figures plus `slide_rq1` and `slide_rq4`.
+
+**What changed and why:**
+- **B1, the renderer artifact.** A MuPDF Story bug redraws earlier table-header and code-block backgrounds as thin empty bars on later pages. `build_report.py` now removes them: 5,160 to 0 bars, with page text and images unchanged. The submitted midterm PDF was not rebuilt.
+- **B2, the review.** An independent review (`docs/pipeline/REVIEW.md`) found 50 issues: 4 must-fix, 19 should-fix and 27 nits. The lead's decisions are recorded there, and B3 applied every accepted item. The ones that change claims:
+  - **PAI reproduction.** The llava PAI result matches the published numbers because greedy alone already does (PAI 86.99 vs greedy 86.94 accuracy; 0 of 1,500 answers changed in Phase 3). The report now says this check tests the harness, not PAI's attention boost.
+  - **qwen VCD captions.** The AMBER Hal increase under VCD is confounded by length: 245.1 vs 151.1 new tokens (RESULTS.md 3440, 3036). RQ4's caption claim now leads with CHAIR-500, where every method writes about 64 tokens (3442-3445).
+  - **Benchmark rankings.** They are stated only where the CIs separate. The "no ranking on HallusionBench" sentence was false.
+  - **RQ3 headline.** The detector's gain over confidence on FP vs all comes from knowing the answer direction. Among "yes" answers it equals confidence.
+  - **RQ1 and RQ2 mechanisms.**
+    - The margin confound is explained as distance to the counterfactual output, not "room to move".
+    - The matched contrast may partly condition on a mediator.
+    - The RQ2 FP size difference is partly built into the log p(gt) metric.
+  - **Statistics.** Pooled McNemar p-values ignore item_key clustering; the cluster CIs govern.
+  - **Units.** The abstract and figures now use the same units as the tables: points, with MME in perception points.
+- **B4 and B7, the slides.** PowerPoint exports of all 16 slides were checked: nothing overflows. Two 12- and 14-panel figures were replaced by slide-sized `slide_rq1` and `slide_rq4` figures, and per-slide timings were added.
+- **New RESULTS.md rows 3440-3446**, from existing script outputs: caption lengths per method (`scores.json`) and the internvl feature-shift summary (`detector_final_shift` csv). No new runs.
+
+**Incidents:** none in code. The review findings were document corrections.
+
+**Known limitations:**
+1. **The report is still lead-written.** No teammate revision is on GitHub yet; the owners in the team doc should revise their section files.
+2. **Waiting on the user:**
+   - the course page limit (the cut candidates are REVIEW items 44-49);
+   - the author order and presenters;
+   - A1;
+   - the Geva et al. 2023 and logit-lens citations.
+3. **`bench_baselines.pdf` is not byte-reproducible:** its last float digit varies with PYTHONHASHSEED in about 1 run in 6. The PNG is stable.
+4. **Two review suggestions were not taken,** because they need sources that are not fetched in this phase: a VLMEvalKit citation and the VCD paper's greedy-ablation number. The report says the greedy ablation exists and was not compared.
+
+**Recommended next step:**
+1. The user gives the page limit; then run B5, cutting from REVIEW items 44-49, with the full version kept as an appendix.
+2. The team revises their sections by Dec 1, one pull request each, following the team doc.
+3. Remove the draft status note (REVIEW item 50) before submission.
+4. Rebuild, run the number check, rehearse with `slides.pptx`, and submit by Dec 10.
+
+## 2026-11-24: Buffer phase, round 2 (paper, video deck, script)
+
+**Completed:** B5, B9, B10, B8 (docs/pipeline/TASKS.md). User input: the course page limit is 6-8 pages; the presentation is a 10-minute recorded video made by the three team members from the slide deck.
+
+**Deliverables now on main:**
+- `reports/final/paper.pdf`: the 6-8 page submission, 8 pages including references. Built from `reports/final/paper/00_front.md` to `09_references.md`, one file per section for its owner. It has 3 figures and 2 tables, and points to the full report for details.
+- `reports/final/report.pdf`: the full technical report, 58 pages. Figure captions are now printed under every figure (before this they were alt text only and invisible). Table 5 fits the page.
+- `reports/final/slides.pptx`: 12 slides for the video, timed to 9:30 with 0:30 of slack; 3:10 per speaker. It has a new theme in `scripts/build_slides.py` and 4 slide-sized figures (slide_rq2_depth, slide_rq2_fp, slide_bench, slide_rq3_pope). Each slide's notes hold the spoken text first.
+- `reports/final/script.md` / `script.pdf`: the narration per slide with hand-offs, a timing table and a recording plan. Two ways to record: one recorded call, or PowerPoint Record and then Export to MP4. At 140 wpm it runs 8:42, or 9:34 with every number read out in full.
+- Speakers (proposed from the section owners): Manush slides 1-4, Adwait 5-8, Vignesh 9-12.
+
+**Requirements:**
+- D3: met. check_report_numbers on report.md, paper.md, slides.md and script.md gives 5142 tokens, 0 unmatched.
+- D4: met. Every figure comes from make_figures.py, and the report figure files are unchanged.
+- R2.5: met. It is stated in the paper (Sections 5 and 8) and on slide 5.
+- D2: still partial. Open items: the team's revisions, recording the video, and submission.
+
+**Verification:** pytest 1196 passed, 1 skipped; ruff clean.
+
+**Incidents:**
+- The full report had no visible figure captions and Table 5 ran off page 10. B2 and the lead's integration missed both; B5 found them. Fixed by B10.
+- MuPDF drops a page's text when a bare `<img>` HTML block starts that page. The paper wraps each image in a paragraph.
+
+**Deviations from the plan:**
+- The submission is a separate short paper. The long report is kept as the full technical report rather than turned into an appendix.
+- There are no Questions or backup slides, since the presentation is a recorded video.
+
+**Schedule:** 7 days to the Dec 1 full draft; 16 to the Dec 10 deadline.
+
+**Known limitations:**
+- Every text is still lead-written.
+- The talk timing is an estimate; one timed rehearsal is the real check.
+- The closing slide names "the project repository" without a URL.
+- Table 7 of the full report sits 1.9 pt past the right margin.
+- llava has no VCD/PAI results on AMBER.
+- Two citations are still to be confirmed (Geva et al. 2023, the logit lens).
+
+**Recommended next step:**
+1. The team agrees the speaker split and author order, then each speaker rehearses once with a timer.
+2. The team records the video (script.pdf, "Recording plan").
+3. Owners revise their paper sections (reports/final/paper/) by Dec 1, one pull request each. After any change: rebuild, run the number check, and keep the paper at 8 pages or fewer.
+4. Submit paper.pdf, the video and the code by Dec 10.

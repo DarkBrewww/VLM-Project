@@ -1,12 +1,13 @@
-# CONTEXT: Phase 5 (report, figures, demo, README). Planned 2026-11-18.
-Goal: a complete final draft (D2) from frozen results: Phase 3-4 figures (D4), demo, README (D5), final report and slides drafts, every number from RESULTS.md (D3, I1).
-Dates: results freeze Nov 21 (no new runs after it except a reviewer-requested rerun); full draft Dec 1; final due Dec 10. PLAN's Nov 11-14 is superseded (midterm moved the freeze; user 2026-11-13 "don't worry about the dates").
+# CONTEXT: Buffer phase (review, polish, presentation). Planned 2026-11-23; Phase 5 context below still applies.
+Goal: turn the Phase 5 first draft (reports/final/, HANDOFF 2026-11-18) into the final deliverables: fix the PDF renderer artifact, independent review and fixes, slide render check, page-limit cut when the limit is known, teammates' revisions merged.
+2026-11-24: course page limit is 6-8 pages (user). The submission is a new short paper (reports/final/paper/ -> paper.pdf, at most 8 pages including references); report.pdf stays as the full technical report. The user also asked for the talk: a presentation-ready deck (B9) and a narration script (B8) for a recorded 10:00 video by the three team members (user), speakers proposed from the section owners.
+Dates: results frozen since Nov 21 (no new runs; a reviewer-requested rerun only with the user's go); full draft Dec 1; final due Dec 10.
 Team: Adwait Mali, Manush Patel (user), Vignesh Mulbagal Venkataravanappa. Team roadmap doc: memory "team-update-doc". Teammates own their report sections; the lead's draft is a first draft for them to revise.
 ## Documents
 HANDOFF.md (Phase 4 section, 2026-11-18) · docs/PLAN.md (Phase 5) · docs/SPEC.md (§1, R2.5, D2-D5) · proposal PDF (references only)
 Past phases: docs/pipeline/archive/phase*_*.md. State: docs/pipeline/{CONTEXT,TASKS,RUNS,RESULTS}.md · logs: docs/pipeline/logs/
 ## Layout
-vlmhall/ · scripts/ · tests/ (+ fixtures/) · manifests/ (frozen) · external/ · kaggle/ · results/ (frozen; scripts only) · figures/ (make_figures.py only) · reports/midterm/ (submitted; read-only) · reports/final/ (new: sections/NN_*.md, report.md, report.pdf, slides.md, slides.pptx) · demo/ (new) · README.md (new) · checks/ (scratch, git-ignored)
+vlmhall/ · scripts/ · tests/ (+ fixtures/) · manifests/ (frozen) · external/ · kaggle/ · results/ (frozen; scripts only) · figures/ (make_figures.py only) · reports/midterm/ (submitted; read-only) · reports/final/ (sections/NN_*.md -> report.md, report.pdf = full technical report; paper/NN_*.md -> paper.md, paper.pdf = the 6-8 page submission; slides.md -> slides.pptx; script.md -> script.pdf) · demo/ (new) · README.md (new) · checks/ (scratch, git-ignored)
 ## Conventions
 - Python 3.12 .venv; type hints; pathlib; forward slashes; read rows with keep_default_na=False ("None" is an answer).
 - Every script: --limit and --out; logs its command; writes meta via vlmhall.io.write_meta. Tests: tiny fixtures or tiny random-weight models; no downloads, network or GPU; < 60 s per file.
