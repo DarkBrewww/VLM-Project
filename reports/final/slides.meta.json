@@ -8,10 +8,10 @@
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "21a7fa808914f3e592becc7a1963fdf4ac93cc19d7747de8e6fae9a367c11924",
+    "sha256": "36ad08100dad33e5ec6c3bc4c6a6027d51fbaf9f77cda6626a26f25685796f1c",
     "n_slides": 6
   },
-  "commit_note": "commit 5b3c4ba28056 + uncommitted changes",
+  "commit_note": "commit 640a8dc63c19 + uncommitted changes",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
@@ -332,9 +332,9 @@
   ],
   "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "5b3c4ba28056f4fb779988f7ba51b4bba7bcc5d7",
+  "git_commit": "640a8dc63c19e86fd5d4f8dae047795e577fc63b",
   "git_dirty": true,
-  "git_dirty_paths": 14,
-  "started_at_utc": "2026-11-30T22:54:48+00:00",
-  "written_at_utc": "2026-11-30T22:54:48+00:00"
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-30T23:39:24+00:00",
+  "written_at_utc": "2026-11-30T23:39:25+00:00"
 }
