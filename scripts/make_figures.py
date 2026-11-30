@@ -50,9 +50,14 @@ Registry FIGURES (in this order; --limit K takes the first K entries); one rende
  17. slide_bench             slide version of 9 (B9): AMBER discriminative accuracy, AMBER generative Hal and CHAIR-500
                              CHAIR_s per model, in percent
  18. slide_rq3_pope          slide version of 11 (B9): test POPE H3a AUROC, FP vs all, four feature sets
+ 19. slide_qualitative       qualitative example (B13): one POPE image with qwen's p(yes) for a hallucinated "yes" (FP)
+                             and a correct "yes" (TP) on it, original vs image removed, chosen by the rule QUAL_RULE
+                             from <results>/qwen/rq1/rows.csv (run_rq1); its pixels come from the POPE dataset (HF
+                             cache) through vlmhall.data.pope and the frozen manifest, the one figure input outside
+                             results/ (manifest.json: pixels, d4_note)
 Phase 3-4 figures draw only values read from their CSV (estimates and CI bounds as written; figures 9, 12, 13 and 17
 times the DISPLAY_FACTORS of the row's scale column: fraction x 100, points x 1); a cell without a complete row is
-labelled, never drawn. The slide figures (13-18) are rendered under SLIDE_STYLE at a size that build_slides places at
+labelled, never drawn. The slide figures (13-19) are rendered under SLIDE_STYLE at a size that build_slides places at
 a scale >= 1 next to a text column, so every text is >= SLIDE_MIN_FONT_PT (14 pt) on the slide; no footnote (caption
 only).
 Every drawn marker and CI bar carries a gid "<figure>|<panel>|<model>|<role>" so that the tests read the plotted values
@@ -89,6 +94,7 @@ import functools
 import json
 import logging
 import os
+import re
 import shlex
 import sys
 import textwrap
@@ -2709,6 +2715,219 @@ def p34_specs() -> tuple[FigureSpec, ...]:
     )
 
 
+# --------------------------------------------------------------------------- qualitative slide figure (B13)
+# One real POPE example for the motivation slide (reports/final/slides.md slide 1): a hallucinated "yes" (FP) and a
+# correct "yes" (TP) on the same image, with qwen's p(yes) under the original image and with the image removed. The
+# numbers come from results/ (run_rq1 rows); the pixels come from the POPE dataset (lmms-lab/POPE, HF cache) through
+# vlmhall.data.pope and the frozen manifest, the only figure input outside results/ (manifest.json records it, D4).
+
+QUAL_MODEL = "qwen"
+QUAL_MANIFEST = FULL_9000
+QUAL_CF = "no_image"
+QUAL_ROWS = "rows.csv"  # <results>/qwen/rq1/rows.csv (scripts/run_rq1.py): one row per question x condition
+QUAL_COLUMNS: tuple[str, ...] = ("split", "question_id", "image_id", "condition", "question", "gt_answer",
+                                 "pred_answer", "p_yes", "model")
+QUAL_RULE = ("qwen on pope_full_9000: the FP (truth 'no', answer 'yes' under the original image) whose original p(yes) "
+             "is the lower median of all FP (ties broken by split, then question_id), and the TP on the same image in "
+             "the same split with the highest original p(yes) (ties: question_id)")
+QUAL_D4_NOTE = ("image pixels from the POPE dataset (lmms-lab/POPE test split, local HF cache) loaded by "
+                "vlmhall.data.pope.iter_records through the frozen manifest; every number from results/")
+SLIDE_QUAL_SIZE_IN: tuple[float, float] = (7.1, 3.6)
+# the picture box build_slides gives a picture on the title slide with a card row (reports/final/slides.md slide 1)
+SLIDE_QUAL_BOX_IN: tuple[float, float] = (7.14, 3.65)
+QUAL_COLORS: dict[str, str] = {"original": MODEL_COLORS[QUAL_MODEL], QUAL_CF: "#BDBDBD"}
+QUAL_LABELS: dict[str, str] = {"original": "with the image", QUAL_CF: "image removed"}
+_QUAL_OBJECT_RE = re.compile(r"^\s*is there an? (.+?) in the im", re.I)
+
+
+@dataclass(frozen=True)
+class QualExample:
+    role: str  # "FP" | "TP"
+    split: str
+    question_id: str
+    image_id: str
+    question: str
+    gt_answer: str
+    pred_answer: str
+    p_yes: float  # under the original image
+    p_yes_cf: float  # under QUAL_CF
+
+    def record(self) -> dict[str, Any]:
+        return {"role": self.role, "split": self.split, "question_id": self.question_id, "image_id": self.image_id,
+                "question": self.question, "gt_answer": self.gt_answer, "pred_answer": self.pred_answer,
+                "p_yes_original": self.p_yes, f"p_yes_{QUAL_CF}": self.p_yes_cf}
+
+
+@dataclass
+class QualModel(ModelTable):
+    """The selected examples (FP first), their images (PIL, by role) and the pixel provenance record."""
+    examples: list[QualExample] = field(default_factory=list)
+    images: dict[str, Any] = field(default_factory=dict)
+    pixels: dict[str, Any] = field(default_factory=dict)
+
+
+def question_object(question: str) -> str:
+    """'Is there a backpack in the image?' -> 'backpack' (the question itself if it does not have that form)."""
+    m = _QUAL_OBJECT_RE.match(question)
+    return m.group(1) if m else question
+
+
+def select_qualitative(rows: pd.DataFrame, cf: str = QUAL_CF, where: str = "rows") -> tuple[QualExample, QualExample]:
+    """(FP, TP) by QUAL_RULE from run_rq1 rows (columns QUAL_COLUMNS; p_yes numeric): FP and TP are outcomes under
+    the original image; p_yes_cf is the same question's p(yes) under `cf`. FigureInputError without an FP, without a
+    TP on the FP's image and split, or without the cf row of a selected question."""
+    key = ["split", "question_id"]
+    orig = rows[rows["condition"] == "original"]
+    cf_rows = rows[rows["condition"] == cf].set_index(key)
+    if orig.duplicated(key).any() or cf_rows.index.duplicated().any():
+        raise FigureInputError(f"{where}: duplicate (split, question_id) rows")
+    fp = orig[(orig["gt_answer"] == "no") & (orig["pred_answer"] == "yes")]
+    if fp.empty:
+        raise FigureInputError(f"{where}: no FP under the original image")
+    fp = fp.sort_values(["p_yes", "split", "question_id"], kind="mergesort").reset_index(drop=True)
+    f = fp.iloc[(len(fp) - 1) // 2]
+    tp = orig[(orig["gt_answer"] == "yes") & (orig["pred_answer"] == "yes") & (orig["image_id"] == f["image_id"])
+              & (orig["split"] == f["split"])]
+    if tp.empty:
+        raise FigureInputError(f"{where}: no TP on image {f['image_id']} ({f['split']}), the median FP's image")
+    t = tp.assign(neg=-tp["p_yes"]).sort_values(["neg", "question_id"], kind="mergesort").iloc[0]
+    out = []
+    for role, r in (("FP", f), ("TP", t)):
+        k = (r["split"], r["question_id"])
+        if k not in cf_rows.index:
+            raise FigureInputError(f"{where}: no {cf} row for {role} {k}")
+        out.append(QualExample(role, str(r["split"]), str(r["question_id"]), str(r["image_id"]), str(r["question"]),
+                               str(r["gt_answer"]), str(r["pred_answer"]), float(r["p_yes"]),
+                               float(cf_rows.loc[k, "p_yes"])))
+    return out[0], out[1]
+
+
+def pope_images(manifest_csv: Path, keys: Sequence[tuple[str, str]]) -> tuple[dict[tuple[str, str], Any],
+                                                                             dict[str, Any]]:
+    """{(split, question_id): PIL image} of the frozen manifest's rows for `keys`, loaded from the POPE dataset by
+    vlmhall.data.pope.iter_records (which checks each dataset row against the manifest), and the provenance record
+    (dataset id, split, revision, row indices). Needs the dataset in the local HF cache (no download in tests: they
+    replace this function)."""
+    from vlmhall.data import pope  # imported here: the other figures do not need the datasets package
+
+    man = pd.read_csv(manifest_csv, dtype=str, keep_default_na=False)
+    want = set(keys)
+    sel = man[[(s, q) in want for s, q in zip(man["split"], man["question_id"], strict=True)]]
+    if len(sel) != len(want):
+        raise FigureInputError(f"{_display(manifest_csv)} has {len(sel)} of the {len(want)} selected questions")
+    ds = pope.load_pope_split()
+    images = {(r["split"], r["question_id"]): r["image"] for r in pope.iter_records(sel, ds)}
+    record = {"dataset": pope.DATASET_ID, "hf_split": pope.DATASET_SPLIT, "revision": pope.dataset_revision(ds),
+              "loader": "vlmhall.data.pope.iter_records", "manifest": _display(manifest_csv),
+              "row_index": {f"{s}/{q}": int(i) for s, q, i in zip(sel["split"], sel["question_id"], sel["row_index"],
+                                                                  strict=True)}}
+    return images, record
+
+
+def load_qualitative_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    """QUAL_MODEL's run_rq1 rows (<results>/<model>/rq1/rows.csv and rows.meta.json, manifest QUAL_MANIFEST), the
+    examples by QUAL_RULE and their images (pope_images, through the frozen manifest)."""
+    out = FigureInputs()
+    m = QUAL_MODEL
+    if m not in models:
+        return out
+    csv = results_root / m / "rq1" / QUAL_ROWS
+    meta_path = csv.with_suffix(".meta.json")
+    missing = [_display(p) for p in (csv, meta_path) if not p.exists()]
+    if missing:
+        out.skipped[m] = f"no run_rq1 output ({', '.join(missing)} not found)"
+        return out
+    where = _display(csv)
+    try:
+        rows = pd.read_csv(csv, dtype=str, keep_default_na=False, usecols=list(QUAL_COLUMNS))
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError, ValueError) as e:
+        raise FigureInputError(f"{where} is not a readable run_rq1 rows CSV: {e}") from e
+    try:
+        rows["p_yes"] = pd.to_numeric(rows["p_yes"], errors="raise").astype(float)
+    except (ValueError, TypeError) as e:
+        raise FigureInputError(f"{where}: column 'p_yes' is not numeric ({e})") from e
+    meta = read_summary(meta_path)
+    man = meta.get("manifest") if isinstance(meta.get("manifest"), dict) else {}
+    if man.get("name") != QUAL_MANIFEST:
+        raise FigureInputError(f"{_display(meta_path)} is for manifest {man.get('name')!r}, expected {QUAL_MANIFEST!r}")
+    checkpoints = sorted(set(rows["model"]))
+    notes: list[str] = []
+    not_reportable = meta.get("limit") is not None
+    if not_reportable:
+        notes.append(f"{m}: run_rq1 ran with --limit {meta['limit']} (not reportable)")
+    if checkpoints != [OUR_CHECKPOINTS[m]]:
+        notes.append(f"{m}: rows are for checkpoint(s) {checkpoints}, expected {OUR_CHECKPOINTS[m]!r}")
+    frozen = PROJECT_ROOT / "manifests" / f"{QUAL_MANIFEST}.csv"
+    frozen_sha = _frozen_manifest_sha256(frozen)
+    if frozen_sha is None:
+        raise FigureInputError(f"{_display(frozen)} not found (the images are loaded through it)")
+    if man.get("sha256") != frozen_sha:
+        notes.append(f"{m}: {_display(meta_path)} manifest sha256 differs from {_display(frozen)}")
+    fp, tp = select_qualitative(rows, QUAL_CF, where)
+    images, pixels = pope_images(frozen, [(e.split, e.question_id) for e in (fp, tp)])
+    files = [InputFile(m, QUAL_MANIFEST, "run_rq1_rows", csv, sha256_file(csv)),
+             InputFile(m, QUAL_MANIFEST, "meta", meta_path, sha256_file(meta_path)),
+             InputFile(m, QUAL_MANIFEST, "pope_manifest", frozen, frozen_sha)]
+    table = pd.DataFrame([e.record() for e in (fp, tp)])
+    out.tables[m] = QualModel(model=m, manifest=QUAL_MANIFEST, kind="run_rq1_rows", table=table,
+                              checkpoint=checkpoints[0] if checkpoints else "", not_reportable=not_reportable,
+                              files=files, manifest_sha256=man.get("sha256"), notes=notes, examples=[fp, tp],
+                              images={e.role: images[(e.split, e.question_id)] for e in (fp, tp)}, pixels=pixels)
+    return out
+
+
+def render_slide_qualitative(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
+    """The motivation example (QUAL_RULE): the POPE image (left) and qwen's p(yes) for the FP and the TP question on
+    it, under the original image and with the image removed (bars, values as written to 3 decimals; dashed line:
+    the yes/no boundary p(yes) = 0.5). Artists carry gid '<fig>|<role>|<model>|<condition>' and '<fig>|image'."""
+    (t,) = inputs.tables.values()
+    assert isinstance(t, QualModel)
+    fp, tp = t.examples
+    fig = Figure(figsize=SLIDE_QUAL_SIZE_IN, layout="constrained")
+    ax_img, ax = fig.subplots(1, 2, width_ratios=[1.0, 1.0])
+    ax_img.imshow(np.asarray(t.images["FP"].convert("RGB"))).set_gid(f"{spec.fig_id}|image")
+    ax_img.set_axis_off()
+    height = 0.36
+    conds = ("original", QUAL_CF)
+    for i, e in enumerate((fp, tp)):  # FP on top; one horizontal bar per condition, its value at the bar's end
+        for j, cond in enumerate(conds):
+            v = e.p_yes if cond == "original" else e.p_yes_cf
+            y = (1 - i) + (0.5 - j) * height
+            bar = ax.barh([y], [v], height=height * 0.92, color=QUAL_COLORS[cond], edgecolor="0.25", linewidth=1.0)
+            bar.patches[0].set_gid(f"{spec.fig_id}|{e.role}|{t.model}|{cond}")
+            ax.text(v + 0.02, y, f"{v:.3f}", ha="left", va="center", fontsize=SLIDE_MIN_FONT_PT, zorder=3,
+                    bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.0}).set_gid(
+                f"{spec.fig_id}|{e.role}|{t.model}|{cond}|label")
+    ax.axvline(0.5, color="0.35", linewidth=1.2, linestyle="--", zorder=0).set_gid(f"{spec.fig_id}|boundary")
+    ax.set_xlim(0.0, 1.32)
+    ax.set_xticks([0.0, 0.5, 1.0])
+    ax.set_xlabel(f"{t.model} p(yes)")
+    ax.set_yticks([1, 0], [f"{question_object(e.question)}?\n{'absent' if e.role == 'FP' else 'present'}: {e.role}"
+                           for e in (fp, tp)])
+    ax.set_ylim(-0.55, 1.55)
+    ax.tick_params(axis="y", length=0)
+    handles = [Patch(facecolor=QUAL_COLORS[c], edgecolor="0.25", label=QUAL_LABELS[c]) for c in conds]
+    legend = fig.legend(handles=handles, loc="outside upper center", ncols=2, frameon=False,
+                        title=slide_header(inputs, spec) or None, title_fontsize=SLIDE_MIN_FONT_PT)
+    if inputs.not_reportable or inputs.skipped:
+        legend.get_title().set_color(FLAG_COLOR)
+    vals = "; ".join(f"{e.role} {e.split} question_id {e.question_id} '{e.question}' (truth {e.gt_answer}, answer "
+                     f"{e.pred_answer}): p(yes) {e.p_yes!r} original, {e.p_yes_cf!r} {QUAL_CF}" for e in (fp, tp))
+    caption = (f"Qualitative example for the motivation slide, chosen by rule, not by hand: {QUAL_RULE}. Image "
+               f"{fp.image_id}. Bars: {t.model} p(yes) at the first answer position (logit scoring) with the original "
+               f"image and with the image removed ({QUAL_CF}); labels to 3 decimals; dashed line p(yes) = 0.5. "
+               f"Values as written in {_input_name(t)}: {vals}. One example illustrates the raw FP vs TP contrast; "
+               "after margin matching only a small reliance gap remains (rq1_confidence_matched). Pixels: "
+               f"{QUAL_D4_NOTE}.")
+    record = {"selection_rule": QUAL_RULE, "examples": [e.record() for e in (fp, tp)], "pixels": t.pixels,
+              "d4_note": QUAL_D4_NOTE,
+              "slide": {"figsize_in": list(SLIDE_QUAL_SIZE_IN), "slide_box_in": list(SLIDE_QUAL_BOX_IN),
+                        "min_font_pt": SLIDE_MIN_FONT_PT,
+                        "placed_scale": min(b / s for b, s in zip(SLIDE_QUAL_BOX_IN, SLIDE_QUAL_SIZE_IN,
+                                                                  strict=True))}}
+    return Rendered(fig, _p34_caption_tail(caption, inputs, spec), [], record)
+
+
 def slide_specs() -> tuple[FigureSpec, ...]:
     """The slide versions (B7), rendered under SLIDE_STYLE; same loaders and inputs as their report figures."""
     return (
@@ -2745,6 +2964,13 @@ def slide_specs() -> tuple[FigureSpec, ...]:
                    manifest=POPE_MANIFEST_TEXT, models=MODELS, table="detector_final", load=load_per_model_inputs,
                    render=render_slide_rq3, select={"test_set": "pope_h3a_test"},
                    source=P34_SOURCES["detector_final"], style=SLIDE_STYLE),
+        FigureSpec(fig_id="slide_qualitative", kind="slide_qualitative",
+                   description="qualitative example (B13, motivation slide): a POPE image with qwen's p(yes) for a "
+                               "hallucinated 'yes' (FP) and a correct 'yes' (TP) on it, original vs image removed; "
+                               "selected by rule: " + QUAL_RULE + "; pixels: " + QUAL_D4_NOTE,
+                   manifest=QUAL_MANIFEST, models=(QUAL_MODEL,), table="run_rq1_rows",
+                   load=load_qualitative_inputs, render=render_slide_qualitative, source="run_rq1",
+                   style=SLIDE_STYLE),
     )
 
 

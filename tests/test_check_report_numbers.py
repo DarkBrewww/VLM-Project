@@ -193,3 +193,87 @@ def test_cli_passes_and_writes_json(tmp_path: Path, capsys: pytest.CaptureFixtur
 def test_cli_missing_file_exits_2(tmp_path: Path) -> None:
     src, res = _write(tmp_path, "x")
     assert crn.main(["--src", str(tmp_path / "nope.md"), "--results", str(res)]) == 2
+
+
+# ------------------------------------------------------------------------------------------------- LaTeX (.tex)
+
+TEX_SAMPLE = r"""\documentclass[12pt]{article}
+\usepackage{graphicx} % preamble 0.123
+\addtolength{\textwidth}{1in}
+\begin{document}
+\section{Results}
+\label{sec:3} Accuracy 0.86 (Table~\ref{tab:7}, Figure~\ref{fig:2}, Section~3) \cite[p.~5]{Smith_2013}.
+FP flip 0.57 \vspace{-2.5pt} \hspace*{4pt} \texttt{--limit 31} \verb|0.777| % comment 0.999
+\begin{table}[h] \begin{tabular}{p{2.5cm}|c} 0.86 & $p<0.0045$ \\[2pt] \end{tabular}\end{table}
+\includegraphics[width=0.4\linewidth]{fig9} \begin{minipage}[t]{0.48\textwidth} x \end{minipage}
+\url{http://x.org/a%201} \href{http://y.org/12}{n 9000} pope\_full\_9000 \setlength{\tabcolsep}{4pt}
+\bibliography{bibliography/sample}{} \bibliographystyle{plain} \eqref{eq:5} \citep[see][p.~9]{a1}
+\end{document}
+0.555 after the end
+"""
+
+
+def _tex_tokens(text: str) -> list[str]:
+    return [t.text for t in crn.extract_numbers(text, tex=True)]
+
+
+def test_mask_tex_keeps_offsets_and_lines() -> None:
+    masked = crn.mask_tex(TEX_SAMPLE)
+    assert len(masked) == len(TEX_SAMPLE)
+    assert [i for i, c in enumerate(masked) if c == "\n"] == [i for i, c in enumerate(TEX_SAMPLE) if c == "\n"]
+
+
+def test_tex_checks_prose_and_math_only() -> None:
+    # preamble, comments, labels, refs, cites (+ options), lengths, \texttt, \verb, \url, \href target, tabular spec,
+    # figure options, \linewidth factors, \bibliography and everything after \end{document} are masked
+    assert _tex_tokens(TEX_SAMPLE) == ["0.86", "0.57", "0.86", "0.0045", "9000"]
+
+
+def test_tex_percent_and_escapes() -> None:
+    toks = crn.extract_numbers(r"\begin{document}" "\n" r"a 86\% b 0.86\,\% c 50~\% d 7 \% e 1500\_split" "\n",
+                               tex=True)
+    assert [(t.text, t.percent) for t in toks] == [("86", True), ("0.86", True), ("50", True), ("7", True)]
+    # without \begin{document} the whole text is body; ~ is a space, so "Table~2" is a table reference
+    assert _tex_tokens("Table~2 and Fig.~3 show 0.42 on Oct~27, 2026") == ["0.42"]
+
+
+def test_tex_comment_needs_unescaped_percent() -> None:
+    assert _tex_tokens(r"0.25\% here % 0.75 hidden" "\n" r"\\% 0.5 hidden after a line break" "\n") == ["0.25"]
+    assert crn.mask_tex_comments("a % b\n" r"\verb|%| c 0.1" "\n") == "a    \n" + " " * 8 + " c 0.1\n"
+
+
+def test_tex_verbatim_env_and_texttt_nested_braces() -> None:
+    text = r"\begin{verbatim}" "\n0.11 % not a comment\n" r"\end{verbatim}" "\n" r"\texttt{f{0.22}} 0.33" "\n"
+    assert _tex_tokens(text) == ["0.33"]
+
+
+def test_tex_const_macro_masked_like_texttt() -> None:
+    # \const{...} prints a non-result constant in the normal font; the checker masks it exactly like \texttt{...}
+    text = (r"\begin{document}" "\n" r"p(yes) = \const{0.5}, \const{95\%} CIs on \const{448$\times$448}, "
+            r"$p=\const{0.25}$ \const{f{0.22}} 0.33 \texttt{0.44} 0.66" "\n")
+    assert _tex_tokens(text) == ["0.33", "0.66"]
+    assert _tex_tokens(text.replace(r"\const", r"\texttt")) == _tex_tokens(text)
+    assert len(crn.mask_tex(text)) == len(text)
+    # a longer control word that starts with "const" is not the macro: its argument stays prose
+    assert _tex_tokens(r"\constant{0.77} 0.88") == ["0.77", "0.88"]
+
+
+def test_tex_placeholders_outside_comments() -> None:
+    text = r"\begin{document}" "\nx [PENDING: llava] % [PENDING: hidden]\n"
+    assert [p.text for p in crn.find_placeholders(text, tex=True)] == ["[PENDING: llava]"]
+
+
+def test_markdown_unchanged_by_tex_rules() -> None:
+    assert _tokens(r"a `0.5` b \label{x} 0.75 % 0.25" "\n") == ["0.75", "0.25"]  # Markdown: \label and % are prose
+
+
+def test_cli_tex_flags_unregistered_number(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    res = tmp_path / "RESULTS.md"
+    res.write_text(RESULTS_MD, encoding="utf-8")
+    src = tmp_path / "main.tex"
+    src.write_text(TEX_SAMPLE, encoding="utf-8")
+    rc = crn.main(["--src", str(src), "--results", str(res)])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert out.count("UNMATCHED") == 2  # 0.57 and 0.0045; 0.86 rounds 0.8598..., 9000 is registered
+    assert f"UNMATCHED {src.as_posix()}:7:9: 0.57" in out and "0.0045" in out

@@ -671,3 +671,57 @@ Verification on 2026-11-23: `pytest -q` gives 1155 passed and 1 skipped; `ruff c
 2. The team records the video (script.pdf, "Recording plan").
 3. Owners revise their paper sections (reports/final/paper/) by Dec 1, one pull request each. After any change: rebuild, run the number check, and keep the paper at 8 pages or fewer.
 4. Submit paper.pdf, the video and the code by Dec 10.
+
+## 2026-11-30: Buffer phase, round 5 (course submission format)
+
+**What changed:** the course announcement of Nov 30 set a new format. Due Dec 11 (extended), and every member submits:
+1. the report in the course LaTeX template (fixed headings, 6-8 pages, PDF named LastName_FirstName_SBUID.pdf);
+2. the code as a zip;
+3. a deck of about 5-6 slides with set content;
+4. a 5-7 minute video.
+
+The midterm grading feedback also asked for slides with less text and qualitative examples. The 8-page Markdown paper and the 12-slide 10:00 deck are superseded.
+
+**Deliverables:**
+- **Report.** `reports/final/final_report.pdf` is built from `reports/final/latex/main.tex` and `bibliography/references.bib` (B14).
+  - It has the template's 8 headings, unchanged and in order.
+  - Figures: a TikZ method figure, a qualitative example, and the RQ1 raw vs margin-matched figure. Table: the RQ4 results.
+  - RQ2 now reports the margin-matched knockout with its caveat. This comes from Adwait's PR #3.
+  - It is 8 pages including references, compiled on Overleaf (TeX Live 2026) with 0 warnings.
+  - `final_report_overleaf.zip` is the matching Overleaf project, which is also in the user's Overleaf account.
+- **Deck and script.** `reports/final/slides.pptx` has 6 slides at 6:00 (B13). Speakers: Manush on slides 1-2, Adwait on 3-4, Vignesh on 5-6.
+  - Slide 1 shows a qualitative POPE example picked by a fixed rule; its numbers are in the last row of RESULTS.md.
+  - Slide 3 covers the midterm roadblocks: each roadblock, its fix and the outcome.
+  - `reports/final/script.pdf` holds the narration, estimated at 5:47.
+- **Code.** `scripts/make_code_zip.py` builds the code zip (B12). `scripts/build_latex_report.py` builds the Overleaf zip, the PDF when a TeX engine is installed, and the meta. `check_report_numbers.py` now reads `.tex` files, treating `\texttt{}` and `\const{}` as non-result constants.
+
+**Requirements:**
+- D3: met. check_report_numbers on latex/main.tex, slides.md, script.md, report.md and paper.md: 5164 tokens, 0 unmatched.
+- D4: met. Every figure comes from make_figures.py. The qualitative figure's pixels come from the POPE dataset through the frozen manifest, as noted in the manifest. The report figure files are unchanged.
+- R2.5: met. It is stated in the report (Section 3.4) and in the slide 4 notes.
+- D2: report, code and deck ready. The video is still to be recorded.
+
+**Verification:** pytest 1248 passed, 1 skipped; ruff clean.
+
+**Incidents:** none.
+- The v1 Overleaf compile had 2 font warnings (`\textbackslash` in `\texttt`). They were fixed in v2 as a normal review step.
+
+**Deviations from the plan:**
+- The report is compiled on Overleaf through the browser, because there is no local TeX engine. The user approved a Tectonic fallback, which was not needed.
+- The B13 example was added at the user's request, after the midterm feedback.
+
+**Schedule:** 11 days to the Dec 11 deadline.
+
+**Known limitations:**
+- Page 8 of the report is full, so any added text needs an equal cut.
+- In the report, Table 1 and Figure 3 float a page after their first mention.
+- The code zip leaves out the results/ files over 2 MB (per-row files; ZIP_CONTENTS.md lists them).
+- The qualitative figure needs `results/qwen/rq1/rows.csv` and the POPE dataset to regenerate.
+- llava has no VCD/PAI on AMBER.
+- Two citations are still to be confirmed (Geva et al. 2023, the logit lens).
+- Every text is lead-written.
+
+**Recommended next step:**
+1. Each speaker rehearses their slides once with a timer, then the team records the video from script.pdf. The final video must be 5:00-7:00.
+2. Teammates read the report. Any edit goes into `reports/final/latex/main.tex` (or the Overleaf project, then copied back), followed by the number check and a recompile at 8 pages or fewer.
+3. Each member renames the report PDF to LastName_FirstName_SBUID.pdf and submits the report, the code zip, the slides and the video by Dec 11, 11:59 PM.

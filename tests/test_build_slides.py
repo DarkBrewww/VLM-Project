@@ -1,6 +1,8 @@
-"""scripts/build_slides.py B9 theme: directives (Kind, Section, Footer, Callout, Flow), timing from the notes, layout
-of callout / flow rows and text-only slides, style checks, minus and model-colour typesetting, and the final deck
-reports/final/slides.md (10:00 recorded video). Tiny generated images; no network or GPU."""
+"""scripts/build_slides.py B9 theme: directives (Kind, Section, Footer, Callout, Flow, Columns), timing from the notes,
+layout of callout / flow rows (stacked flow rows, cards linked under flow steps, cards in the text column next to
+pictures, cards on the title slide) and text-only slides, style checks, minus and model-colour typesetting, and the
+final deck reports/final/slides.md (B13: 6 slides, 5-7 minute recorded video). Tiny generated images; no network or
+GPU."""
 
 from __future__ import annotations
 
@@ -125,6 +127,9 @@ def test_automatic_kind_needs_no_directive() -> None:
     ("Callout: 0.5 | label | gpt", "Callout model 'gpt' is not one of"),
     ("Flow: only one step", "Flow needs at least 2"),
     ("Flow: a -> -> b", "Flow needs at least 2"),
+    ("Columns: only", "Columns needs at least 2"),
+    ("Columns: a | | b", "Columns needs at least 2"),
+    ("Columns: a | b", "Columns has 2 headings but the Flow rows have 0 steps"),  # no Flow
 ])
 def test_malformed_directives_raise_with_the_line(line: str, message: str) -> None:
     with pytest.raises(bs.SlideSourceError, match=message) as e:
@@ -132,9 +137,31 @@ def test_malformed_directives_raise_with_the_line(line: str, message: str) -> No
     assert "line 3" in str(e.value)
 
 
-def test_a_second_flow_line_is_an_error() -> None:
-    with pytest.raises(bs.SlideSourceError, match="at most one Flow"):
-        bs.parse_slides("# T\nFlow: a -> b\nFlow: c -> d\n")
+def test_flow_lines_stack_rows_with_column_headings() -> None:
+    (s,) = bs.parse_slides("# T\nColumns: Problem | Fix | Result\nFlow: a -> b -> c\nFlow: **d:** x -> e -> f\n")
+    assert s.flows == [["a", "b", "c"], ["**d:** x", "e", "f"]] and s.flow == ["a", "b", "c"]
+    assert s.columns == ["Problem", "Fix", "Result"] and s.slide_kind == "content" and not s.linked
+    assert bs.body_words(s) == 10  # six steps (seven words) and three headings
+
+
+@pytest.mark.parametrize(("src", "message", "line"), [
+    ("# T\nFlow: a -> b\nFlow: c -> d -> e\n", r"same number of steps \(2\), got 3", "line 3"),
+    ("# T\nFlow: a -> b\nColumns: x | y | z\n", "Columns has 3 headings but the Flow rows have 2", "line 3"),
+    ("# T\nFlow: a -> b\nColumns: x | y\nColumns: x | y\n", "at most one Columns", "line 4"),
+])
+def test_flow_rows_and_columns_must_line_up(src: str, message: str, line: str) -> None:
+    with pytest.raises(bs.SlideSourceError, match=message) as e:
+        bs.parse_slides(src)
+    assert line in str(e.value)
+
+
+def test_linked_needs_one_flow_row_and_one_card_per_step() -> None:
+    cards = "".join(f"Callout: RQ{i} | q{i}\n" for i in (1, 2, 3))
+    (linked,) = bs.parse_slides(f"# T\nFlow: a -> b -> c\n{cards}")
+    assert linked.linked
+    (fewer,) = bs.parse_slides("# T\nFlow: a -> b -> c\nCallout: 1 | one\n")
+    (rows,) = bs.parse_slides(f"# T\nFlow: a -> b -> c\nFlow: d -> e -> f\n{cards}")
+    assert not fewer.linked and not rows.linked
 
 
 def test_directives_inside_code_fences_and_notes_stay_text() -> None:
@@ -220,17 +247,88 @@ def _inside(inner: tuple[int, ...], outer: tuple[int, ...]) -> bool:
             and inner[1] + inner[3] <= outer[1] + outer[3])
 
 
+def _body() -> tuple[int, int, int, int]:
+    return (bs.MARGIN, bs.BODY_TOP, bs.SLIDE_W - 2 * bs.MARGIN, bs.BODY_BOTTOM - bs.BODY_TOP)
+
+
 def test_plan_layout_puts_rows_on_top_of_text_and_pictures() -> None:
-    body = (bs.MARGIN, bs.BODY_TOP, bs.SLIDE_W - 2 * bs.MARGIN, bs.BODY_BOTTOM - bs.BODY_TOP)
-    s = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "x" * 300)] * 3, [("a.png", 1)],
-                     callouts=[bs.Callout("1", "one"), bs.Callout("2", "two")], flow=["a", "b"])
+    body = _body()
+    s = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "x" * 300)] * 3, [("a.png", 1)], flows=[["a", "b", "c"]])
     lay = bs.plan_layout(s, [(700, 550)])
-    assert lay.flow is not None and lay.callouts is not None and lay.text is not None
-    assert lay.flow[1] == bs.BODY_TOP and lay.callouts[1] == lay.flow[1] + lay.flow[3] + bs.GAP
-    below = lay.callouts[1] + lay.callouts[3] + bs.GAP
+    assert lay.flow is not None and lay.callouts is None and lay.text is not None and not lay.linked
+    assert lay.flow[1] == bs.BODY_TOP
+    below = lay.flow[1] + lay.flow[3] + bs.GAP
     assert lay.text[1] == below and lay.images[0][1] >= below and lay.text[2] == int(body[2] * bs.TEXT_COLUMN)
-    for box in (lay.flow, lay.callouts, lay.text, *lay.images):
+    for box in (lay.flow, lay.text, *lay.images):
         assert _inside(box, body)
+    no_pic = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "x")], callouts=[bs.Callout("1", "one")], flows=[["a", "b"]])
+    rows = bs.plan_layout(no_pic, [])  # without pictures the cards are a full-width row under the flow
+    assert rows.callouts[1] == rows.flow[1] + rows.flow[3] + bs.GAP and rows.callouts[2] == body[2]
+
+
+def test_plan_layout_puts_callouts_in_the_text_column_next_to_pictures() -> None:
+    body = _body()
+    s = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "x" * 100)] * 3, [("a.png", 1)],
+                     callouts=[bs.Callout("0.948", "detector AUROC", "qwen"), bs.Callout("0.849", "confidence")])
+    lay = bs.plan_layout(s, [(710, 550)])
+    col_w = int(body[2] * bs.TEXT_COLUMN)
+    assert lay.callouts == (bs.MARGIN, bs.BODY_TOP, col_w, bs.callout_height(s.callouts, col_w))
+    assert lay.text[1] == lay.callouts[1] + lay.callouts[3] + bs.GAP and lay.text[2] == col_w
+    assert lay.text[1] + lay.text[3] == bs.BODY_BOTTOM
+    pic = lay.images[0]
+    assert pic[0] >= bs.MARGIN + col_w + bs.GAP and round(pic[3] / EMU_PER_IN, 2) == 5.54  # full body height
+    for box in (lay.callouts, lay.text, pic):
+        assert _inside(box, body)
+
+
+def test_plan_layout_links_cards_under_the_flow_steps() -> None:
+    body = _body()
+    steps = ["Image + question", "One forward pass", "Yes/no logits at the first answer position", "Answer"]
+    s = bs.SlideSpec(1, 1, "t", [bs.Block("bullet", "short")], flows=[steps],
+                     callouts=[bs.Callout(f"RQ{i}", "word " * 6) for i in range(1, 5)])
+    lay = bs.plan_layout(s, [])
+    assert lay.linked and lay.callouts[1] == lay.flow[1] + lay.flow[3] + bs.LINK_GAP
+    bw = bs.flow_box_width(4, body[2])
+    assert lay.callouts[3] == bs.callout_height(s.callouts, body[2], bw)
+    assert lay.text[1] == lay.callouts[1] + lay.callouts[3] + bs.GAP
+    places = bs.flow_columns(4, bs.MARGIN, body[2])
+    assert places[0] == (bs.MARGIN, bw) and places[-1][0] + bw <= bs.MARGIN + body[2]
+    assert all(b[0] - (a[0] + a[1]) == bs.FLOW_ARROW_W + 2 * bs.FLOW_ARROW_GAP
+               for a, b in zip(places, places[1:], strict=False))
+    for box in (lay.flow, lay.callouts, lay.text):
+        assert _inside(box, body)
+
+
+def test_flow_block_height_stacks_rows_and_headings() -> None:
+    w = bs.SLIDE_W - 2 * bs.MARGIN
+    row = ["a", "b", "c"]
+    one = bs.flow_block_height([row], [], w)
+    assert one == bs.flow_height(row, w) == bs.FLOW_MIN_H and bs.flow_block_height([], ["x", "y", "z"], w) == 0
+    assert bs.flow_block_height([row] * 4, [], w) == 4 * one + 3 * bs.GAP
+    head = bs.columns_height(["Problem", "Fix", "Result"], w)
+    assert head > 0 and bs.columns_height([], w) == 0
+    want = 4 * one + 3 * bs.GAP + head + bs.COLUMN_GAP
+    assert bs.flow_block_height([row] * 4, ["Problem", "Fix", "Result"], w) == want
+
+
+def test_title_slide_boxes_make_room_for_callouts() -> None:
+    plain = bs.title_slide_boxes(bs.SlideSpec(1, 1, "T", [bs.Block("text", "s")], kind="title"))
+    assert set(plain) == {"title", "rule", "text"}  # unchanged without callouts
+    spec = bs.SlideSpec(1, 1, "T", [bs.Block("text", "s")], kind="title",
+                        callouts=[bs.Callout(f"RQ{i}", "a short question?") for i in range(1, 5)])
+    boxes = bs.title_slide_boxes(spec)
+    cards, text, title = boxes["callouts"], boxes["text"], boxes["title"]
+    assert cards[1] + cards[3] == bs.BODY_BOTTOM and text[1] + text[3] == cards[1] - bs.GAP
+    assert title[1] < plain["title"][1] and boxes["rule"][1] < text[1] < cards[1]
+    pic = bs.SlideSpec(1, 1, "T", [bs.Block("text", "s")], [("q.png", 1)], kind="title", callouts=spec.callouts)
+    boxes = bs.title_slide_boxes(pic)  # a picture: text in the left column, the picture right, cards below both
+    text, area, cards = boxes["text"], boxes["pictures"], boxes["callouts"]
+    width = bs.SLIDE_W - 2 * bs.MARGIN
+    assert text[2] == int(width * bs.TEXT_COLUMN) and area[0] == text[0] + text[2] + bs.GAP
+    assert area[0] + area[2] == bs.MARGIN + width and text[1] == area[1] == bs.TITLE_PIC_BAND
+    assert text[1] + text[3] == area[1] + area[3] == cards[1] - bs.GAP and boxes["rule"][1] < text[1]
+    alone = bs.title_slide_boxes(bs.SlideSpec(1, 1, "T", [], [("q.png", 1)], kind="title"))
+    assert "callouts" not in alone and alone["pictures"][1] + alone["pictures"][3] == bs.BODY_BOTTOM
 
 
 def test_plan_layout_centres_a_slide_without_pictures() -> None:
@@ -334,9 +432,61 @@ def test_build_logs_lint_and_rejects_malformed_directives(tmp_path: Path) -> Non
     assert bs.main(["--src", str(src), "--out", str(bad)]) == 2 and not bad.exists()
 
 
+def test_build_renders_flow_rows_linked_cards_and_title_cards(tmp_path: Path) -> None:
+    _png(tmp_path / "figures" / "tall.png", (710, 550))
+    _png(tmp_path / "figures" / "wide.png", (2130, 1080))
+    src = tmp_path / "s.md"
+    src.write_text(
+        "Kind: title\n# Deck\n\nSubtitle\n\n![](figures/wide.png)\n\nCallout: RQ1 | first question\n"
+        "Callout: RQ2 | second question\n\n---\n\n"
+        "# Method\n\nFlow: Image -> Pass -> Logits\nCallout: RQ1 | a\nCallout: RQ2 | b\nCallout: RQ3 | c\n\n"
+        "- note\n\n---\n\n"
+        "# Roadblocks\n\nColumns: Problem | Fix | Result\nFlow: **p1:** x -> f1 -> r1\nFlow: p2 -> f2 -> r2\n\n---\n\n"
+        "# Results\n\nCallout: 0.948 | AUROC | qwen\n\n![](figures/tall.png)\n\n- one\n",
+        encoding="utf-8")
+    out = tmp_path / "s.pptx"
+    assert bs.main(["--src", str(src), "--out", str(out), "--root", str(tmp_path)]) == 0
+    title, method, roads, results = Presentation(str(out)).slides
+    autos = [sh for sh in title.shapes if sh.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE]
+    cards = [sh for sh in autos if sh.has_text_frame and sh.text_frame.text.startswith("RQ")]
+    assert [c.text_frame.text for c in cards] == ["RQ1\nfirst question", "RQ2\nsecond question"]
+    assert all(c.top + c.height == bs.BODY_BOTTOM for c in cards)  # the card row at the bottom of the title slide
+    (tpic,) = [sh for sh in title.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+    (sub,) = [sh for sh in title.shapes if sh.has_text_frame and sh.text_frame.text == "Subtitle"]
+    assert sub.left + sub.width < tpic.left and tpic.top + tpic.height <= min(c.top for c in cards)
+    shapes = [sh for sh in method.shapes if sh.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE]
+    boxes = [sh for sh in shapes if sh.auto_shape_type == MSO_SHAPE.ROUNDED_RECTANGLE]
+    downs = [sh for sh in shapes if sh.auto_shape_type == MSO_SHAPE.DOWN_ARROW]
+    linked = [sh for sh in shapes if sh.has_text_frame and sh.text_frame.text.startswith("RQ")]
+    assert len(boxes) == 3 and len(downs) == 3 and len(linked) == 3
+    for box, down, card in zip(boxes, downs, linked, strict=True):  # card and arrow under their step
+        assert card.left == box.left and card.width == box.width and card.top > box.top + box.height
+        assert abs((down.left + down.width / 2) - (box.left + box.width / 2)) <= 1
+        assert box.top + box.height <= down.top and down.top + down.height <= card.top
+    shapes = [sh for sh in roads.shapes if sh.shape_type == MSO_SHAPE_TYPE.AUTO_SHAPE]
+    boxes = [sh for sh in shapes if sh.auto_shape_type == MSO_SHAPE.ROUNDED_RECTANGLE]
+    assert [b.text_frame.text for b in boxes] == ["p1: x", "f1", "r1", "p2", "f2", "r2"]
+    assert len([sh for sh in shapes if sh.auto_shape_type == MSO_SHAPE.RIGHT_ARROW]) == 4
+    assert [b.left for b in boxes[:3]] == [b.left for b in boxes[3:]] and boxes[3].top > boxes[0].top
+    heads = [sh for sh in roads.shapes if sh.has_text_frame and sh.text_frame.text in ("Problem", "Fix", "Result")]
+    assert len(heads) == 3 and all(h.top + h.height <= boxes[0].top for h in heads)
+    assert all(r.font.size >= Pt(18) and r.font.bold for h in heads for p in h.text_frame.paragraphs for r in p.runs)
+    (pic,) = [sh for sh in results.shapes if sh.shape_type == MSO_SHAPE_TYPE.PICTURE]
+    (card,) = [sh for sh in results.shapes if sh.has_text_frame and sh.text_frame.text.startswith("0.948")]
+    assert card.left + card.width < pic.left and round(pic.height / EMU_PER_IN, 2) == 5.54  # card in the column
+    meta = json.loads((tmp_path / "s.meta.json").read_text(encoding="utf-8"))
+    assert meta["lint"] == [] and [s["flow_rows"] for s in meta["slides"]] == [0, 1, 2, 0]
+    assert len(meta["slides"][0]["picture_boxes_in"]) == 1 and meta["slides"][0]["n_images"] == 1
+    assert [s["n_columns"] for s in meta["slides"]] == [0, 0, 3, 0]
+    assert meta["slides"][1]["linked"] and not meta["slides"][3]["linked"]
+    assert meta["slides"][3]["callout_box_in"][2] < meta["slides"][3]["picture_boxes_in"][0][0]
+
+
 # ------------------------------------------------------------------------------------------------- the final deck
 
-SPEAKER_ORDER = ["Manush", "Adwait", "Vignesh"]
+# B13 (course format, 2026-11-30): 6 slides for a 5-7 minute recorded video, in this order
+SPEAKERS = ["Manush", "Manush", "Adwait", "Adwait", "Vignesh", "Vignesh"]
+SECTIONS = ["", "Method", "Midterm roadblocks", "Final results I", "Final results II", "Conclusion and future scope"]
 
 
 @pytest.fixture(scope="module")
@@ -344,33 +494,45 @@ def final() -> list[Any]:
     return bs.parse_slides(DECK.read_text(encoding="utf-8"))
 
 
-def test_final_deck_timing_fits_the_10_minute_video(final: list[Any]) -> None:
+def test_final_deck_timing_fits_the_5_to_7_minute_video(final: list[Any]) -> None:
     rep = bs.timing_report(final)
     assert rep is not None and rep["problems"] == []
-    assert rep["total_s"] <= 600 and rep["total"] == "9:30"  # 9:30 of slides + 0:30 slack
-    assert rep["n_timed"] == len(final) and 10 <= len(final) <= 12  # every slide is timed; no Q&A or backup slides
-    for s in final:  # every slide's notes start with the Time and Speaker lines
+    assert len(final) == 6 and rep["n_timed"] == 6  # every slide is timed; no Q&A or backup slides
+    assert 300 <= rep["total_s"] <= 420 and rep["total"] == "6:00"  # planned 6:00 inside 5:00-7:00
+    for s in final:  # every slide's notes start with the Time and Speaker lines, then the spoken text and Details
         first, second = s.notes.splitlines()[:2]
         assert first.startswith("Time: ") and second.startswith("Speaker: ") and "(proposed)" not in second
-    speakers = [bs.parse_timing(s.notes).speaker for s in final]
-    order = list(dict.fromkeys(speakers))
-    assert order == SPEAKER_ORDER and speakers == sorted(speakers, key=order.index)  # one block per speaker
-    for name in SPEAKER_ORDER:  # about 3:10 each
-        assert abs(rep["speakers"][name]["seconds"] - 190) <= 20
+        assert "\nDetails:\n" in s.notes and not s.notes.splitlines()[2].startswith("Details:")
+    assert [bs.parse_timing(s.notes).speaker for s in final] == SPEAKERS
+    assert bs.parse_timing(final[1].notes).seconds <= 45  # method slide: 30-45 s
 
 
 def test_final_deck_structure_and_style(final: list[Any]) -> None:
-    assert final[0].is_title_slide and "`CSE 590`" in DECK.read_text(encoding="utf-8")
-    assert all(s.slide_kind == "content" and s.section for s in final[1:])
-    closing = final[-1]
-    targets = " ".join(c.label for c in closing.callouts)
-    assert "reports/final/paper.pdf" in targets and "reports/final/report.pdf" in targets
-    assert "repository" in targets
-    rq2 = [s for s in final if s.section.startswith("RQ2")]
-    assert any("descriptive" in b.text and "causal claim" in b.text for s in rq2 for b in s.blocks)  # R2.5
+    title = final[0]
+    assert title.is_title_slide and "`CSE 590`" in DECK.read_text(encoding="utf-8")
+    assert [c.value for c in title.callouts] == ["RQ1", "RQ2", "RQ3", "RQ4"]  # the four questions, short form
+    assert [src for src, _ in title.images] == ["figures/slide_qualitative.png"]  # the qualitative example
+    assert all(s.slide_kind == "content" for s in final[1:])
+    assert [s.section.split(" · ")[0] for s in final[1:]] == SECTIONS[1:]
+    method = final[1]  # one diagram: the pipeline with one card per research question under its step
+    assert method.linked and len(method.flow) == 4
+    assert [c.value for c in method.callouts] == ["RQ1", "RQ2", "RQ3", "RQ4"]
+    roadblocks = final[2]  # 3-4 roadblocks, each with what we did and its outcome
+    assert 3 <= len(roadblocks.flows) <= 4 and len(roadblocks.columns) == 3 and not roadblocks.images
+    results1, results2 = final[3], final[4]
+    assert results1.images == [("figures/slide_rq1.png", results1.images[0][1])]
+    rq2 = " ".join(b.text for b in results1.blocks)
+    assert "descriptive" in rq2 and "causal" in rq2 and "matched" in rq2 and "lowest-margin" in rq2  # R2.5, caveat
+    assert results2.images[0][0] == "figures/slide_rq4.png" and len(results2.callouts) == 1  # figure + a callout
+    assert bs.MAX_WORDS_WITH_PICTURE <= 28  # about 25 words of slide text next to a figure (midterm feedback)
+    for s in (results1, results2):
+        assert bs.n_bullets(s) <= 2, s.title
+    closing = " ".join(b.text for b in final[-1].blocks)
+    assert "reports/final/report.pdf" in closing and "code" in closing.lower()
+    assert any(b.kind == "heading" and "Future" in b.text for b in final[-1].blocks)
     for s in final[1:]:
         assert bs.n_bullets(s) <= 3, s.title
-        assert len(s.images) <= 1 and not (s.images and s.callouts), s.title  # the figure or one card row
+        assert len(s.images) <= 1, s.title
         if s.images:
             assert bs.body_words(s) <= bs.MAX_WORDS_WITH_PICTURE, s.title
             (src, _), = s.images
@@ -387,7 +549,13 @@ def test_final_deck_renders_without_style_warnings(final: list[Any]) -> None:
     bs.build_deck(final, paths, facts=facts)
     assert [m for s, f in zip(final, facts, strict=True) for m in bs.lint_slide(s, f)] == []
     for s, f in zip(final, facts, strict=True):
+        assert f["text_fits"] and f["title_one_line"], s.title
         if s.slide_kind == "content":
-            assert f["text_pt"] >= 18 and f["title_pt"] >= bs.TITLE_MIN_SIZE
-        for box in f.get("picture_boxes_in", []):  # every slide figure fills the picture box (scale >= 1)
-            assert box[2] >= 6.2 and box[3] >= 5.0
+            assert (f["text_pt"] is None or f["text_pt"] >= 18) and f["title_pt"] >= bs.TITLE_MIN_SIZE
+        boxes = f.get("picture_boxes_in", [])
+        if s.slide_kind == "content":
+            for box in boxes:  # every slide figure fills the picture box (scale >= 1)
+                assert box[2] >= 6.2 and box[3] >= 5.0
+        else:  # the qualitative example (make_figures SLIDE_QUAL_SIZE_IN 7.1 x 3.6 in) at a scale >= 1
+            (box,) = boxes
+            assert box[2] >= 7.1 and box[3] >= 3.6
