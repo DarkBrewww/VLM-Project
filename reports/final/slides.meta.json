@@ -4,14 +4,14 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "9c120337271c2a581991988e5c5c35bb97dc27dfdd9386df998b71c5a1ef45b9"
+    "sha256": "e7d9a8f6dd38a3bf73435ff0029cae000df15b1c3c071933cae96332f17362ce"
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "9e29f5bdebfe2ccea0a2c7f0575b8edfd8684dc7b99d874973ea9d35fd4bc0ce",
+    "sha256": "9f9975e166fcfccf05a4185058bf79f2f7bbcd6f002de4bae9fad3c217aac499",
     "n_slides": 12
   },
-  "commit_note": "commit 41a0259de11b + uncommitted changes",
+  "commit_note": "commit 2525e68ae70d",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
@@ -156,7 +156,7 @@
     {
       "index": 6,
       "line": 108,
-      "title": "For hallucinations, the knockout effect changes sign with depth",
+      "title": "Knockout moves hallucinated and correct \"yes\" answers alike",
       "kind": "content",
       "section": "RQ2 \u00b7 Layers",
       "n_blocks": 3,
@@ -170,7 +170,7 @@
       "speaker": "Adwait",
       "text_pt": 24,
       "text_fits": true,
-      "title_pt": 25,
+      "title_pt": 27,
       "title_one_line": true,
       "picture_boxes_in": [
         [
@@ -180,7 +180,7 @@
           5.539
         ]
       ],
-      "words": 40,
+      "words": 38,
       "bullets": 3,
       "n_pictures": 1
     },
@@ -380,7 +380,7 @@
       "src": "figures/slide_rq2_fp.png",
       "line": 113,
       "path": "figures/slide_rq2_fp.png",
-      "sha256": "f4e1d5d96de6d90627e002ef30cc85df2e43392092115bc1e4cecda8ee14a4b7",
+      "sha256": "f6b8302c85f7e0530eb20e92e6c0279a3c443604cf6f28165e9b12abdd5b9dae",
       "d4": {
         "manifest": "figures/manifest.json",
         "figure_id": "slide_rq2_fp",
@@ -521,8 +521,8 @@
   },
   "lint": [],
   "env": {
-    "python": "3.12.10",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
     "python-pptx": "1.0.2",
     "pillow": "12.3.0"
   },
@@ -534,11 +534,11 @@
     "--out",
     "reports/final/slides.pptx"
   ],
-  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "41a0259de11be60305b343072266cb165844d450",
-  "git_dirty": true,
-  "git_dirty_paths": 2,
-  "started_at_utc": "2026-11-26T18:49:19+00:00",
-  "written_at_utc": "2026-11-26T18:49:19+00:00"
+  "git_commit": "2525e68ae70dd1098ad68b97e81348f565fc5550",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-12-01T01:25:39+00:00",
+  "written_at_utc": "2026-12-01T01:25:39+00:00"
 }
