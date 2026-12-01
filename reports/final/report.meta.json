@@ -4,12 +4,12 @@
   "dtype": null,
   "source": {
     "path": null,
-    "sha256": "1b7ef81b91c88cc995d6e8ed6241861e660b1dfdf45e5ad1d594d90b2c0ea415"
+    "sha256": "59a094030bf73058a893eca086eed77e2076b241fb28fdcaaf3634ae7b79058c"
   },
   "sources": [
     {
       "path": "reports/final/sections/00_front.md",
-      "sha256": "d0a21743456cf7ef05a987de87239dbe6a94bb54f8d0e4c0bd468278fe787f86"
+      "sha256": "b22bf3de1cdb027811d860e51f9a5684696783f8747357be16fb4407acc1161c"
     },
     {
       "path": "reports/final/sections/01_introduction.md",
@@ -29,7 +29,7 @@
     },
     {
       "path": "reports/final/sections/05_rq2.md",
-      "sha256": "a4891eb95ca3e5e918a084aa5628de3bd14bb7103da2c43886ddc8f104299f60"
+      "sha256": "e518081ca89479490966c97c0b5e82986d4eed72d6b73c96c7398af37709326e"
     },
     {
       "path": "reports/final/sections/06_benchmarks.md",
@@ -45,11 +45,11 @@
     },
     {
       "path": "reports/final/sections/09_discussion_limitations.md",
-      "sha256": "48d3e89794e7f2b531a0be8c909005a8e24c19e32e7bcecc9773a1dd703fd103"
+      "sha256": "6c636d5b622846ecef3c97e5f07f0ac7c8e2c501c80714725de90f87549a0ad9"
     },
     {
       "path": "reports/final/sections/10_conclusion.md",
-      "sha256": "44517fcbbf87f94e784d202e68fad2a370dcb7ee24abaf2ddaf5b7c5eeb05555"
+      "sha256": "0f136d103c89d16f89ff9c617f0d700702f44111763e93188547e3413cde0dc1"
     },
     {
       "path": "reports/final/sections/12_references.md",
@@ -58,16 +58,16 @@
   ],
   "assembled": {
     "path": "reports/final/report.md",
-    "sha256": "1b7ef81b91c88cc995d6e8ed6241861e660b1dfdf45e5ad1d594d90b2c0ea415",
+    "sha256": "59a094030bf73058a893eca086eed77e2076b241fb28fdcaaf3634ae7b79058c",
     "images_repointed": 0
   },
   "out": {
     "path": "reports/final/report.pdf",
-    "sha256": "8281fa4c4adc9629cd6e893db3a2bc62fd4356be7077cea241af511a5b33a6c6",
-    "pages": 58
+    "sha256": "4fb310407fb993df97b31ce99f3e7fa7ba984002c1600bce807f9e3a654f4870",
+    "pages": 59
   },
   "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
-  "footer": "commit 697d92969276",
+  "footer": "commit 1d8a5490bfc5",
   "limit": null,
   "image_root": ".",
   "images": [
@@ -181,7 +181,7 @@
     },
     {
       "src": "figures/rq2_attention_fp_vs_tp.png",
-      "line": 108,
+      "line": 116,
       "path": "figures/rq2_attention_fp_vs_tp.png",
       "sha256": "0387bc0eb08947953d21a6dc27467f8a169fe4d12a69b66990e3f61d26e3b3c9",
       "d4": {
@@ -236,12 +236,12 @@
     -54,
     -64
   ],
-  "empty_box_fills_removed": 5786,
+  "empty_box_fills_removed": 5885,
   "env": {
-    "python": "3.12.10",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
     "markdown-pdf": "1.13.3",
-    "pymupdf": "2.0"
+    "pymupdf": "2.2"
   },
   "command": "scripts/build_report.py --src reports/final/sections/00_front.md reports/final/sections/01_introduction.md reports/final/sections/02_related_work.md reports/final/sections/03_setup.md reports/final/sections/04_rq1.md reports/final/sections/05_rq2.md reports/final/sections/06_benchmarks.md reports/final/sections/07_rq3.md reports/final/sections/08_rq4.md reports/final/sections/09_discussion_limitations.md reports/final/sections/10_conclusion.md reports/final/sections/12_references.md --assembled reports/final/report.md --out reports/final/report.pdf",
   "argv": [
@@ -264,11 +264,11 @@
     "--out",
     "reports/final/report.pdf"
   ],
-  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "697d92969276fa9bd31f221c2f5f22ae8b4ba697",
+  "git_commit": "1d8a5490bfc51527db0076398d8846cd206fec5c",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-24T17:00:21+00:00",
-  "written_at_utc": "2026-11-24T17:00:25+00:00"
+  "started_at_utc": "2026-12-01T01:25:26+00:00",
+  "written_at_utc": "2026-12-01T01:25:29+00:00"
 }

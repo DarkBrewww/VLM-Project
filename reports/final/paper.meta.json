@@ -4,7 +4,7 @@
   "dtype": null,
   "source": {
     "path": null,
-    "sha256": "927633bcd2dbb5b4254cca97be775c5877e5c2d3e01c3f80a03109d16e66e09e"
+    "sha256": "2369c1ffda9c9aa9f44f3b8442bcdf2e97fb01774114ff26eff59c8263b3222f"
   },
   "sources": [
     {
@@ -29,7 +29,7 @@
     },
     {
       "path": "reports/final/paper/05_rq2.md",
-      "sha256": "d6dd05c2e8772d668b668305517e07d7537231fc64483a04d434b3e3bde9a992"
+      "sha256": "a84e7cdb7ee896074cd30ed9a34cee809cbb1bc3cf6461ccaf99bc6586ee33c7"
     },
     {
       "path": "reports/final/paper/06_rq3.md",
@@ -41,7 +41,7 @@
     },
     {
       "path": "reports/final/paper/08_discussion_conclusion.md",
-      "sha256": "7db513773a1c08ff4078ee70e4568249a7ed186c840b9722111919bc9d2f7703"
+      "sha256": "2e3788aacf6bf2e60f99d9f7f0b30f76d615825e5eed93f1be88c41e0c866839"
     },
     {
       "path": "reports/final/paper/09_references.md",
@@ -50,16 +50,16 @@
   ],
   "assembled": {
     "path": "reports/final/paper.md",
-    "sha256": "927633bcd2dbb5b4254cca97be775c5877e5c2d3e01c3f80a03109d16e66e09e",
+    "sha256": "2369c1ffda9c9aa9f44f3b8442bcdf2e97fb01774114ff26eff59c8263b3222f",
     "images_repointed": 0
   },
   "out": {
     "path": "reports/final/paper.pdf",
-    "sha256": "2640087444518f255570eb51750ec422e936302dfa513d92851b62561e714882",
+    "sha256": "98bc4da8d7a27ffff7d38b4db5920a7178a0c40ec860d1ffad14f982a7f569b2",
     "pages": 8
   },
   "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
-  "footer": "commit d421bd6b9fbe",
+  "footer": "commit a15ed2f1051c",
   "limit": null,
   "image_root": ".",
   "images": [
@@ -110,10 +110,10 @@
   ],
   "empty_box_fills_removed": 25,
   "env": {
-    "python": "3.12.10",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
     "markdown-pdf": "1.13.3",
-    "pymupdf": "2.0"
+    "pymupdf": "2.2"
   },
   "command": "scripts/build_report.py --src reports/final/paper/00_front.md reports/final/paper/01_introduction.md reports/final/paper/02_related_work.md reports/final/paper/03_setup.md reports/final/paper/04_rq1.md reports/final/paper/05_rq2.md reports/final/paper/06_rq3.md reports/final/paper/07_rq4.md reports/final/paper/08_discussion_conclusion.md reports/final/paper/09_references.md --assembled reports/final/paper.md --out reports/final/paper.pdf",
   "argv": [
@@ -134,11 +134,11 @@
     "--out",
     "reports/final/paper.pdf"
   ],
-  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "d421bd6b9fbee0abf8105a3561583036e5e2e370",
+  "git_commit": "a15ed2f1051ceda4ef4a3348de29cecf0490eec8",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-24T16:59:45+00:00",
-  "written_at_utc": "2026-11-24T16:59:46+00:00"
+  "started_at_utc": "2026-12-01T01:25:23+00:00",
+  "written_at_utc": "2026-12-01T01:25:24+00:00"
 }

@@ -185,6 +185,13 @@ RQ2_CROSS = "rq2_cross_model.json"
 RQ2_FILES: dict[str, str] = {"rq2_band": "rq2_band.csv", "rq2_knockout": "rq2_knockout_by_layer.csv",
                              "rq2_attention": "rq2_attention_by_layer.csv",
                              "rq2_contrasts": "rq2_contrasts_by_layer.csv"}
+# scripts/analyze_rq2_margin_matched.py output (same <model>/rq2/ folder), read by the slide_rq2_fp figure
+RQ2_MATCHED_FILE = "rq2_margin_matched_{manifest}.csv"
+RQ2_MATCHED_META = "rq2_margin_matched_{manifest}.meta.json"
+RQ2_MATCHED_METRIC = "gap_shift"
+RQ2_MATCHED_COLUMNS: tuple[str, ...] = ("model", "manifest", "layer", "metric", "n_fp", "n_tp", "fp_mean", "tp_mean",
+                                        "matched_diff", "matched_ci_lo", "matched_ci_hi", "matched_ci_excludes_0",
+                                        "n_boot", "resampling", "n_bins")
 RQ2_BAND_COLUMNS: tuple[str, ...] = ("layer", "rel_depth_start", "rel_depth_end", rq2.DROP, "drop_ci_lo", "drop_ci_hi",
                                      "n", "n_clusters", "n_fp", "ci_excludes_0", "at_least_fraction_of_max",
                                      "in_band", "max_drop", "threshold", "fraction")
@@ -890,6 +897,64 @@ def load_rq2_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec)
     found = sorted({t.manifest for t in out.tables.values()})
     if len(found) > 1:
         out.notes.append(f"models come from different manifests {found}: their questions and FP / TP sets differ")
+    return out
+
+
+def read_rq2_matched(path: Path, t: RQ2Model) -> pd.DataFrame:
+    """The gap_shift rows of an analyze_rq2_margin_matched CSV for model table `t`, one per layer, columns checked."""
+    where = _display(path)
+    try:
+        df = pd.read_csv(path)
+    except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as e:
+        raise FigureInputError(f"{where} is not a readable CSV: {e}") from e
+    missing = [c for c in RQ2_MATCHED_COLUMNS if c not in df.columns]
+    if missing:
+        raise FigureInputError(f"{where} lacks column(s) {missing} (expected analyze_rq2_margin_matched output)")
+    for col, want in (("model", t.model), ("manifest", t.manifest)):
+        got = sorted(set(df[col].astype(str)))
+        if got != [want]:
+            raise FigureInputError(f"{where} holds {col}(s) {got}, expected {want!r}")
+    df = df[df["metric"].astype(str) == RQ2_MATCHED_METRIC].copy()
+    for c in ("n_fp", "n_tp", "fp_mean", "tp_mean", "matched_diff", "matched_ci_lo", "matched_ci_hi"):
+        try:
+            df[c] = pd.to_numeric(df[c], errors="raise").astype(float)
+        except (ValueError, TypeError) as e:
+            raise FigureInputError(f"{where}: column {c!r} is not numeric ({e})") from e
+    df["matched_ci_excludes_0"] = parse_bool_column(df["matched_ci_excludes_0"], where, "matched_ci_excludes_0")
+    df = int_layers(df, t.n_layers, where)
+    if df["layer"].duplicated().any() or len(df) != t.n_layers:
+        raise FigureInputError(f"{where}: expected one {RQ2_MATCHED_METRIC} row per layer 0..{t.n_layers - 1}, "
+                               f"found {len(df)} rows")
+    return df.sort_values("layer").reset_index(drop=True)
+
+
+def load_rq2_matched_inputs(results_root: Path, models: Sequence[str], spec: FigureSpec) -> FigureInputs:
+    """load_rq2_inputs plus each model's analyze_rq2_margin_matched gap_shift table (frames["rq2_margin_matched"]).
+    A model without that output keeps its panel without curves and makes the figure not reportable; so do a matched
+    run with --limit and FP / TP counts that differ from analyze_rq2's (they label the same rows)."""
+    out = load_rq2_inputs(results_root, models, spec)
+    for m, t in _rq2_tables(out).items():
+        d = results_root / m / RQ2_EXPERIMENT
+        path = d / RQ2_MATCHED_FILE.format(manifest=t.manifest)
+        if not path.exists():
+            t.notes.append(f"{m}: no analyze_rq2_margin_matched output ({_display(path)} not found; not reportable)")
+            t.not_reportable = True
+            continue
+        df = read_rq2_matched(path, t)
+        counts = t.summary["outcome_counts"]
+        if set(df["n_fp"]) != {float(counts[RQ2_FP])} or set(df["n_tp"]) != {float(counts[RQ2_TP])}:
+            t.notes.append(f"{m}: {_display(path)} FP / TP counts differ from {RQ2_SUMMARY} (not reportable)")
+            t.not_reportable = True
+        meta_path = d / RQ2_MATCHED_META.format(manifest=t.manifest)
+        if meta_path.exists():
+            meta = read_summary(meta_path)
+            if meta.get("limit") is not None:
+                t.notes.append(f"{m}: analyze_rq2_margin_matched ran with --limit {meta['limit']} (not reportable)")
+                t.not_reportable = True
+            out.extra_files.append(InputFile(m, t.manifest, "rq2_margin_matched_meta", meta_path,
+                                             sha256_file(meta_path)))
+        t.frames["rq2_margin_matched"] = df
+        out.extra_files.append(InputFile(m, t.manifest, "rq2_margin_matched", path, sha256_file(path)))
     return out
 
 
@@ -2477,54 +2542,71 @@ def render_slide_rq2_depth(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
 
 
 def render_slide_rq2_fp(inputs: FigureInputs, spec: FigureSpec) -> Rendered:
-    """Slide version of rq2_knockout_fp_vs_tp (the RQ2 FP slide): per model one panel with the knockout drop per layer
-    for FP (model colour, solid) and TP (grey, dashed) with CI bands, as analyze_rq2 wrote them. The FP - TP panels
-    and the band columns stay in rq2_knockout_fp_vs_tp."""
+    """The RQ2 FP slide: per model one panel with the mean yes-no gap shift under knockout per layer for FP (model
+    colour, solid) and TP (grey, dashed) "yes" answers, from analyze_rq2_margin_matched (fp_mean, tp_mean as written;
+    the file has no per-group CIs), and a marker above each layer where the margin-matched FP - TP gap shift has a
+    95% CI excluding 0. The drop curves (log p(gt)) stay in rq2_knockout_fp_vs_tp."""
     tables = _rq2_tables(inputs)
-    resampling, n_boot = _rq2_boot_text(tables)
     fig = Figure(figsize=SLIDE_RQ2_FP_SIZE_IN, layout="constrained")
-    axes = fig.subplots(len(tables), 1, squeeze=False)[:, 0]
+    axes = fig.subplots(len(tables), 1, squeeze=False, sharex=False)[:, 0]
     notes: list[str] = []
     listing: list[str] = []
+    boot: set[str] = set()
     for ax, (m, t) in zip(axes, tables.items(), strict=True):
         layers = np.arange(t.n_layers)
-        d = t.frames["rq2_knockout"]
+        counts = t.summary["outcome_counts"]
         ax.axhline(0.0, color="0.55", linewidth=1.2, zorder=1)
-        ns: dict[str, str] = {}
-        for g in (RQ2_FP, RQ2_TP):
-            st = RQ2_GROUP_STYLES[g]
-            v = layer_values(d[d["group"] == g], t.n_layers, (rq2.DROP, "drop_ci_lo", "drop_ci_hi"))
-            a, b = slide_curve(ax, layers, v[rq2.DROP], v["drop_ci_lo"], v["drop_ci_hi"],
-                               MODEL_COLORS[m] if g == RQ2_FP else TP_COLOR, f"{spec.fig_id}|{m}|{g}",
-                               linestyle=st["linestyle"], marker=st["marker"], open_marker=st["open_marker"],
-                               alpha=st["alpha"])
-            ns[g] = group_n(d, g)
-            if np.isfinite(v[rq2.DROP]).any():
-                notes += _rq2_curve_notes(f"{m} {g}", a, b, _rq2_input(t, "rq2_knockout"))
-            else:
-                notes.append(f"{m}: no {g} questions with a value ({g} n = {ns[g]}): {g} curve not drawn")
-        listing.append(f"{m}: n_{RQ2_FP} = {ns[RQ2_FP]}, n_{RQ2_TP} = {ns[RQ2_TP]}")
-        ax.set_title(f"{m}: {RQ2_FP} n = {ns[RQ2_FP]}, {RQ2_TP} n = {ns[RQ2_TP]}", loc="left")
+        d = t.frames.get("rq2_margin_matched")
+        title = f"{m}: {RQ2_FP} n = {counts[RQ2_FP]}, {RQ2_TP} n = {counts[RQ2_TP]}"
+        if d is None:
+            notes.append(f"{m}: no margin-matched gap_shift table: curves not drawn")
+        else:
+            nan = np.full(t.n_layers, np.nan)
+            for g, col in ((RQ2_FP, "fp_mean"), (RQ2_TP, "tp_mean")):
+                st = RQ2_GROUP_STYLES[g]
+                v = d[col].to_numpy(dtype=float)
+                a, _ = slide_curve(ax, layers, v, nan, nan, MODEL_COLORS[m] if g == RQ2_FP else TP_COLOR,
+                                   f"{spec.fig_id}|{m}|{g}", linestyle=st["linestyle"], marker=st["marker"],
+                                   open_marker=st["open_marker"])
+                if a:
+                    notes.append(f"{m} {g}: {a} layer value(s) without an estimate are not drawn")
+            sig = d.loc[d["matched_ci_excludes_0"], "layer"].to_numpy(dtype=float)
+            vals = np.concatenate([d["fp_mean"].to_numpy(dtype=float), d["tp_mean"].to_numpy(dtype=float), [0.0]])
+            vals = vals[np.isfinite(vals)]
+            span = float(vals.max() - vals.min()) or 1.0
+            ax.set_ylim(float(vals.min()) - 0.15 * span, float(vals.max()) + 0.35 * span)  # headroom for markers
+            if len(sig):
+                ax.plot(sig, np.full_like(sig, 0.9), transform=ax.get_xaxis_transform(), linestyle="none",
+                        marker="v", markersize=SLIDE_CURVE_MARKER + 1, color="0.1",
+                        zorder=4)[0].set_gid(f"{spec.fig_id}|{m}|matched_sig")
+            title += f"; {len(sig)}/{t.n_layers} differ"
+            boot |= {f"{r}, n_boot={int(n)}, {int(b)} bins" for r, n, b in
+                     zip(d["resampling"], d["n_boot"], d["n_bins"], strict=True)}
+        listing.append(f"{m}: n_{RQ2_FP} = {counts[RQ2_FP]}, n_{RQ2_TP} = {counts[RQ2_TP]}")
+        ax.set_title(title, loc="left")
         layer_axis(ax, t.n_layers)
         ax.yaxis.set_major_locator(MaxNLocator(nbins=3))
     fig.supxlabel(SLIDE_FP_LAYER_LABEL)
-    fig.supylabel("drop in log p(correct) (nats)")
+    fig.supylabel("yes-no gap shift (logits)")
     handles = [Line2D([], [], color="0.15", linewidth=SLIDE_LINE_WIDTH, marker="o",
-                      markersize=SLIDE_CURVE_MARKER, label=f"{RQ2_FP} (model colour)"),
+                      markersize=SLIDE_CURVE_MARKER, label=RQ2_FP),
                Line2D([], [], color=TP_COLOR, linewidth=SLIDE_LINE_WIDTH, linestyle="--", marker="s",
                       markersize=SLIDE_CURVE_MARKER, markerfacecolor="white", label=RQ2_TP),
-               Patch(facecolor="0.6", alpha=0.35, linewidth=0, label="95% CI")]
+               Line2D([], [], color="0.1", linestyle="none", marker="v", markersize=SLIDE_CURVE_MARKER + 1,
+                      label=f"matched {RQ2_FP} − {RQ2_TP} ≠ 0")]
     legend = fig.legend(handles=handles, loc="outside upper center", ncols=len(handles), frameon=False,
                         handletextpad=0.4, columnspacing=1.2, title=slide_header(inputs, spec) or None,
                         title_fontsize=SLIDE_MIN_FONT_PT)
     if slide_header(inputs, spec):
         legend.get_title().set_color(FLAG_COLOR)
     caption = (
-        f"Slide version of rq2_knockout_fp_vs_tp (analyze_rq2): per model and LLM layer, the knockout drop (−mean Δ "
-        f"log p(gt) when the image-token keys are masked at one layer; positive = masking hurts the correct answer) "
-        f"for {RQ2_FP} (hallucinated 'yes', model colour) and {RQ2_TP} (grey, dashed) questions, groups from the "
-        f"model's own unmasked prediction; shaded: 95% percentile bootstrap CIs ({resampling}; n_boot={n_boot}). Not "
-        "margin-matched. The FP − TP differences are in rq2_knockout_fp_vs_tp. n per group and model (S3): "
+        "RQ2 FP slide (analyze_rq2_margin_matched): per model and LLM layer, the mean yes-no gap shift (masked minus "
+        "unmasked yes-no logit gap when the image-token keys are masked at one layer; negative = toward 'no') for "
+        f"{RQ2_FP} (hallucinated 'yes', model colour) and {RQ2_TP} (grey, dashed) questions, groups from the model's "
+        "own unmasked prediction, raw group means as written (no per-group CIs). Triangles ('k/L differ' in each panel "
+        "title): layers where the "
+        f"margin-matched {RQ2_FP} − {RQ2_TP} gap shift (quantile bins of the {RQ2_FP} unmasked gap) has a 95% CI "
+        f"excluding 0 ({'; '.join(sorted(boot)) or 'no matched table'}). n per group and model (S3): "
         + "; ".join(listing) + ".")
     return Rendered(fig, _rq2_caption_tail(caption, inputs), notes, {"slide": slide_record(SLIDE_RQ2_FP_SIZE_IN)})
 
@@ -2948,9 +3030,9 @@ def slide_specs() -> tuple[FigureSpec, ...]:
                    manifest=RQ2_NAME, models=MODELS, table="rq2_band", load=load_rq2_cross_inputs,
                    render=render_slide_rq2_depth, source="analyze_rq2", style=SLIDE_STYLE),
         FigureSpec(fig_id="slide_rq2_fp", kind="slide_rq2_fp",
-                   description="slide version of rq2_knockout_fp_vs_tp: knockout drop per layer for FP vs TP with CIs, "
-                               "one panel per model",
-                   manifest=RQ2_NAME, models=MODELS, table="rq2_knockout", load=load_rq2_inputs,
+                   description="RQ2 FP slide: mean yes-no gap shift under knockout per layer for FP vs TP, with the "
+                               "layers where the margin-matched FP - TP difference excludes 0, one panel per model",
+                   manifest=RQ2_NAME, models=MODELS, table="rq2_knockout", load=load_rq2_matched_inputs,
                    render=render_slide_rq2_fp, source="analyze_rq2", select={"metric": rq2.DROP}, style=SLIDE_STYLE),
         FigureSpec(fig_id="slide_bench", kind="slide_bench",
                    description="slide version of bench_baselines: greedy AMBER discriminative accuracy, AMBER "
