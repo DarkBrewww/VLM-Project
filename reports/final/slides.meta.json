@@ -8,10 +8,10 @@
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "9f9975e166fcfccf05a4185058bf79f2f7bbcd6f002de4bae9fad3c217aac499",
+    "sha256": "5e63b125c8d16494325be1226aeea47250f1905c822c908509f6a6d4a95e8ae0",
     "n_slides": 12
   },
-  "commit_note": "commit 2525e68ae70d",
+  "commit_note": "commit f6b0c9674e8c",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
@@ -536,9 +536,9 @@
   ],
   "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "2525e68ae70dd1098ad68b97e81348f565fc5550",
+  "git_commit": "f6b0c9674e8c56ce1e28b8ab4c66cdbf27de0632",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-01T01:25:39+00:00",
-  "written_at_utc": "2026-12-01T01:25:39+00:00"
+  "started_at_utc": "2026-12-01T01:25:46+00:00",
+  "written_at_utc": "2026-12-01T01:25:46+00:00"
 }
