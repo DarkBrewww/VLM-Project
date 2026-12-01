@@ -1753,7 +1753,7 @@
     {
       "id": "slide_rq2_fp",
       "kind": "slide_rq2_fp",
-      "description": "slide version of rq2_knockout_fp_vs_tp: knockout drop per layer for FP vs TP with CIs, one panel per model",
+      "description": "RQ2 FP slide: mean yes-no gap shift under knockout per layer for FP vs TP, with the layers where the margin-matched FP - TP difference excludes 0, one panel per model",
       "manifest": "pope_rq2_300",
       "models_expected": [
         "qwen",
@@ -1774,11 +1774,11 @@
       "files": {
         "png": {
           "name": "slide_rq2_fp.png",
-          "sha256": "f4e1d5d96de6d90627e002ef30cc85df2e43392092115bc1e4cecda8ee14a4b7"
+          "sha256": "f6b8302c85f7e0530eb20e92e6c0279a3c443604cf6f28165e9b12abdd5b9dae"
         },
         "pdf": {
           "name": "slide_rq2_fp.pdf",
-          "sha256": "cdd65101634d2d66110b91a453f10367a803767a6386b4b969cab3100dee4b5b"
+          "sha256": "63ccd4264552942b4b9d3f6b2207c53da6d673e162f7a606cc1c80d88f78cbfd"
         }
       },
       "inputs": [
@@ -1823,16 +1823,58 @@
           "kind": "rq2_knockout",
           "path": "results/llava/rq2/rq2_knockout_by_layer.csv",
           "sha256": "d0a9ab1054570cb4f72baa7fa4ede1806d8c49558689488f33652675958bc009"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_margin_matched_meta",
+          "path": "results/qwen/rq2/rq2_margin_matched_pope_rq2_300.meta.json",
+          "sha256": "1a51137cae55bf22c6f22327773893278ba14302e6bb68c8a3a61074cd377c04"
+        },
+        {
+          "model": "qwen",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_margin_matched",
+          "path": "results/qwen/rq2/rq2_margin_matched_pope_rq2_300.csv",
+          "sha256": "18a769c4bd02bac7f3c23e55bb0e3fd8860b0164ec39edaa3afa087ca5ec38b2"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_margin_matched_meta",
+          "path": "results/internvl/rq2/rq2_margin_matched_pope_rq2_300.meta.json",
+          "sha256": "5e2f5e358f739967f53f025a057c73a96eea81725a95ddfcb0d61a8d521368c4"
+        },
+        {
+          "model": "internvl",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_margin_matched",
+          "path": "results/internvl/rq2/rq2_margin_matched_pope_rq2_300.csv",
+          "sha256": "96955bc34bd53dcb5872b15915f42ab213eac747720225d0018c176b1db47055"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_margin_matched_meta",
+          "path": "results/llava/rq2/rq2_margin_matched_pope_rq2_300.meta.json",
+          "sha256": "01dfad32eb0e8724857a540e28cad042519a36b74ed457450f02bb2c140e3b24"
+        },
+        {
+          "model": "llava",
+          "manifest": "pope_rq2_300",
+          "kind": "rq2_margin_matched",
+          "path": "results/llava/rq2/rq2_margin_matched_pope_rq2_300.csv",
+          "sha256": "dcf7f794a4c7563c22f6aa44c0bbaa4d9b72d3fe929be628ed4310f9d8c55608"
         }
       ],
       "not_reportable": false,
-      "caption": "Slide version of rq2_knockout_fp_vs_tp (analyze_rq2): per model and LLM layer, the knockout drop (\u2212mean \u0394 log p(gt) when the image-token keys are masked at one layer; positive = masking hurts the correct answer) for FP (hallucinated 'yes', model colour) and TP (grey, dashed) questions, groups from the model's own unmasked prediction; shaded: 95% percentile bootstrap CIs (cluster:item_key; n_boot=1000). Not margin-matched. The FP \u2212 TP differences are in rq2_knockout_fp_vs_tp. n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115; llava: n_FP = 44, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
+      "caption": "RQ2 FP slide (analyze_rq2_margin_matched): per model and LLM layer, the mean yes-no gap shift (masked minus unmasked yes-no logit gap when the image-token keys are masked at one layer; negative = toward 'no') for FP (hallucinated 'yes', model colour) and TP (grey, dashed) questions, groups from the model's own unmasked prediction, raw group means as written (no per-group CIs). Triangles ('k/L differ' in each panel title): layers where the margin-matched FP \u2212 TP gap shift (quantile bins of the FP unmasked gap) has a 95% CI excluding 0 (cluster:item_key, n_boot=1000, 5 bins). n per group and model (S3): qwen: n_FP = 24, n_TP = 115; internvl: n_FP = 47, n_TP = 115; llava: n_FP = 44, n_TP = 115. SPEC R2.5: the per-layer attention mass (R2.1) is descriptive: it shows where the answer position attends, not whether the answer uses it. The knockout (R2.2) carries the causal claim: the drop in log p(gt) when the image-token keys are masked at one layer. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, internvl = OpenGVLab/InternVL3-2B-hf, llava = llava-hf/llava-1.5-7b-hf.",
       "notes": [],
-      "command": "scripts/make_figures.py --out figures",
+      "command": "scripts/make_figures.py --out /tmp/figs",
       "git": {
-        "git_commit": "df2f7e2a20c44bde7dce3f44f7c62d4eb8bf00a1",
+        "git_commit": "5b3c4ba28056f4fb779988f7ba51b4bba7bcc5d7",
         "git_dirty": true,
-        "git_dirty_paths": 8
+        "git_dirty_paths": 7
       },
       "slide": {
         "figsize_in": [

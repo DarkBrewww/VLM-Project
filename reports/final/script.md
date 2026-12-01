@@ -73,13 +73,13 @@ Thanks, Manush. RQ2 asks which layers pass the image to the answer. Attention ma
 
 The drop is small. The largest mean drop is 0.0113 nats for qwen, 0.0040 for internvl and 0.0043 for llava. The bars below mark each model's image-access band, the layers with a clear effect. All three bands meet only at relative depth 0.406 to 0.417. That is a thin overlap, not evidence of a shared stage. Attention maps are descriptive; the knockout carries the causal claim.
 
-## 6. For hallucinations, the knockout effect changes sign with depth
+## 6. Knockout moves hallucinated and correct "yes" answers alike
 
 Speaker: Adwait · Budget: `0:50` (clock `4:05` to `4:55`)
 
-Hallucinations tell a different story. The figure shows false positives per layer; open markers are correct "yes" answers. At some layers, masking the image lowers the probability of the correct "no". At qwen layer 8 it drops by 0.088: there, the image helped the model say no.
+Hallucinations look different at first. On the probability of the correct answer, the knockout effect on false positives is several times larger and changes sign with depth: at qwen layer 8 masking lowers it by 0.088, at internvl layer 16 it raises it by 0.414. But that probability barely moves for confident answers, so the size gap is mostly the metric.
 
-At other layers, masking raises it: by 0.414 at internvl layer 16 and 0.209 at llava layer 14. Those are the dips below zero: there, the image pushed toward the hallucinated "yes". Correct answers move the same way, but far less. These contrasts are not margin-matched, and the size gap is partly built into the metric. The sign pattern is the robust part.
+The figure shows the yes-no logit gap instead: filled markers are false positives, open squares correct "yes" answers. They move together. At internvl layer 16 the gap shifts by minus 0.51 logits for false positives and minus 0.63 for true positives. After margin matching, the two differ at only 3, 4 and 2 layers, the triangles, about what chance gives. Knockout moves hallucinated and correct "yes" answers alike.
 
 ## 7. Beyond POPE, caption length decides which model looks worst
 

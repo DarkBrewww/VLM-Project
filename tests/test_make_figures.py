@@ -423,6 +423,27 @@ def test_undefined_estimates_are_not_drawn_and_noted(mf: ModuleType, results: Pa
 # --------------------------------------------------------------------------- RQ2 figures (P2-5b)
 
 
+def write_rq2_matched(d: Path, model: str, seed: int) -> None:
+    """A synthetic analyze_rq2_margin_matched CSV for the analyze_rq2 output in `d` (its counts and layers): the
+    script needs TP in the FP margin bins, which the small synthetic RQ2 sets do not have."""
+    summary = json.loads((d / "summary.json").read_text(encoding="utf-8"))
+    counts, n_layers = summary["outcome_counts"], summary["n_layers"]
+    rng = np.random.default_rng(seed)
+    rows = []
+    for metric in ("gap_shift", "drop"):
+        for layer in range(n_layers):
+            fp, tp = rng.normal(0.0, 0.2, 2)
+            diff = fp - tp
+            lo, hi = (diff - 0.05, diff + 0.05) if layer % 3 == 0 else (diff - 1.0, diff + 1.0)
+            rows.append({"model": model, "manifest": summary["manifest_name"], "layer": layer, "metric": metric,
+                         "n_fp": counts["FP"], "n_tp": counts["TP"], "fp_mean": fp, "tp_mean": tp,
+                         "matched_diff": diff, "matched_ci_lo": lo, "matched_ci_hi": hi,
+                         "matched_ci_excludes_0": bool(lo > 0 or hi < 0), "n_boot": 1000,
+                         "resampling": "cluster:item_key", "n_bins": 5})
+    pd.DataFrame(rows).to_csv(d / f"rq2_margin_matched_{summary['manifest_name']}.csv", index=False,
+                              lineterminator="\n")
+
+
 @pytest.fixture(scope="module")
 def rq2_results(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
     """analyze_rq2 outputs of synthetic RQ2 rows on a manifest named pope_rq2_300. 'full': qwen and internvl complete
@@ -446,6 +467,8 @@ def rq2_results(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Path]:
                          f"internvl={none}", "--out", str(tmp / "full")]) == 0
     assert analyze.main(["--models", "internvl", "--manifest", str(mpath), "--rows", f"internvl={rows['internvl']}",
                          "--rq1-rows", f"internvl={none}", "--limit", "1", "--out", str(tmp / "degenerate")]) == 0
+    for m in ("qwen", "internvl"):  # the slide_rq2_fp input, next to the analyze_rq2 outputs
+        write_rq2_matched(tmp / "full" / m / "rq2", m, seed=len(m))
     return {"full": tmp / "full", "degenerate": tmp / "degenerate"}
 
 
@@ -1284,7 +1307,7 @@ def test_b9_slide_registry_entries(mf: ModuleType) -> None:
     assert list(specs) == SLIDE_IDS[2:] and all(s.style is mf.SLIDE_STYLE for s in specs.values())
     depth, fp, bench, rq3 = (specs[f] for f in SLIDE_IDS[2:])
     assert (depth.table, depth.load, depth.manifest) == ("rq2_band", mf.load_rq2_cross_inputs, "pope_rq2_300")
-    assert (fp.table, fp.load, fp.select) == ("rq2_knockout", mf.load_rq2_inputs, {"metric": rq2.DROP})
+    assert (fp.table, fp.load, fp.select) == ("rq2_knockout", mf.load_rq2_matched_inputs, {"metric": rq2.DROP})
     assert (bench.table, bench.load, bench.models) == ("bench_baselines", mf.load_shared_inputs, mf.MODELS)
     assert (rq3.table, rq3.load, rq3.select) == ("detector_final", mf.load_per_model_inputs,
                                                  {"test_set": "pope_h3a_test"})
@@ -1340,24 +1363,40 @@ def test_slide_rq2_depth_marks_the_three_family_overlap(mf: ModuleType, rq2_resu
     assert rendered.record["all_family_overlap"] == {"n_families_analysed": 3, "relative_depth": [list(want[0])]}
 
 
-def test_slide_rq2_fp_plots_fp_and_tp_curves(mf: ModuleType, rq2_results: dict[str, Path]) -> None:
+def test_slide_rq2_fp_plots_fp_and_tp_gap_shift(mf: ModuleType, rq2_results: dict[str, Path]) -> None:
     root = rq2_results["full"]
     inputs, rendered = _render_rq2_slide(mf, "slide_rq2_fp", root)
     fig = rendered.fig
     assert len(fig.axes) == len(inputs.tables) == 2  # one panel per drawn model
+    assert not inputs.not_reportable
     for ax, (m, t) in zip(fig.axes, inputs.tables.items(), strict=True):
-        ko = pd.read_csv(root / m / "rq2" / "rq2_knockout_by_layer.csv")
-        for g, color in (("FP", mf.MODEL_COLORS[m]), ("TP", mf.TP_COLOR)):
-            rows = ko[ko["group"] == g].sort_values("layer")
+        mm = pd.read_csv(root / m / "rq2" / "rq2_margin_matched_pope_rq2_300.csv")
+        mm = mm[mm["metric"] == "gap_shift"].sort_values("layer")
+        for g, col, color in (("FP", "fp_mean", mf.MODEL_COLORS[m]), ("TP", "tp_mean", mf.TP_COLOR)):
             (line,) = _gid_artists(fig, f"slide_rq2_fp|{m}|{g}|line")
-            np.testing.assert_allclose(line.get_xdata(), rows["layer"])
-            np.testing.assert_allclose(line.get_ydata(), rows["drop"], rtol=1e-12)  # as written
+            np.testing.assert_allclose(line.get_xdata(), mm["layer"])
+            np.testing.assert_allclose(line.get_ydata(), mm[col], rtol=1e-12)  # as written
             assert to_rgba(line.get_color()) == to_rgba(color)
+        sig = mm.loc[mm["matched_ci_excludes_0"].astype(str) == "True", "layer"].to_numpy(dtype=float)
+        marks = _gid_artists(fig, f"slide_rq2_fp|{m}|matched_sig")
+        if len(sig):
+            np.testing.assert_allclose(marks[0].get_xdata(), sig)
+        else:
+            assert not marks
         counts = t.summary["outcome_counts"]
-        assert ax.get_title(loc="left") == f"{m}: FP n = {counts['FP']}, TP n = {counts['TP']}"
+        assert ax.get_title(loc="left") == (f"{m}: FP n = {counts['FP']}, TP n = {counts['TP']}; "
+                                            f"{len(sig)}/{t.n_layers} differ")
     assert fig.get_supxlabel() == mf.SLIDE_FP_LAYER_LABEL
     assert "(S3): qwen: n_FP = 6, n_TP = 12; internvl: n_FP = 6, n_TP = 12" in rendered.caption
-    assert "Not margin-matched" in rendered.caption and rq2.R2_5_STATEMENT in rendered.caption
+    assert "margin-matched FP − TP gap shift" in rendered.caption and rq2.R2_5_STATEMENT in rendered.caption
+    kinds = {(f.model, f.kind) for f in inputs.files}
+    assert {("qwen", "rq2_margin_matched"), ("internvl", "rq2_margin_matched")} <= kinds
+
+
+def test_slide_rq2_fp_without_matched_output_is_not_reportable(mf: ModuleType, rq2_results: dict[str, Path]) -> None:
+    inputs, rendered = _render_rq2_slide(mf, "slide_rq2_fp", rq2_results["degenerate"])  # no matched output there
+    assert inputs.not_reportable and "no analyze_rq2_margin_matched output" in rendered.caption
+    assert not _gid_artists(rendered.fig, "slide_rq2_fp|internvl|FP|line")
 
 
 @pytest.mark.parametrize("fid", SLIDE_RQ2_IDS)
