@@ -738,3 +738,4 @@ The midterm grading feedback also asked for slides with less text and qualitativ
   - Looking_Without_Seeing_Video_Script.pdf.
   The duplicate neutral report copy was deleted at the user's request. Teammates copy the report and rename it to their own SBUID.
 - **Still open:** recording the video (5:00-7:00), each member's submission by Dec 11 11:59 PM, and the two citations to confirm.
+- **Later on 2026-11-30 (B15):** the submitted deck is now `reports/final/slides_submission.pptx`. It is built with `build_slides.py --no-notes`, has no speaker notes, and renders pixel-identical to `slides.pptx`, which keeps the notes for recording. The team records with PowerPoint's own recorder (Record tab) in a copy of the deck with notes, then exports a Full HD video with recorded timings and narrations. Manush's slides 1-2 are recorded: 1:36, 1920x1080.

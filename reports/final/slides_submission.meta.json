@@ -1,0 +1,342 @@
+{
+  "script": "scripts/build_slides.py",
+  "device": "cpu (document build; no model)",
+  "dtype": null,
+  "source": {
+    "path": "reports/final/slides.md",
+    "sha256": "4dd8f4ab35345305ace1549f9b15c00548c49f46c4c7b9069535de87b68ba27c"
+  },
+  "out": {
+    "path": "reports/final/slides_submission.pptx",
+    "sha256": "3ae6c6319ad08fe305714df06ed74a840924ad5f5648ca1fd096389e365e19aa",
+    "n_slides": 6
+  },
+  "commit_note": "commit 531767a3462a + uncommitted changes",
+  "limit": null,
+  "notes_written": false,
+  "image_root": ".",
+  "slide_size_in": [
+    13.33299978127734,
+    7.5
+  ],
+  "footer": "Looking Without Seeing \u00b7 CSE 590 final project",
+  "slides": [
+    {
+      "index": 1,
+      "line": 1,
+      "title": "Looking Without Seeing",
+      "kind": "title",
+      "section": "",
+      "n_blocks": 4,
+      "n_images": 1,
+      "n_callouts": 4,
+      "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
+      "has_notes": true,
+      "title_slide": true,
+      "time_s": 60,
+      "clock_end_s": 60,
+      "speaker": "Manush",
+      "text_pt": 26,
+      "text_fits": true,
+      "title_pt": 44,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.65,
+          7.15,
+          3.625
+        ]
+      ],
+      "words": 50,
+      "bullets": 0,
+      "n_pictures": 1
+    },
+    {
+      "index": 2,
+      "line": 33,
+      "title": "We score yes/no from logits, then change one step per question",
+      "kind": "content",
+      "section": "Method",
+      "n_blocks": 1,
+      "n_images": 0,
+      "n_callouts": 4,
+      "flow_steps": 4,
+      "flow_rows": 1,
+      "n_columns": 0,
+      "has_notes": true,
+      "title_slide": false,
+      "time_s": 45,
+      "clock_end_s": 105,
+      "speaker": "Manush",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 26,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "callout_box_in": [
+        0.5,
+        3.15,
+        12.333,
+        2.376
+      ],
+      "linked": true,
+      "words": 59,
+      "bullets": 1,
+      "n_pictures": 0
+    },
+    {
+      "index": 3,
+      "line": 57,
+      "title": "Every roadblock from our midterm now has a fix and a result",
+      "kind": "content",
+      "section": "Midterm roadblocks",
+      "n_blocks": 0,
+      "n_images": 0,
+      "n_callouts": 0,
+      "flow_steps": 3,
+      "flow_rows": 4,
+      "n_columns": 3,
+      "has_notes": true,
+      "title_slide": false,
+      "time_s": 60,
+      "clock_end_s": 165,
+      "speaker": "Adwait",
+      "text_pt": null,
+      "text_fits": true,
+      "title_pt": 27,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "callout_box_in": null,
+      "linked": false,
+      "words": 57,
+      "bullets": 0,
+      "n_pictures": 0
+    },
+    {
+      "index": 4,
+      "line": 79,
+      "title": "Most of the hallucination reliance gap is a margin effect",
+      "kind": "content",
+      "section": "Final results I \u00b7 RQ1 and RQ2",
+      "n_blocks": 2,
+      "n_images": 1,
+      "n_callouts": 0,
+      "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
+      "has_notes": true,
+      "title_slide": false,
+      "time_s": 70,
+      "clock_end_s": 235,
+      "speaker": "Adwait",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 28,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          6.13,
+          1.4,
+          6.256,
+          5.55
+        ]
+      ],
+      "callout_box_in": null,
+      "linked": false,
+      "words": 25,
+      "bullets": 2,
+      "n_pictures": 1
+    },
+    {
+      "index": 5,
+      "line": 100,
+      "title": "Neither fix beats greedy; a cheap detector finds unsure answers",
+      "kind": "content",
+      "section": "Final results II \u00b7 Benchmarks, RQ3, RQ4",
+      "n_blocks": 2,
+      "n_images": 1,
+      "n_callouts": 1,
+      "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
+      "has_notes": true,
+      "title_slide": false,
+      "time_s": 70,
+      "clock_end_s": 305,
+      "speaker": "Vignesh",
+      "text_pt": 24,
+      "text_fits": true,
+      "title_pt": 25,
+      "title_one_line": true,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.406,
+          7.15,
+          5.539
+        ]
+      ],
+      "callout_box_in": [
+        0.5,
+        1.4,
+        4.933,
+        1.709
+      ],
+      "linked": false,
+      "words": 28,
+      "bullets": 2,
+      "n_pictures": 1
+    },
+    {
+      "index": 6,
+      "line": 123,
+      "title": "A hallucinated \"yes\" is mainly an unsure answer",
+      "kind": "content",
+      "section": "Conclusion and future scope",
+      "n_blocks": 6,
+      "n_images": 0,
+      "n_callouts": 0,
+      "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
+      "has_notes": true,
+      "title_slide": false,
+      "time_s": 55,
+      "clock_end_s": 360,
+      "speaker": "Vignesh",
+      "text_pt": 28,
+      "text_fits": true,
+      "title_pt": 30,
+      "title_one_line": true,
+      "picture_boxes_in": [],
+      "callout_box_in": null,
+      "linked": false,
+      "words": 45,
+      "bullets": 3,
+      "n_pictures": 0
+    }
+  ],
+  "images": [
+    {
+      "slide": 1,
+      "src": "figures/slide_qualitative.png",
+      "line": 14,
+      "path": "figures/slide_qualitative.png",
+      "sha256": "4f320c6bc6dbb589ee5c99d25ecba2a87ed7f1712ec3ce237cc271c2eff69d5b",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "slide_qualitative",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 4,
+      "src": "figures/slide_rq1.png",
+      "line": 84,
+      "path": "figures/slide_rq1.png",
+      "sha256": "ad5aca3eadaceee870b0d8fbb81ea884f47c3bfd06772513b1780e04ed471472",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "slide_rq1",
+        "status": "ok"
+      }
+    },
+    {
+      "slide": 5,
+      "src": "figures/slide_rq4.png",
+      "line": 107,
+      "path": "figures/slide_rq4.png",
+      "sha256": "c1e0fd859ebd653ab208534fc697c876d2c693c9b2e21460a9cc32404c894fb0",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "slide_rq4",
+        "status": "ok"
+      }
+    }
+  ],
+  "d4_all_ok": true,
+  "timing": {
+    "total_s": 360,
+    "total": "6:00",
+    "n_timed": 6,
+    "speakers": {
+      "Manush": {
+        "seconds": 105,
+        "time": "1:45"
+      },
+      "Adwait": {
+        "seconds": 130,
+        "time": "2:10"
+      },
+      "Vignesh": {
+        "seconds": 125,
+        "time": "2:05"
+      }
+    },
+    "slides": [
+      {
+        "index": 1,
+        "time_s": 60,
+        "clock_end_s": 60,
+        "speaker": "Manush"
+      },
+      {
+        "index": 2,
+        "time_s": 45,
+        "clock_end_s": 105,
+        "speaker": "Manush"
+      },
+      {
+        "index": 3,
+        "time_s": 60,
+        "clock_end_s": 165,
+        "speaker": "Adwait"
+      },
+      {
+        "index": 4,
+        "time_s": 70,
+        "clock_end_s": 235,
+        "speaker": "Adwait"
+      },
+      {
+        "index": 5,
+        "time_s": 70,
+        "clock_end_s": 305,
+        "speaker": "Vignesh"
+      },
+      {
+        "index": 6,
+        "time_s": 55,
+        "clock_end_s": 360,
+        "speaker": "Vignesh"
+      }
+    ],
+    "problems": []
+  },
+  "lint": [],
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python-pptx": "1.0.2",
+    "pillow": "12.3.0"
+  },
+  "command": "scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides_submission.pptx --no-notes",
+  "argv": [
+    "scripts/build_slides.py",
+    "--src",
+    "reports/final/slides.md",
+    "--out",
+    "reports/final/slides_submission.pptx",
+    "--no-notes"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "531767a3462a1451a0d0437e27f9f2daa3705113",
+  "git_dirty": true,
+  "git_dirty_paths": 3,
+  "started_at_utc": "2026-12-01T02:44:42+00:00",
+  "written_at_utc": "2026-12-01T02:44:42+00:00"
+}

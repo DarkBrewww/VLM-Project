@@ -359,9 +359,10 @@ deferred).
 All of these are CPU-only. They read `results/` and load no model.
 
 The course submission is three files: the report `reports/final/final_report.pdf` (the course LaTeX template, built
-below), the 6-slide deck `reports/final/slides.pptx` and the code zip. The Markdown paper (`reports/final/paper.pdf`)
-is superseded by `final_report.pdf`; the full technical report (`reports/final/report.pdf`) stays as the reference
-with every table.
+below), the 6-slide deck `reports/final/slides_submission.pptx` (no speaker notes) and the code zip.
+`reports/final/slides.pptx` is the same deck with speaker notes, used for recording the video. The Markdown paper
+(`reports/final/paper.pdf`) is superseded by `final_report.pdf`; the full technical report
+(`reports/final/report.pdf`) stays as the reference with every table.
 
 - **Tables.** Each table is written by the analysis command above that produced it: `analyze_rq1`,
   `analyze_confidence_matched`, `analyze_rq2`, `analyze_bench`, `train_detector`, `rebalance_control`,
@@ -400,11 +401,13 @@ with every table.
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_report.py --src reports/final/sections/*.md --assembled reports/final/report.md --out reports/final/report.pdf
   ```
 
-- **Final slides:**
+- **Final slides.** `slides.pptx` keeps the speaker notes (for recording the video). `slides_submission.pptx` is the
+  deck to submit: the same slides built with `--no-notes`, so it has no speaker notes:
 
   ```bash
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/slides.md
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx
+  CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides_submission.pptx --no-notes
   ```
 
 - **Code zip** (every file `git ls-files` lists, under one top folder `looking_without_seeing/`; `.claude/` and

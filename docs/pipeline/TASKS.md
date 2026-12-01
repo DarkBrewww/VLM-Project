@@ -308,6 +308,24 @@ Phase 5 files: docs/pipeline/archive/phase5_{CONTEXT,TASKS,RUNS}.md (first full 
 - Submittables against the Nov 30 announcement: (1) report final_report.pdf, course template, 8 headings unchanged, 8 pages incl. references, Overleaf-compiled, file named per member in deliverables/ (LastName_FirstName_SBUID; the user's copy only, SBUID kept out of git); (2) code zip from make_code_zip.py on the clean commit; (3) slides.pptx: 6 slides (title & motivation, method diagram 0:45, midterm roadblocks, results x2, conclusion & future scope), qualitative example, at most about 28 words of text per figure slide; (4) video: to be recorded by the team from script.pdf (6:00 planned, inside 5-7 min).
 - Overleaf: the user's account has the project "Looking Without Seeing: ..." matching reports/final/latex (main.tex, bibliography/, figures/). Tectonic fallback not needed (not downloaded).
 
+## B15: Submission deck without speaker notes (user, 2026-11-30)
+- Type: BUILD
+- Goal: user: "clear the notes from original ppt". The submitted deck must carry no speaker notes; the deck with notes stays for recording (the user records with PowerPoint's recorder from a copy of it; teammates record into that copy).
+- Files (exclusive): scripts/build_slides.py (add a `--no-notes` option: build the same slides without writing any notes slide), tests/test_build_slides.py, reports/final/slides_submission.pptx (+ its meta, new), README.md (only the slides bullet of the regenerating section: the submission-deck command). Scratch in checks/b15/. reports/final/slides.md, slides.pptx and slides.meta.json stay byte-identical.
+- Refs: SPEC D2, D3; B9/B13 (build_slides.py directives, timing checks); slides.meta.json (the build command).
+- Approved deps: none.
+- Build: the slides.meta.json command plus `--no-notes --out reports/final/slides_submission.pptx`. Timing and style checks still run from slides.md (the meta records them); only the notes are not written.
+- Quick check: python-pptx: every slide of slides_submission.pptx has `has_notes_slide == False` and the package has no notesSlide or notesMaster parts; slide count 6. PowerPoint COM export of both decks to PNG into checks/b15/: every slide pixel-identical between slides.pptx and slides_submission.pptx (report the max pixel difference).
+- Acceptance criteria:
+  1. slides_submission.pptx: 6 slides, no notes (no notesSlide parts), slides render pixel-identical to slides.pptx.
+  2. slides.md, slides.pptx, slides.meta.json unchanged (sha256 before/after).
+  3. A test covers `--no-notes` (no notes slides in the output, same slide count and shapes as the default build).
+  4. `.venv/Scripts/python -m pytest -q` and `ruff check vlmhall scripts tests demo` pass; check_report_numbers on slides.md still 0 unmatched.
+- Dependencies: none
+- Status: DONE (2026-11-30).
+  - Builder: `--no-notes` in build_slides.py (meta field notes_written; timing and lint still read the source notes); test for it; reports/final/slides_submission.pptx (+ meta): 6 slides, no notes parts; PowerPoint PNG export max pixel difference 0 on all 6 slides vs slides.pptx; slides.md/.pptx/.meta sha256 unchanged; README slides bullet + the submission sentence; pytest 1250 passed, 1 skipped; ruff clean; check_report_numbers slides.md 0 unmatched.
+  - Lead: python-pptx: slides_submission.pptx 0 notes parts, has_notes_slide False on all 6; slides.pptx still has its notes (14 parts). deliverables/Looking_Without_Seeing_Slides.pptx replaced with the notes-free deck. The user's recording copy (Recording.pptx, outside the repo) keeps the notes for the teleprompter. User's own recording (slides 1-2) checked from frames: 1920x1080, 1:36, sharp, no borders.
+
 ## Order
 - Round 1: B1 + B2 (no shared files). Lead marks REVIEW.md. Round 2: B3 + B6 (no shared files). Round 3: B4. The lead regenerates figures/ after B6 and rebuilds the report after B3 and B6. Then the lead: verification, HANDOFF, commit and push.
 - Round 5 (2026-11-30): B12 + B13 in parallel; B14 after B12 (parallel with B13, no shared files). Then the lead: Overleaf compile loop with B14, number check of every submittable, pytest/ruff, commit and push, code zip from the clean commit, deliverables/ rebuilt (old files deleted, user-approved).

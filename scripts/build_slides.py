@@ -58,10 +58,14 @@ a missing or remote image is an error (exit 1, nothing written); each image's SP
 manifest.json next to it) is logged and recorded. Outputs: --out .pptx (written atomically) and
 <out stem>.meta.json (vlmhall.io.write_meta: command, environment, git state at start; source and image sha256,
 per-slide title, kind, section, pictures, notes flag, timing, text size and style facts). --limit K builds the first K
-slides. Exit codes: 0 built; 1 image problem or the deck could not be written; 2 missing source, no slides or a
-malformed directive.
+slides. --no-notes (B15) builds the same slides without writing any speaker notes (no notes slide and no notes
+master in the package): the submission deck; the timing and style checks still run from the source notes and go to
+the meta ("notes_written": false). Exit codes: 0 built; 1 image problem or the deck could not be written; 2 missing
+source, no slides or a malformed directive.
 
     .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx
+    .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md \
+        --out reports/final/slides_submission.pptx --no-notes
     .venv/Scripts/python scripts/build_slides.py --src reports/midterm/slides.md --out checks/midterm_slides.pptx
 """
 
@@ -1002,29 +1006,30 @@ def render_content_slide(slide: Any, spec: SlideSpec, image_paths: Sequence[Path
 
 
 def render_slide(prs: Any, spec: SlideSpec, image_paths: Sequence[Path], n_slides: int,
-                 footer: str = "") -> dict[str, Any]:
-    """Add the slide; returns its facts (text size, fit, title size, words, bullets) for the meta and the lint."""
+                 footer: str = "", notes: bool = True) -> dict[str, Any]:
+    """Add the slide; returns its facts (text size, fit, title size, words, bullets) for the meta and the lint.
+    notes=False: no notes slide is created (the slide itself is the same)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])  # blank layout; every shape is placed here
     if spec.is_title_slide:
         facts = render_title_slide(slide, spec, image_paths)
     else:
         facts = render_content_slide(slide, spec, image_paths)
         render_footer(slide, spec.index, n_slides, footer)
-    if spec.notes:
+    if notes and spec.notes:  # accessing notes_slide creates the notes slide (and the notes master)
         slide.notes_slide.notes_text_frame.text = notes_text(spec.notes)
     facts.update(kind=spec.slide_kind, words=body_words(spec), bullets=n_bullets(spec), n_pictures=len(image_paths))
     return facts
 
 
 def build_deck(specs: Sequence[SlideSpec], image_paths: Sequence[Sequence[Path]], comment: str = "",
-               facts: list[dict[str, Any]] | None = None, footer: str | None = None) -> bytes:
+               facts: list[dict[str, Any]] | None = None, footer: str | None = None, notes: bool = True) -> bytes:
     """The .pptx bytes of `specs` (image_paths[i]: resolved pictures of slide i); `facts` collects render_slide's
-    facts per slide; footer: the footer text (None: deck_footer(specs))."""
+    facts per slide; footer: the footer text (None: deck_footer(specs)); notes=False: no speaker notes (--no-notes)."""
     prs = Presentation()
     prs.slide_width, prs.slide_height = SLIDE_W, SLIDE_H
     foot = deck_footer(specs) if footer is None else footer
     for spec, paths in zip(specs, image_paths, strict=True):
-        f = render_slide(prs, spec, paths, len(specs), foot)
+        f = render_slide(prs, spec, paths, len(specs), foot, notes=notes)
         if facts is not None:
             facts.append(f)
     if specs:
@@ -1043,6 +1048,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--out", required=True, help="output .pptx (e.g. reports/final/slides.pptx)")
     p.add_argument("--root", default=".", help="second base folder for relative image paths (default: project root)")
     p.add_argument("--limit", type=int, default=None, help="build only the first K slides")
+    p.add_argument("--no-notes", action="store_true",
+                   help="write no speaker notes (the submission deck); timing and style checks still run")
     args = p.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         p.error(f"--limit must be >= 1, got {args.limit}")
@@ -1098,7 +1105,9 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
         facts: list[dict[str, Any]] = []
         deck_foot = deck_footer(all_specs)
         data = build_deck(specs, paths, comment=f"built by {SCRIPT} from {br.display(src)}; {footer}", facts=facts,
-                          footer=deck_foot)
+                          footer=deck_foot, notes=not args.no_notes)
+        if args.no_notes:
+            log.info("--no-notes: no speaker notes written (timing and style checks still run from the source)")
         lint = [msg for spec, f in zip(specs, facts, strict=True) for msg in lint_slide(spec, f)]
         timing = timing_report(specs)
         for msg in lint + (timing["problems"] if timing else []):
@@ -1120,6 +1129,7 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "out": {"path": br.display(out), "sha256": sha256_file(out), "n_slides": len(specs)},
             "commit_note": footer,
             "limit": args.limit,
+            "notes_written": not args.no_notes,  # has_notes per slide: the source slide has notes
             "image_root": br.display(root),
             "slide_size_in": [SLIDE_W / 914400, SLIDE_H / 914400],
             "footer": plain_text(deck_foot),

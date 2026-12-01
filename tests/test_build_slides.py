@@ -1,8 +1,8 @@
 """scripts/build_slides.py B9 theme: directives (Kind, Section, Footer, Callout, Flow, Columns), timing from the notes,
 layout of callout / flow rows (stacked flow rows, cards linked under flow steps, cards in the text column next to
-pictures, cards on the title slide) and text-only slides, style checks, minus and model-colour typesetting, and the
-final deck reports/final/slides.md (B13: 6 slides, 5-7 minute recorded video). Tiny generated images; no network or
-GPU."""
+pictures, cards on the title slide) and text-only slides, style checks, minus and model-colour typesetting, the
+--no-notes build (B15) and the final deck reports/final/slides.md (B13: 6 slides, 5-7 minute recorded video). Tiny
+generated images; no network or GPU."""
 
 from __future__ import annotations
 
@@ -480,6 +480,31 @@ def test_build_renders_flow_rows_linked_cards_and_title_cards(tmp_path: Path) ->
     assert [s["n_columns"] for s in meta["slides"]] == [0, 0, 3, 0]
     assert meta["slides"][1]["linked"] and not meta["slides"][3]["linked"]
     assert meta["slides"][3]["callout_box_in"][2] < meta["slides"][3]["picture_boxes_in"][0][0]
+
+
+def _shape_facts(slide: Any) -> list[tuple[Any, ...]]:
+    return [(sh.shape_type, sh.left, sh.top, sh.width, sh.height, sh.text_frame.text if sh.has_text_frame else None)
+            for sh in slide.shapes]
+
+
+def test_no_notes_builds_the_same_slides_without_notes(deck: Path, tmp_path: Path) -> None:
+    with_notes, without = tmp_path / "out" / "notes.pptx", tmp_path / "out" / "plain.pptx"
+    base = ["--src", str(deck), "--root", str(tmp_path)]
+    assert bs.main([*base, "--out", str(with_notes)]) == 0
+    assert bs.main([*base, "--out", str(without), "--no-notes"]) == 0
+    a, b = Presentation(str(with_notes)), Presentation(str(without))
+    assert len(a.slides) == len(b.slides) == 3 and all(s.has_notes_slide for s in a.slides)
+    assert not any(s.has_notes_slide for s in b.slides)
+    parts = [str(p.partname) for p in b.part.package.iter_parts()]
+    assert not [p for p in parts if "notesSlide" in p or "notesMaster" in p]
+    assert any("notesMaster" in str(p.partname) for p in a.part.package.iter_parts())  # the default build has them
+    for sa, sb in zip(a.slides, b.slides, strict=True):  # same shapes, same places, same text
+        assert _shape_facts(sa) == _shape_facts(sb) and _shape_facts(sb)
+    meta_a = json.loads((with_notes.parent / "notes.meta.json").read_text(encoding="utf-8"))
+    meta_b = json.loads((without.parent / "plain.meta.json").read_text(encoding="utf-8"))
+    assert meta_a["notes_written"] and not meta_b["notes_written"]
+    assert meta_b["timing"] == meta_a["timing"] and meta_b["timing"]["total"] == "2:00"  # still checked from slides.md
+    assert meta_b["lint"] == meta_a["lint"] and meta_b["slides"] == meta_a["slides"]
 
 
 # ------------------------------------------------------------------------------------------------- the final deck
