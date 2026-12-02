@@ -4,7 +4,7 @@
   "dtype": null,
   "source": {
     "path": null,
-    "sha256": "2369c1ffda9c9aa9f44f3b8442bcdf2e97fb01774114ff26eff59c8263b3222f"
+    "sha256": "897061c0b2248af0b0c9f03fd5084bee646c21e9673acca0a5bcced7165ff201"
   },
   "sources": [
     {
@@ -37,11 +37,11 @@
     },
     {
       "path": "reports/final/paper/07_rq4.md",
-      "sha256": "4830cbfd110c19de07d734ba5d8260789e8ab70a10f9804855db1e7403e0223f"
+      "sha256": "5ec99fc966dfbc58a030f13c6fd76b523c0facacac1566216c4440fc503d20b3"
     },
     {
       "path": "reports/final/paper/08_discussion_conclusion.md",
-      "sha256": "2e3788aacf6bf2e60f99d9f7f0b30f76d615825e5eed93f1be88c41e0c866839"
+      "sha256": "72e3e18911617132e9cef91b1d30d3334f2d33e713d6e78db048441f489f69f8"
     },
     {
       "path": "reports/final/paper/09_references.md",
@@ -50,16 +50,16 @@
   ],
   "assembled": {
     "path": "reports/final/paper.md",
-    "sha256": "2369c1ffda9c9aa9f44f3b8442bcdf2e97fb01774114ff26eff59c8263b3222f",
+    "sha256": "897061c0b2248af0b0c9f03fd5084bee646c21e9673acca0a5bcced7165ff201",
     "images_repointed": 0
   },
   "out": {
     "path": "reports/final/paper.pdf",
-    "sha256": "98bc4da8d7a27ffff7d38b4db5920a7178a0c40ec860d1ffad14f982a7f569b2",
+    "sha256": "3ccf66c95a6bb75c757aea0ccbc39386dcfe97a5840114f8fe70cbab8096bc14",
     "pages": 8
   },
   "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
-  "footer": "commit a15ed2f1051c",
+  "footer": "commit 73d02bfa127d",
   "limit": null,
   "image_root": ".",
   "images": [
@@ -111,7 +111,7 @@
   "empty_box_fills_removed": 25,
   "env": {
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
     "markdown-pdf": "1.13.3",
     "pymupdf": "2.2"
   },
@@ -136,9 +136,9 @@
   ],
   "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "a15ed2f1051ceda4ef4a3348de29cecf0490eec8",
+  "git_commit": "73d02bfa127d6f8f5334f355621ce2d4f4b8cafd",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-01T01:25:23+00:00",
-  "written_at_utc": "2026-12-01T01:25:24+00:00"
+  "started_at_utc": "2026-12-02T05:27:04+00:00",
+  "written_at_utc": "2026-12-02T05:27:05+00:00"
 }
