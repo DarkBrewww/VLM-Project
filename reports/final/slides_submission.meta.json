@@ -4,14 +4,14 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "4dd8f4ab35345305ace1549f9b15c00548c49f46c4c7b9069535de87b68ba27c"
+    "sha256": "2467224e7970df9256c1d9fb387f2a572be26a6c2a532b7f5aff845d03c05f43"
   },
   "out": {
     "path": "reports/final/slides_submission.pptx",
-    "sha256": "3ae6c6319ad08fe305714df06ed74a840924ad5f5648ca1fd096389e365e19aa",
+    "sha256": "980b5c1c1cbd53f8d6de5ab6b2ad474775e088bf43a5ae23dfd9464881f5fdbc",
     "n_slides": 6
   },
-  "commit_note": "commit 531767a3462a + uncommitted changes",
+  "commit_note": "commit 76adee339bf9",
   "limit": null,
   "notes_written": false,
   "image_root": ".",
@@ -111,7 +111,7 @@
       "picture_boxes_in": [],
       "callout_box_in": null,
       "linked": false,
-      "words": 57,
+      "words": 58,
       "bullets": 0,
       "n_pictures": 0
     },
@@ -318,8 +318,8 @@
   },
   "lint": [],
   "env": {
-    "python": "3.12.10",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
     "python-pptx": "1.0.2",
     "pillow": "12.3.0"
   },
@@ -332,11 +332,11 @@
     "reports/final/slides_submission.pptx",
     "--no-notes"
   ],
-  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "531767a3462a1451a0d0437e27f9f2daa3705113",
-  "git_dirty": true,
-  "git_dirty_paths": 3,
-  "started_at_utc": "2026-12-01T02:44:42+00:00",
-  "written_at_utc": "2026-12-01T02:44:42+00:00"
+  "git_commit": "76adee339bf95ede80329bbb4ce5a7a60df8a89d",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-12-02T05:57:57+00:00",
+  "written_at_utc": "2026-12-02T05:57:57+00:00"
 }
