@@ -15,11 +15,11 @@
   "assembled": null,
   "out": {
     "path": "reports/final/script.pdf",
-    "sha256": "539e03f2029b25a70be44495b29a15cb7508a9a8f73a740a2e97acea7994573e",
+    "sha256": "6bede9bf75d7df53513d45783e64fbe4332b2ddf69d9620b9468fbd0fe701c2c",
     "pages": 6
   },
   "title": "Looking Without Seeing: speaker script for the recorded video",
-  "footer": "commit 484f9ad11cc4",
+  "footer": "commit 5bc0d928e315",
   "limit": null,
   "image_root": ".",
   "images": [],
@@ -34,7 +34,7 @@
   "empty_box_fills_removed": 50,
   "env": {
     "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1045-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
     "markdown-pdf": "1.13.3",
     "pymupdf": "2.2"
   },
@@ -48,9 +48,9 @@
   ],
   "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "484f9ad11cc4694a8524bb5512fffa13b1e14d39",
+  "git_commit": "5bc0d928e3153c2680dd7e519a9547627caa076c",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-01T01:25:31+00:00",
-  "written_at_utc": "2026-12-01T01:25:31+00:00"
+  "started_at_utc": "2026-12-02T05:27:11+00:00",
+  "written_at_utc": "2026-12-02T05:27:12+00:00"
 }
