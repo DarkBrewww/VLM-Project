@@ -4,14 +4,14 @@
   "dtype": null,
   "source": {
     "path": "reports/final/slides.md",
-    "sha256": "2f5817c69a6b2d89c3ff996f8dc88a861f21cafccbc9ed246f1a756a8ce13ea4"
+    "sha256": "9dc161cd6dde9b118449a3b619929e4ccf7675a62b7a71862e451731bdb359de"
   },
   "out": {
     "path": "reports/final/slides.pptx",
-    "sha256": "45ecc3f28577e2745f39ded9dde8195af503ab7ae6af26d7e6c56efdb22abc62",
-    "n_slides": 12
+    "sha256": "36ad08100dad33e5ec6c3bc4c6a6027d51fbaf9f77cda6626a26f25685796f1c",
+    "n_slides": 6
   },
-  "commit_note": "commit d151cedbcf0b",
+  "commit_note": "commit 640a8dc63c19 + uncommitted changes",
   "limit": null,
   "image_root": ".",
   "slide_size_in": [
@@ -26,86 +26,111 @@
       "title": "Looking Without Seeing",
       "kind": "title",
       "section": "",
-      "n_blocks": 3,
-      "n_images": 0,
-      "n_callouts": 0,
+      "n_blocks": 4,
+      "n_images": 1,
+      "n_callouts": 4,
       "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
       "has_notes": true,
       "title_slide": true,
-      "time_s": 15,
-      "clock_end_s": 15,
+      "time_s": 60,
+      "clock_end_s": 60,
       "speaker": "Manush",
       "text_pt": 26,
       "text_fits": true,
       "title_pt": 44,
       "title_one_line": true,
-      "words": 26,
+      "picture_boxes_in": [
+        [
+          5.683,
+          1.65,
+          7.15,
+          3.625
+        ]
+      ],
+      "words": 50,
       "bullets": 0,
-      "n_pictures": 0
+      "n_pictures": 1
     },
     {
       "index": 2,
-      "line": 20,
-      "title": "Small VLMs say \"yes\" to objects that are not in the image",
+      "line": 33,
+      "title": "We score yes/no from logits, then change one step per question",
       "kind": "content",
-      "section": "Introduction",
-      "n_blocks": 2,
+      "section": "Method",
+      "n_blocks": 1,
       "n_images": 0,
       "n_callouts": 4,
-      "flow_steps": 0,
+      "flow_steps": 4,
+      "flow_rows": 1,
+      "n_columns": 0,
       "has_notes": true,
       "title_slide": false,
       "time_s": 45,
-      "clock_end_s": 60,
+      "clock_end_s": 105,
       "speaker": "Manush",
       "text_pt": 28,
       "text_fits": true,
-      "title_pt": 28,
+      "title_pt": 26,
       "title_one_line": true,
       "picture_boxes_in": [],
-      "words": 57,
-      "bullets": 2,
+      "callout_box_in": [
+        0.5,
+        3.15,
+        12.333,
+        2.376
+      ],
+      "linked": true,
+      "words": 59,
+      "bullets": 1,
       "n_pictures": 0
     },
     {
       "index": 3,
-      "line": 42,
-      "title": "We score yes/no from the logits, then change the image",
+      "line": 57,
+      "title": "Every roadblock from our midterm now has a fix and a result",
       "kind": "content",
-      "section": "Method",
-      "n_blocks": 3,
+      "section": "Midterm roadblocks",
+      "n_blocks": 0,
       "n_images": 0,
       "n_callouts": 0,
-      "flow_steps": 4,
+      "flow_steps": 3,
+      "flow_rows": 4,
+      "n_columns": 3,
       "has_notes": true,
       "title_slide": false,
-      "time_s": 55,
-      "clock_end_s": 115,
-      "speaker": "Manush",
-      "text_pt": 28,
+      "time_s": 60,
+      "clock_end_s": 165,
+      "speaker": "Adwait",
+      "text_pt": null,
       "text_fits": true,
-      "title_pt": 29,
+      "title_pt": 27,
       "title_one_line": true,
       "picture_boxes_in": [],
-      "words": 63,
-      "bullets": 3,
+      "callout_box_in": null,
+      "linked": false,
+      "words": 57,
+      "bullets": 0,
       "n_pictures": 0
     },
     {
       "index": 4,
-      "line": 63,
+      "line": 79,
       "title": "Most of the hallucination reliance gap is a margin effect",
       "kind": "content",
-      "section": "RQ1 \u00b7 Visual reliance",
-      "n_blocks": 3,
+      "section": "Final results I \u00b7 RQ1 and RQ2",
+      "n_blocks": 2,
       "n_images": 1,
       "n_callouts": 0,
       "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
       "has_notes": true,
       "title_slide": false,
-      "time_s": 75,
-      "clock_end_s": 190,
-      "speaker": "Manush",
+      "time_s": 70,
+      "clock_end_s": 235,
+      "speaker": "Adwait",
       "text_pt": 24,
       "text_fits": true,
       "title_pt": 28,
@@ -118,28 +143,32 @@
           5.55
         ]
       ],
-      "words": 40,
-      "bullets": 3,
+      "callout_box_in": null,
+      "linked": false,
+      "words": 25,
+      "bullets": 2,
       "n_pictures": 1
     },
     {
       "index": 5,
-      "line": 88,
-      "title": "Blocking image access at one layer barely moves the average answer",
+      "line": 100,
+      "title": "Neither fix beats greedy; a cheap detector finds unsure answers",
       "kind": "content",
-      "section": "RQ2 \u00b7 Layers",
-      "n_blocks": 3,
+      "section": "Final results II \u00b7 Benchmarks, RQ3, RQ4",
+      "n_blocks": 2,
       "n_images": 1,
-      "n_callouts": 0,
+      "n_callouts": 1,
       "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
       "has_notes": true,
       "title_slide": false,
-      "time_s": 55,
-      "clock_end_s": 245,
-      "speaker": "Adwait",
+      "time_s": 70,
+      "clock_end_s": 305,
+      "speaker": "Vignesh",
       "text_pt": 24,
       "text_fits": true,
-      "title_pt": 24,
+      "title_pt": 25,
       "title_one_line": true,
       "picture_boxes_in": [
         [
@@ -149,212 +178,63 @@
           5.539
         ]
       ],
-      "words": 34,
-      "bullets": 3,
+      "callout_box_in": [
+        0.5,
+        1.4,
+        4.933,
+        1.709
+      ],
+      "linked": false,
+      "words": 28,
+      "bullets": 2,
       "n_pictures": 1
     },
     {
       "index": 6,
-      "line": 108,
-      "title": "Knockout moves hallucinated and correct \"yes\" answers alike",
+      "line": 123,
+      "title": "A hallucinated \"yes\" is mainly an unsure answer",
       "kind": "content",
-      "section": "RQ2 \u00b7 Layers",
-      "n_blocks": 3,
-      "n_images": 1,
-      "n_callouts": 0,
-      "flow_steps": 0,
-      "has_notes": true,
-      "title_slide": false,
-      "time_s": 50,
-      "clock_end_s": 295,
-      "speaker": "Adwait",
-      "text_pt": 24,
-      "text_fits": true,
-      "title_pt": 27,
-      "title_one_line": true,
-      "picture_boxes_in": [
-        [
-          5.683,
-          1.406,
-          7.15,
-          5.539
-        ]
-      ],
-      "words": 38,
-      "bullets": 3,
-      "n_pictures": 1
-    },
-    {
-      "index": 7,
-      "line": 128,
-      "title": "Beyond POPE, caption length decides which model looks worst",
-      "kind": "content",
-      "section": "Benchmarks beyond POPE",
-      "n_blocks": 3,
-      "n_images": 1,
-      "n_callouts": 0,
-      "flow_steps": 0,
-      "has_notes": true,
-      "title_slide": false,
-      "time_s": 35,
-      "clock_end_s": 330,
-      "speaker": "Adwait",
-      "text_pt": 24,
-      "text_fits": true,
-      "title_pt": 27,
-      "title_one_line": true,
-      "picture_boxes_in": [
-        [
-          5.683,
-          1.406,
-          7.15,
-          5.539
-        ]
-      ],
-      "words": 39,
-      "bullets": 3,
-      "n_pictures": 1
-    },
-    {
-      "index": 8,
-      "line": 147,
-      "title": "A one-pass detector flags hallucinations as unsure \"yes\" answers",
-      "kind": "content",
-      "section": "RQ3 \u00b7 Detection",
-      "n_blocks": 3,
-      "n_images": 1,
-      "n_callouts": 0,
-      "flow_steps": 0,
-      "has_notes": true,
-      "title_slide": false,
-      "time_s": 50,
-      "clock_end_s": 380,
-      "speaker": "Adwait",
-      "text_pt": 24,
-      "text_fits": true,
-      "title_pt": 25,
-      "title_one_line": true,
-      "picture_boxes_in": [
-        [
-          5.683,
-          1.557,
-          7.15,
-          5.236
-        ]
-      ],
-      "words": 38,
-      "bullets": 3,
-      "n_pictures": 1
-    },
-    {
-      "index": 9,
-      "line": 169,
-      "title": "We test two published decoding fixes against a yes-rate control",
-      "kind": "content",
-      "section": "RQ4 \u00b7 Mitigation",
-      "n_blocks": 2,
-      "n_images": 0,
-      "n_callouts": 3,
-      "flow_steps": 0,
-      "has_notes": true,
-      "title_slide": false,
-      "time_s": 40,
-      "clock_end_s": 420,
-      "speaker": "Vignesh",
-      "text_pt": 28,
-      "text_fits": true,
-      "title_pt": 25,
-      "title_one_line": true,
-      "picture_boxes_in": [],
-      "words": 59,
-      "bullets": 2,
-      "n_pictures": 0
-    },
-    {
-      "index": 10,
-      "line": 189,
-      "title": "VCD lowers POPE accuracy and loses to a yes-rate shift",
-      "kind": "content",
-      "section": "RQ4 \u00b7 Mitigation",
-      "n_blocks": 3,
-      "n_images": 1,
-      "n_callouts": 0,
-      "flow_steps": 0,
-      "has_notes": true,
-      "title_slide": false,
-      "time_s": 80,
-      "clock_end_s": 500,
-      "speaker": "Vignesh",
-      "text_pt": 24,
-      "text_fits": true,
-      "title_pt": 29,
-      "title_one_line": true,
-      "picture_boxes_in": [
-        [
-          5.683,
-          1.406,
-          7.15,
-          5.539
-        ]
-      ],
-      "words": 40,
-      "bullets": 3,
-      "n_pictures": 1
-    },
-    {
-      "index": 11,
-      "line": 212,
-      "title": "Together: a hallucinated \"yes\" is mainly an unsure answer",
-      "kind": "content",
-      "section": "Conclusion",
-      "n_blocks": 4,
+      "section": "Conclusion and future scope",
+      "n_blocks": 6,
       "n_images": 0,
       "n_callouts": 0,
       "flow_steps": 0,
+      "flow_rows": 0,
+      "n_columns": 0,
       "has_notes": true,
       "title_slide": false,
-      "time_s": 50,
-      "clock_end_s": 550,
+      "time_s": 55,
+      "clock_end_s": 360,
       "speaker": "Vignesh",
       "text_pt": 28,
       "text_fits": true,
-      "title_pt": 28,
+      "title_pt": 30,
       "title_one_line": true,
       "picture_boxes_in": [],
-      "words": 67,
+      "callout_box_in": null,
+      "linked": false,
+      "words": 45,
       "bullets": 3,
-      "n_pictures": 0
-    },
-    {
-      "index": 12,
-      "line": 233,
-      "title": "Test mitigations against greedy decoding and a yes-rate control",
-      "kind": "content",
-      "section": "Takeaway",
-      "n_blocks": 2,
-      "n_images": 0,
-      "n_callouts": 3,
-      "flow_steps": 0,
-      "has_notes": true,
-      "title_slide": false,
-      "time_s": 20,
-      "clock_end_s": 570,
-      "speaker": "Vignesh",
-      "text_pt": 28,
-      "text_fits": true,
-      "title_pt": 25,
-      "title_one_line": true,
-      "picture_boxes_in": [],
-      "words": 29,
-      "bullets": 2,
       "n_pictures": 0
     }
   ],
   "images": [
     {
+      "slide": 1,
+      "src": "figures/slide_qualitative.png",
+      "line": 14,
+      "path": "figures/slide_qualitative.png",
+      "sha256": "4f320c6bc6dbb589ee5c99d25ecba2a87ed7f1712ec3ce237cc271c2eff69d5b",
+      "d4": {
+        "manifest": "figures/manifest.json",
+        "figure_id": "slide_qualitative",
+        "status": "ok"
+      }
+    },
+    {
       "slide": 4,
       "src": "figures/slide_rq1.png",
-      "line": 68,
+      "line": 84,
       "path": "figures/slide_rq1.png",
       "sha256": "ad5aca3eadaceee870b0d8fbb81ea884f47c3bfd06772513b1780e04ed471472",
       "d4": {
@@ -365,56 +245,8 @@
     },
     {
       "slide": 5,
-      "src": "figures/slide_rq2_depth.png",
-      "line": 93,
-      "path": "figures/slide_rq2_depth.png",
-      "sha256": "c6a819ff8fc4c0c57e33fb20f90ff408b67476f12d1e6d6b08ae1cfa78e221e3",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "slide_rq2_depth",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 6,
-      "src": "figures/slide_rq2_fp.png",
-      "line": 113,
-      "path": "figures/slide_rq2_fp.png",
-      "sha256": "f6b8302c85f7e0530eb20e92e6c0279a3c443604cf6f28165e9b12abdd5b9dae",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "slide_rq2_fp",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 7,
-      "src": "figures/slide_bench.png",
-      "line": 133,
-      "path": "figures/slide_bench.png",
-      "sha256": "eda239386048ee7bd7c56a0f31e55be060f49408e40a7f4d180acd213748b0cf",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "slide_bench",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 8,
-      "src": "figures/slide_rq3_pope.png",
-      "line": 152,
-      "path": "figures/slide_rq3_pope.png",
-      "sha256": "4fd8057c196918c6da4023b8310f6a0c55af0d0f22d1fd7e70b9700109d236f5",
-      "d4": {
-        "manifest": "figures/manifest.json",
-        "figure_id": "slide_rq3_pope",
-        "status": "ok"
-      }
-    },
-    {
-      "slide": 10,
       "src": "figures/slide_rq4.png",
-      "line": 194,
+      "line": 107,
       "path": "figures/slide_rq4.png",
       "sha256": "c1e0fd859ebd653ab208534fc697c876d2c693c9b2e21460a9cc32404c894fb0",
       "d4": {
@@ -426,94 +258,58 @@
   ],
   "d4_all_ok": true,
   "timing": {
-    "total_s": 570,
-    "total": "9:30",
-    "n_timed": 12,
+    "total_s": 360,
+    "total": "6:00",
+    "n_timed": 6,
     "speakers": {
       "Manush": {
-        "seconds": 190,
-        "time": "3:10"
+        "seconds": 105,
+        "time": "1:45"
       },
       "Adwait": {
-        "seconds": 190,
-        "time": "3:10"
+        "seconds": 130,
+        "time": "2:10"
       },
       "Vignesh": {
-        "seconds": 190,
-        "time": "3:10"
+        "seconds": 125,
+        "time": "2:05"
       }
     },
     "slides": [
       {
         "index": 1,
-        "time_s": 15,
-        "clock_end_s": 15,
+        "time_s": 60,
+        "clock_end_s": 60,
         "speaker": "Manush"
       },
       {
         "index": 2,
         "time_s": 45,
-        "clock_end_s": 60,
+        "clock_end_s": 105,
         "speaker": "Manush"
       },
       {
         "index": 3,
-        "time_s": 55,
-        "clock_end_s": 115,
-        "speaker": "Manush"
+        "time_s": 60,
+        "clock_end_s": 165,
+        "speaker": "Adwait"
       },
       {
         "index": 4,
-        "time_s": 75,
-        "clock_end_s": 190,
-        "speaker": "Manush"
+        "time_s": 70,
+        "clock_end_s": 235,
+        "speaker": "Adwait"
       },
       {
         "index": 5,
-        "time_s": 55,
-        "clock_end_s": 245,
-        "speaker": "Adwait"
+        "time_s": 70,
+        "clock_end_s": 305,
+        "speaker": "Vignesh"
       },
       {
         "index": 6,
-        "time_s": 50,
-        "clock_end_s": 295,
-        "speaker": "Adwait"
-      },
-      {
-        "index": 7,
-        "time_s": 35,
-        "clock_end_s": 330,
-        "speaker": "Adwait"
-      },
-      {
-        "index": 8,
-        "time_s": 50,
-        "clock_end_s": 380,
-        "speaker": "Adwait"
-      },
-      {
-        "index": 9,
-        "time_s": 40,
-        "clock_end_s": 420,
-        "speaker": "Vignesh"
-      },
-      {
-        "index": 10,
-        "time_s": 80,
-        "clock_end_s": 500,
-        "speaker": "Vignesh"
-      },
-      {
-        "index": 11,
-        "time_s": 50,
-        "clock_end_s": 550,
-        "speaker": "Vignesh"
-      },
-      {
-        "index": 12,
-        "time_s": 20,
-        "clock_end_s": 570,
+        "time_s": 55,
+        "clock_end_s": 360,
         "speaker": "Vignesh"
       }
     ],
@@ -521,8 +317,8 @@
   },
   "lint": [],
   "env": {
-    "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
     "python-pptx": "1.0.2",
     "pillow": "12.3.0"
   },
@@ -534,11 +330,11 @@
     "--out",
     "reports/final/slides.pptx"
   ],
-  "python_executable": "/home/claude/venv/bin/python",
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "d151cedbcf0b2fa69cf13d72e1191007589a57d7",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-02T05:27:13+00:00",
-  "written_at_utc": "2026-12-02T05:27:14+00:00"
+  "git_commit": "640a8dc63c19e86fd5d4f8dae047795e577fc63b",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-11-30T23:39:24+00:00",
+  "written_at_utc": "2026-11-30T23:39:25+00:00"
 }

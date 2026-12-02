@@ -1,0 +1,173 @@
+{
+  "script": "scripts/build_latex_report.py",
+  "device": "cpu (document build; no model)",
+  "dtype": null,
+  "limit": null,
+  "src": "reports/final/latex",
+  "main_tex": {
+    "path": "reports/final/latex/main.tex",
+    "sha256": "0ed6935e295945dc7485679408c317f4cb229b5b9d401656faf4fad6064a4553",
+    "sha256_zipped": "0ed6935e295945dc7485679408c317f4cb229b5b9d401656faf4fad6064a4553",
+    "limited": false
+  },
+  "zip": {
+    "path": "reports/final/final_report_overleaf.zip",
+    "sha256": "aec98decad4ee464438fc4679b4b8a63fb351a2a468392295692c6c3e9887311",
+    "bytes": 929187,
+    "files": [
+      "main.tex",
+      "bibliography/references.bib",
+      "figures/slide_qualitative.pdf",
+      "figures/rq1_confidence_matched.pdf"
+    ]
+  },
+  "pdf_built": true,
+  "pdf": {
+    "path": "reports/final/final_report.pdf",
+    "sha256": "cd1422548767df7531262c3dec91ecb4025e84f56c9e557bddd5499fa89ee092",
+    "bytes": 1113244,
+    "source": "checks/b14/v2/overleaf.pdf",
+    "source_sha256": "cd1422548767df7531262c3dec91ecb4025e84f56c9e557bddd5499fa89ee092"
+  },
+  "engine": {
+    "name": "Overleaf, TeX Live 2026, pdfTeX 1.40.29 (compiled by the lead in the browser)",
+    "path": null,
+    "bibtex": "BibTeX (Overleaf)",
+    "version": "pdfTeX 1.40.29"
+  },
+  "compile_steps": null,
+  "page_count": 8,
+  "figures": [
+    {
+      "target": "slide_qualitative",
+      "lines": [
+        160
+      ],
+      "path": "figures/slide_qualitative.pdf",
+      "zip_path": "figures/slide_qualitative.pdf",
+      "sha256": "9ba86ab1d6418d8d27cf95cee40e7bd282e09d7f5f67e3cbbe8c6d263d9ebd59",
+      "bytes": 897376,
+      "d4_status": "ok",
+      "d4_manifest": "figures/manifest.json",
+      "figure_id": "slide_qualitative"
+    },
+    {
+      "target": "rq1_confidence_matched",
+      "lines": [
+        167
+      ],
+      "path": "figures/rq1_confidence_matched.pdf",
+      "zip_path": "figures/rq1_confidence_matched.pdf",
+      "sha256": "674721e90bfe82e22d041354f0188fb40790c365c207ca814a8a4f5a9c27482e",
+      "bytes": 25253,
+      "d4_status": "ok",
+      "d4_manifest": "figures/manifest.json",
+      "figure_id": "rq1_confidence_matched"
+    }
+  ],
+  "figures_d4_all_ok": true,
+  "bibliographies": [
+    {
+      "name": "bibliography/references",
+      "line": 240,
+      "path": "reports/final/latex/bibliography/references.bib",
+      "zip_path": "bibliography/references.bib",
+      "sha256": "47e4115f41beb72ea64b2bb84822eff05fa8b5a4ed9afa9c5e12902f1b91e0a9"
+    }
+  ],
+  "sections_found": [
+    "Introduction",
+    "Related Works",
+    "Method",
+    "Implementation Details",
+    "Results",
+    "Conclusion",
+    "Challenges Experienced",
+    "Broader Impact and Limitations"
+  ],
+  "checks": {
+    "sections": {
+      "expected": [
+        "Introduction",
+        "Related Works",
+        "Method",
+        "Implementation Details",
+        "Results",
+        "Conclusion",
+        "Challenges Experienced",
+        "Broader Impact and Limitations"
+      ],
+      "found": [
+        "Introduction",
+        "Related Works",
+        "Method",
+        "Implementation Details",
+        "Results",
+        "Conclusion",
+        "Challenges Experienced",
+        "Broader Impact and Limitations"
+      ],
+      "pass": true
+    },
+    "max_pages": {
+      "limit": 8,
+      "pages": 8,
+      "pass": true
+    },
+    "min_pages": {
+      "limit": 6,
+      "pages": 8,
+      "pass": true
+    }
+  },
+  "checks_failed": [],
+  "latex_warnings": {
+    "undefined_references": 0,
+    "undefined_citations": 0,
+    "overfull_boxes": 0,
+    "overfull_min_pt": 1.0,
+    "total": 0,
+    "undefined_reference_keys": [],
+    "undefined_citation_keys": [],
+    "max_overfull_pt": null,
+    "other_warnings": 0,
+    "source": "lead's report of the Overleaf v2 compile: 0 errors, 0 warnings; raw log has no Overfull, Underfull or undefined lines; 'Output written on output.pdf (8 pages, 1110465 bytes)'"
+  },
+  "env": {
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "pymupdf": "2.0"
+  },
+  "command": "scripts/build_latex_report.py --src reports/final/latex --out reports/final/final_report.pdf --zip reports/final/final_report_overleaf.zip",
+  "argv": [
+    "scripts/build_latex_report.py",
+    "--src",
+    "reports/final/latex",
+    "--out",
+    "reports/final/final_report.pdf",
+    "--zip",
+    "reports/final/final_report_overleaf.zip"
+  ],
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "manifest": null,
+  "git_commit": "5b3c4ba28056f4fb779988f7ba51b4bba7bcc5d7",
+  "git_dirty": true,
+  "git_dirty_paths": 15,
+  "started_at_utc": "2026-11-30T23:25:02+00:00",
+  "written_at_utc": "2026-11-30T23:25:02+00:00",
+  "external_compile": {
+    "compiled_by": "lead, Overleaf in the browser (no TeX engine on this machine)",
+    "engine": "Overleaf, TeX Live 2026, pdfTeX 1.40.29 (compiled by the lead in the browser)",
+    "input": {
+      "zip": "reports/final/final_report_overleaf.zip",
+      "zip_sha256": "aec98decad4ee464438fc4679b4b8a63fb351a2a468392295692c6c3e9887311",
+      "main_tex_sha256": "0ed6935e295945dc7485679408c317f4cb229b5b9d401656faf4fad6064a4553"
+    },
+    "log_summary": "lead's report of the Overleaf v2 compile: 0 errors, 0 warnings; raw log has no Overfull, Underfull or undefined lines; 'Output written on output.pdf (8 pages, 1110465 bytes)'",
+    "recorded_by": {
+      "script": "checks/b14/record_overleaf_pdf.py",
+      "command": "'C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe' checks/b14/record_overleaf_pdf.py",
+      "recorded_at_utc": "2026-11-30T23:31:18+00:00"
+    }
+  }
+}

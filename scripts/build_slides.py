@@ -15,10 +15,19 @@ Directive lines (B9): a line "Key: value" outside code fences and before "Notes:
                           (default: the plain text of the first slide's title)
   Callout: value | label [| model]
                           a big-number card; a slide's callouts share one row at the top of the body; a model key
-                          (qwen, internvl, llava) draws the value and the card's top bar in that model's colour
+                          (qwen, internvl, llava) draws the value and the card's top bar in that model's colour.
+                          On a slide with pictures, the cards sit at the top of the text column instead (the
+                          pictures keep the full body height); on the title slide, they form a row at the bottom
   Flow: step -> step -> step
-                          a method diagram: boxes joined by arrows (native shapes), in a row at the top of the body
-  A malformed directive (unknown kind, callout without a label, unknown model, flow with one step) is an error.
+                          a method diagram: boxes joined by arrows (native shapes), in a row at the top of the body.
+                          Several Flow lines (B13) stack their rows (same number of steps each, so the boxes form
+                          columns), e.g. "roadblock -> what we did -> outcome" per row. A slide with one Flow row
+                          and exactly as many Callouts as steps draws each card under its step, joined to it by a
+                          down arrow (a method diagram with one card per research question)
+  Columns: head | head | head
+                          bold accent headings above the Flow columns (one per step; needs a Flow)
+  A malformed directive (unknown kind, callout without a label, unknown model, flow with one step, flow rows with
+  different step counts, columns that do not match the flow) is an error.
 Inline **bold**, *italic*, `code` and [text](url) (shown as text) are kept; <!-- comments --> are dropped. `code` marks
 literals for scripts/check_report_numbers.py (parameters, timings) and is shown in the body font, not monospace. In
 body text the model keys qwen, internvl and llava are drawn bold in their figure colours (scripts/make_figures.py
@@ -37,20 +46,26 @@ above the bottom; callout and flow rows on top of the body; below them text and 
 of the width) or, when the text is short and that shows the pictures larger, text above the pictures; several pictures
 share their area in a row or a column, whichever shows them larger. Body text 24 -> 18 pt (28 -> 18 pt on a slide
 without pictures; shrinks to fit, never below 18 pt); on a slide without pictures the rows and the text are moved down
-together so that 40% of the free body height is above them. Footer 12 pt: short title left, "i / n" right.
+together so that 40% of the free body height is above them. Footer 12 pt: short title left, "i / n" right. A title
+slide with callouts moves its title up and puts the cards in a row at the bottom; a picture on the title slide
+(B13) takes the right part of the band below the title, next to the plain lines (left 40%).
 Style checks (logged as warnings and recorded in the meta "lint"; the build still succeeds): body text that does not
 fit at 18 pt, a title longer than one line at 24 pt, more than MAX_BULLETS (3) bullets on a content slide, and more
-than MAX_WORDS_WITH_PICTURE (45; "about 40") words of body text on a slide with a picture.
+than MAX_WORDS_WITH_PICTURE (28; "about 25", B13) words of body text on a slide with a picture.
 
 Images are resolved as in scripts/build_report.py (Markdown folder first, then --root, default the project root);
 a missing or remote image is an error (exit 1, nothing written); each image's SPEC D4 status (make_figures.py
 manifest.json next to it) is logged and recorded. Outputs: --out .pptx (written atomically) and
 <out stem>.meta.json (vlmhall.io.write_meta: command, environment, git state at start; source and image sha256,
 per-slide title, kind, section, pictures, notes flag, timing, text size and style facts). --limit K builds the first K
-slides. Exit codes: 0 built; 1 image problem or the deck could not be written; 2 missing source, no slides or a
-malformed directive.
+slides. --no-notes (B15) builds the same slides without writing any speaker notes (no notes slide and no notes
+master in the package): the submission deck; the timing and style checks still run from the source notes and go to
+the meta ("notes_written": false). Exit codes: 0 built; 1 image problem or the deck could not be written; 2 missing
+source, no slides or a malformed directive.
 
     .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx
+    .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md \
+        --out reports/final/slides_submission.pptx --no-notes
     .venv/Scripts/python scripts/build_slides.py --src reports/midterm/slides.md --out checks/midterm_slides.pptx
 """
 
@@ -120,10 +135,17 @@ CHAR_W, LINE_H = 0.5, 1.2  # mean glyph width and line height, as multiples of t
 TITLE_CHAR_W = 0.55  # bold titles and callout values
 SHORT_TEXT_CHARS, SHORT_TEXT_BLOCKS = 220, 3
 MAX_BULLETS = 3
-MAX_WORDS_WITH_PICTURE = 45  # "about 40 words" of body text next to a picture
+MAX_WORDS_WITH_PICTURE = 28  # "about 25 words" of body text next to a picture (B13, midterm feedback)
 CARD_PAD_PT, CARD_BAR = 9.0, Inches(0.07)
 CALLOUT_MIN_H, FLOW_MIN_H = Inches(1.1), Inches(1.0)
 FLOW_ARROW_W, FLOW_ARROW_H, FLOW_ARROW_GAP = Inches(0.42), Inches(0.36), Inches(0.08)
+COLUMN_SIZE, COLUMN_GAP = 18, Inches(0.08)  # Columns headings above the flow columns
+LINK_GAP, LINK_ARROW_W = Inches(0.5), Inches(0.36)  # flow step -> its callout card (down arrow in the gap)
+# title slide with callouts: title box top and height, rule top, text top (the cards end at BODY_BOTTOM)
+TITLE_CARDS_TOP, TITLE_CARDS_H = Inches(0.45), Inches(1.2)
+TITLE_CARDS_RULE, TITLE_CARDS_TEXT = Inches(1.8), Inches(2.05)
+# title slide with a picture: title box top and height, rule top, top of the text / picture band
+TITLE_PIC_TOP, TITLE_PIC_H, TITLE_PIC_RULE, TITLE_PIC_BAND = Inches(0.3), Inches(1.0), Inches(1.4), Inches(1.6)
 KINDS = ("title", "content")
 
 Box = tuple[int, int, int, int]  # left, top, width, height in EMU
@@ -132,7 +154,7 @@ _FENCE_RE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 _SEPARATOR_RE = re.compile(r"^\s*-{3,}\s*$")
 _COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 _NOTES_RE = re.compile(r"^\s*notes:\s*(.*)$", re.I)
-_DIRECTIVE_RE = re.compile(r"^\s{0,3}(kind|section|footer|callout|flow)\s*:\s*(.*?)\s*$", re.I)
+_DIRECTIVE_RE = re.compile(r"^\s{0,3}(kind|section|footer|callout|flow|columns)\s*:\s*(.*?)\s*$", re.I)
 _TITLE_RE = re.compile(r"^\s{0,3}#\s+(.*?)\s*#*\s*$")
 _SUBHEAD_RE = re.compile(r"^\s{0,3}#{2,6}\s+(.*?)\s*#*\s*$")
 _IMAGE_LINE_RE = re.compile(r"^\s*!\[(?P<alt>[^\]]*)\]\(\s*(?P<src><[^>]*>|[^)\s]+)(?:\s+\"[^\"]*\")?\s*\)\s*$")
@@ -182,14 +204,25 @@ class SlideSpec:
     section: str = ""
     footer: str = ""  # Footer: directive on this slide
     callouts: list[Callout] = field(default_factory=list)
-    flow: list[str] = field(default_factory=list)
+    flows: list[list[str]] = field(default_factory=list)  # one list of steps per Flow line (row)
+    columns: list[str] = field(default_factory=list)  # Columns: headings above the flow columns
+
+    @property
+    def flow(self) -> list[str]:
+        """The steps of the first Flow row ([] without a Flow line)."""
+        return self.flows[0] if self.flows else []
+
+    @property
+    def linked(self) -> bool:
+        """One Flow row and exactly as many callouts as steps: each card is drawn under its step."""
+        return len(self.flows) == 1 and len(self.callouts) == len(self.flows[0])
 
     @property
     def slide_kind(self) -> str:
         """'title' or 'content': the Kind directive, else 'title' for a slide with only a title and plain lines."""
         if self.kind:
             return self.kind
-        plain = not self.images and not self.callouts and not self.flow
+        plain = not self.images and not self.callouts and not self.flows
         return "title" if plain and all(b.kind == "text" for b in self.blocks) else "content"
 
     @property
@@ -249,6 +282,14 @@ def parse_flow(value: str, where: str) -> list[str]:
     return steps
 
 
+def parse_columns(value: str, where: str) -> list[str]:
+    """'a | b | c' -> ['a', 'b', 'c']; SlideSourceError for fewer than 2 headings or an empty one."""
+    heads = [h.strip() for h in value.split("|")]
+    if len(heads) < 2 or not all(heads):
+        raise SlideSourceError(f"{where}: Columns needs at least 2 non-empty headings joined by '|', got {value!r}")
+    return heads
+
+
 def _apply_directive(slide: SlideSpec, key: str, value: str, where: str) -> None:
     key = key.lower()
     if key == "kind":
@@ -261,16 +302,30 @@ def _apply_directive(slide: SlideSpec, key: str, value: str, where: str) -> None
         slide.footer = value
     elif key == "callout":
         slide.callouts.append(parse_callout(value, where))
+    elif key == "columns":
+        if slide.columns:
+            raise SlideSourceError(f"{where}: a slide has at most one Columns line")
+        slide.columns = parse_columns(value, where)
     else:
-        if slide.flow:
-            raise SlideSourceError(f"{where}: a slide has at most one Flow line")
-        slide.flow = parse_flow(value, where)
+        steps = parse_flow(value, where)
+        if slide.flows and len(steps) != len(slide.flows[0]):
+            raise SlideSourceError(f"{where}: every Flow row of a slide needs the same number of steps "
+                                   f"({len(slide.flows[0])}), got {len(steps)}")
+        slide.flows.append(steps)
+
+
+def _check_columns(slide: SlideSpec, where: str) -> None:
+    """Columns headings need a Flow with one step per heading."""
+    if slide.columns and len(slide.columns) != len(slide.flow):
+        raise SlideSourceError(f"{where}: Columns has {len(slide.columns)} headings but the Flow rows have "
+                               f"{len(slide.flow)} steps")
 
 
 def parse_slide(index: int, start: int, lines: Sequence[str]) -> SlideSpec:
     slide = SlideSpec(index=index, line=start)
     notes: list[str] | None = None
     fence: str | None = None
+    columns_where = ""
     can_continue = False  # the previous line was a paragraph or list item that a plain line may continue
     for off, line in enumerate(lines):
         lineno = start + off
@@ -296,6 +351,8 @@ def parse_slide(index: int, start: int, lines: Sequence[str]) -> SlideSpec:
             continue
         if (m := _DIRECTIVE_RE.match(line)) is not None:
             _apply_directive(slide, m.group(1), m.group(2), f"line {lineno}")
+            if m.group(1).lower() == "columns":
+                columns_where = f"line {lineno}"
             can_continue = False
             continue
         if (m := _TITLE_RE.match(line)) is not None and not slide.title:
@@ -320,6 +377,7 @@ def parse_slide(index: int, start: int, lines: Sequence[str]) -> SlideSpec:
         can_continue = bool(slide.blocks) and slide.blocks[-1].kind in ("text", "bullet", "number") and not (
             _IMAGE_LINE_RE.match(line) or _TITLE_RE.match(line) or _SUBHEAD_RE.match(line) or s.startswith("|"))
     _assign_levels(slide.blocks)
+    _check_columns(slide, columns_where)
     if notes is not None:
         slide.notes = "\n".join(notes).strip()
     return slide
@@ -535,12 +593,13 @@ def row_widths(n: int, width: int, gap: int) -> int:
     return (width - gap * (n - 1)) // n
 
 
-def callout_height(callouts: Sequence[Callout], width: int) -> int:
+def callout_height(callouts: Sequence[Callout], width: int, card_w: int | None = None) -> int:
     """Height (EMU) of the callout row in a body `width` wide: the tallest card (value line, wrapped label,
-    padding and top bar), at least CALLOUT_MIN_H."""
+    padding and top bar), at least CALLOUT_MIN_H. card_w: the card width when the cards do not share `width` evenly
+    (cards under the steps of a flow)."""
     if not callouts:
         return 0
-    cw_pt = row_widths(len(callouts), width, GAP) / EMU_PER_PT
+    cw_pt = (row_widths(len(callouts), width, GAP) if card_w is None else card_w) / EMU_PER_PT
     need = 0.0
     for c in callouts:
         value_pt = callout_value_size(c.value, cw_pt) * LINE_H
@@ -562,12 +621,37 @@ def flow_height(steps: Sequence[str], width: int) -> int:
     return max(FLOW_MIN_H, int((need + 2 * CARD_PAD_PT) * EMU_PER_PT))
 
 
+def flow_columns(n: int, left: int, width: int) -> list[tuple[int, int]]:
+    """(left, width) in EMU of the n boxes of a flow row `width` wide starting at `left`."""
+    bw = flow_box_width(n, width)
+    return [(left + i * (bw + FLOW_ARROW_W + 2 * FLOW_ARROW_GAP), bw) for i in range(n)]
+
+
+def columns_height(columns: Sequence[str], width: int) -> int:
+    """Height (EMU) of the Columns headings above flow boxes (one per box, wrapped at COLUMN_SIZE), 0 without."""
+    if not columns:
+        return 0
+    bw_pt = flow_box_width(len(columns), width) / EMU_PER_PT
+    need = max(lines_needed(c, COLUMN_SIZE, bw_pt - 8, TITLE_CHAR_W) for c in columns) * COLUMN_SIZE * LINE_H
+    return int((need + 8) * EMU_PER_PT)
+
+
+def flow_block_height(flows: Sequence[Sequence[str]], columns: Sequence[str], width: int) -> int:
+    """Height (EMU) of the Columns headings and all flow rows stacked with GAP between rows (0 without a flow)."""
+    if not flows:
+        return 0
+    head = columns_height(columns, width)
+    rows = sum(flow_height(steps, width) for steps in flows) + GAP * (len(flows) - 1)
+    return rows + (head + COLUMN_GAP if head else 0)
+
+
 @dataclass(frozen=True)
 class Layout:
     text: Box | None
     images: list[Box]
     flow: Box | None = None
     callouts: Box | None = None
+    linked: bool = False  # the callouts sit under the flow steps (SlideSpec.linked)
 
 
 def _area(boxes: Sequence[Box]) -> int:
@@ -575,50 +659,67 @@ def _area(boxes: Sequence[Box]) -> int:
 
 
 def plan_layout(slide: SlideSpec, sizes: Sequence[tuple[int, int]]) -> Layout:
-    """Boxes of a content slide: the flow row and the callout row on top of the body, then text and pictures in the
-    rest (text left at TEXT_COLUMN of the width next to the pictures, or above them when the text is short and that
-    shows the pictures larger). Without pictures, the rows and the text (at most TEXT_ONLY_MAX_SIZE) are moved down
-    together so that CENTER_BIAS of the free height is above them."""
+    """Boxes of a content slide: the flow rows (with their Columns headings) and the callout row on top of the body,
+    then text and pictures in the rest (text left at TEXT_COLUMN of the width next to the pictures, or above them
+    when the text is short and that shows the pictures larger). Linked callouts (SlideSpec.linked) sit under the flow
+    steps, LINK_GAP below them. On a slide with pictures, other callouts sit at the top of the text column. Without
+    pictures, the rows and the text (at most TEXT_ONLY_MAX_SIZE) are moved down together so that CENTER_BIAS of the
+    free height is above them."""
     left, top, w, h = MARGIN, BODY_TOP, SLIDE_W - 2 * MARGIN, BODY_BOTTOM - BODY_TOP
-    heights = {"flow": flow_height(slide.flow, w), "callouts": callout_height(slide.callouts, w)}
+    linked = slide.linked
+    in_column = bool(sizes) and bool(slide.callouts) and not linked
+    if linked:
+        cards_h = callout_height(slide.callouts, w, flow_box_width(len(slide.callouts), w))
+    else:
+        cards_h = 0 if in_column else callout_height(slide.callouts, w)
+    heights = {"flow": flow_block_height(slide.flows, slide.columns, w), "callouts": cards_h}
+    gaps = {"flow": LINK_GAP if linked else GAP, "callouts": GAP}
     if not sizes:
-        used = sum(v + GAP for v in heights.values() if v)
+        used = sum(v + gaps[k] for k, v in heights.items() if v)
         if slide.blocks:
             w_pt, avail_pt = w / EMU_PER_PT, (h - used) / EMU_PER_PT
             base = choose_text_size(slide.blocks, w_pt, avail_pt, TEXT_ONLY_MAX_SIZE)
             used += int((estimate_height_pt(slide.blocks, w_pt, base) + 8) * EMU_PER_PT)
         elif used:
-            used -= GAP
+            used -= GAP  # no text below the last row (the callout row, or a flow without callouts)
         shift = max(0, int((h - used) * CENTER_BIAS))
         top, h = top + shift, h - shift
     rows: dict[str, Box | None] = {"flow": None, "callouts": None}
     for name, height in heights.items():
         if height:
             rows[name] = (left, top, w, height)
-            top, h = top + height + GAP, h - height - GAP
+            top, h = top + height + gaps[name], h - height - gaps[name]
     body: Box = (left, top, w, h)
     if not sizes:
-        return Layout(body if slide.blocks else None, [], rows["flow"], rows["callouts"])
+        return Layout(body if slide.blocks else None, [], rows["flow"], rows["callouts"], linked)
+    if in_column:  # the cards on top of the text column; the pictures keep the full height
+        text_w = int(w * TEXT_COLUMN)
+        ch = callout_height(slide.callouts, text_w)
+        text = (left, top + ch + GAP, text_w, h - ch - GAP) if slide.blocks else None
+        return Layout(text, arrange_images(sizes, (left + text_w + GAP, top, w - text_w - GAP, h)), rows["flow"],
+                      (left, top, text_w, ch))
     if not slide.blocks:
-        return Layout(None, arrange_images(sizes, body), rows["flow"], rows["callouts"])
+        return Layout(None, arrange_images(sizes, body), rows["flow"], rows["callouts"], linked)
     text_w = int(w * TEXT_COLUMN)
     side = Layout((left, top, text_w, h), arrange_images(sizes, (left + text_w + GAP, top, w - text_w - GAP, h)),
-                  rows["flow"], rows["callouts"])
+                  rows["flow"], rows["callouts"], linked)
     n_chars = sum(len(plain_text(b.text)) for b in slide.blocks)
     if n_chars <= SHORT_TEXT_CHARS and len(slide.blocks) <= SHORT_TEXT_BLOCKS:
         text_h_pt = estimate_height_pt(slide.blocks, w / EMU_PER_PT, 20) + 12
         text_h = min(int(h * 0.35), int(text_h_pt * EMU_PER_PT))
         stacked = Layout((left, top, w, text_h),
                          arrange_images(sizes, (left, top + text_h + GAP, w, h - text_h - GAP)),
-                         rows["flow"], rows["callouts"])
+                         rows["flow"], rows["callouts"], linked)
         if _area(stacked.images) >= _area(side.images):
             return stacked
     return side
 
 
 def body_words(spec: SlideSpec) -> int:
-    """Words of body text: text blocks, callout values and labels, flow steps (not the title, tag or footer)."""
-    parts = [b.text for b in spec.blocks] + [f"{c.value} {c.label}" for c in spec.callouts] + list(spec.flow)
+    """Words of body text: text blocks, callout values and labels, flow steps and column headings (not the title,
+    tag or footer)."""
+    parts = ([b.text for b in spec.blocks] + [f"{c.value} {c.label}" for c in spec.callouts]
+             + [s for steps in spec.flows for s in steps] + list(spec.columns))
     return sum(len(plain_text(p).split()) for p in parts)
 
 
@@ -638,7 +739,7 @@ def lint_slide(spec: SlideSpec, facts: dict[str, Any]) -> list[str]:
         if facts["bullets"] > MAX_BULLETS:
             out.append(f"{where}: {facts['bullets']} bullets (at most {MAX_BULLETS})")
         if facts["n_pictures"] and facts["words"] > MAX_WORDS_WITH_PICTURE:
-            out.append(f"{where}: {facts['words']} words of body text next to a picture (about 40; lint above "
+            out.append(f"{where}: {facts['words']} words of body text next to a picture (about 25; lint above "
                        f"{MAX_WORDS_WITH_PICTURE})")
     return out
 
@@ -741,13 +842,15 @@ def _shape_text(shape: Any, anchor: Any = MSO_ANCHOR.MIDDLE) -> Any:
     return tf
 
 
-def render_callouts(slide: Any, callouts: Sequence[Callout], box: Box) -> None:
+def render_callouts(slide: Any, callouts: Sequence[Callout], box: Box,
+                    columns: Sequence[tuple[int, int]] | None = None) -> None:
     """One card per callout in a row: a top bar and the value in the model's (or the accent) colour, the label below;
-    text anchored at the top so that the values of the row line up."""
+    text anchored at the top so that the values of the row line up. columns: (left, width) per card (cards under
+    flow steps); default: the cards share the box width evenly."""
     left, top, w, h = box
     cw = row_widths(len(callouts), w, GAP)
-    for i, c in enumerate(callouts):
-        x = left + i * (cw + GAP)
+    places = list(columns) if columns is not None else [(left + i * (cw + GAP), cw) for i in range(len(callouts))]
+    for c, (x, cw) in zip(callouts, places, strict=True):
         color = _rgb(MODEL_COLORS[c.model]) if c.model else ACCENT_COLOR
         card = _shape(slide, MSO_SHAPE.RECTANGLE, (x, top, cw, h), CARD_FILL)
         _shape(slide, MSO_SHAPE.RECTANGLE, (x, top, cw, CARD_BAR), color)
@@ -762,20 +865,39 @@ def render_callouts(slide: Any, callouts: Sequence[Callout], box: Box) -> None:
         _add_runs(q, c.label, CALLOUT_LABEL_SIZE, TEXT_COLOR, models=True)
 
 
-def render_flow(slide: Any, steps: Sequence[str], box: Box) -> None:
-    """Rounded boxes (accent outline, light fill) joined by accent right arrows, in a row."""
-    left, top, w, h = box
-    bw = flow_box_width(len(steps), w)
-    for i, step in enumerate(steps):
-        x = left + i * (bw + FLOW_ARROW_W + 2 * FLOW_ARROW_GAP)
-        node = _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, (x, top, bw, h), FLOW_FILL, ACCENT_COLOR)
-        node.adjustments[0] = 0.12
-        p = _shape_text(node).paragraphs[0]
-        p.alignment = PP_ALIGN.CENTER
-        _add_runs(p, step, FLOW_SIZE, TITLE_COLOR, models=True)
-        if i < len(steps) - 1:
-            _shape(slide, MSO_SHAPE.RIGHT_ARROW, (x + bw + FLOW_ARROW_GAP, top + (h - FLOW_ARROW_H) // 2,
-                                                  FLOW_ARROW_W, FLOW_ARROW_H), ACCENT_COLOR)
+def render_flow(slide: Any, flows: Sequence[Sequence[str]], box: Box, columns: Sequence[str] = ()) -> None:
+    """The Columns headings (bold, accent, centred over their boxes), then one row per flow: rounded boxes (accent
+    outline, light fill) joined by accent right arrows; rows stacked with GAP, boxes aligned in columns."""
+    left, top, w, _ = box
+    places = flow_columns(len(flows[0]), left, w)
+    y = top
+    if columns:
+        head_h = columns_height(columns, w)
+        for (x, bw), head in zip(places, columns, strict=True):
+            tf = _text_box(slide, (x, y, bw, head_h), MSO_ANCHOR.BOTTOM)
+            tf.paragraphs[0].alignment = PP_ALIGN.CENTER
+            _add_runs(tf.paragraphs[0], head, COLUMN_SIZE, ACCENT_COLOR, bold=True)
+        y += head_h + COLUMN_GAP
+    for steps in flows:
+        h = flow_height(steps, w)
+        for i, ((x, bw), step) in enumerate(zip(places, steps, strict=True)):
+            node = _shape(slide, MSO_SHAPE.ROUNDED_RECTANGLE, (x, y, bw, h), FLOW_FILL, ACCENT_COLOR)
+            node.adjustments[0] = 0.12
+            p = _shape_text(node).paragraphs[0]
+            p.alignment = PP_ALIGN.CENTER
+            _add_runs(p, step, FLOW_SIZE, TITLE_COLOR, models=True)
+            if i < len(steps) - 1:
+                _shape(slide, MSO_SHAPE.RIGHT_ARROW, (x + bw + FLOW_ARROW_GAP, y + (h - FLOW_ARROW_H) // 2,
+                                                      FLOW_ARROW_W, FLOW_ARROW_H), ACCENT_COLOR)
+        y += h + GAP
+
+
+def render_links(slide: Any, places: Sequence[tuple[int, int]], top: int, bottom: int) -> None:
+    """A down arrow (accent) from each flow box to the card below it, centred on the box, in the gap top..bottom."""
+    pad = Inches(0.06)
+    for x, bw in places:
+        _shape(slide, MSO_SHAPE.DOWN_ARROW, (x + (bw - LINK_ARROW_W) // 2, top + pad, LINK_ARROW_W,
+                                             bottom - top - 2 * pad), ACCENT_COLOR)
 
 
 def render_footer(slide: Any, index: int, n_slides: int, footer: str) -> None:
@@ -788,18 +910,50 @@ def render_footer(slide: Any, index: int, n_slides: int, footer: str) -> None:
     _add_runs(num.paragraphs[0], f"{index} / {n_slides}", FOOTER_SIZE, MUTED_COLOR)
 
 
-def render_title_slide(slide: Any, spec: SlideSpec) -> dict[str, Any]:
+def title_slide_boxes(spec: SlideSpec) -> dict[str, Box]:
+    """Boxes of the title slide: title, accent rule, plain lines, (with callouts) the card row at the bottom and (with
+    pictures) the picture area. Callouts move the title and the lines up; a picture takes the right part of the band
+    between the rule and the cards (the lines keep the left TEXT_COLUMN of the width)."""
     width = SLIDE_W - 2 * MARGIN
-    tf = _text_box(slide, (MARGIN, Inches(1.3), width, Inches(1.55)), MSO_ANCHOR.BOTTOM)
+    rule_w, rule_h = Inches(1.6), Inches(0.07)
+    if not spec.callouts and not spec.images:
+        return {"title": (MARGIN, Inches(1.3), width, Inches(1.55)),
+                "rule": ((SLIDE_W - rule_w) // 2, Inches(3.05), rule_w, rule_h),
+                "text": (MARGIN, Inches(3.35), width, Inches(3.3))}
+    cards_h = callout_height(spec.callouts, width)
+    bottom = BODY_BOTTOM - cards_h - GAP if spec.callouts else BODY_BOTTOM
+    boxes: dict[str, Box] = {"callouts": (MARGIN, BODY_BOTTOM - cards_h, width, cards_h)} if spec.callouts else {}
+    if not spec.images:
+        return {"title": (MARGIN, TITLE_CARDS_TOP, width, TITLE_CARDS_H),
+                "rule": ((SLIDE_W - rule_w) // 2, TITLE_CARDS_RULE, rule_w, rule_h),
+                "text": (MARGIN, TITLE_CARDS_TEXT, width, bottom - TITLE_CARDS_TEXT), **boxes}
+    text_w = int(width * TEXT_COLUMN)
+    band_h = bottom - TITLE_PIC_BAND
+    return {"title": (MARGIN, TITLE_PIC_TOP, width, TITLE_PIC_H),
+            "rule": ((SLIDE_W - rule_w) // 2, TITLE_PIC_RULE, rule_w, rule_h),
+            "text": (MARGIN, TITLE_PIC_BAND, text_w, band_h),
+            "pictures": (MARGIN + text_w + GAP, TITLE_PIC_BAND, width - text_w - GAP, band_h), **boxes}
+
+
+def render_title_slide(slide: Any, spec: SlideSpec, image_paths: Sequence[Path] = ()) -> dict[str, Any]:
+    width = SLIDE_W - 2 * MARGIN
+    boxes = title_slide_boxes(spec)
+    tf = _text_box(slide, boxes["title"], MSO_ANCHOR.BOTTOM)
     p = tf.paragraphs[0]
     p.alignment = PP_ALIGN.CENTER
     _add_runs(p, spec.title, TITLE_SLIDE_SIZE, TITLE_COLOR, bold=True)
-    _shape(slide, MSO_SHAPE.RECTANGLE, ((SLIDE_W - Inches(1.6)) // 2, Inches(3.05), Inches(1.6), Inches(0.07)),
-           ACCENT_COLOR)
+    _shape(slide, MSO_SHAPE.RECTANGLE, boxes["rule"], ACCENT_COLOR)
+    if "callouts" in boxes:
+        render_callouts(slide, spec.callouts, boxes["callouts"])
+    pictures: list[Box] = []
+    if image_paths and "pictures" in boxes:
+        pictures = arrange_images([image_size(q) for q in image_paths], boxes["pictures"])
+        for path, (left, top, w, h) in zip(image_paths, pictures, strict=True):
+            slide.shapes.add_picture(str(path), Emu(left), Emu(top), Emu(w), Emu(h))
     fits = True
     if spec.blocks:
-        box_h = Inches(3.3)
-        sub = _text_box(slide, (MARGIN, Inches(3.35), width, box_h))
+        text_w, box_h = boxes["text"][2], boxes["text"][3]
+        sub = _text_box(slide, boxes["text"], MSO_ANCHOR.MIDDLE if pictures else MSO_ANCHOR.TOP)
         need = 0.0
         for i, b in enumerate(spec.blocks):
             q = sub.paragraphs[0] if i == 0 else sub.add_paragraph()
@@ -807,10 +961,11 @@ def render_title_slide(slide: Any, spec: SlideSpec) -> dict[str, Any]:
             size = SUBTITLE_SIZE if i == 0 else TITLE_SLIDE_TEXT_SIZE
             q.space_before = Pt(0 if i == 0 else 14)
             _add_runs(q, b.text, size, TEXT_COLOR if i < 2 else MUTED_COLOR)
-            need += lines_needed(b.text, size, width / EMU_PER_PT - 14) * size * LINE_H + (0 if i == 0 else 14)
+            need += lines_needed(b.text, size, text_w / EMU_PER_PT - 14) * size * LINE_H + (0 if i == 0 else 14)
         fits = need <= box_h / EMU_PER_PT
     return {"text_pt": SUBTITLE_SIZE if spec.blocks else None, "text_fits": fits, "title_pt": TITLE_SLIDE_SIZE,
-            "title_one_line": fits_one_line(spec.title, TITLE_SLIDE_SIZE, width / EMU_PER_PT)}
+            "title_one_line": fits_one_line(spec.title, TITLE_SLIDE_SIZE, width / EMU_PER_PT),
+            "picture_boxes_in": [[round(v / 914400, 3) for v in box] for box in pictures]}
 
 
 def render_content_slide(slide: Any, spec: SlideSpec, image_paths: Sequence[Path]) -> dict[str, Any]:
@@ -827,9 +982,14 @@ def render_content_slide(slide: Any, spec: SlideSpec, image_paths: Sequence[Path
         _shape(slide, MSO_SHAPE.RECTANGLE, (MARGIN, RULE_TOP, RULE_W, RULE_H), ACCENT_COLOR)
     layout = plan_layout(spec, [image_size(p) for p in image_paths])
     if layout.flow is not None:
-        render_flow(slide, spec.flow, layout.flow)
+        render_flow(slide, spec.flows, layout.flow, spec.columns)
     if layout.callouts is not None:
-        render_callouts(slide, spec.callouts, layout.callouts)
+        if layout.linked and layout.flow is not None:  # each card under its flow step, joined by a down arrow
+            places = flow_columns(len(spec.flow), layout.flow[0], layout.flow[2])
+            render_callouts(slide, spec.callouts, layout.callouts, places)
+            render_links(slide, places, layout.flow[1] + layout.flow[3], layout.callouts[1])
+        else:
+            render_callouts(slide, spec.callouts, layout.callouts)
     base, fits = None, True
     if layout.text is not None:
         w_pt, h_pt = layout.text[2] / EMU_PER_PT, layout.text[3] / EMU_PER_PT
@@ -840,33 +1000,36 @@ def render_content_slide(slide: Any, spec: SlideSpec, image_paths: Sequence[Path
         slide.shapes.add_picture(str(path), Emu(left), Emu(top), Emu(w), Emu(h))
     return {"text_pt": base, "text_fits": fits, "title_pt": tsize,
             "title_one_line": not spec.title or fits_one_line(spec.title, tsize, width_pt),
-            "picture_boxes_in": [[round(v / 914400, 3) for v in box] for box in layout.images]}
+            "picture_boxes_in": [[round(v / 914400, 3) for v in box] for box in layout.images],
+            "callout_box_in": None if layout.callouts is None else [round(v / 914400, 3) for v in layout.callouts],
+            "linked": layout.linked}
 
 
 def render_slide(prs: Any, spec: SlideSpec, image_paths: Sequence[Path], n_slides: int,
-                 footer: str = "") -> dict[str, Any]:
-    """Add the slide; returns its facts (text size, fit, title size, words, bullets) for the meta and the lint."""
+                 footer: str = "", notes: bool = True) -> dict[str, Any]:
+    """Add the slide; returns its facts (text size, fit, title size, words, bullets) for the meta and the lint.
+    notes=False: no notes slide is created (the slide itself is the same)."""
     slide = prs.slides.add_slide(prs.slide_layouts[6])  # blank layout; every shape is placed here
     if spec.is_title_slide:
-        facts = render_title_slide(slide, spec)
+        facts = render_title_slide(slide, spec, image_paths)
     else:
         facts = render_content_slide(slide, spec, image_paths)
         render_footer(slide, spec.index, n_slides, footer)
-    if spec.notes:
+    if notes and spec.notes:  # accessing notes_slide creates the notes slide (and the notes master)
         slide.notes_slide.notes_text_frame.text = notes_text(spec.notes)
     facts.update(kind=spec.slide_kind, words=body_words(spec), bullets=n_bullets(spec), n_pictures=len(image_paths))
     return facts
 
 
 def build_deck(specs: Sequence[SlideSpec], image_paths: Sequence[Sequence[Path]], comment: str = "",
-               facts: list[dict[str, Any]] | None = None, footer: str | None = None) -> bytes:
+               facts: list[dict[str, Any]] | None = None, footer: str | None = None, notes: bool = True) -> bytes:
     """The .pptx bytes of `specs` (image_paths[i]: resolved pictures of slide i); `facts` collects render_slide's
-    facts per slide; footer: the footer text (None: deck_footer(specs))."""
+    facts per slide; footer: the footer text (None: deck_footer(specs)); notes=False: no speaker notes (--no-notes)."""
     prs = Presentation()
     prs.slide_width, prs.slide_height = SLIDE_W, SLIDE_H
     foot = deck_footer(specs) if footer is None else footer
     for spec, paths in zip(specs, image_paths, strict=True):
-        f = render_slide(prs, spec, paths, len(specs), foot)
+        f = render_slide(prs, spec, paths, len(specs), foot, notes=notes)
         if facts is not None:
             facts.append(f)
     if specs:
@@ -885,6 +1048,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     p.add_argument("--out", required=True, help="output .pptx (e.g. reports/final/slides.pptx)")
     p.add_argument("--root", default=".", help="second base folder for relative image paths (default: project root)")
     p.add_argument("--limit", type=int, default=None, help="build only the first K slides")
+    p.add_argument("--no-notes", action="store_true",
+                   help="write no speaker notes (the submission deck); timing and style checks still run")
     args = p.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         p.error(f"--limit must be >= 1, got {args.limit}")
@@ -940,7 +1105,9 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
         facts: list[dict[str, Any]] = []
         deck_foot = deck_footer(all_specs)
         data = build_deck(specs, paths, comment=f"built by {SCRIPT} from {br.display(src)}; {footer}", facts=facts,
-                          footer=deck_foot)
+                          footer=deck_foot, notes=not args.no_notes)
+        if args.no_notes:
+            log.info("--no-notes: no speaker notes written (timing and style checks still run from the source)")
         lint = [msg for spec, f in zip(specs, facts, strict=True) for msg in lint_slide(spec, f)]
         timing = timing_report(specs)
         for msg in lint + (timing["problems"] if timing else []):
@@ -962,12 +1129,14 @@ def run(args: argparse.Namespace, cmd: list[str]) -> int:
             "out": {"path": br.display(out), "sha256": sha256_file(out), "n_slides": len(specs)},
             "commit_note": footer,
             "limit": args.limit,
+            "notes_written": not args.no_notes,  # has_notes per slide: the source slide has notes
             "image_root": br.display(root),
             "slide_size_in": [SLIDE_W / 914400, SLIDE_H / 914400],
             "footer": plain_text(deck_foot),
             "slides": [{"index": s.index, "line": s.line, "title": s.title, "kind": s.slide_kind,
                         "section": s.section, "n_blocks": len(s.blocks), "n_images": len(s.images),
-                        "n_callouts": len(s.callouts), "flow_steps": len(s.flow), "has_notes": bool(s.notes),
+                        "n_callouts": len(s.callouts), "flow_steps": len(s.flow), "flow_rows": len(s.flows),
+                        "n_columns": len(s.columns), "has_notes": bool(s.notes),
                         "title_slide": s.is_title_slide, "time_s": rows.get(s.index, {}).get("time_s"),
                         "clock_end_s": rows.get(s.index, {}).get("clock_end_s"),
                         "speaker": rows.get(s.index, {}).get("speaker"), **f}

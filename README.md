@@ -35,7 +35,7 @@ Contents: [Repository map](#repository-map) · [Setup](#setup) · [Experiments](
 | `kaggle/` | The llava jobs for Kaggle T4 x2: shell scripts, pinned requirements and [kaggle/README.md](kaggle/README.md). |
 | `results/` | Frozen script outputs: rows, `rows.meta.json`, logs, tables. Only scripts write here. |
 | `figures/` | Figures written only by `scripts/make_figures.py`. `figures/manifest.json` lists each figure's inputs and the command. |
-| `reports/` | `midterm/` (submitted, read-only), `final/` (report sections `sections/NN_*.md`, `report.md`, `report.pdf`, `slides.md`, `slides.pptx`), `team_updates/`. |
+| `reports/` | `midterm/` (submitted, read-only), `final/`, `team_updates/`. `final/` holds the course submission report in the course LaTeX template (`latex/main.tex`, `latex/bibliography/references.bib` -> `final_report.pdf`, `final_report_overleaf.zip`), the 6-slide deck (`slides.md` -> `slides.pptx`) and its narration script (`script.md` -> `script.pdf`). It also holds the full technical report (`sections/NN_*.md` -> `report.md`, `report.pdf`) and the superseded Markdown paper (`paper/` -> `paper.pdf`). |
 | `demo/` | The interactive demo: `demo/demo.py` and [demo/README.md](demo/README.md). |
 | `docs/` | `SPEC.md` (requirements), `PLAN.md`, the proposal PDF, and `pipeline/` (`CONTEXT.md`, `TASKS.md`, `RUNS.md`, the results registry `RESULTS.md`, `logs/`, and `archive/` with the earlier phases' TASKS and RUNS). |
 | `smoke_test/` | The frozen smoke test the harness was ported from. Never edited. |
@@ -358,6 +358,12 @@ deferred).
 
 All of these are CPU-only. They read `results/` and load no model.
 
+The course submission is three files: the report `reports/final/final_report.pdf` (the course LaTeX template, built
+below), the 6-slide deck `reports/final/slides_submission.pptx` (no speaker notes) and the code zip.
+`reports/final/slides.pptx` is the same deck with speaker notes, used for recording the video. The Markdown paper
+(`reports/final/paper.pdf`) is superseded by `final_report.pdf`; the full technical report
+(`reports/final/report.pdf`) stays as the reference with every table.
+
 - **Tables.** Each table is written by the analysis command above that produced it: `analyze_rq1`,
   `analyze_confidence_matched`, `analyze_rq2`, `analyze_bench`, `train_detector`, `rebalance_control`,
   `analyze_rq4_repro`, `analyze_rq4_full`, `baseline_table`. To check one without touching the frozen
@@ -374,19 +380,42 @@ All of these are CPU-only. They read `results/` and load no model.
   ```
 
   `figures/manifest.json` records each figure's inputs. Use `--out checks/figs` to compare without overwriting.
-- **Final report.** Check the numbers first, then build the PDF. The build joins the sections in file order and
-  also writes the assembled Markdown:
+- **Submission report (course LaTeX template).** The source is `reports/final/latex/main.tex` with
+  `reports/final/latex/bibliography/references.bib`. Check the numbers first, then build. The build always writes
+  the Overleaf project zip (`main.tex`, `bibliography/` and the figures it uses, copied from `figures/`). It also
+  compiles `final_report.pdf` when a TeX engine is installed (tectonic, or pdflatex and bibtex). Without an engine,
+  upload `final_report_overleaf.zip` to Overleaf, compile it with pdfLaTeX and save the PDF as
+  `reports/final/final_report.pdf`. The build's meta (`reports/final/final_report.meta.json`) records the section
+  headings, each figure's D4 status and, when compiled, the page count and LaTeX warnings:
+
+  ```bash
+  CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/latex/main.tex
+  CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_latex_report.py --src reports/final/latex --out reports/final/final_report.pdf --zip reports/final/final_report_overleaf.zip
+  ```
+
+- **Full technical report.** Check the numbers first, then build the PDF. The build joins the sections in file
+  order and also writes the assembled Markdown:
 
   ```bash
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/sections/*.md
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_report.py --src reports/final/sections/*.md --assembled reports/final/report.md --out reports/final/report.pdf
   ```
 
-- **Final slides:**
+- **Final slides.** `slides.pptx` keeps the speaker notes (for recording the video). `slides_submission.pptx` is the
+  deck to submit: the same slides built with `--no-notes`, so it has no speaker notes:
 
   ```bash
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/check_report_numbers.py --src reports/final/slides.md
   CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides.pptx
+  CUDA_VISIBLE_DEVICES=-1 .venv/Scripts/python scripts/build_slides.py --src reports/final/slides.md --out reports/final/slides_submission.pptx --no-notes
+  ```
+
+- **Code zip** (every file `git ls-files` lists, under one top folder `looking_without_seeing/`; `.claude/` and
+  `results/` files over 2 MB are left out and listed, with the commands that regenerate them, in the zip's
+  `ZIP_CONTENTS.md`). Build it from a clean commit; `dist/` is git-ignored:
+
+  ```bash
+  .venv/Scripts/python scripts/make_code_zip.py --out dist/looking_without_seeing.zip
   ```
 
 - **Midterm** (submitted, read-only). It was built with

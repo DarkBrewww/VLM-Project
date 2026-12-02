@@ -45,14 +45,17 @@ RQ2_KINDS_OF = {"rq2_knockout": ["rq2_band"], "rq2_knockout_fp_vs_tp": ["rq2_kno
 P34_IDS = ["bench_baselines", "rq1_confidence_matched", "rq3_detector_final", "rq4_vs_greedy"]
 # slide versions: B7 (rq4_vs_greedy, rq1_confidence_matched) and B9 (rq2_cross_family, rq2_knockout_fp_vs_tp,
 # bench_baselines, rq3_detector_final)
-SLIDE_IDS = ["slide_rq4", "slide_rq1", "slide_rq2_depth", "slide_rq2_fp", "slide_bench", "slide_rq3_pope"]
+# and B13 (slide_qualitative: run_rq1 rows plus POPE pixels)
+SLIDE_IDS = ["slide_rq4", "slide_rq1", "slide_rq2_depth", "slide_rq2_fp", "slide_bench", "slide_rq3_pope",
+             "slide_qualitative"]
 SLIDE_RQ2_IDS = ["slide_rq2_depth", "slide_rq2_fp"]  # analyze_rq2 inputs
-SLIDE_P34_IDS = [f for f in SLIDE_IDS if f not in SLIDE_RQ2_IDS]  # Phase 3-4 inputs (tests/fixtures/figures)
+SLIDE_QUAL_IDS = ["slide_qualitative"]  # run_rq1 rows (tests: fake rows and a fake image loader)
+SLIDE_P34_IDS = [f for f in SLIDE_IDS if f not in SLIDE_RQ2_IDS + SLIDE_QUAL_IDS]  # Phase 3-4 inputs (fixtures)
 P34_SOURCES = {"bench_baselines": "analyze_bench", "rq1_confidence_matched": "analyze_confidence_matched",
                "rq3_detector_final": "train_detector", "rq4_vs_greedy": "analyze_rq4_full",
                "slide_rq4": "analyze_rq4_full", "slide_rq1": "analyze_confidence_matched",
                "slide_rq2_depth": "analyze_rq2", "slide_rq2_fp": "analyze_rq2", "slide_bench": "analyze_bench",
-               "slide_rq3_pope": "train_detector"}
+               "slide_rq3_pope": "train_detector", "slide_qualitative": "run_rq1"}
 P34_ROOT = ROOT / "tests" / "fixtures" / "figures" / "results"  # tests/fixtures/figures/make_fixtures.py
 
 
@@ -1269,17 +1272,138 @@ def _assert_readable_on_slide(mf: ModuleType, rendered: Any) -> None:
 
 
 def test_deck_places_the_slide_figures_at_full_size(mf: ModuleType) -> None:
-    """reports/final/slides.md shows each slide figure once, from figures/, on a slide where build_slides places it at
-    a scale >= 1 (so its texts stay >= SLIDE_MIN_FONT_PT)."""
+    """reports/final/slides.md (B13, 6 slides) shows the slide figures it uses once each, from figures/, where
+    build_slides places them at a scale >= 1 (so their texts stay >= SLIDE_MIN_FONT_PT): slide_qualitative on the
+    title slide (its picture area), slide_rq1 and slide_rq4 on content slides. The other slide figures stay in the
+    registry and are not on the 6-slide deck."""
     bs = _load("build_slides")
     slides = bs.parse_slides((ROOT / "reports" / "final" / "slides.md").read_text(encoding="utf-8"))
-    for fid, size in (("slide_rq4", mf.SLIDE_RQ4_SIZE_IN), ("slide_rq1", mf.SLIDE_RQ1_SIZE_IN),
-                      ("slide_rq2_depth", mf.SLIDE_RQ2_DEPTH_SIZE_IN), ("slide_rq2_fp", mf.SLIDE_RQ2_FP_SIZE_IN),
-                      ("slide_bench", mf.SLIDE_BENCH_SIZE_IN), ("slide_rq3_pope", mf.SLIDE_RQ3_SIZE_IN)):
-        using = [s for s in slides if any(src == f"figures/{fid}.png" for src, _ in s.images)]
-        assert len(using) == 1 and len(using[0].images) == 1, fid
-        (box,) = bs.plan_layout(using[0], [_pixels(mf, size)]).images
+    sizes = {"slide_qualitative": mf.SLIDE_QUAL_SIZE_IN, "slide_rq1": mf.SLIDE_RQ1_SIZE_IN,
+             "slide_rq4": mf.SLIDE_RQ4_SIZE_IN}
+    used = [src for s in slides for src, _ in s.images]
+    assert sorted(used) == sorted(f"figures/{fid}.png" for fid in sizes)
+    for fid, size in sizes.items():
+        (slide,) = [s for s in slides if any(src == f"figures/{fid}.png" for src, _ in s.images)]
+        assert len(slide.images) == 1, fid
+        if slide.is_title_slide:
+            area = bs.title_slide_boxes(slide)["pictures"]
+            assert area[2] / EMU_PER_IN >= mf.SLIDE_QUAL_BOX_IN[0] and area[3] / EMU_PER_IN >= mf.SLIDE_QUAL_BOX_IN[1]
+            (box,) = bs.arrange_images([_pixels(mf, size)], area)
+        else:
+            (box,) = bs.plan_layout(slide, [_pixels(mf, size)]).images
         assert box[2] / EMU_PER_IN / size[0] >= 1.0, fid
+
+
+# --------------------------------------------------------------------------- qualitative slide figure (B13)
+
+QUAL_CHECKPOINT = "Qwen/Qwen2.5-VL-3B-Instruct"
+
+
+def _qual_rows() -> pd.DataFrame:
+    """Fake run_rq1 rows: FP p(yes) 0.55, 0.70 (adversarial and popular: a tie), 0.95, so the lower median is
+    adversarial question 2 on image B; TP on B in adversarial 0.97 and 0.99 (popular 0.999 is another split)."""
+    orig = [("adversarial", "1", "A", "no", "yes", 0.55), ("adversarial", "2", "B", "no", "yes", 0.70),
+            ("popular", "2", "B", "no", "yes", 0.70), ("random", "5", "C", "no", "yes", 0.95),
+            ("adversarial", "3", "B", "yes", "yes", 0.97), ("adversarial", "4", "B", "yes", "yes", 0.99),
+            ("popular", "6", "B", "yes", "yes", 0.999), ("adversarial", "7", "B", "no", "no", 0.10),
+            ("adversarial", "8", "B", "yes", "no", 0.40)]
+    rows = []
+    for split, qid, img, gt, pred, p in orig:
+        q = f"Is there a thing{qid} in the image?"
+        for cond, v in (("original", p), ("no_image", round(p / 2, 4)), ("gray", 0.5)):
+            rows.append({"split": split, "question_id": qid, "image_id": img, "condition": cond, "question": q,
+                         "gt_answer": gt, "pred_answer": pred, "p_yes": v, "model": QUAL_CHECKPOINT})
+    return pd.DataFrame(rows)
+
+
+def test_select_qualitative_follows_the_rule(mf: ModuleType) -> None:
+    fp, tp = mf.select_qualitative(_qual_rows())
+    assert (fp.role, fp.split, fp.question_id, fp.image_id, fp.p_yes, fp.p_yes_cf) == (
+        "FP", "adversarial", "2", "B", 0.70, 0.35)
+    assert (tp.role, tp.split, tp.question_id, tp.image_id, tp.p_yes, tp.p_yes_cf) == (
+        "TP", "adversarial", "4", "B", 0.99, 0.495)
+    assert fp.record()["p_yes_no_image"] == 0.35 and mf.question_object(fp.question) == "thing2"
+    assert mf.question_object("Is there an apple in the imange?") == "apple"
+    assert mf.question_object("What is this?") == "What is this?"
+    rows = _qual_rows()
+    with pytest.raises(mf.FigureInputError, match="no FP"):
+        mf.select_qualitative(rows[rows["pred_answer"] == "no"])
+    with pytest.raises(mf.FigureInputError, match="no TP on image B"):
+        mf.select_qualitative(rows[~((rows["gt_answer"] == "yes") & (rows["pred_answer"] == "yes"))])
+    no_cf = rows[~((rows["condition"] == "no_image") & (rows["question_id"] == "4"))]
+    with pytest.raises(mf.FigureInputError, match="no no_image row for TP"):
+        mf.select_qualitative(no_cf)
+
+
+def _qual_root(tmp_path: Path, rows: pd.DataFrame, manifest: str = "pope_full_9000") -> Path:
+    root = tmp_path / "results"
+    d = root / "qwen" / "rq1"
+    d.mkdir(parents=True)
+    rows.to_csv(d / "rows.csv", index=False, lineterminator="\n")
+    meta = {"manifest": {"name": manifest, "sha256": "not-the-frozen-one"}, "limit": None}
+    (d / "rows.meta.json").write_text(json.dumps(meta), encoding="utf-8")
+    return root
+
+
+def _fake_pope_images(calls: list[Any]) -> Any:
+    from PIL import Image
+
+    def fake(manifest_csv: Path, keys: Any) -> Any:
+        calls.append((Path(manifest_csv).name, sorted(keys)))
+        return ({k: Image.new("RGB", (64, 48), (200, 120, 40)) for k in keys},
+                {"dataset": "fake", "row_index": {f"{s}/{q}": 0 for s, q in keys}})
+    return fake
+
+
+def test_slide_qualitative_draws_the_rows_and_records_the_pixels(mf: ModuleType, tmp_path: Path,
+                                                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    calls: list[Any] = []
+    monkeypatch.setattr(mf, "pope_images", _fake_pope_images(calls))
+    root = _qual_root(tmp_path, _qual_rows())
+    spec = _spec(mf, "slide_qualitative")
+    assert (spec.style, spec.models, spec.source) == (mf.SLIDE_STYLE, ("qwen",), "run_rq1")
+    assert mf.QUAL_RULE in spec.description and mf.QUAL_D4_NOTE in spec.description
+    with matplotlib.rc_context(spec.rc):
+        inputs = spec.load(root, ["qwen"], spec)
+        rendered = spec.render(inputs, spec)
+        rendered.fig.canvas.draw()
+    assert calls == [("pope_full_9000.csv", [("adversarial", "2"), ("adversarial", "4")])]  # the frozen manifest
+    fig = rendered.fig
+    for role, orig, cf in (("FP", 0.70, 0.35), ("TP", 0.99, 0.495)):
+        (bar_o,) = _gid_artists(fig, f"slide_qualitative|{role}|qwen|original")
+        (bar_c,) = _gid_artists(fig, f"slide_qualitative|{role}|qwen|no_image")
+        assert bar_o.get_width() == pytest.approx(orig) and bar_c.get_width() == pytest.approx(cf)  # as written
+        (label,) = _gid_artists(fig, f"slide_qualitative|{role}|qwen|original|label")
+        assert label.get_text() == f"{orig:.3f}" and label.get_fontsize() >= mf.SLIDE_MIN_FONT_PT
+    assert _gid_artists(fig, "slide_qualitative|image") and _gid_artists(fig, "slide_qualitative|boundary")
+    assert [t.get_text() for t in fig.axes[1].get_yticklabels()] == ["thing2?\nabsent: FP", "thing4?\npresent: TP"]
+    rec = rendered.record
+    assert rec["selection_rule"] == mf.QUAL_RULE and rec["d4_note"] == mf.QUAL_D4_NOTE
+    assert rec["pixels"]["dataset"] == "fake" and [e["question_id"] for e in rec["examples"]] == ["2", "4"]
+    assert rec["slide"]["placed_scale"] >= 1.0
+    assert all(s <= b for s, b in zip(mf.SLIDE_QUAL_SIZE_IN, mf.SLIDE_QUAL_BOX_IN, strict=True))
+    assert "chosen by rule, not by hand" in rendered.caption and "0.7 original" in rendered.caption
+    assert [f.kind for f in inputs.files] == ["run_rq1_rows", "meta", "pope_manifest"]
+    assert any("manifest sha256 differs" in n for n in inputs.tables["qwen"].notes)  # fake meta, frozen manifest
+
+
+def test_slide_qualitative_in_a_full_run_and_its_input_checks(mf: ModuleType, tmp_path: Path,
+                                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mf, "pope_images", _fake_pope_images([]))
+    root = _qual_root(tmp_path, _qual_rows())
+    out = tmp_path / "figs"
+    assert mf.main(["--results", str(root), "--out", str(out)]) == 0
+    rec = next(f for f in _manifest(out)["figures"] if f["id"] == "slide_qualitative")
+    assert rec["status"] == "rendered" and rec["d4_note"] == mf.QUAL_D4_NOTE and rec["pixels"]["dataset"] == "fake"
+    assert [i["path"].rsplit("/", 1)[-1] for i in rec["inputs"]] == ["rows.csv", "rows.meta.json",
+                                                                       "pope_full_9000.csv"]
+    assert (out / "slide_qualitative.png").exists()
+    spec = _spec(mf, "slide_qualitative")
+    bad = _qual_root(tmp_path / "bad", _qual_rows(), manifest="pope_analysis_1500")
+    with pytest.raises(mf.FigureInputError, match="expected 'pope_full_9000'"):
+        spec.load(bad, ["qwen"], spec)
+    assert spec.load(tmp_path / "none", ["qwen"], spec).skipped["qwen"].startswith("no run_rq1 output")
+    assert spec.load(root, ["internvl"], spec).tables == {}
 
 
 # --------------------------------------------------------------------------- slide figures (B9)
@@ -1304,8 +1428,8 @@ def _legend_titles(fig: Figure) -> list[str]:
 
 def test_b9_slide_registry_entries(mf: ModuleType) -> None:
     specs = {s.fig_id: s for s in mf.FIGURES if s.fig_id in B9_SIZES}
-    assert list(specs) == SLIDE_IDS[2:] and all(s.style is mf.SLIDE_STYLE for s in specs.values())
-    depth, fp, bench, rq3 = (specs[f] for f in SLIDE_IDS[2:])
+    assert list(specs) == SLIDE_IDS[2:6] and all(s.style is mf.SLIDE_STYLE for s in specs.values())
+    depth, fp, bench, rq3 = (specs[f] for f in SLIDE_IDS[2:6])
     assert (depth.table, depth.load, depth.manifest) == ("rq2_band", mf.load_rq2_cross_inputs, "pope_rq2_300")
     assert (fp.table, fp.load, fp.select) == ("rq2_knockout", mf.load_rq2_matched_inputs, {"metric": rq2.DROP})
     assert (bench.table, bench.load, bench.models) == ("bench_baselines", mf.load_shared_inputs, mf.MODELS)

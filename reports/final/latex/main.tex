@@ -1,0 +1,244 @@
+%----------------------------------------------------------------------------------------
+%	PACKAGES AND DOCUMENT CONFIGURATIONS
+%----------------------------------------------------------------------------------------
+% Course template (CSE590-01). Every number in the body is copied as printed from
+% reports/final/paper/*.md, reports/final/sections/*.md or docs/pipeline/RESULTS.md and checked
+% with scripts/check_report_numbers.py; constants that are not results are in \texttt{}.
+% Build: scripts/build_latex_report.py --src reports/final/latex (Overleaf zip and, with an engine, the PDF).
+
+\documentclass[12pt]{article}
+
+% Adjusting margins to personal my need
+\addtolength{\oddsidemargin}{-.5in}
+\addtolength{\evensidemargin}{-.5in}
+\addtolength{\textwidth}{1in}
+\addtolength{\topmargin}{-.5in}
+\addtolength{\textheight}{1in}
+
+% Graphics
+\usepackage{graphicx}
+\graphicspath{{figures/}{../../../figures/}}
+
+% Math
+\usepackage{amssymb}
+\usepackage{amsmath} % Required for some math elements
+
+% Other
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup[table]{position=top} % the table caption is above the table: put the caption skip below it
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage{hyperref}
+\hypersetup{hidelinks}
+
+% Lets TeX loosen a line slightly instead of letting a long \texttt token run into the margin.
+\setlength{\emergencystretch}{3em}
+
+% A minus sign for numbers in text and tables.
+\newcommand{\mn}{\ensuremath{-}}
+% A constant that is not a result (0.5, 95%, 448x448), in the normal font; scripts/check_report_numbers.py masks
+% its argument like \texttt (code-like tokens keep \texttt).
+\newcommand{\const}[1]{#1}
+
+% Method figure (TikZ) styles.
+\colorlet{pipefill}{black!6}
+\colorlet{rqfill}{blue!7}
+\colorlet{rqline}{blue!55!black}
+\tikzset{
+  methodfig/.style={node distance=7mm and 5mm, >={Stealth[length=2mm]}},
+  pipe/.style={draw, rounded corners=2pt, fill=pipefill, align=center, text width=3.3cm,
+               minimum height=12mm, font=\footnotesize},
+  rqbox/.style={draw=rqline, rounded corners=2pt, fill=rqfill, align=center, text width=3.3cm,
+                minimum height=17mm, font=\footnotesize},
+  flow/.style={->, thick},
+  probe/.style={->, thick, rqline},
+}
+
+%----------------------------------------------------------------------------------------
+%	MAIN PART
+%----------------------------------------------------------------------------------------
+\begin{document}
+
+\title{Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models}
+\author{Adwait Mali, Manush Patel, Vignesh Mulbagal Venkataravanappa}
+\date{\today}
+\maketitle
+
+\begin{abstract}
+Small open vision-language models (VLMs) still say ``yes'' to objects that are not in the image. We study Qwen2.5-VL-3B (qwen), InternVL3-2B (internvl) and LLaVA-1.5-7B (llava), scoring yes/no answers from the answer logits. Removing the image moves hallucinated ``yes'' answers (FP) far less than correct ones (TP), but FP answers start nearer $p(\text{yes})=\const{0.5}$: at a matched starting margin, only 0.168, 0.203 and 0.156 of the no-image KL difference remain. Blocking the answer's access to the image at one layer barely changes it. A detector on the answer pass beats confidence (test AUROC 0.948 vs 0.849 for qwen) only because it knows the answer direction. VCD lowers POPE accuracy and loses to a control that only shifts the yes rate; PAI leaves it unchanged. Hallucinated answers are mainly low-confidence answers.
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+Object hallucination is a VLM confirming an absent object, such as a ``yes'' to ``Is there a fork in the image?'' on POPE~\cite{li2023pope} when there is none. It is often blamed on the language prior overriding weak visual evidence. Prior work measures it with benchmarks~\cite{rohrbach2018chair,li2023pope,wang2023amber}, suppresses it at decoding time~\cite{leng2024vcd,liu2024pai} and traces image information with attention interventions~\cite{geva2023dissecting,zhang2025crossmodal}. We test the prior explanation by measuring \emph{visual reliance}, how much an answer changes when the image is degraded, replaced or removed, and ask four questions. \textbf{RQ1:} Do hallucinated ``yes'' answers (false positives, FP) rely less on the image than correct ones (true positives, TP), also at matched confidence? \textbf{RQ2:} At which layers does the answer read the image, and does this differ for FP and across models? \textbf{RQ3:} Can cheap signals flag FP better than the model's confidence? \textbf{RQ4:} Do VCD and PAI beat greedy decoding and a yes-rate control?
+
+We contribute a margin-matched reliance analysis, a single-layer knockout map, a detector tested on two benchmarks and a paired evaluation of VCD and PAI.
+
+
+\section{Related Works}
+\label{sec:related}
+
+\subsection{Hallucination benchmarks}
+CHAIR~\cite{rohrbach2018chair} counts hallucinated objects in captions. POPE~\cite{li2023pope} polls balanced yes/no questions whose absent objects are sampled at random, by frequency or by co-occurrence. AMBER~\cite{wang2023amber} needs no LLM judge; HallusionBench~\cite{guan2024hallusionbench} scores question pairs. MME~\cite{fu2023mme} and VQAv2~\cite{goyal2017vqav2} measure general ability.
+
+\subsection{Language priors and visual reliance}
+Language priors are a known problem in VQA, where complementary images force models to use the image~\cite{goyal2017vqav2}. Our counterfactual images measure that use per question.
+
+\subsection{Attention, knockout and interpretability}
+Attention knockout locates information flow layer by layer~\cite{geva2023dissecting}, also from the image to the answer~\cite{zhang2025crossmodal}. The logit lens~\cite{nostalgebraist2020logitlens} reads hidden states through the unembedding and helps edit vision-language representations against hallucination~\cite{jiang2025interpreting}.
+
+\subsection{Decoding-time mitigation}
+VCD~\cite{leng2024vcd} contrasts the outputs for the real and a distorted image, although its gains may come from other factors~\cite{yin2025mirage}; PAI~\cite{liu2024pai} strengthens attention to image tokens.
+
+
+\section{Method}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[methodfig]
+  \node[pipe] (input) {Image + yes/no question};
+  \node[pipe, right=of input] (vlm) {VLM: one forward pass};
+  \node[pipe, right=of vlm] (logits) {Yes and no logits at the first answer position};
+  \node[pipe, right=of logits] (answer) {$p(\text{yes})$, margin and answer};
+  \draw[flow] (input) -- (vlm);
+  \draw[flow] (vlm) -- (logits);
+  \draw[flow] (logits) -- (answer);
+  \node[rqbox, below=of input] (rqa) {\textbf{RQ1}\\ Counterfactual images: gray, blur, shuffle, random, none};
+  \node[rqbox, below=of vlm] (rqb) {\textbf{RQ2}\\ Knock out the answer's access to the image at one layer};
+  \node[rqbox, below=of logits] (rqc) {\textbf{RQ3}\\ Detector on features of this pass vs.\ confidence};
+  \node[rqbox, below=of answer] (rqd) {\textbf{RQ4}\\ VCD and PAI vs.\ greedy and a yes-rate control};
+  \draw[probe] (rqa) -- (input);
+  \draw[probe] (rqb) -- (vlm);
+  \draw[probe] (logits) -- (rqc);
+  \draw[probe] (rqd) -- (answer);
+\end{tikzpicture}
+\caption{Method overview. Top: the scoring pipeline of all experiments. Bottom: the step each research question changes (RQ1, RQ2, RQ4) or reads (RQ3).}
+\label{fig:method}
+\end{figure}
+
+\subsection{Logit scoring}
+Figure~\ref{fig:method} shows the pipeline. The prompt is the image, the question and, on a new line, \texttt{Answer the question using a single word.} At the first answer position, the ``yes'' and ``no'' logits are logsumexps over their token variants; $p(\text{yes})$ is their two-way softmax, their difference the \emph{yes-no gap}, and its distance from zero the \emph{margin}.
+
+\subsection{Counterfactual images and reliance metrics}
+Six conditions replace the image: \texttt{gray}, two blurs, \texttt{shuffle4} (\const{4$\times$4} tiles permuted), \texttt{random\_image} and \texttt{no\_image} (text only: the language prior). We measure the flip rate, the KL divergence of the two-way softmax and the gap shift, and contrast FP with TP, since both said ``yes''.
+
+\subsection{Margin matching}
+FP answers start nearer $p(\text{yes})=\const{0.5}$, and how far an answer moves depends on where it starts. Matching compares each FP only with TP answers in the same quantile bin of the original gap (\const{5} bins), weighted by FP share. Weak visual evidence can itself lower the margin, so matching compares answers at equal confidence; it does not separate confidence from image neglect.
+
+\subsection{Layer knockout}
+RQ2 blocks the answer position from the image keys at one layer at a time. A layer joins the \emph{image-access band} if the drop in log $p$(correct answer) has a CI excluding zero and reaches \const{10\%} of the largest drop (fixed before the runs); models agree if their bands overlap in relative depth. FP vs TP is also margin-matched, on the gap shift. \textbf{Attention maps are descriptive: they show where the answer position looks, not what the model uses; the knockout carries the causal claim.}
+
+\subsection{Hallucination detector}
+A logistic regression flags FP with \texttt{confidence} (top-1 probability), \texttt{cheap} (seven answer-pass features, including the signed gap) or sets adding RQ1, attention and logit-lens features.
+
+\subsection{Decoding interventions and the yes-rate control}
+VCD contrasts the logits for the image and a noised image. PAI boosts attention to the image keys and guides against a text-only pass, but in its official code the boost starts at the second generated token. Both run their official code at the published LLaVA-1.5 settings. The \emph{matched control} shifts greedy's yes-no gap by a constant to the method's yes rate, without the image.
+
+
+\section{Implementation Details}
+\label{sec:impl}
+
+\paragraph{Models and data.} qwen (\texttt{Qwen2.5-VL-3B-Instruct}~\cite{bai2025qwen25vl}), internvl (\texttt{InternVL3-2B}~\cite{zhu2025internvl3}) and llava (\texttt{LLaVA-1.5-7B}~\cite{liu2024improved}) run in one Hugging Face Transformers harness, unquantized in \texttt{fp16} (internvl \texttt{fp32} in RQ2), on a letterbox canvas (\const{448$\times$448}; llava \const{336$\times$336}). Frozen manifests fix every sample. POPE: 9000 questions for qwen, 1500 for internvl and llava, 300 for RQ2. Benchmarks, used whole: MME perception (2114 questions), HallusionBench (1129), AMBER discriminative (14216) and generative (1004), CHAIR-500 (500) and VQAv2-1000 (1000).
+
+\paragraph{Training, statistics and hardware.} The detector (standardized logistic regression, C cross-validated by image) trains on half of the POPE images and is tested on the adversarial questions of the other half (qwen $n=1500$ with 55 FP; internvl and llava $n=248$ with 8 and 10 FP) and on AMBER. CIs are \const{95\%} bootstrap intervals (\const{1000} replicates), clustered by \emph{item\_key} (POPE reuses ``yes'' questions across splits) and paired for method comparisons. qwen and internvl ran on an RTX 5070 Ti Laptop GPU (\const{12 GB}; 0.119 and 0.053 s per image forward), llava on two Kaggle T4 GPUs (0.575 s). Tests need no GPU, and a script checks every reported number against our results registry.
+
+
+\section{Results}
+\label{sec:results}
+
+\paragraph{Baselines.} On POPE, all three models are within \const{3} points of every published accuracy and F1 value we compare with (e.g.\ llava F1 85.98 vs 85.9~\cite{liu2024improved}); for internvl, run on 1500 questions only, two OpenCompass~\cite{opencompass} values lie above its CIs. AMBER Hal grows with caption length: internvl's (73.7) is far above llava's (37.5) at 618.2 vs 89.6 new tokens, but at equal length on CHAIR-500, llava's CHAIR$_s$ (25.2) is far above internvl's (15.8).
+
+\paragraph{RQ1: reliance.} Raw, removing the image moves FP far less than TP (KL 0.077 vs 0.410 nats for qwen, 0.087 vs 0.253 for internvl, 0.095 vs 0.518 for llava); Figure~\ref{fig:qual} shows a typical case. But removal pulls every answer toward the text-only prior, and confident TP start far from it (qwen gap shift \mn3.85 logits for TP vs \mn0.41 for FP). Margin-matched (Figure~\ref{fig:rq1}), the \texttt{no\_image} KL difference keeps 0.168, 0.203 and 0.156 of its raw size, still excluding zero for qwen (\mn0.056 [\mn0.079, \mn0.035]) and llava (\mn0.066 [\mn0.124, \mn0.022]) but not for internvl (\mn0.034 [\mn0.071, 0.0005]). In qwen, 0.131 to 0.315 of the raw removal and replacement differences remain; in internvl and llava most become null, as does the \texttt{blur\_low} flip difference in all models. A native-resolution check is null but cannot exclude a recall loss of up to 0.137.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{slide_qualitative}
+\caption{Qualitative RQ1 example (qwen): $p(\text{yes})$ barely moves without the image for the absent backpack (FP) but falls to the boundary for the person in the same photo (TP). Rule: the FP whose original $p(\text{yes})$ is the lower median of all 190 qwen FP (ties by split, then question id), and the TP on its image and split with the highest $p(\text{yes})$. One example shows the raw contrast only; at matched margin a small gap remains (Figure~\ref{fig:rq1}).}
+\label{fig:qual}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{rq1_confidence_matched}
+\caption{RQ1: FP minus TP difference, raw and margin-matched; qwen $n_{\mathrm{FP}}=190$, $n_{\mathrm{TP}}=3537$; internvl 47 / 615; llava 44 / 558. Bars: unpaired cluster-bootstrap \const{95\%} CIs.}
+\label{fig:rq1}
+\end{figure}
+
+\paragraph{RQ2: knockout.} Blocking one layer barely changes the average answer (largest mean drop 0.0113, 0.0040 and 0.0043 nats); all three bands meet only at relative depth 0.406--0.417, a formal pass of the rule, not evidence of a shared image-access stage. Raw FP effects are larger (qwen layer 8: 0.088) and change sign with depth. Margin-matched, the primary gap-shift contrast excludes zero at only 3 of 36, 4 of 28 and 2 of 32 layers (raw 16 of 36, 17 of 28 and 16 of 32), near the chance counts of 1.8, 1.4 and 1.6; on the drop, many layers remain (18 of 36, 16 of 28 and 21 of 32). Caveat: the lowest-margin FP bins have no TP in qwen and internvl, so matching drops those FP (qwen uses 14 of 24, internvl 28 of 47); fewer significant layers is partly lower power. The expectation stated before the runs, smaller FP than TP drops in the band, holds in no model.
+
+\paragraph{RQ3: detector.} On held-out POPE images, \texttt{cheap} beats confidence: AUROC 0.948 vs 0.849 for qwen (+0.099 [+0.073, +0.128]), 0.889 vs 0.771 for internvl and 0.934 vs 0.810 for llava; no costlier set adds AUROC with a CI excluding zero. The gain is the answer direction: among ``yes'' answers, \texttt{cheap} equals confidence (qwen \mn0.0002 [\mn0.0028, +0.0027]). On AMBER it transfers for qwen (0.914) and llava (0.901) but not for internvl (0.529), and for any error, confidence beats every trained detector.
+
+\paragraph{RQ4: VCD and PAI.} VCD lowers pooled POPE accuracy in both models and loses more to the matched control (Table~\ref{tab:rq4}): beyond a higher yes rate, its changes are net wrong. Greedy says ``yes'' too rarely (41.32 and 43.02 percent); moving qwen's yes ratio to \const{0.5} alone adds 1.04 points [0.11, 1.94]. VCD reproduces its published llava POPE accuracy and F1 within about 1 point in most splits, though its precision and recall miss in every split; PAI matches its published numbers only because our greedy llava already does, so the PAI reproduction only reflects greedy decoding. At equal caption length (CHAIR-500), both raise qwen's CHAIR$_s$; qwen's VCD AMBER Hal rise comes with longer descriptions (245.1 vs 151.1 new tokens), so CHAIR-500 carries the caption claim. On llava's AMBER, at about the greedy length, VCD raises Hal (+5.68 [+1.99, +9.27]) and PAI lowers CHAIR (\mn1.19 [\mn1.89, \mn0.39], $n=1004$), its only caption gain. VCD fails the VQAv2 check (at most \const{1} point) in both models; its one gain is llava's HallusionBench pair accuracy.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\caption{RQ4: method minus greedy and VCD minus the matched control (points), paired \const{95\%} CIs; POPE $n=8500$. Lower is better for Hal, CHAIR$_s$. n/a: no control.}
+\label{tab:rq4}
+\begin{tabular}{lccc}
+\toprule
+Metric & VCD $-$ greedy & VCD $-$ control & PAI $-$ greedy \\
+\midrule
+\textit{qwen} \\
+POPE accuracy & \mn0.85 [\mn1.32, \mn0.30] & \mn1.14 [\mn1.65, \mn0.61] & +0.00 [\mn0.15, +0.14] \\
+MME total & \mn29.7 [\mn64.6, +7.4] & \mn39.5 [\mn72.1, \mn4.8] & \mn1.1 [\mn13.8, +7.2] \\
+HallusionBench pair & +0.00 [\mn2.70, +2.86] & +0.22 [\mn2.58, +2.98] & +0.00 [\mn1.35, +1.29] \\
+AMBER disc.\ accuracy & \mn1.35 [\mn1.68, \mn1.01] & \mn1.36 [\mn1.71, \mn1.01] & +0.07 [\mn0.05, +0.19] \\
+AMBER gen.\ Hal & +13.55 [+10.36, +16.73] & n/a & +4.38 [+1.20, +7.77] \\
+CHAIR-500 CHAIR$_s$ & +4.40 [+1.19, +7.80] & n/a & +6.00 [+2.60, +9.40] \\
+VQAv2 accuracy & \mn3.63 [\mn5.48, \mn2.04] & n/a & \mn0.07 [\mn0.70, +0.61] \\
+\midrule
+\textit{llava} \\
+POPE accuracy & \mn1.42 [\mn2.13, \mn0.73] & \mn1.81 [\mn2.53, \mn1.14] & +0.04 [\mn0.11, +0.19] \\
+MME total & \mn17.0 [\mn55.2, +21.3] & \mn5.4 [\mn42.4, +33.1] & \mn12.9 [\mn33.8, +2.7] \\
+HallusionBench pair & +3.96 [+1.68, +6.36] & +3.74 [+1.32, +6.39] & +0.66 [\mn0.44, +1.80] \\
+AMBER disc.\ accuracy & \mn2.62 [\mn3.07, \mn2.16] & \mn2.95 [\mn3.40, \mn2.50] & \mn0.05 [\mn0.23, +0.12] \\
+CHAIR-500 CHAIR$_s$ & +1.00 [\mn3.60, +5.21] & n/a & \mn0.60 [\mn4.21, +3.20] \\
+VQAv2 accuracy & \mn6.09 [\mn8.13, \mn4.28] & n/a & \mn0.50 [\mn1.34, +0.27] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+In three small open VLMs, a hallucinated ``yes'' is mostly an unsure answer on the wrong side of the yes/no boundary: margin matching removes most of the reliance gap and brings knockout differences near chance, the detector finds unsure answers, and no fix beats a yes-rate control. Image neglect is not ruled out, since weak visual evidence may cause the low confidence.
+
+
+\section{Challenges Experienced}
+\label{sec:challenges}
+
+Our midterm report named four roadblocks; each now has a fix and an outcome.
+
+\textbf{Margin confound.} FP answers start less sure and could move less for that reason alone. Margin matching in RQ1 and RQ2 shows that the RQ1 gap is mostly margin and the RQ2 contrast near chance.
+
+\textbf{Few FP per split.} qwen had 23 FP on 1500 questions; all 9000 gave 190, pooled with a bootstrap over item\_keys. This also traced llava's midterm F1 gap (\mn2.80 to \mn3.89 points) to the subset.
+
+\textbf{POPE only.} We added AMBER, CHAIR-500, HallusionBench, MME and VQAv2; caption length decides the AMBER ranking.
+
+\textbf{RQ3 and RQ4 only planned.} Both are done: the detector works, and no fix beats greedy decoding consistently.
+
+\textbf{Engineering.} internvl's \texttt{fp16} eager-attention probe gave NaN/inf logits, so its RQ2 runs use \texttt{fp32}; llava's \texttt{fp16} weights exceed our \const{12 GB} GPU, so it ran on Kaggle; and 30.5\% of llava's knockout deltas are exactly zero at \texttt{fp16} logit resolution.
+
+
+\section{Broader Impact and Limitations}
+\label{sec:limits}
+
+\paragraph{Broader impact.} Small open VLMs suit local, low-cost use, where a hallucinated object can mislead a user. Unsure answers can be flagged cheaply, and mitigations must beat greedy decoding and a yes-rate control, as our VCD result, consistent with Yin et al.~\cite{yin2025mirage}, shows.
+
+\paragraph{Limitations.} Three small models, one prompt, one canvas and first-token scoring; RQ1 to RQ3 use POPE existence questions only, with 47 and 44 FP for internvl and llava. Matching is coarse (\const{5} bins), and the matched RQ2 contrast drops the lowest-margin FP. The knockout is single-layer and partly below \texttt{fp16} resolution in llava. The PAI reproduction only reflects greedy decoding, qwen's VCD AMBER Hal is confounded by length, and internvl was not run in RQ4. We could not explore multi-layer knockout or larger models; llava's AMBER runs with VCD and PAI were made after the freeze.
+
+%----------------------------------------------------------------------------------------
+%	Bibliography
+%----------------------------------------------------------------------------------------
+\bibliography{bibliography/references}
+\bibliographystyle{plain}
+
+\end{document}
