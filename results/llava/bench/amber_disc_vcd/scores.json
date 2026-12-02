@@ -1,0 +1,157 @@
+{
+  "script": "scripts/run_bench.py",
+  "experiment": "bench",
+  "benchmark": "amber_disc",
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "method": "vcd",
+  "method_settings": {
+    "method": "vcd",
+    "alpha": 1.0,
+    "beta": 0.2,
+    "noise_step": 500,
+    "max_new_tokens": 1024,
+    "num_diffusion_steps": 1000,
+    "sampling": "softmax over the VCD scores, temperature 1, no top-p / top-k",
+    "seed": 0,
+    "decode_cache": null
+  },
+  "limit": null,
+  "rows": {
+    "path": "results/llava/bench/amber_disc_vcd/rows.csv",
+    "sha256": "98a75cf0f057d70a75a13fcfb4b77bcd72f68e8e2603ca953e688888509fc5ed",
+    "n_rows_scored": 14216,
+    "n_selected": 14216,
+    "complete": true
+  },
+  "latency": {
+    "n_rows": 14216,
+    "mean_s_per_sample": 1.0034018176702306,
+    "median_s_per_sample": 1.00323,
+    "max_s_per_sample": 1.04774,
+    "mean_forwards": 2.0,
+    "s_per_forward": 0.5017009088351153
+  },
+  "greedy_check": {
+    "n": 10,
+    "agree": 10,
+    "passed": true,
+    "rule": ">= 9/10 agree",
+    "n_items_checked_per_benchmark": 10,
+    "disagreements": []
+  },
+  "scorer": "amber",
+  "scorer_source": "github.com/junyangwang0410/AMBER@534babf6bbfcce2e735c26289dedfb21cef3c939 inference.py, data/relation.json, data/safe_words.txt",
+  "n_rows": 14216,
+  "scores": {
+    "overall": {
+      "n": 14216,
+      "accuracy": 0.7830613393359594,
+      "precision": 0.8382933333333333,
+      "recall": 0.8336692479049539,
+      "f1": 0.8359748962876289,
+      "n_truth_no": 9427,
+      "n_pred_no": 9375,
+      "n_right_no": 7859
+    },
+    "existence": {
+      "n": 4924,
+      "accuracy": 0.8367181153533713,
+      "precision": 1.0,
+      "recall": 0.8367181153533713,
+      "f1": 0.9111012826183106,
+      "n_truth_no": 4924,
+      "n_pred_no": 4120,
+      "n_right_no": 4120
+    },
+    "attribute": {
+      "n": 7628,
+      "accuracy": 0.7852648138437336,
+      "precision": 0.7751643904906423,
+      "recall": 0.8036182485579444,
+      "f1": 0.7891349124613799,
+      "n_truth_no": 3814,
+      "n_pred_no": 3954,
+      "n_right_no": 3065
+    },
+    "state": {
+      "n": 4764,
+      "accuracy": 0.7730898404701931,
+      "precision": 0.7582373957919809,
+      "recall": 0.8018471872376155,
+      "f1": 0.7794327688226892,
+      "n_truth_no": 2382,
+      "n_pred_no": 2519,
+      "n_right_no": 1910
+    },
+    "number": {
+      "n": 2072,
+      "accuracy": 0.7842664092664092,
+      "precision": 0.7862001943634597,
+      "recall": 0.7808880308880309,
+      "f1": 0.7835351089588377,
+      "n_truth_no": 1036,
+      "n_pred_no": 1029,
+      "n_right_no": 809
+    },
+    "action": {
+      "n": 792,
+      "accuracy": 0.8611111111111112,
+      "precision": 0.8522167487684729,
+      "recall": 0.8737373737373737,
+      "f1": 0.8628428927680798,
+      "n_truth_no": 396,
+      "n_pred_no": 406,
+      "n_right_no": 346
+    },
+    "relation": {
+      "n": 1664,
+      "accuracy": 0.6141826923076923,
+      "precision": 0.5180630284396618,
+      "recall": 0.9782293178519593,
+      "f1": 0.6773869346733669,
+      "n_truth_no": 689,
+      "n_pred_no": 1301,
+      "n_right_no": 674
+    }
+  },
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": null,
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "command": "scripts/run_bench.py --model llava --benchmark amber_disc,amber_gen --method vcd --score-only --out results/llava/bench",
+  "argv": [
+    "scripts/run_bench.py",
+    "--model",
+    "llava",
+    "--benchmark",
+    "amber_disc,amber_gen",
+    "--method",
+    "vcd",
+    "--score-only",
+    "--out",
+    "results/llava/bench"
+  ],
+  "python_executable": "/home/claude/venv/bin/python",
+  "manifest": {
+    "name": "amber_disc",
+    "path": "/home/claude/vlm-project/manifests/amber_disc.csv",
+    "sha256": "f7fb72257c256ca2e21d0e839d649591670ceea599b279e06c55951bed67312d"
+  },
+  "git_commit": "74f6b208d5ecdb0bf29cfe221b66adca8cc30678",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-12-02T03:34:29+00:00",
+  "written_at_utc": "2026-12-02T03:34:30+00:00"
+}

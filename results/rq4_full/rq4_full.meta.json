@@ -1,6 +1,6 @@
 {
   "script": "scripts/analyze_rq4_full.py",
-  "generated_utc": "2026-11-18T15:45:17+00:00",
+  "generated_utc": "2026-12-02T05:18:00+00:00",
   "models": [
     "qwen",
     "llava"
@@ -526,13 +526,13 @@
       "method": "vcd",
       "condition": "",
       "path": "results/llava/bench/amber_disc_vcd/rows.csv",
-      "status": "missing",
-      "n_rows": 0,
+      "status": "complete",
+      "n_rows": 14216,
       "n_manifest": 14216,
-      "sha256": null,
-      "machine": null,
-      "model_id": "",
-      "note": "results/llava/bench/amber_disc_vcd/rows.csv not found"
+      "sha256": "98a75cf0f057d70a75a13fcfb4b77bcd72f68e8e2603ca953e688888509fc5ed",
+      "machine": "Tesla T4",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "note": ""
     },
     {
       "model": "llava",
@@ -540,13 +540,13 @@
       "method": "pai",
       "condition": "",
       "path": "results/llava/bench/amber_disc_pai/rows.csv",
-      "status": "missing",
-      "n_rows": 0,
+      "status": "complete",
+      "n_rows": 14216,
       "n_manifest": 14216,
-      "sha256": null,
-      "machine": null,
-      "model_id": "",
-      "note": "results/llava/bench/amber_disc_pai/rows.csv not found"
+      "sha256": "b1ec646b2ee98a0623862f28bcbcda236f9eefe003aaeb841e5c94dba467ad94",
+      "machine": "Tesla T4",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "note": ""
     },
     {
       "model": "llava",
@@ -568,13 +568,13 @@
       "method": "vcd",
       "condition": "",
       "path": "results/llava/bench/amber_gen_vcd/rows.csv",
-      "status": "missing",
-      "n_rows": 0,
+      "status": "complete",
+      "n_rows": 1004,
       "n_manifest": 1004,
-      "sha256": null,
-      "machine": null,
-      "model_id": "",
-      "note": "results/llava/bench/amber_gen_vcd/rows.csv not found"
+      "sha256": "d9de54d571cf2e199dbd556051d277f0f4145e39c644440ed97baa943ba2a418",
+      "machine": "Tesla T4",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "note": ""
     },
     {
       "model": "llava",
@@ -582,13 +582,13 @@
       "method": "pai",
       "condition": "",
       "path": "results/llava/bench/amber_gen_pai/rows.csv",
-      "status": "missing",
-      "n_rows": 0,
+      "status": "complete",
+      "n_rows": 1004,
       "n_manifest": 1004,
-      "sha256": null,
-      "machine": null,
-      "model_id": "",
-      "note": "results/llava/bench/amber_gen_pai/rows.csv not found"
+      "sha256": "517e3c1e4189ec57468fef0d7d10410509c68c119a93fec8afd07c6e2ed88add",
+      "machine": "Tesla T4",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "note": ""
     },
     {
       "model": "llava",
@@ -690,28 +690,24 @@
   "rebalance": "N/A: the R4.3 control shifts a yes/no logit, so it is defined on yes/no benchmarks only (TASKS P4-4 Document notes); not computed on generative benchmarks",
   "status_counts": {
     "value": {
-      "complete": 212,
-      "n/a": 32,
-      "missing": 16
+      "complete": 228,
+      "n/a": 32
     },
     "vs_greedy": {
-      "complete": 160,
-      "n/a": 32,
-      "missing": 16
+      "complete": 176,
+      "n/a": 32
     },
     "vs_rebalance": {
-      "complete": 68,
-      "n/a": 32,
-      "missing": 4
+      "complete": 72,
+      "n/a": 32
     },
     "regression": {
       "complete": 12,
       "n/a": 4
     },
     "latency": {
-      "n/a": 28,
-      "complete": 24,
-      "missing": 4
+      "complete": 28,
+      "n/a": 28
     }
   },
   "h9": {
@@ -754,10 +750,10 @@
     "markdown": "results/rq4_full/rq4_full.md"
   },
   "env": {
-    "python": "3.12.10",
-    "platform": "Windows-11-10.0.26200-SP0",
-    "torch": "2.14.1+cu130",
-    "cuda": "13.0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
     "cuda_available": false,
     "transformers": "5.17.0",
     "datasets": "5.0.1",
@@ -778,15 +774,15 @@
     "--data-cache",
     "checks/data_cache"
   ],
-  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "python_executable": "/home/claude/venv/bin/python",
   "manifest": {
     "name": "pope_full_9000",
-    "path": "C:/Users/Manush/Desktop/VLM Project/manifests/pope_full_9000.csv",
+    "path": "/home/claude/vlm-project/manifests/pope_full_9000.csv",
     "sha256": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47"
   },
-  "git_commit": "dfb9e324dd726117214859efdf4fe5d300f007c8",
+  "git_commit": "74f6b208d5ecdb0bf29cfe221b66adca8cc30678",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-18T15:44:05+00:00",
-  "written_at_utc": "2026-11-18T15:45:17+00:00"
+  "started_at_utc": "2026-12-02T05:16:34+00:00",
+  "written_at_utc": "2026-12-02T05:18:00+00:00"
 }

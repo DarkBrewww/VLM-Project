@@ -1,0 +1,148 @@
+{
+  "script": "scripts/import_kaggle_results.py",
+  "command": "scripts/import_kaggle_results.py --dir /home/claude/kin/b --model llava --experiment bench --manifest amber_gen --method pai --source-note 'R22 (2026-12-01): Kaggle notebook adw143/llava-amber-with-pai Version 4 (Save & Run All, GPU T4 x2), JOB=bench_pai BENCHMARK=amber_disc,amber_gen; bundle kaggle_llava_phase4.zip sha256 2d9b37d9aee93e64faf51762ba31fd8f3a047ec326fcc2f431a0202a6ec5901d (commit 5b3c4ba, git_dirty false); AMBER images from a private Kaggle dataset uploaded by Adwait'",
+  "argv": [
+    "scripts/import_kaggle_results.py",
+    "--dir",
+    "/home/claude/kin/b",
+    "--model",
+    "llava",
+    "--experiment",
+    "bench",
+    "--manifest",
+    "amber_gen",
+    "--method",
+    "pai",
+    "--source-note",
+    "R22 (2026-12-01): Kaggle notebook adw143/llava-amber-with-pai Version 4 (Save & Run All, GPU T4 x2), JOB=bench_pai BENCHMARK=amber_disc,amber_gen; bundle kaggle_llava_phase4.zip sha256 2d9b37d9aee93e64faf51762ba31fd8f3a047ec326fcc2f431a0202a6ec5901d (commit 5b3c4ba, git_dirty false); AMBER images from a private Kaggle dataset uploaded by Adwait"
+  ],
+  "model": "llava",
+  "model_id": "llava-hf/llava-1.5-7b-hf",
+  "experiment": "bench",
+  "method": "pai",
+  "run_folder": "bench/amber_gen_pai",
+  "limit": null,
+  "manifest": {
+    "name": "amber_gen",
+    "path": "manifests/amber_gen.csv",
+    "sha256": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7"
+  },
+  "source": {
+    "kind": "dir",
+    "name": "b",
+    "sha256": null,
+    "bytes": null,
+    "run_folder_in_source": "results/llava/bench/amber_gen_pai",
+    "members": {
+      "rows.csv": "results/llava/bench/amber_gen_pai/rows.csv",
+      "rows.meta.json": "results/llava/bench/amber_gen_pai/rows.meta.json",
+      "rows.log": "results/llava/bench/amber_gen_pai/rows.log"
+    }
+  },
+  "source_note": "R22 (2026-12-01): Kaggle notebook adw143/llava-amber-with-pai Version 4 (Save & Run All, GPU T4 x2), JOB=bench_pai BENCHMARK=amber_disc,amber_gen; bundle kaggle_llava_phase4.zip sha256 2d9b37d9aee93e64faf51762ba31fd8f3a047ec326fcc2f431a0202a6ec5901d (commit 5b3c4ba, git_dirty false); AMBER images from a private Kaggle dataset uploaded by Adwait",
+  "files": {
+    "rows.csv": {
+      "source_member": "results/llava/bench/amber_gen_pai/rows.csv",
+      "bytes": 584942,
+      "sha256": "517e3c1e4189ec57468fef0d7d10410509c68c119a93fec8afd07c6e2ed88add",
+      "verified": true
+    },
+    "rows.meta.json": {
+      "source_member": "results/llava/bench/amber_gen_pai/rows.meta.json",
+      "bytes": 14339,
+      "sha256": "c7d9b6d64b37a168bff16f8e0c44be94ca5b76a691cb26163d4d7634cc2234b1",
+      "verified": true
+    },
+    "rows.log": {
+      "source_member": "results/llava/bench/amber_gen_pai/rows.log",
+      "bytes": 10957,
+      "sha256": "5c9254c1c83b6b0350601e1085449aae254f93a06809373251dd790ba32308a1",
+      "verified": true
+    }
+  },
+  "validation": {
+    "passed": true,
+    "rows": {
+      "n_rows": 1004,
+      "n_expected_rows": 1004,
+      "n_questions": 1004,
+      "n_conditions": 1,
+      "n_malformed_records": 0,
+      "n_missing_keys": 0,
+      "n_extra_keys": 0,
+      "n_duplicate_keys": 0,
+      "n_nonfinite": {
+        "p_yes": 0,
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "visual_tokens_expected": {
+        "image": 576,
+        "no_image": 0
+      },
+      "n_wrong_visual_tokens": 0,
+      "n_wrong_model": 0,
+      "n_wrong_method": 0,
+      "n_masked_neg_inf": {
+        "yes_logit": 0,
+        "no_logit": 0
+      },
+      "kind": "generative",
+      "n_wrong_kind": 0,
+      "n_bad_generation": 0
+    },
+    "meta": {
+      "model": "llava",
+      "model_id": "llava-hf/llava-1.5-7b-hf",
+      "manifest": {
+        "name": "amber_gen",
+        "sha256": "9c5c7573b80eac156256315e16043ec8366a3c823ed3cd9c84ff560293f1bde7"
+      },
+      "limit": null,
+      "greedy_check": null,
+      "n_layers": null,
+      "method_settings": {
+        "method": "pai",
+        "alpha": 0.2,
+        "gamma": 1.1,
+        "start_layer": 2,
+        "end_layer": null,
+        "first_token": "official",
+        "cfg_cutoff": 0.1,
+        "use_cfg": true,
+        "max_new_tokens": 512,
+        "decoding": "greedy",
+        "decode_cache": "on"
+      },
+      "decode_cache": "on",
+      "seed": 0,
+      "benchmark": "amber_gen",
+      "method": "pai"
+    },
+    "experiment": "bench",
+    "method": "pai",
+    "run_folder": "bench/amber_gen_pai",
+    "limit": null
+  },
+  "destination": "results/llava/bench/amber_gen_pai",
+  "env": {
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+    "torch": "2.15.0+cu132",
+    "cuda": "13.2",
+    "cuda_available": false,
+    "transformers": "5.17.0",
+    "datasets": "5.0.1",
+    "device": "cpu",
+    "gpu_name": null,
+    "vram_total_gib": null,
+    "vram_free_gib": null,
+    "max_memory_allocated_gib": null,
+    "PYTORCH_ENABLE_MPS_FALLBACK": "1"
+  },
+  "git_commit": "74f6b208d5ecdb0bf29cfe221b66adca8cc30678",
+  "git_dirty": false,
+  "git_dirty_paths": 0,
+  "started_at_utc": "2026-12-02T03:33:12+00:00",
+  "imported_at_utc": "2026-12-02T03:33:12+00:00"
+}

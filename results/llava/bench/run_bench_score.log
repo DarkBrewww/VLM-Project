@@ -32,3 +32,15 @@
 2026-11-15 19:00:40 INFO vlmhall.run_bench: hallusionbench scores (1129 rows): {'all_accuracy': 0.49601417183348095, 'pair_accuracy': 0.12967032967032968, 'figure_accuracy': 0.1994219653179191} -> results/llava/bench/hallusionbench_pai/scores.json
 2026-11-15 19:00:49 INFO vlmhall.run_bench: chair_500 scores (500 rows): {'chair_s': 0.246, 'chair_i': 0.07563386334336054, 'recall': 0.6488020176544766} -> results/llava/bench/chair_500_pai/scores.json
 2026-11-15 19:00:49 INFO vlmhall.run_bench: vqav2_1000 scores (1000 rows): {'accuracy': 0.7504000000000001} -> results/llava/bench/vqav2_1000_pai/scores.json
+2026-12-01 22:34:29 INFO vlmhall.run_bench: command: scripts/run_bench.py --model llava --benchmark amber_disc,amber_gen --method vcd --score-only --out results/llava/bench
+2026-12-01 22:34:29 INFO vlmhall.run_bench: git at start: {'git_commit': '74f6b208d5ecdb0bf29cfe221b66adca8cc30678', 'git_dirty': False, 'git_dirty_paths': 0}
+2026-12-01 22:34:29 INFO vlmhall.run_bench: amber_disc: 0 of 14216 selected item(s) to score (limit None) -> results/llava/bench/amber_disc_vcd/rows.csv
+2026-12-01 22:34:29 INFO vlmhall.run_bench: amber_gen: 0 of 1004 selected item(s) to score (limit None, decode cache on) -> results/llava/bench/amber_gen_vcd/rows.csv
+2026-12-01 22:34:30 INFO vlmhall.run_bench: amber_disc scores (14216 rows): {'accuracy': 0.7830613393359594, 'f1': 0.8359748962876289} -> results/llava/bench/amber_disc_vcd/scores.json
+2026-12-01 22:34:36 INFO vlmhall.run_bench: amber_gen scores (1004 rows): {'chair': 0.10786369593709043, 'cover': 0.5043757813895339, 'hal': 0.4312749003984064, 'cog': 0.0463038180341186} -> results/llava/bench/amber_gen_vcd/scores.json
+2026-12-01 22:34:38 INFO vlmhall.run_bench: command: scripts/run_bench.py --model llava --benchmark amber_disc,amber_gen --method pai --score-only --out results/llava/bench
+2026-12-01 22:34:38 INFO vlmhall.run_bench: git at start: {'git_commit': '74f6b208d5ecdb0bf29cfe221b66adca8cc30678', 'git_dirty': False, 'git_dirty_paths': 0}
+2026-12-01 22:34:38 INFO vlmhall.run_bench: amber_disc: 0 of 14216 selected item(s) to score (limit None) -> results/llava/bench/amber_disc_pai/rows.csv
+2026-12-01 22:34:38 INFO vlmhall.run_bench: amber_gen: 0 of 1004 selected item(s) to score (limit None, decode cache on) -> results/llava/bench/amber_gen_pai/rows.csv
+2026-12-01 22:34:39 INFO vlmhall.run_bench: amber_disc scores (14216 rows): {'accuracy': 0.8088069780528981, 'f1': 0.8592293349906774} -> results/llava/bench/amber_disc_pai/scores.json
+2026-12-01 22:34:45 INFO vlmhall.run_bench: amber_gen scores (1004 rows): {'chair': 0.07787345563459379, 'cover': 0.5131273441686015, 'hal': 0.3595617529880478, 'cog': 0.038383428107229896} -> results/llava/bench/amber_gen_pai/scores.json

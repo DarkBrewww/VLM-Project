@@ -1,6 +1,6 @@
 # H9: our POPE accuracy and F1 vs published numbers
 
-Written by `scripts/analyze_rq4_full.py` at 2026-11-18T15:45:17+00:00 (UTC). Command: `scripts/analyze_rq4_full.py --model qwen --model llava --data-cache checks/data_cache`.
+Written by `scripts/analyze_rq4_full.py` at 2026-12-02T05:18:00+00:00 (UTC). Command: `scripts/analyze_rq4_full.py --model qwen --model llava --data-cache checks/data_cache`.
 Published values: `external/published_pope.csv` (sha256 af94f539ec36). They are external numbers copied from their sources, not project results; cite the source row (S<n> below) when quoting one.
 Protocol differences: `external/README.md`.
 
