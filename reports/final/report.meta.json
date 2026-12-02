@@ -4,12 +4,12 @@
   "dtype": null,
   "source": {
     "path": null,
-    "sha256": "8b3cb51465ed9625df2b201af9da8f9884af7bc1e472d6bcae8dd072a3ac456b"
+    "sha256": "75695b2e14ab4d1ff02c9a7e1a15299636fa339c6c5642e5b86d29accdb3c0ae"
   },
   "sources": [
     {
       "path": "reports/final/sections/00_front.md",
-      "sha256": "160dc85a2e9cca8f702ca1e2d2b71e98b15eccba35bfdd6e5f360781314133dd"
+      "sha256": "49b531a23143cf852e02bf8e86fae3f9cae3ce6bf529a0c3457cc23b114c6691"
     },
     {
       "path": "reports/final/sections/01_introduction.md",
@@ -29,7 +29,7 @@
     },
     {
       "path": "reports/final/sections/05_rq2.md",
-      "sha256": "e518081ca89479490966c97c0b5e82986d4eed72d6b73c96c7398af37709326e"
+      "sha256": "ce70ee042c44e5b484b8894250c5df83a05737c506e35bb7041353d1a8c15837"
     },
     {
       "path": "reports/final/sections/06_benchmarks.md",
@@ -41,15 +41,15 @@
     },
     {
       "path": "reports/final/sections/08_rq4.md",
-      "sha256": "8d162b81948115523af0ffea2c9f0a5d6ab4ff2c28d85e1467163fb24a7a0cfc"
+      "sha256": "8d60e6a22d6ae9ceec6b1525f0234997bbcca6df01e550a742a3c672b360d294"
     },
     {
       "path": "reports/final/sections/09_discussion_limitations.md",
-      "sha256": "834e9d5089a37253219ea502a2b8689bc04d3774277e1e36e76073b8eeafa86a"
+      "sha256": "9b8d91834eab631fbdbb7e19deb0f13c47b736f4f29b8eec9da40f2af8bf3f39"
     },
     {
       "path": "reports/final/sections/10_conclusion.md",
-      "sha256": "e154680d31f28c6b1abf35b525e511b97781a21a6f2a4cd2581089bc289c3c58"
+      "sha256": "dde040cd62ae547efe22698707d528db151c9fcacbb7871d581ac9c06fa9540d"
     },
     {
       "path": "reports/final/sections/12_references.md",
@@ -58,16 +58,16 @@
   ],
   "assembled": {
     "path": "reports/final/report.md",
-    "sha256": "8b3cb51465ed9625df2b201af9da8f9884af7bc1e472d6bcae8dd072a3ac456b",
+    "sha256": "75695b2e14ab4d1ff02c9a7e1a15299636fa339c6c5642e5b86d29accdb3c0ae",
     "images_repointed": 0
   },
   "out": {
     "path": "reports/final/report.pdf",
-    "sha256": "e43fc87b5e3091b1a0d8d791f155996f419635ba6942d266b41769a8d07ecdf3",
+    "sha256": "2f8d91d017676243162c3f45e31c1a60213c45de5ce1365a45c95133369e514c",
     "pages": 59
   },
   "title": "Looking Without Seeing: Visual Reliance and Object Hallucination in Small Open Vision-Language Models",
-  "footer": "commit a881be090ee2",
+  "footer": "commit 6d7bd62bed3b + uncommitted changes",
   "limit": null,
   "image_root": ".",
   "images": [
@@ -238,10 +238,10 @@
   ],
   "empty_box_fills_removed": 5885,
   "env": {
-    "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
     "markdown-pdf": "1.13.3",
-    "pymupdf": "2.2"
+    "pymupdf": "2.0"
   },
   "command": "scripts/build_report.py --src reports/final/sections/00_front.md reports/final/sections/01_introduction.md reports/final/sections/02_related_work.md reports/final/sections/03_setup.md reports/final/sections/04_rq1.md reports/final/sections/05_rq2.md reports/final/sections/06_benchmarks.md reports/final/sections/07_rq3.md reports/final/sections/08_rq4.md reports/final/sections/09_discussion_limitations.md reports/final/sections/10_conclusion.md reports/final/sections/12_references.md --assembled reports/final/report.md --out reports/final/report.pdf",
   "argv": [
@@ -264,11 +264,11 @@
     "--out",
     "reports/final/report.pdf"
   ],
-  "python_executable": "/home/claude/venv/bin/python",
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "a881be090ee29a9bca5b9a9f1923d7304d47a55f",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-02T05:27:07+00:00",
-  "written_at_utc": "2026-12-02T05:27:10+00:00"
+  "git_commit": "6d7bd62bed3bea540bd612accea9ca40750347b9",
+  "git_dirty": true,
+  "git_dirty_paths": 2,
+  "started_at_utc": "2026-12-02T14:06:56+00:00",
+  "written_at_utc": "2026-12-02T14:07:00+00:00"
 }

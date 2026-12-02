@@ -739,3 +739,27 @@ The midterm grading feedback also asked for slides with less text and qualitativ
   The duplicate neutral report copy was deleted at the user's request. Teammates copy the report and rename it to their own SBUID.
 - **Still open:** recording the video (5:00-7:00), each member's submission by Dec 11 11:59 PM, and the two citations to confirm.
 - **Later on 2026-11-30 (B15):** the submitted deck is now `reports/final/slides_submission.pptx`. It is built with `build_slides.py --no-notes`, has no speaker notes, and renders pixel-identical to `slides.pptx`, which keeps the notes for recording. The team records with PowerPoint's own recorder (Record tab) in a copy of the deck with notes, then exports a Full HD video with recorded timings and narrations. Manush's slides 1-2 are recorded: 1:36, 1920x1080.
+
+### 2026-12-02 addendum: PR #5 (llava AMBER) merged, Vignesh's limitation, final deliverables
+
+- **Adwait's PR #5 is merged** (fast-forward to 6d7bd62). R22 ran on Kaggle on Dec 1, after the Nov 21 freeze, on Adwait's decision: llava AMBER discriminative and generative with VCD and PAI.
+  - Lead checks:
+    - The four row sets have 14216, 14216, 1004 and 1004 rows; keys equal the manifests; 0 NaN.
+    - Re-scoring gives identical scores, and rq4_full.csv reproduces byte-identically.
+    - Only the 64 llava AMBER rows changed.
+  - New results:
+    - VCD lowers llava's AMBER discriminative accuracy by 2.62 points [2.16, 3.07] and loses to the matched control by 2.95.
+    - On AMBER generative, at about the greedy length, VCD raises Hal (+5.68 [+1.99, +9.27]) and PAI lowers CHAIR (−1.19 [−1.89, −0.39]), PAI's only caption gain.
+  - The deck's slides 3 and 5 changed; slides 1-2 are byte-identical, so Manush's recorded video stays valid.
+- **Vignesh's proposed fix** (a PDF): one genuine point, now in both reports. FP and TP differ in ground truth (object absent vs present), which margin matching cannot remove. His deletion of the "could not explore" sentence was not taken, because the template asks for it.
+  - The report was trimmed by cutting text that repeats the RQ4 paragraph.
+  - Overleaf compile: 8 pages, 0 warnings.
+- **deliverables/** (git-ignored):
+  - the user's report PDF (LastName_FirstName_SBUID);
+  - Looking_Without_Seeing_Slides.pptx (no notes);
+  - Looking_Without_Seeing_Code.zip;
+  - Looking_Without_Seeing_Video_Script.pdf;
+  - Recording_v2.pptx: the user's narrated slides 1-2 plus the updated slides 3-6, for Adwait and Vignesh to record into.
+  - The user's older Recording.pptx and "Slide 1,2 Recording.mp4" are working files, not submittables.
+- **Verification:** check_report_numbers on five sources, 5411 tokens, 0 unmatched. pytest 1250 passed, 1 skipped; ruff clean.
+- **Still open:** Adwait and Vignesh record slides 3-6. Then a Full HD export of Recording_v2.pptx gives the video (planned 6:00, limit 5-7 min). Each member submits by Dec 11, 11:59 PM.

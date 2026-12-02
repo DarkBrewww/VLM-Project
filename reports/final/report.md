@@ -1011,6 +1011,7 @@ Together: in these three small models, on yes/no object questions, a hallucinate
 
 **Confounds that remain.**
 - RQ1 is margin-matched with `5` quantile bins; matching is coarse in the top bin, and part of the residual may still be margin (Section 4.3). The RQ2 FP vs TP contrast on the drop and the RQ1 secondary contrasts are not matched; the RQ2 gap-shift contrast is, but drops the lowest-margin FP of qwen and internvl (Section 5.6).
+- FP and TP answers also differ in ground truth (object absent vs present), which margin matching cannot remove: removing the image takes away real evidence of the object only for TP answers (Section 4.3).
 - RQ2's knockout blocks the image keys at one layer and for the answer position only; other positions and layers can carry the image information, so a small drop does not show that a layer ignores the image. Attention maps are descriptive and support no causal claim (R2.5).
 - AMBER generative compares models at different caption lengths (Section 6.2); we use it only within a model, and even there VCD lengthens qwen's descriptions, so its AMBER Hal and Cover changes are confounded by length (Section 8.4).
 - VCD's captions and VQAv2 answers are sampled, as published, so its generative comparisons mix the contrast with sampling (Section 8.2).

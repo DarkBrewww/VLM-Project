@@ -231,9 +231,9 @@ Our midterm report named four roadblocks; each now has a fix and an outcome.
 \section{Broader Impact and Limitations}
 \label{sec:limits}
 
-\paragraph{Broader impact.} Small open VLMs suit local, low-cost use, where a hallucinated object can mislead a user. Unsure answers can be flagged cheaply, and mitigations must beat greedy decoding and a yes-rate control, as our VCD result, consistent with Yin et al.~\cite{yin2025mirage}, shows.
+\paragraph{Broader impact.} Small open VLMs suit local, low-cost use, where a hallucinated object can mislead a user. Unsure answers can be flagged cheaply; mitigations must beat greedy and a yes-rate control, as our VCD result, consistent with Yin et al.~\cite{yin2025mirage}, shows.
 
-\paragraph{Limitations.} Three small models, one prompt, one canvas and first-token scoring; RQ1 to RQ3 use POPE existence questions only, with 47 and 44 FP for internvl and llava. Matching is coarse (\const{5} bins), and the matched RQ2 contrast drops the lowest-margin FP. The knockout is single-layer and partly below \texttt{fp16} resolution in llava. The PAI reproduction only reflects greedy decoding, qwen's VCD AMBER Hal is confounded by length, and internvl was not run in RQ4. We could not explore multi-layer knockout or larger models; llava's AMBER runs with VCD and PAI were made after the freeze.
+\paragraph{Limitations.} Three small models, one prompt, one canvas and first-token scoring; RQ1 to RQ3 use POPE existence questions only, with 47 and 44 FP for internvl and llava. FP and TP also differ in ground truth (object absent vs present), which margin matching cannot remove. Matching is coarse (\const{5} bins), and the matched RQ2 contrast drops the lowest-margin FP. The knockout is single-layer and partly below \texttt{fp16} resolution in llava, and internvl was not run in RQ4. We could not explore multi-layer knockout or larger models.
 
 %----------------------------------------------------------------------------------------
 %	Bibliography

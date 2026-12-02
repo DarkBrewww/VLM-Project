@@ -6,14 +6,14 @@
   "src": "reports/final/latex",
   "main_tex": {
     "path": "reports/final/latex/main.tex",
-    "sha256": "a3d8797969e8fb2b229d89168d72dc6cf3ac6544c6169d02cf92a3a88ae58058",
-    "sha256_zipped": "a3d8797969e8fb2b229d89168d72dc6cf3ac6544c6169d02cf92a3a88ae58058",
+    "sha256": "7943193821f908257f766ebef182ea73eda58dd7d0f8a46ca6424c0ad8d0b597",
+    "sha256_zipped": "7943193821f908257f766ebef182ea73eda58dd7d0f8a46ca6424c0ad8d0b597",
     "limited": false
   },
   "zip": {
     "path": "reports/final/final_report_overleaf.zip",
-    "sha256": "3b9390a048d1acfea7c3aa895bc1ab5be7914711de3b6a23732a446dd21d6219",
-    "bytes": 929356,
+    "sha256": "160297badac489dfa5ab4d6d5bafdf717ac96747a0332ecc777347879eee8b6a",
+    "bytes": 929296,
     "files": [
       "main.tex",
       "bibliography/references.bib",
@@ -24,37 +24,18 @@
   "pdf_built": true,
   "pdf": {
     "path": "reports/final/final_report.pdf",
-    "sha256": "2d1495fdf4431b329baff46d926a848a01cf406e09d3f538d1f440df9716198f",
-    "bytes": 1111517
+    "sha256": "aa5859e340bea821411e450d11e0d8cb5b4e5c05592310651aa9b9fe992af2bf",
+    "bytes": 1113360,
+    "source": "checks/b16/v4/overleaf.pdf",
+    "source_sha256": "aa5859e340bea821411e450d11e0d8cb5b4e5c05592310651aa9b9fe992af2bf"
   },
   "engine": {
-    "name": "pdflatex",
-    "path": "/usr/bin/pdflatex",
-    "bibtex": "/usr/bin/bibtex",
-    "version": "pdfTeX 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian)"
+    "name": "Overleaf, TeX Live 2026, pdfTeX 1.40.29 (compiled by the lead in the browser)",
+    "path": null,
+    "bibtex": "BibTeX (Overleaf)",
+    "version": "pdfTeX 1.40.29"
   },
-  "compile_steps": [
-    {
-      "cmd": "/usr/bin/pdflatex -interaction=nonstopmode -halt-on-error -file-line-error main.tex",
-      "returncode": 0,
-      "seconds": 0.3588471570000138
-    },
-    {
-      "cmd": "/usr/bin/bibtex main",
-      "returncode": 0,
-      "seconds": 0.010136255000020356
-    },
-    {
-      "cmd": "/usr/bin/pdflatex -interaction=nonstopmode -halt-on-error -file-line-error main.tex",
-      "returncode": 0,
-      "seconds": 0.35661807100001397
-    },
-    {
-      "cmd": "/usr/bin/pdflatex -interaction=nonstopmode -halt-on-error -file-line-error main.tex",
-      "returncode": 0,
-      "seconds": 0.3563028180000174
-    }
-  ],
+  "compile_steps": null,
   "page_count": 8,
   "figures": [
     {
@@ -148,12 +129,14 @@
     "total": 0,
     "undefined_reference_keys": [],
     "undefined_citation_keys": [],
-    "max_overfull_pt": null
+    "max_overfull_pt": null,
+    "other_warnings": 0,
+    "source": "lead's report of the Overleaf v4 compile: 0 errors, 0 warnings; raw log has no Overfull, Underfull or undefined lines; 'Output written on output.pdf (8 pages, 1110594 bytes)'"
   },
   "env": {
-    "python": "3.13.18",
-    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
-    "pymupdf": "2.2"
+    "python": "3.12.10",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pymupdf": "2.0"
   },
   "command": "scripts/build_latex_report.py --src reports/final/latex --out reports/final/final_report.pdf --zip reports/final/final_report_overleaf.zip",
   "argv": [
@@ -165,11 +148,26 @@
     "--zip",
     "reports/final/final_report_overleaf.zip"
   ],
-  "python_executable": "/home/claude/venv/bin/python",
+  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
   "manifest": null,
-  "git_commit": "b276f411f591aa1b8c387bef017630ab6e644b9a",
-  "git_dirty": false,
-  "git_dirty_paths": 0,
-  "started_at_utc": "2026-12-02T05:57:49+00:00",
-  "written_at_utc": "2026-12-02T05:57:50+00:00"
+  "git_commit": "6d7bd62bed3bea540bd612accea9ca40750347b9",
+  "git_dirty": true,
+  "git_dirty_paths": 7,
+  "started_at_utc": "2026-12-02T14:17:46+00:00",
+  "written_at_utc": "2026-12-02T14:17:46+00:00",
+  "external_compile": {
+    "compiled_by": "lead, Overleaf in the browser (no TeX engine on this machine)",
+    "engine": "Overleaf, TeX Live 2026, pdfTeX 1.40.29 (compiled by the lead in the browser)",
+    "input": {
+      "zip": "reports/final/final_report_overleaf.zip",
+      "zip_sha256": "160297badac489dfa5ab4d6d5bafdf717ac96747a0332ecc777347879eee8b6a",
+      "main_tex_sha256": "7943193821f908257f766ebef182ea73eda58dd7d0f8a46ca6424c0ad8d0b597"
+    },
+    "log_summary": "lead's report of the Overleaf v4 compile: 0 errors, 0 warnings; raw log has no Overfull, Underfull or undefined lines; 'Output written on output.pdf (8 pages, 1110594 bytes)'",
+    "recorded_by": {
+      "script": "checks/b16/record_overleaf_pdf.py",
+      "command": "'C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe' checks/b16/record_overleaf_pdf.py",
+      "recorded_at_utc": "2026-12-02T14:19:35+00:00"
+    }
+  }
 }
