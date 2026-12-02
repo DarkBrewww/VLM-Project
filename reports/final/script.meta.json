@@ -4,22 +4,22 @@
   "dtype": null,
   "source": {
     "path": "reports/final/script.md",
-    "sha256": "1e87ff790918bae007bdfed0f3f10607404c855c3778894419778a5e6ad46265"
+    "sha256": "3c7f06f40556023b0fcb1fcdec93d0b2fa5e959eafa72efbcaddca2cfbc7c516"
   },
   "sources": [
     {
       "path": "reports/final/script.md",
-      "sha256": "1e87ff790918bae007bdfed0f3f10607404c855c3778894419778a5e6ad46265"
+      "sha256": "3c7f06f40556023b0fcb1fcdec93d0b2fa5e959eafa72efbcaddca2cfbc7c516"
     }
   ],
   "assembled": null,
   "out": {
     "path": "reports/final/script.pdf",
-    "sha256": "81a85aa1c68f29beb446d63f9e5dfac40d2edde0eeb6d29f8cb5958a9c1a6a92",
+    "sha256": "e48041828eb182458d669178abb6109cf70062aab898df7a8ffa1c1e8e3f919d",
     "pages": 4
   },
   "title": "Looking Without Seeing: speaker script for the recorded video",
-  "footer": "commit 640a8dc63c19",
+  "footer": "commit 6645058a7f49",
   "limit": null,
   "image_root": ".",
   "images": [],
@@ -33,10 +33,10 @@
   ],
   "empty_box_fills_removed": 32,
   "env": {
-    "python": "3.12.10",
-    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.13.18",
+    "platform": "Linux-6.18.44-fc-v1098-x86_64-with-glibc2.39",
     "markdown-pdf": "1.13.3",
-    "pymupdf": "2.0"
+    "pymupdf": "2.2"
   },
   "command": "scripts/build_report.py --src reports/final/script.md --out reports/final/script.pdf",
   "argv": [
@@ -46,11 +46,11 @@
     "--out",
     "reports/final/script.pdf"
   ],
-  "python_executable": "C:\\Users\\Manush\\Desktop\\VLM Project\\.venv\\Scripts\\python.exe",
+  "python_executable": "/home/claude/venv/bin/python",
   "manifest": null,
-  "git_commit": "640a8dc63c19e86fd5d4f8dae047795e577fc63b",
+  "git_commit": "6645058a7f4954658de2985094f016b2db4239d8",
   "git_dirty": false,
   "git_dirty_paths": 0,
-  "started_at_utc": "2026-11-30T23:39:24+00:00",
-  "written_at_utc": "2026-11-30T23:39:24+00:00"
+  "started_at_utc": "2026-12-02T05:57:52+00:00",
+  "written_at_utc": "2026-12-02T05:57:53+00:00"
 }
