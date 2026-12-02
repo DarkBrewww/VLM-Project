@@ -1361,11 +1361,11 @@
       "files": {
         "png": {
           "name": "rq4_vs_greedy.png",
-          "sha256": "59ddf9665a30e8b7ac6e3e8914b8d5b95c32a191403b2a8370042ff87cc6619f"
+          "sha256": "bc95147057a7add01469f7f3cbe0ea92feece1370675dc0f5e01bd01b47319c1"
         },
         "pdf": {
           "name": "rq4_vs_greedy.pdf",
-          "sha256": "ad832d37dc388767df521d25a3be83463873a1c7c34f4f5029dff459639b0429"
+          "sha256": "6c49812fb93d116b398834c471d16a6416840cc705d6fc378652bfc2cd5a4e9f"
         }
       },
       "inputs": [
@@ -1374,29 +1374,24 @@
           "manifest": "pope_full_9000 minus pope_tune_500, mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
           "kind": "rq4_full",
           "path": "results/rq4_full/rq4_full.csv",
-          "sha256": "9c894ee71f9d3c43f0dcdc082b7628c83408767b2e6051dff7f3c011f04648a5"
+          "sha256": "556287c00277e34e9f2f171b0a947ec9b9e482e266549366b36caa5578880273"
         },
         {
           "model": "cross-model",
           "manifest": "pope_full_9000 minus pope_tune_500, mme_perception, hallusionbench, amber_disc, amber_gen, chair_500, vqav2_1000",
           "kind": "meta",
           "path": "results/rq4_full/rq4_full.meta.json",
-          "sha256": "c9f84704214e642e951df1f1d7298a7edd609a9722c2d0369bb03ae0632214e6"
+          "sha256": "1b9bb29ef9d6d33f7db938df2f875937c7b9c6cdac941ce15ffc14fe86cc550a"
         }
       ],
       "not_reportable": false,
-      "caption": "RQ4 full evaluation (analyze_rq4_full, results/rq4_full/rq4_full.csv, section vs_greedy, status complete): per model and headline metric, VCD and PAI minus greedy on the items both have, with paired bootstrap 95% CIs (n_boot=1000). Rows: POPE pooled accuracy (pope pooled accuracy); MME perception total (mme_perception all perception_total); HallusionBench pair accuracy (hallusionbench all pair_accuracy); AMBER discriminative accuracy (amber_disc all accuracy); AMBER generative Hal (amber_gen all hal); CHAIR-500 CHAIR_s (chair_500 all chair_s); VQAv2-1000 accuracy (vqav2_1000 all accuracy). Units: points (fraction \u00d7 100): POPE pooled accuracy, HallusionBench pair accuracy, AMBER discriminative accuracy, AMBER generative Hal, CHAIR-500 CHAIR_s, VQAv2-1000 accuracy; points (score points as written): MME perception total. Dashed lines: the R4.6 regression bounds (mme_perception perception_total \u00b120 points; vqav2_1000 accuracy \u00b11 points (0.01 \u00d7 100); rq4_full.csv section regression). R4.6 regression flags (on the point estimate): qwen VCD mme_perception perception_total: fail; qwen PAI mme_perception perception_total: pass; qwen VCD vqav2_1000 accuracy: fail; qwen PAI vqav2_1000 accuracy: pass; llava VCD mme_perception perception_total: pass; llava PAI mme_perception perception_total: pass; llava VCD vqav2_1000 accuracy: fail; llava PAI vqav2_1000 accuracy: pass. Paired bases: pope pooled: paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500; item_key clusters resampled; mme_perception all: paired on the same n=2114 items (cluster:image, within subtask units resampled, the same draws for both); hallusionbench all: paired on the same n=1129 items (cluster:set (category, subcategory, set_id) units resampled, the same draws for both); amber_disc all: paired on the same n=14216 items (iid:question units resampled, the same draws for both); amber_gen all: paired on the same n=1004 items (iid:response units resampled, the same draws for both); chair_500 all: paired on the same n=500 items (iid:caption units resampled, the same draws for both); vqav2_1000 all: paired on the same n=1000 items (iid:question units resampled, the same draws for both). n per cell: qwen VCD pope: 8500; llava VCD pope: 8500; qwen PAI pope: 8500; llava PAI pope: 8500; qwen VCD mme_perception: 2114; llava VCD mme_perception: 2114; qwen PAI mme_perception: 2114; llava PAI mme_perception: 2114; qwen VCD hallusionbench: 1129; llava VCD hallusionbench: 1129; qwen PAI hallusionbench: 1129; llava PAI hallusionbench: 1129; qwen VCD amber_disc: 14216; qwen PAI amber_disc: 14216; qwen VCD amber_gen: 1004; qwen PAI amber_gen: 1004; qwen VCD chair_500: 500; llava VCD chair_500: 500; qwen PAI chair_500: 500; llava PAI chair_500: 500; qwen VCD vqav2_1000: 1000; llava VCD vqav2_1000: 1000; qwen PAI vqav2_1000: 1000; llava PAI vqav2_1000: 1000. Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. rq4_full.csv names models by key; the checkpoints are the project's. Not drawn: llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items); llava VCD amber_gen hal: not run (status missing: vcd input missing: results/llava/bench/amber_gen_vcd/rows.csv not found; needs greedy and method rows on shared items); llava PAI amber_gen hal: not run (status missing: pai input missing: results/llava/bench/amber_gen_pai/rows.csv not found; needs greedy and method rows on shared items). Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, llava = llava-hf/llava-1.5-7b-hf.",
-      "notes": [
-        "llava VCD amber_disc accuracy: not run (status missing: vcd input missing: results/llava/bench/amber_disc_vcd/rows.csv not found; needs greedy and method rows on shared items)",
-        "llava PAI amber_disc accuracy: not run (status missing: pai input missing: results/llava/bench/amber_disc_pai/rows.csv not found; needs greedy and method rows on shared items)",
-        "llava VCD amber_gen hal: not run (status missing: vcd input missing: results/llava/bench/amber_gen_vcd/rows.csv not found; needs greedy and method rows on shared items)",
-        "llava PAI amber_gen hal: not run (status missing: pai input missing: results/llava/bench/amber_gen_pai/rows.csv not found; needs greedy and method rows on shared items)"
-      ],
-      "command": "scripts/make_figures.py --out figures",
+      "caption": "RQ4 full evaluation (analyze_rq4_full, results/rq4_full/rq4_full.csv, section vs_greedy, status complete): per model and headline metric, VCD and PAI minus greedy on the items both have, with paired bootstrap 95% CIs (n_boot=1000). Rows: POPE pooled accuracy (pope pooled accuracy); MME perception total (mme_perception all perception_total); HallusionBench pair accuracy (hallusionbench all pair_accuracy); AMBER discriminative accuracy (amber_disc all accuracy); AMBER generative Hal (amber_gen all hal); CHAIR-500 CHAIR_s (chair_500 all chair_s); VQAv2-1000 accuracy (vqav2_1000 all accuracy). Units: points (fraction \u00d7 100): POPE pooled accuracy, HallusionBench pair accuracy, AMBER discriminative accuracy, AMBER generative Hal, CHAIR-500 CHAIR_s, VQAv2-1000 accuracy; points (score points as written): MME perception total. Dashed lines: the R4.6 regression bounds (mme_perception perception_total \u00b120 points; vqav2_1000 accuracy \u00b11 points (0.01 \u00d7 100); rq4_full.csv section regression). R4.6 regression flags (on the point estimate): qwen VCD mme_perception perception_total: fail; qwen PAI mme_perception perception_total: pass; qwen VCD vqav2_1000 accuracy: fail; qwen PAI vqav2_1000 accuracy: pass; llava VCD mme_perception perception_total: pass; llava PAI mme_perception perception_total: pass; llava VCD vqav2_1000 accuracy: fail; llava PAI vqav2_1000 accuracy: pass. Paired bases: pope pooled: paired on n=8500 pooled questions of pope_full_9000 minus pope_tune_500; item_key clusters resampled; mme_perception all: paired on the same n=2114 items (cluster:image, within subtask units resampled, the same draws for both); hallusionbench all: paired on the same n=1129 items (cluster:set (category, subcategory, set_id) units resampled, the same draws for both); amber_disc all: paired on the same n=14216 items (iid:question units resampled, the same draws for both); amber_gen all: paired on the same n=1004 items (iid:response units resampled, the same draws for both); chair_500 all: paired on the same n=500 items (iid:caption units resampled, the same draws for both); vqav2_1000 all: paired on the same n=1000 items (iid:question units resampled, the same draws for both). n per cell: qwen VCD pope: 8500; llava VCD pope: 8500; qwen PAI pope: 8500; llava PAI pope: 8500; qwen VCD mme_perception: 2114; llava VCD mme_perception: 2114; qwen PAI mme_perception: 2114; llava PAI mme_perception: 2114; qwen VCD hallusionbench: 1129; llava VCD hallusionbench: 1129; qwen PAI hallusionbench: 1129; llava PAI hallusionbench: 1129; qwen VCD amber_disc: 14216; llava VCD amber_disc: 14216; qwen PAI amber_disc: 14216; llava PAI amber_disc: 14216; qwen VCD amber_gen: 1004; llava VCD amber_gen: 1004; qwen PAI amber_gen: 1004; llava PAI amber_gen: 1004; qwen VCD chair_500: 500; llava VCD chair_500: 500; qwen PAI chair_500: 500; llava PAI chair_500: 500; qwen VCD vqav2_1000: 1000; llava VCD vqav2_1000: 1000; qwen PAI vqav2_1000: 1000; llava PAI vqav2_1000: 1000. Lower is better for AMBER generative Hal, CHAIR-500 CHAIR_s; higher for the others. rq4_full.csv names models by key; the checkpoints are the project's. Models: qwen = Qwen/Qwen2.5-VL-3B-Instruct, llava = llava-hf/llava-1.5-7b-hf.",
+      "notes": [],
+      "command": "scripts/make_figures.py --out /tmp/figs2",
       "git": {
-        "git_commit": "df2f7e2a20c44bde7dce3f44f7c62d4eb8bf00a1",
-        "git_dirty": true,
-        "git_dirty_paths": 8
+        "git_commit": "2650a234f74ce0ccdae39de8c36cb690e7b8e812",
+        "git_dirty": false,
+        "git_dirty_paths": 0
       },
       "input_manifests_sha256": {
         "pope_full_9000": "da531e602b296824d270d304c92bb750cbd1dd09c5e21869501c1e04ddc39c47",

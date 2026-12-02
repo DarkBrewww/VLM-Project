@@ -43,7 +43,7 @@ Together: in these three small models, on yes/no object questions, a hallucinate
 
 **RQ3 and RQ4 coverage.**
 - The final detector has 48 features, fewer than the about 60 of R3.1; the AMBER test covers only the sets without counterfactual passes, and its FP label includes attribute and relation questions. The clipping variant was chosen after the AMBER failure was seen (Section 7.4).
-- RQ4 evaluates VCD and PAI at their published settings only. The layer-targeted PAI variant (R4.4) was dropped under R4.7, so nothing was tuned, and the published LLaVA-1.5 settings were used unchanged for qwen. internvl was not evaluated in RQ4, and llava's AMBER runs with VCD and PAI are missing (Section 8.8).
+- RQ4 evaluates VCD and PAI at their published settings only. The layer-targeted PAI variant (R4.4) was dropped under R4.7, so nothing was tuned, and the published LLaVA-1.5 settings were used unchanged for qwen. internvl was not evaluated in RQ4, and llava's AMBER runs with VCD and PAI were made after the freeze (Section 8.8).
 - The regression checks flag point estimates; several passing cells have CIs beyond the bound, and the MME bound of 20 points is our reading of "1 point" in R4.6 (Section 8.5).
 
 **Hardware and numerics.**
@@ -57,4 +57,4 @@ We report these as found; none was dropped.
 - **RQ1.** After margin matching, most raw FP vs TP differences become null for internvl and llava; the `blur_low` flip difference is null in all three models, and the `shuffle4` flip difference survives only for qwen (Section 4.3). The resolution check is null (Section 4.6).
 - **RQ2.** The expectation stated before the runs, smaller FP than TP knockout drops inside the band, is not borne out in any model, and the cross-family consistency is a formal pass of the rule only (Section 5).
 - **RQ3.** No set with counterfactual or one-pass internal features beats the cheap set for FP detection on POPE; for any error and among "yes" answers, no trained set beats confidence reliably; on AMBER, confidence beats every trained error detector, and internvl's trained detectors fall to or below chance without clipping (Section 7).
-- **RQ4.** Neither method improves POPE accuracy over greedy; VCD loses to greedy and to the matched control in every split; PAI is close to a no-op on yes/no items; both methods raise qwen's CHAIR-500 hallucination; VCD fails three of the four regression checks. The one gain is VCD on llava's HallusionBench pair accuracy (Section 8.4).
+- **RQ4.** Neither method improves POPE accuracy over greedy; VCD loses to greedy and to the matched control in every split; PAI is close to a no-op on yes/no items; both methods raise qwen's CHAIR-500 hallucination; VCD fails three of the four regression checks. The gains are VCD on llava's HallusionBench pair accuracy (Section 8.4) and PAI's lower CHAIR on llava's AMBER descriptions (Section 8.8), neither repeated in qwen.

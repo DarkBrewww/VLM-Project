@@ -8,4 +8,4 @@
 
 ## 9 Conclusion
 
-Hallucinated "yes" answers of three small open VLMs move less than correct ones when the image changes, mostly because they are less confident. Knockout finds only weak image-access bands, a cheap detector works by recognising low-confidence "yes" answers, and neither VCD nor PAI beats greedy decoding and a matched yes-rate control. Mitigation studies should use such a control, report caption length next to caption hallucination, and test detectors for feature shift. Every number here, null and negative results included, is in our results registry with its command.
+Hallucinated "yes" answers of three small open VLMs move less than correct ones when the image changes, mostly because they are less confident. Knockout finds only weak image-access bands, a cheap detector works by recognising low-confidence "yes" answers, and neither VCD nor PAI beats a matched yes-rate control on yes/no questions. Mitigation studies should use such a control, report caption length next to caption hallucination, and test detectors for feature shift. Every number here, null and negative results included, is in our results registry with its command.
